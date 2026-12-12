@@ -12,7 +12,7 @@ For details on how the Checker works internally, read the [notes](/notes.pdf).
 
 ## Compiling
 
-To compile the tool, use the provided `src\MakeFile`. The compiled tool will be named `yup.exe` by default.
+To compile the tool, use the provided `src/Makefile`. The compiled tool will be named `yup.exe` by default.
 
 You will require GNU make, Menhir, `ocamllex`, and the OCaml batch compiler `ocamlc`.
 
@@ -30,9 +30,9 @@ The tool is still named `yup.exe` on Unix systems.
 
 ### Windows
 
-Windows users can find the Menhir package `godi-menhir` in [WODI](http://wodi.forge.ocamlcore.org/), the Windows version of the package manager GODI. I recommed this over OPAM since I couldn't get OPAM working.
+The simplest way to compile on Windows is through the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install): install a Linux distribution such as Ubuntu, then follow the Linux instructions above from the WSL terminal.
 
-You can compile the tool from Cygwin. I used [make for Windows](http://gnuwin32.sourceforge.net/packages/make.htm) found in the GnuWin32 files page.
+OPAM 2.2 and later can also install OCaml natively on Windows; install Menhir with `opam install menhir` and run `make` from the `src` directory.
 
 ## Testing
 
@@ -61,7 +61,7 @@ For more information, check the [reference manual](/reference_manual.md).
 
 ### Syntax Highlighting
 
-Under [extra](/extra), you can find a syntax highlight mode for notepad++ (`proof-checker-mode.xml`), emacs (`proof-checker-mode.el`), and vim (`proof-checker-mode.vim`).
+Under [extra](/extra), you can find a syntax highlight mode for notepad++ (`yup-mode.xml`), emacs (`yup-mode.el`), and vim (`yup-detect.vim` and `yup.vim`).
 
 To use the notepad++ mode, import the `.xml` file into notepad++, or place the file in the home path used by notepad++.
 

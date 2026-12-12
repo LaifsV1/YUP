@@ -83,6 +83,15 @@
 %nonassoc Suc_TERM_OP      (* nat-suc, 	 e.g. suc(zero) : nat    *)
 %right Cons_TERM_OP        (* list-cons, e.g. a :: nil : _a list *)
 %left Apply_TERM_OP        (* function application               *)
+%left VAR True_TERM False_TERM Nil_TERM Zero_TERM OPEN_PAREN
+                           (* tokens that start a function argument, so application
+                              binds tighter than 'suc', '::' and ',', e.g. x :: f y = x :: (f y) *)
+
+(*** PROOFS ***)
+%nonassoc DOT COLON        (* end of a proof step, e.g. assume [A] : A . p *)
+%nonassoc Therefore_PROOF Left_PROOF Right_PROOF
+                           (* postfix proofs apply to the nearest proof,
+                              e.g. assume [A] : A . p on the left = assume [A] : A . (p on the left) *)
 
 (*** PROPS ***)
 %nonassoc Quant_PROP_OP    (* e.g. forall and exists *)

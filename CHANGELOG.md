@@ -3,6 +3,15 @@ This file will document changes of YUP.
 
 Will not enter "released" status until all parser problems are solved (which may never happen).
 
+## [Unreleased]
+### Fixes
+- Fixed the syntax highlighting instructions in the README, which named files that don't exist; the files are `yup-mode.xml`, `yup-mode.el`, `yup-detect.vim` and `yup.vim`.
+### Changes
+- Removed the remaining 54 shift/reduce conflicts in `Parser.mly` with explicit precedence declarations. They were already resolved the intended way, so parsing is unchanged, but this no longer depends on how Menhir resolves conflicts by default:
+	- postfix proofs (`on the left`, `on the right`, `therefore`) apply to the nearest proof, e.g. `assume [A] : A . p on the left` is `assume [A] : A . (p on the left)`;
+	- function application binds tighter than `suc`, `::` and `,`, e.g. `x :: f y` is `x :: (f y)`.
+- Replaced the Windows compiling instructions (WODI/GODI, which no longer exists) with WSL or native OPAM.
+
 ## [0.9.4] - 2026-12-12
 ### Fixes
 - Fixed type inference error messages. `nil_inference_error` was defined twice, so the second definition (the message for pairs) shadowed the one for lists. The pair message is now `pair_inference_error`, and `infer_term` uses it for pairs.

@@ -60,7 +60,7 @@ Naming of the tool (YUP):
 ## Usage ##
 <a name="section2.1"></a>
 ### Compiling ###
-To use the tool, it must first be compiled. For this, use `src\Makefile` provided. The compiled tool will be named `yup.exe` by default. 
+To use the tool, it must first be compiled. For this, use `src/Makefile` provided. The compiled tool will be named `yup.exe` by default. 
 
 Requirements for compilation are:
 
@@ -75,9 +75,9 @@ On Linux and macOS, install OCaml and Menhir through [OPAM](https://opam.ocaml.o
 
 <a name="section2.2"></a>
 ### Compiling on Windows Machines ###
-Windows users can find the Menhir package `godi-menhir` in [WODI](http://wodi.forge.ocamlcore.org/), the Windows version of the package manager GODI. I recommed this over OPAM since I couldn't get OPAM working.
+The simplest way to compile on Windows is through the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install): install a Linux distribution such as Ubuntu, then follow the Linux instructions above from the WSL terminal.
 
-You can compile the tool from Cygwin. I used [make for Windows](http://gnuwin32.sourceforge.net/packages/make.htm) found in the GnuWin32 files page, and compile the tool from **Windows PowerShell**.
+OPAM 2.2 and later can also install OCaml natively on Windows; install Menhir with `opam install menhir` and run `make` from the `src` directory.
 
 <a name="section2.3"></a>
 ### Using the tool ###
