@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_exists_elim.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing proof: expected a variable after 'with', exists elim must be of form 'we know [A] : A with x because [exists x : type . A] . p' 
+    (line 7 , col 35) to (line 7 , col 38)  
+
+exit: 1

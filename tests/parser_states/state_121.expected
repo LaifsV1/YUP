@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_121.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing hypothesis: expected a hypothesis such as '[H]' or a proof after '(', and intro must be of form '(p , q)' 
+    (line 2 , col 43) to (line 2 , col 48)  
+
+exit: 1

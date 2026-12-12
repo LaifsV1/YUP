@@ -1,0 +1,8 @@
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [A] : Truth ;
+Theorem [t] :
+    Statement: forall n : nat . n = n : nat
+    Proof: by induction on nat : case suc
+QED.

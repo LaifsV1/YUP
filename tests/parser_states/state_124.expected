@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_124.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing equality: expected ';' or the end of the equality 
+    (line 2 , col 59) to (line 2 , col 64)  
+
+exit: 1

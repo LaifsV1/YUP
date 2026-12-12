@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_222.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 122) to (line 2 , col 127)  
+
+exit: 1

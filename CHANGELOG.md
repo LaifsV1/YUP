@@ -3,14 +3,22 @@ This file will document changes of YUP.
 
 Will not enter "released" status until all parser problems are solved (which may never happen).
 
-## [Unreleased]
+## [0.9.4] - 2026-12-12
 ### Fixes
 - Fixed type inference error messages. `nil_inference_error` was defined twice, so the second definition (the message for pairs) shadowed the one for lists. The pair message is now `pair_inference_error`, and `infer_term` uses it for pairs.
 - Fixed `--version` returning `1`; it now returns `0`.
-- Replaced `Pervasives.stderr` in the generated `Parser.ml` with `Stdlib.stderr`. `Pervasives` was deprecated in OCaml 4.07 and removed in OCaml 5.
 - Fixed `src/Makefile` failing to build from a clean tree. There was no rule for `parser/Parser.mli`, and newer Menhir versions no longer accept `--graph`.
-- `src/Makefile` no longer regenerates the parser just because `Parser.mly` has a newer timestamp (e.g. after a fresh clone). The parser is only regenerated if `Parser.ml` is missing.
+- Parse errors at the end of a file now report the last token matched as `end of file` instead of `""`.
+- Fixed the parser not terminating on some inputs at the end of a file, e.g. a missing `QED`, or a `QED` without the final `.` in the last theorem.
 ### Changes
+- Rewrote parse error reporting. The `error` productions in `Parser.mly` have been removed (which also removes most of the grammar's conflicts), and parse errors are now reported through Menhir's error message mechanism:
+	- `src/parser/Parser.messages` gives a message for every state the parser can fail in, so every parse error has a specific message. `make check-messages` checks that no state is missing a message after changing the grammar.
+	- `src/parser/ParserDriver.ml` runs the parser through Menhir's incremental API and looks up the message for the failing state.
+	- The reported position now ranges from the end of the last thing parsed to the offending token.
+	- The parser is built with Menhir's table back-end and needs `menhirLib`.
+	- Parse trees are unchanged for all sample proofs, and for a test file covering the proof constructs the samples do not use.
+- Added tests in `tests`, run with `make test` from `src`. These cover the sample proofs, valid proofs using every proof construct, checker failures, hand-written parse errors, and one parse error for every parser error state.
+- Generated files (`Parser.ml`, `Parser.mli`, `Parser.conflicts`, `Lexer.ml`, `ParserMessages.ml`) are no longer kept in the repository; they are generated when compiling.
 - `equality on` no longer uses `equality_error` as a sentinel for the empty accumulator; the fold now starts from `Ok []`. The grammar never produces an empty sequence, so behaviour is unchanged. `equality_error` has been removed.
 - The version number is now defined once in `src/Version.ml` and used by `--version`. The README and reference manual still state it by hand.
 ### Extras

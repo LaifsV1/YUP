@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/nonassoc_pair_term.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "," 
+error parsing term: expected a function argument, '::' or the end of the term. ',' is not associative, so repeated pairs need brackets, e.g. '(a , b) , c' 
+    (line 2 , col 27) to (line 2 , col 29)  
+
+exit: 1

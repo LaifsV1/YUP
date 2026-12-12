@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_we_get.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing proof: expected a hypothesis such as '[H]' after 'we get', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
+    (line 7 , col 17) to (line 7 , col 20)  
+
+exit: 1

@@ -1,0 +1,4 @@
+Theorem [t] :
+    Statement: suc suc zero = zero : nat
+    Proof: tt
+QED.

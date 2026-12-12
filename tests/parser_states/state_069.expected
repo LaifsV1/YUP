@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_069.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing theorem: expected 'Proof', '=>', 'or' or 'and', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 33) to (line 2 , col 38)  
+
+exit: 1

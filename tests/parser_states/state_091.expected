@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_091.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected a proposition after ':', hypothesis labelling must be of form 'we know [H] : A because p . q' 
+    (line 2 , col 55) to (line 2 , col 60)  
+
+exit: 1

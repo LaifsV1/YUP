@@ -1,0 +1,11 @@
+
+    ***Opening file: parse_errors/nonassoc_suc.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type '((suc (suc zero)) = zero : nat)', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction.  
+    (line 3 , col 11) to (line 3 , col 13)  
+
+exit: 1

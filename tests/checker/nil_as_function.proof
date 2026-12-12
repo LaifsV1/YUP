@@ -1,0 +1,6 @@
+Signatures:
+    f : nat -> nat ;
+Theorem [t] :
+    Statement: [] zero = zero : nat
+    Proof: TODO
+QED.

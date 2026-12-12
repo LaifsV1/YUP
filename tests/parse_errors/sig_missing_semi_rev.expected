@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/sig_missing_semi_rev.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "Definitions" 
+error parsing type: expected '->', 'list', '*' or the end of the type, e.g. ';' to end a signature 
+    (line 8 , col 30) to (line 10 , col 11)  
+
+exit: 1

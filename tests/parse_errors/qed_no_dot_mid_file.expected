@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/qed_no_dot_mid_file.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "Theorem" 
+error parsing theorem: expected '.' after 'QED', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 85 , col 7) to (line 99 , col 7)  
+
+exit: 1

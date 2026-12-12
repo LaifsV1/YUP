@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/equality_on_not_equality.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 't=t:(nat list)' but 
+'[rev lemma]' points to proposition 
+'(forall xs : (nat list) . (forall x : nat . ((rev ((append xs) (x :: nil))) = (x :: (rev xs)) : (nat list))))'. 
+Encountered while evaluating 'by equality' clause. 
+Encountered while evaluating 'we know [step 2] because' clause. 
+Encountered while evaluating 'we know [step 1] because' clause. 
+Encountered while evaluating 'by induction on list'.  
+    (line 114 , col 12) to (line 114 , col 71)  
+
+exit: 1

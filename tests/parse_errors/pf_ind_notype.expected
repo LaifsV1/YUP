@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_ind_notype.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing proof: expected 'nat', 'list' or 'bool' after 'induction on', e.g. 'by induction on nat' 
+    (line 7 , col 26) to (line 7 , col 29)  
+
+exit: 1

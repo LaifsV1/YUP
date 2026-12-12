@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_088.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing hypotheses: expected ')' 
+    (line 2 , col 61) to (line 2 , col 66)  
+
+exit: 1

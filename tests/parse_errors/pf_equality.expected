@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_equality.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "[A]" 
+error parsing proof: expected '(' after 'equality on', equality must be of form 'equality on ([A];[B];[C])' 
+    (line 7 , col 22) to (line 7 , col 26)  
+
+exit: 1

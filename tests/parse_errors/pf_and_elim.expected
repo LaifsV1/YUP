@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_and_elim.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing proof: expected 'because', and elim must be of form 'we know ([A] , [B]) because [A and B] . p' 
+    (line 7 , col 30) to (line 7 , col 33)  
+
+exit: 1

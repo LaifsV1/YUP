@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_115.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proof: expected 'case' after ':', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 65) to (line 2 , col 70)  
+
+exit: 1

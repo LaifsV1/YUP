@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/term_after_cons.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "=" 
+error parsing term: expected a term after '::' 
+    (line 6 , col 22) to (line 6 , col 24)  
+
+exit: 1

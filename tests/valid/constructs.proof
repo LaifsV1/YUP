@@ -1,0 +1,43 @@
+Signatures:
+    f : (nat * bool) list list -> nat ;
+    g : _a -> nat * (bool * nat) ;
+    p : nat -> prop ;
+    Q : prop ;
+Definitions:
+    [d1] : forall b : bool . b = b : bool ;
+    [d2] : forall x : nat . exists y : nat . {p y} and Q => Q or Falsity ;
+    [d3] : (zero , suc zero) = (zero , suc zero) : nat * nat ;
+    [d4] : suc (suc zero) :: [] = f ((zero , true) :: nil :: []) :: nil : nat list ;
+Theorem [bool ind] :
+    Statement: forall b : bool . b = b : bool
+    Proof:
+        by induction on bool :
+        case true : equality on ([d1])
+        case false : [d1] with (false)
+QED.
+Theorem [nat ind] :
+    Statement: forall n : nat . n = n : nat
+    Proof:
+        by induction on nat :
+        case zero : TODO
+        case suc n : [IH] . TODO
+QED.
+Theorem [misc] :
+    Statement: Q => (Q or Falsity) and Truth
+    Proof:
+        assume [Q] : Q .
+        we know [x] : Q because by [Q] .
+        we get [y] : Q instantiating [Q] with (A is Q ; B is Truth) .
+        ((by [Q] on the left) therefore Q or Falsity , tt)
+QED.
+Theorem [ex] :
+    Statement: exists y : nat . y = y : nat
+    Proof:
+        choose zero . since [h] then either : case on the left : [a] . by absurdity of [a]
+                                          case on the right : [b] : Truth . TODO
+QED.
+Theorem [ex2] :
+    Statement: Truth
+    Proof:
+        we know [a] : Q with x because [d2] . we know ([l] , [r]) because [a] . tt on the right
+QED.

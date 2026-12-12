@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_243.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing signatures: expected a signature such as 'f : nat -> nat ;' after ':', must be of form 'Signatures: f : type ;' 
+    (line 2 , col 12) to (line 2 , col 17)  
+
+exit: 1

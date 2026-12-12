@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_195.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proof: expected a hypothesis such as '[H]' after ':', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 95) to (line 2 , col 100)  
+
+exit: 1

@@ -1,0 +1,4 @@
+Signatures:
+    f : nat -> nat
+Definitions:
+    [A] : Truth ;

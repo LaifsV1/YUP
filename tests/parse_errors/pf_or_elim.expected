@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_or_elim.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing hypothesis: expected ':' or the end of the hypothesis, hypotheses must be of form '[H]' or '[H] : A' 
+    (line 7 , col 20) to (line 7 , col 23)  
+
+exit: 1

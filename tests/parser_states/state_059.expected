@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_059.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proposition: expected a proposition after 'or' 
+    (line 2 , col 30) to (line 2 , col 35)  
+
+exit: 1

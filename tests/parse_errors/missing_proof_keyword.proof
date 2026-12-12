@@ -1,0 +1,6 @@
+Signatures:
+    f : nat -> nat ;
+Theorem [t] :
+    Statement: Truth
+    tt
+QED.

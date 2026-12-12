@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_039.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing type: expected '->', 'list' or the end of the type, e.g. ';' to end a signature. '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat' 
+    (line 2 , col 28) to (line 2 , col 33)  
+
+exit: 1

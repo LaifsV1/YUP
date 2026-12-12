@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_196.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected '.', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 99) to (line 2 , col 104)  
+
+exit: 1

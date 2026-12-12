@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/with_wrong_hypothesis.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected universal quantifier (forall) to use term 'tl' but got proposition '((rev nil) = nil : (nat list))'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating 'we know [step 1] because' clause. 
+Encountered while evaluating 'by induction on list'.  
+    (line 111 , col 104) to (line 111 , col 126)  
+
+exit: 1

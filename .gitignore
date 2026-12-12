@@ -11,3 +11,9 @@
 *.dsc
 notes.el
 *_region_*
+# generated parser and lexer
+src/parser/Parser.ml
+src/parser/Parser.mli
+src/parser/Parser.conflicts
+src/parser/Lexer.ml
+src/parser/ParserMessages.ml

@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/missing_qed.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): end of file 
+error parsing theorem: expected 'QED', 'on the left', 'on the right' or 'therefore', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 7 , col 13) to (line 9 , col 0)  
+
+exit: 1

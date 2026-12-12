@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_choose.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "." 
+error parsing proof: expected a term after 'choose', exists intro must be of form 'choose t . p' 
+    (line 7 , col 17) to (line 7 , col 19)  
+
+exit: 1

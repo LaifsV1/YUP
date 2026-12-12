@@ -1,0 +1,2 @@
+Signatures:
+    f : nat * nat * nat -> nat ;

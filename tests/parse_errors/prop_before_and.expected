@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/prop_before_and.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "and" 
+error parsing theorem: expected a proposition after ':', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 6 , col 14) to (line 6 , col 18)  
+
+exit: 1

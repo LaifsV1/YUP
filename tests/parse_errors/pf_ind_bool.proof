@@ -1,0 +1,8 @@
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [A] : Truth ;
+Theorem [t] :
+    Statement: forall n : bool . n = n : bool
+    Proof: by induction on bool : case zero
+QED.

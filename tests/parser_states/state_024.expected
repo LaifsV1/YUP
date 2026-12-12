@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_024.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proposition: expected a proposition or a term after '(' 
+    (line 2 , col 21) to (line 2 , col 26)  
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_014.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing term: expected ')', ',', a function argument or '::' 
+    (line 2 , col 31) to (line 2 , col 36)  
+
+exit: 1

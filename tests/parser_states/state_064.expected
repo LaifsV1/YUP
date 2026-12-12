@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_064.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proposition: expected '=>', 'or', 'and' or the end of the proposition 
+    (line 2 , col 38) to (line 2 , col 43)  
+
+exit: 1

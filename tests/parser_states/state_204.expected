@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_204.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
+    (line 2 , col 79) to (line 2 , col 84)  
+
+exit: 1

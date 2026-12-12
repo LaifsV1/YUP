@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_052.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proposition: expected '=', ',', a function argument or '::', equality must be of form 't = e : type' 
+    (line 2 , col 25) to (line 2 , col 30)  
+
+exit: 1

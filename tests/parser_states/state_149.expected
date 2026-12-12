@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_149.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected '=>', 'or', 'and' or the end of the proof, therefore proof must be of form 'p therefore A' 
+    (line 2 , col 62) to (line 2 , col 67)  
+
+exit: 1

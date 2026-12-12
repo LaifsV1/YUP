@@ -1,0 +1,8 @@
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [A] : Truth ;
+Theorem [t] :
+    Statement: zero = zero : nat
+    Proof: equality on [A]
+QED.

@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/type_unmatched.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): ";" 
+error parsing type: expected ')', '->', 'list' or '*' 
+    (line 2 , col 19) to (line 2 , col 21)  
+
+exit: 1

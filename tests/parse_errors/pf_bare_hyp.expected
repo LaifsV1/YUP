@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_bare_hyp.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "QED" 
+error parsing proof: expected 'with' after a hypothesis, to use a hypothesis write 'by [H]' or '[H] with (a;b;c)' 
+    (line 7 , col 14) to (line 8 , col 3)  
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/def_var_label.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "a" 
+error parsing definitions: expected a definition such as '[H] : A ;' after ':', must be of form 'Definitions: [H] : A ;' 
+    (line 3 , col 12) to (line 4 , col 5)  
+
+exit: 1

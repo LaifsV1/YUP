@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_083.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing hypothesis: expected ')', '=>', 'or' or 'and' 
+    (line 2 , col 63) to (line 2 , col 68)  
+
+exit: 1

@@ -1,0 +1,23 @@
+
+    ***Opening file: checker/by_not_equivalent.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'((rev ((append nil) (x :: nil))) = (x :: nil) : (nat list))' 
+ is not an equivalent proposition to 
+'((rev ((append nil) (x :: nil))) = (x :: (rev nil)) : (nat list))'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating 'we know [step 5] because' clause. 
+Encountered while evaluating 'we know [step 4] because' clause. 
+Encountered while evaluating 'we know [step 3] because' clause. 
+Encountered while evaluating 'we know [step 2] because' clause. 
+Encountered while evaluating 'we know [step 1] because' clause. 
+Encountered while evaluating 'we know [prop d] because' clause. 
+Encountered while evaluating 'we know [prop c] because' clause. 
+Encountered while evaluating 'we know [prop b] because' clause. 
+Encountered while evaluating 'we know [prop a] because' clause. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'by induction on list'.  
+    (line 36 , col 55) to (line 36 , col 105)  
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/term_after_suc.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "=" 
+error parsing term: expected a term after 'suc' 
+    (line 6 , col 18) to (line 6 , col 20)  
+
+exit: 1

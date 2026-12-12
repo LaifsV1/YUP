@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/type_before_arrow.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "->" 
+error parsing signatures: expected a type such as 'nat' or 'bool' after ':', must be of form 'f : type ;' 
+    (line 2 , col 7) to (line 2 , col 10)  
+
+exit: 1

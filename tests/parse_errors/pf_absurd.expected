@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_absurd.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing proof: expected a hypothesis such as '[H]' after 'by absurdity of', falsity elim must be of form 'by absurdity of [H]' 
+    (line 7 , col 26) to (line 7 , col 29)  
+
+exit: 1

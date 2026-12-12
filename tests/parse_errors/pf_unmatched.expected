@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/pf_unmatched.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "QED" 
+error parsing proof: expected ')', 'on the left', 'on the right' or 'therefore', and intro must be of form '(p , q)' 
+    (line 7 , col 19) to (line 8 , col 3)  
+
+exit: 1

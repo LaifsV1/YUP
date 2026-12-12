@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_123.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proof: expected hypotheses such as '[A];[B]' after '(', equality must be of form 'equality on ([A];[B];[C])' 
+    (line 2 , col 55) to (line 2 , col 60)  
+
+exit: 1

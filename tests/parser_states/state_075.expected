@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_075.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing hypothesis: expected a proposition after ':' 
+    (line 2 , col 49) to (line 2 , col 54)  
+
+exit: 1

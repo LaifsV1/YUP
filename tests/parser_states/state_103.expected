@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_103.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing we-get clause: expected a proposition after 'is' 
+    (line 2 , col 92) to (line 2 , col 97)  
+
+exit: 1

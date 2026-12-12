@@ -1,0 +1,4 @@
+Theorem [t] :
+    Statement: (zero , zero , zero) = (zero , zero , zero) : (nat * nat) * nat
+    Proof: tt
+QED.

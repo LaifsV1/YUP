@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/equality_on_missing_hypothesis.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Hypothesis '[nope]' is not in scope (missing hypothesis). 
+Encountered while evaluating 'by equality' clause. 
+Encountered while evaluating 'we know [step 2] because' clause. 
+Encountered while evaluating 'we know [step 1] because' clause. 
+Encountered while evaluating 'by induction on list'.  
+    (line 114 , col 12) to (line 114 , col 66)  
+
+exit: 1

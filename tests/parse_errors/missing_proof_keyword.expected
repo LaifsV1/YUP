@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/missing_proof_keyword.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "tt" 
+error parsing theorem: expected 'Proof', '=>', 'or' or 'and', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 4 , col 20) to (line 5 , col 6)  
+
+exit: 1

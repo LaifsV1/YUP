@@ -35,8 +35,7 @@ let _ =
       print_newline ();
       try
         printf "    @[***Lexing and Parsing file.....";
-        let new_parser = Parser.file_toplevel Lexer.read in
-        let new_proof = new_parser lexbuf in
+        let new_proof = ParserDriver.parse_file lexbuf in
         printf ".....[done]*** @]";
         print_newline ();
         printf "    @[***Checking file...............";
@@ -60,11 +59,13 @@ let _ =
                                   print_newline ();
                                   exit 1)
       with
-      | ParseError (msg,(p1,p2)) -> let tok_error = Lexing.lexeme lexbuf in
+      | ParseError (msg,(p1,p2)) -> let tok_error = (match Lexing.lexeme lexbuf with
+                                                     | "" -> "end of file"
+                                                     | s  -> "\""^s^"\"") in
                                     printf ".....[error]***@]";
                                     print_newline ();
                                     printf "    @[[PARSE ERROR]:@] @.";
-                                    printf "    @[(last token matched): \"%s\"@] @." tok_error;
+                                    printf "    @[(last token matched): %s@] @." tok_error;
                                     printf "@[%s@] @." msg;
                                     printf "    @[%s @] @." (line_sprintf p1 p2);
                                     print_newline ();
@@ -75,12 +76,7 @@ let _ =
                                      printf "@[%s @] @." msg;
                                      printf "    @[%s @] @." (line_sprintf p1 p2);
                                      print_newline ();
-                                     exit 1
-      | Parser.Error -> printf ".....[error]***@]";
-                        print_newline ();
-                        printf "    @[[SYNTAX ERROR]: couldn't parse file.@] @. ";
-                        print_newline ();
-                        exit 1)
+                                     exit 1)
   with
   | Sys_error msg -> printf ".....[error]!***@]";
                      print_newline ();
