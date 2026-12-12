@@ -67,7 +67,11 @@ Requirements for compilation are:
 -  GNU Make
 -  Menhir 
 -  OCamllex
--  OCaml Batch Compiler (`ocamlc`)
+-  OCaml Batch Compiler (`ocamlc`), version 4.07 or later
+
+The generated parser (`src/parser/Parser.ml`) is included in the repository, so Menhir is only needed if you change `Parser.mly`. Newer versions of Menhir lose some of the custom parse error messages when regenerating the parser with the default settings; see the note in `src/Makefile` for how to regenerate it with the table back-end instead.
+
+On Linux and macOS, install OCaml and Menhir through [OPAM](https://opam.ocaml.org/) (`opam install menhir`), then run `make` from the `src` directory. The tool is still named `yup.exe` on Unix systems.
 
 <a name="section2.2"></a>
 ### Compiling on Windows Machines ###
@@ -108,7 +112,7 @@ While a failed proof might output:
 
 In addition to printing to the console, the Proof Checker does actually return a value. This value should be `0` or `1` following Unix conventions for success and failure respectively. This is especially helpful for writing scripts that check a batch of proof files. 
 
-You can also supply YUP with "--version", which outputs the version of YUP.
+You can also supply YUP with "--version", which outputs the version of YUP (and returns `0`).
 
 Syntax for proof files can be seen in the sample proofs provided, you can find the proofs under [extra/sample_proofs](/extra/sample_proofs).
 

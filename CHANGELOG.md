@@ -3,6 +3,19 @@ This file will document changes of YUP.
 
 Will not enter "released" status until all parser problems are solved (which may never happen).
 
+## [Unreleased]
+### Fixes
+- Fixed type inference error messages. `nil_inference_error` was defined twice, so the second definition (the message for pairs) shadowed the one for lists. The pair message is now `pair_inference_error`, and `infer_term` uses it for pairs.
+- Fixed `--version` returning `1`; it now returns `0`.
+- Replaced `Pervasives.stderr` in the generated `Parser.ml` with `Stdlib.stderr`. `Pervasives` was deprecated in OCaml 4.07 and removed in OCaml 5.
+- Fixed `src/Makefile` failing to build from a clean tree. There was no rule for `parser/Parser.mli`, and newer Menhir versions no longer accept `--graph`.
+- `src/Makefile` no longer regenerates the parser just because `Parser.mly` has a newer timestamp (e.g. after a fresh clone). The parser is only regenerated if `Parser.ml` is missing.
+### Changes
+- `equality on` no longer uses `equality_error` as a sentinel for the empty accumulator; the fold now starts from `Ok []`. The grammar never produces an empty sequence, so behaviour is unchanged. `equality_error` has been removed.
+- The version number is now defined once in `src/Version.ml` and used by `--version`. The README and reference manual still state it by hand.
+### Extras
+- Added Linux/macOS (OPAM) compiling instructions to the README and reference manual.
+
 ## [0.9.3.4] - 2015-11-13
 ### Fixes
 - Fixed bug with internal error messages, these shouldn't be internal and have been replaced with their corresponding type-check error message.

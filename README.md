@@ -16,6 +16,18 @@ To compile the tool, use the provided `src\MakeFile`. The compiled tool will be 
 
 You will require GNU make, Menhir, `ocamllex`, and the OCaml batch compiler `ocamlc`.
 
+The generated parser (`src/parser/Parser.ml`) is included in the repository, so Menhir is only needed if you change `Parser.mly`. Newer versions of Menhir lose some of the custom parse error messages when regenerating the parser with the default settings; see the note in `src/Makefile` for how to regenerate it with the table back-end instead.
+
+### Linux and macOS
+
+Install OCaml and Menhir through [OPAM](https://opam.ocaml.org/), then build from the `src` directory:
+
+    opam install menhir
+    cd src
+    make
+
+The tool is still named `yup.exe` on Unix systems.
+
 ### Windows
 
 Windows users can find the Menhir package `godi-menhir` in [WODI](http://wodi.forge.ocamlcore.org/), the Windows version of the package manager GODI. I recommed this over OPAM since I couldn't get OPAM working.
