@@ -18,6 +18,7 @@ Will not enter "released" status until all parser problems are solved (which may
 	- The parser is built with Menhir's table back-end and needs `menhirLib`.
 	- Parse trees are unchanged for all sample proofs, and for a test file covering the proof constructs the samples do not use.
 - Added tests in `tests`, run with `make test` from `src`. These cover the sample proofs, valid proofs using every proof construct, checker failures, hand-written parse errors, and one parse error for every parser error state.
+- Removed out-of-date parser files: `Parser_NoErrors.mly` (superseded by the error-free `Parser.mly`), `Parser.dot` and `Parser.ps` (graphs of the old grammar), `newparse.ml` (an unused experiment) and `parser_test.ml` (used parser entry points that no longer exist).
 - Generated files (`Parser.ml`, `Parser.mli`, `Parser.conflicts`, `Lexer.ml`, `ParserMessages.ml`) are no longer kept in the repository; they are generated when compiling.
 - `equality on` no longer uses `equality_error` as a sentinel for the empty accumulator; the fold now starts from `Ok []`. The grammar never produces an empty sequence, so behaviour is unchanged. `equality_error` has been removed.
 - The version number is now defined once in `src/Version.ml` and used by `--version`. The README and reference manual still state it by hand.
