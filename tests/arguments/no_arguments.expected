@@ -1,0 +1,6 @@
+    [ARGUMENT ERROR]: expected one file path, got 0 arguments 
+    Usage: 
+    Windows: .\yup.exe <file path> 
+    Unix:    ./yup.exe <file path> 
+    for version number: ./yup.exe --version 
+exit: 1

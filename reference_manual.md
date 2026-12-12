@@ -81,7 +81,7 @@ OPAM 2.2 and later can also install OCaml natively on Windows; install Menhir wi
 
 <a name="section2.3"></a>
 ### Using the tool ###
-To use the tool, run `yup.exe` from a command-line console on a target proof file. By default, the extension for proof files is `.proof`.
+To use the tool, run `yup.exe` from a command-line console on a target proof file (one file per run). By default, the extension for proof files is `.proof`.
 
 e.g.
 

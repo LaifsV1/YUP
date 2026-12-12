@@ -20,10 +20,20 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                                             (check_file ((types,((h,c)::axioms)),xs))))
 
 let from_file file = Lexing.from_channel (open_in file);;
+let print_usage () =
+  Printf.eprintf "    Usage: \n";
+  Printf.eprintf "    Windows: .\\yup.exe <file path> \n";
+  Printf.eprintf "    Unix:    ./yup.exe <file path> \n";
+  Printf.eprintf "    for version number: ./yup.exe --version \n"
 let _ =
   try
+    (*exactly one param: a file path or --version*)
+    if Array.length Sys.argv <> 2
+    then (Printf.eprintf "    [ARGUMENT ERROR]: expected one file path, got %d arguments \n" (Array.length Sys.argv - 1);
+          print_usage ();
+          exit 1)
     (*check for params other than file paths first*)
-    if Sys.argv.(1) = "--version" then (printf "    YUP version: %s \n" Version.version;exit 0)
+    else if Sys.argv.(1) = "--version" then (printf "    YUP version: %s \n" Version.version;exit 0)
     else (
       (*assume param is a file path*)
       print_newline ();
@@ -85,9 +95,6 @@ let _ =
                      print_newline ();
                      exit 1
   | e -> Printf.eprintf "    [UNEXPECTED EXCEPTION] : %s \n" (Printexc.to_string e);
-         Printf.eprintf "    Usage: \n";
-         Printf.eprintf "    Windows: .\\yup.exe <file path> \n";
-         Printf.eprintf "    Unix:    ./yup.exe <file path> \n";
-         Printf.eprintf "    for version number: ./yup.exe --version \n";
+         print_usage ();
          Printexc.print_backtrace stderr;
          exit 1

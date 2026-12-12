@@ -1,0 +1,6 @@
+
+    ***Opening file: arguments/does_not_exist.proof.....[error]!***
+    [SYSTEM ERROR]: 
+    arguments/does_not_exist.proof: No such file or directory  
+
+exit: 1

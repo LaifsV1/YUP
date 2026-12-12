@@ -5,6 +5,7 @@ Will not enter "released" status until all parser problems are solved (which may
 
 ## [Unreleased]
 ### Fixes
+- Giving more than one argument is now an error. Previously only the first file was checked and the rest were silently ignored. Giving no arguments now prints the usage instead of an unexpected exception.
 - Fixed the syntax highlighting instructions in the README, which named files that don't exist; the files are `yup-mode.xml`, `yup-mode.el`, `yup-detect.vim` and `yup.vim`.
 ### Changes
 - Removed the remaining 54 shift/reduce conflicts in `Parser.mly` with explicit precedence declarations. They were already resolved the intended way, so parsing is unchanged, but this no longer depends on how Menhir resolves conflicts by default:

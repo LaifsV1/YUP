@@ -12,6 +12,7 @@
 #   checker/*.proof                  proofs that parse but fail checking
 #   parse_errors/*.proof             hand-written parse errors
 #   parser_states/*.proof            one parse error per parser error state, made by generate_state_tests.sh
+#   arguments/*.expected             command-line arguments other than one proof file
 
 cd "$(dirname "$0")" || exit 1
 YUP=../src/yup.exe
@@ -27,9 +28,10 @@ pass=0; fail=0; failed=""
 actual_file=$(mktemp) || exit 1
 trap 'rm -f "$actual_file"' EXIT
 
+# usage: run_one <name> <expected output file> <arguments to yup.exe>...
 run_one () {
-  proof=$1; expected=$2
-  { $RUN "$YUP" "$proof" 2>&1; echo "exit: $?"; } > "$actual_file"
+  proof=$1; expected=$2; shift 2
+  { $RUN "$YUP" "$@" 2>&1; echo "exit: $?"; } > "$actual_file"
   if [ $update = 1 ]; then
     cp "$actual_file" "$expected"
   elif [ ! -f "$expected" ]; then
@@ -45,11 +47,16 @@ run_one () {
 }
 
 for proof in ../extra/sample_proofs/*.proof; do
-  run_one "$proof" "samples/$(basename "$proof" .proof).expected"
+  run_one "$proof" "samples/$(basename "$proof" .proof).expected" "$proof"
 done
 for proof in valid/*.proof checker/*.proof parse_errors/*.proof parser_states/*.proof; do
-  run_one "$proof" "${proof%.proof}.expected"
+  run_one "$proof" "${proof%.proof}.expected" "$proof"
 done
+mkdir -p arguments
+run_one "no arguments"       arguments/no_arguments.expected
+run_one "two proof files"    arguments/two_files.expected valid/constructs.proof checker/nil_as_function.proof
+run_one "--version"          arguments/version.expected --version
+run_one "missing proof file" arguments/missing_file.expected arguments/does_not_exist.proof
 
 if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
 echo "$pass passed, $fail failed"
