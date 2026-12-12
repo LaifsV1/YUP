@@ -28,7 +28,7 @@ let rec infer_term (psi : ctx) ((p,t) : term) :(tp result) =
   | Boolean (false) -> return Bool                                                       (*bool-false*)
   | Cons (v,v')     -> Wrong (cons_inference_error,p)                                    (*list-hd::tl*)
   | Nil             -> Wrong  (nil_inference_error,p)                                    (*list-empty*)
-  | Pair (v,v')     -> Wrong  (nil_inference_error,p)                                    (*pairs*)
+  | Pair (v,v')     -> Wrong (pair_inference_error,p)                                    (*pairs*)
 
 (* term type checking [notes: section 2 and 3], (psi |- t <= tau) *)
 and check_term (psi : ctx) ((p,t) : term) (tau : tp) :(unit result) =
@@ -221,13 +221,9 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                       (lookup_hyps_result gamma h pf_pos) >>=
                                         (function
                                           | (pos,Eq (x,y,tau')) ->
-                                             (match hs with
-                                              | Ok hs -> return ((depos_term x,depos_term y)::hs)
-                                              | Wrong (message,some_position) ->
-                                                 if message = equality_error then return [(depos_term x,depos_term y)]
-                                                 else Wrong (message,some_position))
+                                             hs >>= (fun hs -> return ((depos_term x,depos_term y)::hs))
                                           | d -> Wrong (hyp_not_eq h d tau,pf_pos))) hs
-                                     (Wrong (equality_error,pf_pos))) >>=
+                                     (return [])) >>=
                                     (fun e -> cong_entails_result e (depos_term t,depos_term t') pf_pos))
   | ByEq hs , _ -> (encountered_while "evaluating 'by equality' clause")
                      (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))

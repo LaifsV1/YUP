@@ -184,7 +184,7 @@ let term_not_function (e : term) (v : term) :(string) =
 
 let cons_inference_error = "Couldn't infer the type, did you try using a list as a function?"
 let nil_inference_error = "Couldn't infer the type, did you try using a list as a function?"
-let nil_inference_error = "Couldn't infer the type, did you try using a pair as a function?"
+let pair_inference_error = "Couldn't infer the type, did you try using a pair as a function?"
 
 let internal_error = "Internal error, you shouldn't have reached this error. Attempted to infer non-inferable type, please contact the maintainer of the checker."
 
@@ -215,8 +215,6 @@ let hyp_of_type (h : hvar) (a : prop) (c : string) :(string) =
 
 let hyp_not_eq (h : hvar) (a : prop) (tau : tp) :(string) =
   hyp_of_type h a (sprintf "t=t:%s" (to_string_tp tau))
-
-let equality_error = "@[Expected hypothesis in the equality hypothses sequence, found none.@]"
 
 let encountered_while (caller : string) (res : 'a result) :('a result) =
   match res with
