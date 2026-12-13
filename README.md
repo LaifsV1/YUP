@@ -2,6 +2,8 @@
 ##### `version: 0.10.0` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
+**To learn how to write proofs in YUP, read the [reference manual](/reference_manual.md).** It is the guide to the proof language. The [sample proofs](/extra/sample_proofs) show it in use.
+
 The aim of YUP is to provide a simple proof assistant for the purpose of teaching. As such, it has the following design aspects:
 
 - Proofs are written in a language made to look more like informal mathematical pen-and-paper proofs.
