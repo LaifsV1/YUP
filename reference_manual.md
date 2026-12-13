@@ -521,7 +521,8 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 	%nonassoc COMMA            (* binary pairs, 	e.g. a , b : _a * _b    *)
 	%nonassoc Suc_TERM_OP      (* prefix nat-suc, 	e.g. suc(zero) : nat    *)
 	%right Cons_TERM_OP        (* binary list-cons, e.g. a :: nil : _a list *)
-	%left Apply_TERM_OP        (*        function application               *)
+	                           (* function application binds tighter than all of these,
+	                              and is left-associative, e.g. f x y = (f x) y *)
 	
 	(*** PROPS ***)
 	%nonassoc Quant_PROP_OP    (* prefix e.g. forall and exists *)

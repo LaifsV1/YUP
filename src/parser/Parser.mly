@@ -23,7 +23,6 @@
 %token Nil_TERM
 %token Cons_TERM_OP
 %token Zero_TERM Suc_TERM_OP
-%token Apply_TERM_OP
 
 (*** PROPS-TOKENS ***)
 %token Truth_PROP Falsity_PROP
@@ -82,7 +81,6 @@
 %nonassoc COMMA            (* pairs, 	 e.g. a , b : _a * _b    *)
 %nonassoc Suc_TERM_OP      (* nat-suc, 	 e.g. suc(zero) : nat    *)
 %right Cons_TERM_OP        (* list-cons, e.g. a :: nil : _a list *)
-%left Apply_TERM_OP        (* function application               *)
 %left VAR True_TERM False_TERM Nil_TERM Zero_TERM OPEN_PAREN
                            (* tokens that start a function argument, so application
                               binds tighter than 'suc', '::' and ',', e.g. x :: f y = x :: (f y) *)
@@ -167,7 +165,7 @@ simple_term:
 term:
 | simple_term            { $1 }
 | term COMMA term        { ($startpos , $endpos) , Pair ($1,$3) }
-| term simple_term       { ($startpos , $endpos) , App ($1,$2) } %prec Apply_TERM_OP
+| term simple_term       { ($startpos , $endpos) , App ($1,$2) }
 | term Cons_TERM_OP term { ($startpos , $endpos) , Cons ($1,$3) }
 | Suc_TERM_OP term       { ($startpos , $endpos) , Suc $2 }
 

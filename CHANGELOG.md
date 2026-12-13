@@ -1,6 +1,10 @@
 # Change Log
 This file will document changes of YUP.
 
+## [Unreleased]
+### Changes
+- Removed the unused precedence declaration for function application (`Apply_TERM_OP`) from `Parser.mly`, so Menhir builds the parser without warnings. The parser is unchanged: application already binds tightest through the precedence of the tokens that start an argument.
+
 ## [0.10.0] - 2026-12-13
 ### Fixes
 - Fixed unsound instantiation (`we get`). It replaced proposition variables in any hypothesis, including definitions about particular propositions, assumptions and existential witnesses, so e.g. `[P to Q] : P => Q` gave `Truth => Falsity` and proved `Falsity`. It also skipped occurrences under `forall` and `exists`. Instantiation is now universal elimination over propositions: only hypotheses of the form `forall A : prop . ...` can be instantiated, every occurrence is replaced without capturing variables, and the instance is type checked. See Changes for the new syntax.
