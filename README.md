@@ -10,6 +10,8 @@ The aim of YUP is to provide a simple proof assistant for the purpose of teachin
 - YUP exchanges conciseness for readability.
 - Emphasis is given to equational reasoning; congruence and equality are automated whilst propositional reasoning is purposely made explicit.
 
+The proof rules are proven sound in Lean 4 (see [Documentation](#documentation)); the implementation is tested against them, though not formally verified.
+
 ## Compiling
 
 You will require GNU make, Menhir, `ocamllex`, and the OCaml batch compiler `ocamlc`. The compiled tool is named `yup.exe` on every system.
