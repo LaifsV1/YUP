@@ -1,0 +1,15 @@
+(* names can be reused once they no longer appear in the goal or the hypotheses *)
+Definitions:
+    [refl] : forall x : nat . x = x : nat ;
+Theorem [first] :
+    Statement: forall x : nat . x = x : nat
+    Proof: assume x : nat . [refl] with (x)
+QED.
+Theorem [second] :
+    Statement: forall y : nat . forall z : nat . z = z : nat
+    Proof: assume x : nat . assume x : nat . [refl] with (x)
+QED.
+Theorem [shadowed binder] :
+    Statement: forall x : nat . forall x : nat . x = x : nat
+    Proof: assume a : nat . assume b : nat . [refl] with (b)
+QED.

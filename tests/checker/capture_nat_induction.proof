@@ -1,0 +1,10 @@
+Definitions:
+    [ex] : exists x : nat . x = zero : nat ;
+Theorem [n is used] :
+    Statement: forall m : nat . m = m : nat
+    Proof:
+        we know [h] : x = zero : nat with n because [ex] .
+        by induction on nat :
+        case zero : TODO
+        case (suc n) : [IH] . TODO
+QED.

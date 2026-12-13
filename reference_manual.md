@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.9.4` #####
+##### `version: 0.10.0` #####
 
 ## Table of Contents ##
 
@@ -164,6 +164,7 @@ This data type category contains propositions, which are the type for proofs and
 - **Universal and Existential Quantifiers**:
 	- `forall x : type . A` where `x` is a term variable, `type` is a type, and `A` is a proposition. e.g. `forall n : nat . suc n = suc n : nat`. 
 	- `exists x : type . A` where `x` is a term variable, `type` is a type, and `A` is a proposition. e.g. `exists x : bool . x = true : bool`.
+	- `forall P : prop . A` where `P` is a proposition variable and `A` is a proposition. This says `A` holds for every proposition `P`, e.g. `forall P : prop . ((P => Falsity) => Falsity) => P` (double negation elimination). Only propositions of this form can be instantiated with the `we get` clause.
 - **Predicates - Terms in Propositions**: 
 
 	In order to use predicates, one must define terms with signature `type -> prop`, where `type` is some type. This is because predicates are effectively functions that go from some term to a proposition. This, however, introduces the problem of writing terms as if they were propositions.
@@ -176,9 +177,7 @@ This data type category contains propositions, which are the type for proofs and
 
 	where `raven` and `black` are terms of type `'a -> prop` and `a` is a term of type `'a`.
 
-	Note that though a "proposition term" is different from a propositional variable, they are interchangeable in every aspect except instantiation. To perform instantiation, one must use the correct propositional variable indentifiers.
-
-	i.e. `{a}` and `A` are effectively the same in a proof, but `{a}` cannot be instantiated.
+	Note that though a "proposition term" is different from a propositional variable, they are interchangeable in a proof. A propositional variable declared in `Signatures`, such as `A : prop`, is one particular proposition, just like `{a}`. To state something for every proposition, quantify it with `forall P : prop . A`.
 
 <a name="section3.1.4"></a>
 #### Proofs ####
@@ -228,10 +227,13 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 		we know [new A] : A with x because [A] : exists x : type . A . rest
 
-	where `[new A]` is a new hypothesis where the existential surrounding `A` has been eliminated, `x` is term variable of type `type`, `[A]` is an old hypothesis of type `A`, `A` is a proposition, and `rest` is a proof where `[new A]` and `x` are in scope.
+	where `[new A]` is a new hypothesis where the existential surrounding `A` has been eliminated, `x` is term variable of type `type`, `[A]` is an old hypothesis of type `A`, `A` is a proposition, and `rest` is a proof where `[new A]` and `x` are in scope. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
 - **Universal Introduction**:
 
-	`assume x : type . rest` where `x` is a term variable of type `type`, and `rest` is a proof where `x` is now in scope.
+	`assume x : type . rest` where `x` is a term variable of type `type`, and `rest` is a proof where `x` is now in scope. `type` must be the type of the universal being proven. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
+- **Universal Introduction for Propositions**:
+
+	`assume P : prop . rest` proves `forall Q : prop . A`, where `P` is a proposition variable and `rest` is a proof of `A` with `Q` replaced by `P`. The name `P` must be new: it cannot appear in the goal or in any hypothesis in scope, including `Definitions`, otherwise checking fails with "variable not fresh". This is what makes the proof hold for every proposition: nothing in scope says anything about `P`.
 - **Universal Elimination**:
 
 		we know [y A] : A because [A] : forall x : type . A with (y) . rest
@@ -245,14 +247,14 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 		case zero : p
 		case (suc n) : [IH] : A . q
 
-	where in `case zero`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `zero`; and in `case (suc n)`, `suc n` is the `nat` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `n`, and `q` is a proof where `n` and `[IH]` are in scope.
+	where in `case zero`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `zero`; and in `case (suc n)`, `suc n` is the `nat` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `n`, and `q` is a proof where `n` and `[IH]` are in scope. The name `n` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
 - **Induction on Lists**:
 
 		by induction on list :
 		case [] : p
 		case (x :: xs) : [IH] : A . q
 
-	where in `case []`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `[]`; and in `case (x :: xs)`, `(x :: xs)` is the `list` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `xs`, and `q` is a proof where `x`, `xs` and `[IH]` are in scope.
+	where in `case []`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `[]`; and in `case (x :: xs)`, `(x :: xs)` is the `list` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `xs`, and `q` is a proof where `x`, `xs` and `[IH]` are in scope. The names `x` and `xs` must be new and different: they cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
 - **Induction on Booleans**:
 
 		by induction on bool :
@@ -313,13 +315,16 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 		we get [new prop] : P instantiating [some prop] with (A is NewA ; ...) . rest
 
-	where `[new prop]` is a hyposthesis pointing at a proposition `P`, which is the result of instantiating proposition variables in `[some prop]` to some other given proposition variables. 
+	where `[some prop]` is a hypothesis of the form `forall A : prop . ...`, and `[new prop]` is a new hypothesis pointing at a proposition `P`, which is the result of replacing `A` with the proposition `NewA`. `rest` is a proof where `[new prop]` is in scope.
 
-	`rest` is a proof where `[new prop]` is in scope.
+	This is universal elimination for propositions: only hypotheses that start with `forall A : prop` can be instantiated, because only those hold for every proposition. A hypothesis about a particular proposition, such as a definition `[A to B] : A => B` or an assumption `[A] : A`, cannot be instantiated: otherwise `[A to B]` would give `Truth => Falsity`.
 
-	The values to instantiate are given in the sequence of substitution instructions that follows the `with` keyword. The instruction in the sequence must be in the form `A is NewA`, where `A` is an existing proposition variable in `[some prop]`, and `NewA` is the new proposition variable to replace `A`.
+	`NewA` can be any well-formed proposition. Every `A` in the proposition is replaced, including under `forall` and `exists`, and bound variables are renamed when needed so that the variables of `NewA` keep their meaning.
 
-	All propositions are replaced order; from the left of the sequence to the right.
+	Each instruction `A is NewA` removes the outermost `forall A : prop`, from left to right, so the names must match the quantifiers in order. e.g. given `[K] : forall A : prop . forall B : prop . A => B => A`,
+
+		we get [K'] : C => Truth => C instantiating [K] with (A is C ; B is Truth) .
+
 - **`TODO` Keyword - Incomplete Proofs**:<a name="section3.1.4.12"></a>
 
 	To validate an incomplete proof, one can either put the missing part as a lemma/hypothesis in the preceding definition (similar to a postulate in Agda), or use the `TODO` keyword.
@@ -355,7 +360,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 		Definitions:
 			[A to B] : A => B ;
 			[not A]  : (A => Falsity) ;
-    		[DNE]    : ((A => Falsity) => Falsity) => A ;
+    		[DNE]    : forall A : prop . ((A => Falsity) => Falsity) => A ;
 			[append nil] : forall xs : nat list . append [] xs = xs : nat list ;
 			[append xs]  : forall xs : nat list . 
 								forall x : nat . 
@@ -370,7 +375,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	
 	where the word `Definitions` is followed by a list of `hypotheses` with corresponding `proposition`, each separated by a semi-colon (`;`).
 
-	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic.
+	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic. To use it for any proposition, state it with `forall A : prop`, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`, and instantiate it with `we get`.
 
 	All given `Definitions` will be fed into the rest of the file's `hypothesis context`, and thus be globally available (in scope) of any top-level construct underneath it.
 
@@ -557,6 +562,7 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
            | term = term : type 		(*equality*)
            | forall term : type . Prop 	(*universal*)
 		   | exists term : type . Prop  (*exitential*)
+		   | forall Prop_var : prop . Prop  (*universal over propositions*)
            | { term }                   (*term propositions --predicates*)
            | simple_Prop
 	simple_Prop ::= Prop_var            (*proposition variable: A*)

@@ -1,0 +1,11 @@
+(* y is used in the goal: assume y : nat would make the two y the same *)
+Signatures:
+    y : nat ;
+Definitions:
+    [r] : zero = zero : nat ;
+Theorem [everything is y]:
+    Statement: forall x : nat . x = y : nat
+    Proof:
+        assume y : nat .
+        equality on ([r])
+QED.

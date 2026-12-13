@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_271.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing definitions: expected a definition such as '[H] : A ;' or the end of the definitions after ';', must be of form '[H] : A ;' 
+    (line 2 , col 29) to (line 2 , col 34)  
+
+exit: 1

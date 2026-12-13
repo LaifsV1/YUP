@@ -7,13 +7,21 @@ Definitions:
     [d1] : forall b : bool . b = b : bool ;
     [d2] : forall x : nat . exists y : nat . {p y} and Q => Q or Falsity ;
     [d3] : (zero , suc zero) = (zero , suc zero) : nat * nat ;
-    [d4] : suc (suc zero) :: [] = f ((zero , true) :: nil :: []) :: nil : nat list ;
+    [d4] : (suc (suc zero)) :: [] = f (((zero , true) :: nil) :: []) :: nil : nat list ;
+    [d5] : Q and Truth ;
+    [h]  : Falsity or Truth ;
+    [K]  : forall A : prop . forall B : prop . A => B => A ;
 Theorem [bool ind] :
     Statement: forall b : bool . b = b : bool
     Proof:
         by induction on bool :
-        case true : equality on ([d1])
+        case true : [d1] with (true)
         case false : [d1] with (false)
+QED.
+Theorem [eq] :
+    Statement: (zero , suc zero) = (zero , suc zero) : nat * nat
+    Proof:
+        equality on ([d3])
 QED.
 Theorem [nat ind] :
     Statement: forall n : nat . n = n : nat
@@ -27,7 +35,7 @@ Theorem [misc] :
     Proof:
         assume [Q] : Q .
         we know [x] : Q because by [Q] .
-        we get [y] : Q instantiating [Q] with (A is Q ; B is Truth) .
+        we get [y] : Q => Truth => Q instantiating [K] with (A is Q ; B is Truth) .
         ((by [Q] on the left) therefore Q or Falsity , tt)
 QED.
 Theorem [ex] :
@@ -37,7 +45,9 @@ Theorem [ex] :
                                           case on the right : [b] : Truth . TODO
 QED.
 Theorem [ex2] :
-    Statement: Truth
+    Statement: Falsity or Truth
     Proof:
-        we know [a] : Q with x because [d2] . we know ([l] , [r]) because [a] . tt on the right
+        we know [e] : exists y : nat . {p y} and Q => Q or Falsity because [d2] with (zero) .
+        we know [a] : {p y} and Q => Q or Falsity with x because [e] .
+        we know ([l] , [r]) because [d5] . tt on the right
 QED.

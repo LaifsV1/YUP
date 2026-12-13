@@ -1,0 +1,13 @@
+Definitions:
+    [ex]   : exists x : nat . x = zero : nat ;
+    [dist] : suc zero = zero : nat => Falsity ;
+Theorem [all zero] :
+    Statement: forall y : nat . y = zero : nat
+    Proof: assume y : nat . we know [h] : x = zero : nat with y because [ex] . by [h]
+QED.
+Theorem [false] :
+    Statement: Falsity
+    Proof: we know [s] : suc zero = zero : nat because [all zero] with (suc zero) .
+           we know [f] : Falsity because [dist] with ([s]) .
+           by [f]
+QED.

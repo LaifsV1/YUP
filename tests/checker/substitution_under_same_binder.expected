@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/substitution_under_same_binder.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(y = zero : nat)'  is not an equivalent proposition to '(z = zero : nat)'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 2 , col 67) to (line 2 , col 81)  
+
+exit: 1

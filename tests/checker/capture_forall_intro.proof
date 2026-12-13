@@ -1,0 +1,6 @@
+Definitions:
+    [ex]   : exists x : nat . x = zero : nat ;
+Theorem [all zero] :
+    Statement: forall z : nat . z = zero : nat
+    Proof: we know [h] : x = zero : nat with y because [ex] . assume y : nat . by [h]
+QED.

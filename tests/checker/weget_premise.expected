@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/weget_premise.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a proposition of the form 'forall P : prop . ...' 
+to instantiate 'P' but got '(P => Q)'. 
+Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
+Encountered while evaluating 'we get [x] instantiating [P to Q]' clause.  
+    (line 9 , col 8) to (line 11 , col 40)  
+
+exit: 1

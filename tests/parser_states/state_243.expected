@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_243.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing signatures: expected a signature such as 'f : nat -> nat ;' after ':', must be of form 'Signatures: f : type ;' 
-    (line 2 , col 12) to (line 2 , col 17)  
+    (last token matched): "with" 
+error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, exists elim must be of form 'we know [A] : A with x because [exists x : type . A] . p' 
+    (line 2 , col 77) to (line 2 , col 82)  
 
 exit: 1

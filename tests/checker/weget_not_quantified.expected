@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/weget_not_quantified.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a proposition of the form 'forall B : prop . ...' 
+to instantiate 'B' but got '(A => A)'. 
+Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
+Encountered while evaluating 'we get [x] instantiating [K]' clause.  
+    (line 9 , col 8) to (line 10 , col 10)  
+
+exit: 1

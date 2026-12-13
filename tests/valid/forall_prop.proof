@@ -1,0 +1,98 @@
+(* forall over propositions: introduction, instantiation, renaming and alpha-equivalence *)
+Signatures:
+    B : prop ; C : prop ; x : nat ;
+    f : (nat * nat) -> nat ; a : nat ; b : nat ; c : nat ;
+Definitions:
+    [DNE] : forall A : prop . ((A => Falsity) => Falsity) => A ;
+    [K]   : forall A : prop . forall x : nat . A ;
+    [K2]  : forall A : prop . forall B : prop . A => B => A ;
+    [T]   : forall A : prop . A => exists x : nat . A ;
+    [S]   : forall A : prop . (forall A : prop . A) => A ;
+    [E]   : forall A : prop . exists x : nat . A ;
+Theorem [id]:
+    Statement: forall P : prop . P => P
+    Proof:
+        assume P : prop .
+        assume [p] : P .
+        by [p]
+QED.
+Theorem [id renamed]:
+    Statement: forall Q : prop . Q => Q
+    Proof:
+        by [id]
+QED.
+Theorem [id at C]:
+    Statement: C => C
+    Proof:
+        we get [c] : C => C instantiating [id] with (P is C) .
+        by [c]
+QED.
+Theorem [id at a forall]:
+    Statement: (forall P : prop . P => P) => (forall P : prop . P => P)
+    Proof:
+        we get [i] : (forall P : prop . P => P) => (forall P : prop . P => P)
+        instantiating [id] with (P is forall P : prop . P => P) .
+        by [i]
+QED.
+Theorem [DNE of C]:
+    Statement: ((C => Falsity) => Falsity) => C
+    Proof:
+        we get [c] : ((C => Falsity) => Falsity) => C instantiating [DNE] with (A is C) .
+        by [c]
+QED.
+Theorem [no term capture]:
+    Statement: forall y : nat . x = zero : nat
+    Proof:
+        we get [k] : forall y : nat . x = zero : nat instantiating [K] with (A is x = zero : nat) .
+        by [k]
+QED.
+Theorem [no prop capture]:
+    Statement: forall D : prop . B => D => B
+    Proof:
+        we get [k] : forall D : prop . B => D => B instantiating [K2] with (A is B) .
+        by [k]
+QED.
+Theorem [left to right]:
+    Statement: C => Truth => C
+    Proof:
+        we get [k] : C => Truth => C instantiating [K2] with (A is C ; B is Truth) .
+        by [k]
+QED.
+Theorem [under quantifiers]:
+    Statement: Truth => exists x : nat . Truth
+    Proof:
+        we get [t] : Truth => exists x : nat . Truth instantiating [T] with (A is Truth) .
+        by [t]
+QED.
+Theorem [under forall nothing to rename]:
+    Statement: forall y : nat . Truth
+    Proof:
+        we get [k] : forall y : nat . Truth instantiating [K] with (A is Truth) .
+        by [k]
+QED.
+Theorem [no term capture under exists]:
+    Statement: exists y : nat . x = zero : nat
+    Proof:
+        we get [e] : exists y : nat . x = zero : nat instantiating [E] with (A is x = zero : nat) .
+        by [e]
+QED.
+Theorem [bound stops substitution]:
+    Statement: (forall A : prop . A) => Truth
+    Proof:
+        we get [s] : (forall A : prop . A) => Truth instantiating [S] with (A is Truth) .
+        by [s]
+QED.
+Theorem [fresh generalisation]:
+    Statement: C => forall P : prop . P => P
+    Proof:
+        assume [c] : C .
+        assume P : prop .
+        assume [p] : P .
+        by [p]
+QED.
+Theorem [pairs in equality]:
+    Statement: (b = c : nat) => (f (a , b) = f (a , c) : nat)
+    Proof:
+        assume [h] : b = c : nat .
+        equality on ([h])
+QED.

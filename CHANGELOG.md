@@ -3,11 +3,23 @@ This file will document changes of YUP.
 
 Will not enter "released" status until all parser problems are solved (which may never happen).
 
-## [Unreleased]
+## [0.10.0] - 2026-12-13
 ### Fixes
+- Fixed unsound instantiation (`we get`). It replaced proposition variables in any hypothesis, including definitions about particular propositions, assumptions and existential witnesses, so e.g. `[P to Q] : P => Q` gave `Truth => Falsity` and proved `Falsity`. It also skipped occurrences under `forall` and `exists`. Instantiation is now universal elimination over propositions: only hypotheses of the form `forall A : prop . ...` can be instantiated, every occurrence is replaced without capturing variables, and the instance is type checked. See Changes for the new syntax.
+- Fixed unsound universal introduction: `assume x : type` did not check that `type` is the type being quantified over, so `assume z : _b` could prove `forall x : _a . ...`. This allowed proving `Falsity` from true axioms.
+- Fixed the congruence closure turning pairs into list cells when rewriting inside a pair (`expand_replace`).
+- Fixed unsound variable capture: a variable introduced by `assume x`, `we know ... with x` or an induction case was not checked to be fresh, so it could capture a variable already used in the goal or the hypotheses. This allowed proving false statements, e.g. `Falsity` from true axioms. Such variables must now not be free in the goal or any hypothesis, otherwise checking fails with "variable not fresh". The rule is described in the reference manual.
+- Fixed unsound substitution under a binder of the same variable: substituting for `x` in `forall x . A` also replaced the bound `x`, so e.g. `forall x . x = zero => forall x . x = zero` was accepted.
+- Fixed `freevars` keeping only the bound variable of a quantifier instead of removing it.
+- Fixed the proof of `[there is an x such that Qx]` in `predicate_logic_1.proof`, which named the existential witness `a`, a constant already in use, and was only accepted because of the capture bug. The constant `a` is removed, and the lemma `[Pa implies Qa so exists x Qx]` is now proven for every `a`, so it can be applied to the witness.
 - Giving more than one argument is now an error. Previously only the first file was checked and the rest were silently ignored. Giving no arguments now prints the usage instead of an unexpected exception.
 - Fixed the syntax highlighting instructions in the README, which named files that don't exist; the files are `yup-mode.xml`, `yup-mode.el`, `yup-detect.vim` and `yup.vim`.
 ### Changes
+- **Language change:** proposition variables declared in `Signatures` are now fixed propositions. To state something for every proposition, quantify it with `forall P : prop . A`, prove it with `assume P : prop .` (`P` must be fresh), and instantiate it with `we get` (the names in `with (P is B ; ...)` must match the quantifiers in order). Proofs that used `we get` on unquantified hypotheses must quantify them, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`. The samples `propositional_logic_1` and `natural_deduction_2` are updated.
+- Added `correctness/`, a Lean 4 formalisation of the rules in the notes with a proof that they are sound, and that the congruence closure transitions are sound. See `correctness/README.md` for what is and is not proved.
+- Updated the notes: the rules for `forall P : prop`, the freshness side conditions on exists elimination, forall introduction and induction, and the induction hypothesis of nat induction, which was written as `[m ↦ zero] C` instead of `[m ↦ n] C`.
+- Regenerated `notes.pdf`, which was out of date. `notes.tex` no longer loads `boxproof`, which it did not use and which is not on CTAN.
+- `tests/valid/constructs.proof` now passes checking, so every construct in it is checked and not only parsed.
 - Removed the remaining 54 shift/reduce conflicts in `Parser.mly` with explicit precedence declarations. They were already resolved the intended way, so parsing is unchanged, but this no longer depends on how Menhir resolves conflicts by default:
 	- postfix proofs (`on the left`, `on the right`, `therefore`) apply to the nearest proof, e.g. `assume [A] : A . p on the left` is `assume [A] : A . (p on the left)`;
 	- function application binds tighter than `suc`, `::` and `,`, e.g. `x :: f y` is `x :: (f y)`.

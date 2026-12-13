@@ -1,0 +1,11 @@
+(* substituting B under 'forall B : prop' must not capture B *)
+Signatures:
+    B : prop ;
+Definitions:
+    [K] : forall A : prop . forall B : prop . A => B ;
+Theorem [captured]:
+    Statement: Truth
+    Proof:
+        we get [x] : forall B : prop . B => B instantiating [K] with (A is B) .
+        tt
+QED.

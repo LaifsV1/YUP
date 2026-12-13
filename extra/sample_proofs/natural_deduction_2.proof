@@ -10,7 +10,7 @@ Signatures:
     Z : prop ;
 
 Definitions:
-    [DNE] : ((P => Falsity) => Falsity) => P ;
+    [DNE] : forall P : prop . ((P => Falsity) => Falsity) => P ;
 
 (* QUESTION 1 *)
 (*******************************************)
@@ -79,7 +79,8 @@ Theorem [step 3 (not not (P or not P))]:
         assume [not (P or not P)] : (P or (P => Falsity)) => Falsity .
         we know [not P]       : P => Falsity              because [step 1 (not P)]     with ([not (P or not P)]) .
         we know [not not P]   : (P => Falsity) => Falsity because [step 2 (not not P)] with ([not (P or not P)]) .
-        we know [P]           : P                         because [DNE]                with ([not not P]) .
+        we get [DNE P] : ((P => Falsity) => Falsity) => P instantiating [DNE] with (P is P) .
+        we know [P]           : P                         because [DNE P]              with ([not not P]) .
         we know [negation]    : Falsity                   because [not P] with ([P]) .
         by [negation]
     QED.

@@ -1,0 +1,11 @@
+(* substituting x = zero under 'forall x' must not capture x *)
+Signatures:
+    x : nat ;
+Definitions:
+    [K] : forall A : prop . forall x : nat . A ;
+Theorem [captured]:
+    Statement: forall y : nat . y = zero : nat
+    Proof:
+        we get [all zero] : forall x : nat . x = zero : nat instantiating [K] with (A is x = zero : nat) .
+        by [all zero]
+QED.

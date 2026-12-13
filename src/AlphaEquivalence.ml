@@ -38,7 +38,23 @@ let rec swap_prop (x : var) (z : var) ((pos,a) : prop) :(prop) =
                         else (pos , Forall (y,tau,swap_prop x z a))
   | Exists (y,tau,a) -> if y = x then (pos , Exists (z,tau,swap_prop x z a))
                         else (pos , Exists (y,tau,swap_prop x z a))
+  | ForallProp (y,a) -> pos , ForallProp (y,swap_prop x z a)
   | TermProp t       -> pos , TermProp (swap_term x z t)
+
+(* swaps the names of proposition variables P and R *)
+let rec swap_propvar (x : var) (z : var) ((pos,a) : prop) :(prop) =
+  match a with
+  | PropVar y        -> if y = x then (pos, PropVar z)
+                        else if y = z then (pos, PropVar x) else (pos, PropVar y)
+  | And (a,b)        -> pos , And (swap_propvar x z a, swap_propvar x z b)
+  | Or (a,b)         -> pos , Or  (swap_propvar x z a, swap_propvar x z b)
+  | Implies (a,b)    -> pos , Implies (swap_propvar x z a, swap_propvar x z b)
+  | Forall (y,tau,a) -> pos , Forall (y,tau,swap_propvar x z a)
+  | Exists (y,tau,a) -> pos , Exists (y,tau,swap_propvar x z a)
+  | ForallProp (y,a) -> if y = x then (pos , ForallProp (z,swap_propvar x z a))
+                        else if y = z then (pos , ForallProp (x,swap_propvar x z a))
+                        else (pos , ForallProp (y,swap_propvar x z a))
+  | Truth | Falsity | Eq _ | TermProp _ -> pos , a
 
 (* free variables list functions - computes list of all free variables in prop/term *)
 let rec freevars_term ((pos,t_term) : term) :(var list) =
@@ -60,8 +76,21 @@ let rec freevars ((pos,a_prop) : prop) :(var list) =
   | Implies (a,b) -> (freevars a) @ (freevars b)
   | Eq (t,t',tau) -> (freevars_term t) @ (freevars_term t')
   | Forall (y,tau,a)
-  | Exists (y,tau,a) -> List.filter (fun x -> x=y) (freevars a)
+  | Exists (y,tau,a) -> List.filter (fun x -> x<>y) (freevars a)
+  | ForallProp (_,a) -> freevars a
   | TermProp t       -> freevars_term t
+
+(* free proposition variables *)
+let rec freevars_propvar ((pos,a_prop) : prop) :(var list) =
+  match a_prop with
+  | PropVar x -> [ x ]
+  | And (a,b)
+  | Or (a,b)
+  | Implies (a,b) -> (freevars_propvar a) @ (freevars_propvar b)
+  | Forall (_,_,a)
+  | Exists (_,_,a) -> freevars_propvar a
+  | ForallProp (y,a) -> List.filter (fun x -> x<>y) (freevars_propvar a)
+  | Truth | Falsity | Eq _ | TermProp _ -> []
 
 (* substitution functions - substitutes variables in prop/term for given term *)
 (* [x->t] t' *)
@@ -87,6 +116,8 @@ let rec subs_prop' (x : var) (t_term : term) ((pos,a) : prop) (fv : var list) :(
   | Or (a,b)      -> pos , Or  (subs_prop' x t_term a fv, subs_prop' x t_term b fv)
   | Implies (a,b) -> pos , Implies (subs_prop' x t_term a fv, subs_prop' x t_term b fv)
   | Eq (t,t',tau) -> pos , Eq (subs_term' x t_term t, subs_term' x t_term t', tau)
+  | Forall (y,tau,a) when y = x -> pos , Forall (y,tau,a)        (* x is bound here, nothing to substitute *)
+  | Exists (y,tau,a) when y = x -> pos , Exists (y,tau,a)
   | Forall (y,tau,a) -> if List.mem y fv then
                           let z = fresh ()
                           in (pos , Forall (z,tau, subs_prop' x t_term (swap_prop y z a) fv))
@@ -95,10 +126,37 @@ let rec subs_prop' (x : var) (t_term : term) ((pos,a) : prop) (fv : var list) :(
                           let z = fresh ()
                           in (pos , Exists (z,tau, subs_prop' x t_term (swap_prop y z a) fv))
                         else (pos , Exists (y,tau, subs_prop' x t_term a fv))
+  | ForallProp (y,a) -> pos , ForallProp (y, subs_prop' x t_term a fv)
   | TermProp t -> pos , TermProp (subs_term' x t_term t)
 
 (* [x->t] a *)
 let subs_prop (x : var) (t_term : term) (a : prop) :(prop) = subs_prop' x t_term a (freevars_term t_term)
+
+(* [P->B] a, replaces every free P in a, renaming bound variables so the free variables of B are not captured *)
+(* [notes: section 11.3] *)
+let rec subs_propvar' (x : var) (b : prop) ((pos,a) : prop) (fv : var list) (fvp : var list) :(prop) =
+  match a with
+  | PropVar y     -> if y = x then b else (pos , PropVar y)
+  | And (a,c)     -> pos , And (subs_propvar' x b a fv fvp, subs_propvar' x b c fv fvp)
+  | Or (a,c)      -> pos , Or  (subs_propvar' x b a fv fvp, subs_propvar' x b c fv fvp)
+  | Implies (a,c) -> pos , Implies (subs_propvar' x b a fv fvp, subs_propvar' x b c fv fvp)
+  | Forall (y,tau,a) -> if List.mem y fv then
+                          let z = fresh ()
+                          in (pos , Forall (z,tau, subs_propvar' x b (swap_prop y z a) fv fvp))
+                        else (pos , Forall (y,tau, subs_propvar' x b a fv fvp))
+  | Exists (y,tau,a) -> if List.mem y fv then
+                          let z = fresh ()
+                          in (pos , Exists (z,tau, subs_propvar' x b (swap_prop y z a) fv fvp))
+                        else (pos , Exists (y,tau, subs_propvar' x b a fv fvp))
+  | ForallProp (y,a) when y = x -> pos , ForallProp (y,a)  (* P is bound here, nothing to substitute *)
+  | ForallProp (y,a) -> if List.mem y fvp then
+                          let z = fresh ()
+                          in (pos , ForallProp (z, subs_propvar' x b (swap_propvar y z a) fv fvp))
+                        else (pos , ForallProp (y, subs_propvar' x b a fv fvp))
+  | Truth | Falsity | Eq _ | TermProp _ -> pos , a
+
+(* [P->B] a *)
+let subs_propvar (x : var) (b : prop) (a : prop) :(prop) = subs_propvar' x b a (freevars b) (freevars_propvar b)
 
 (* term alpha-equivalence - note: this function doesn't check well-formedness *)
 (* DOES THE SAME AS OCAML STRUCTURAL EQUALITY *)
@@ -158,6 +216,10 @@ let rec alpha_equiv_prop ((_,a_prop) : prop) ((_,b_prop) : prop) :(unit option) 
   | Exists _         , _                  -> None
   | PropVar x        , PropVar y          -> if x = y then Some () else None
   | PropVar _        , _                  -> None
+  | ForallProp (x,a) , ForallProp (y,a')  -> let z = fresh () in                         (*ForallProp-equiv*)
+                                             alpha_equiv_prop (swap_propvar x z a)
+                                                              (swap_propvar y z a')
+  | ForallProp _     , _                  -> None
   | TermProp t1      , TermProp t2        -> (alpha_equiv_term t1 t2)
   | TermProp t       , _                  -> None
 

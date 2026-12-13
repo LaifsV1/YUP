@@ -1,0 +1,10 @@
+Definitions:
+    [ex] : exists x : nat . x = zero : nat ;
+Theorem [y is used] :
+    Statement: forall xs : nat list . xs = xs : nat list
+    Proof:
+        we know [h] : x = zero : nat with y because [ex] .
+        by induction on list :
+        case [] : TODO
+        case (y :: ys) : [IH] . TODO
+QED.

@@ -1,5 +1,5 @@
 # YUP Proof Checker
-##### `version: 0.9.4` #####
+##### `version: 0.10.0` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
 The aim of the Proof Checker is to provide a simple proof assistant for the purpose of teaching. As such, it has the following design aspects:
@@ -9,6 +9,8 @@ The aim of the Proof Checker is to provide a simple proof assistant for the purp
 - Emphasis is given to equational reasoning; congruence and equality is automated whilst propositional reasoning is purposely made explicit.
 
 For details on how the Checker works internally, read the [notes](/notes.pdf).
+
+To rebuild the notes from `notes.tex`, run `pdflatex notes`, `bibtex notes`, then `pdflatex notes` twice.
 
 ## Compiling
 
@@ -45,6 +47,10 @@ To check that nothing is broken, run `make test` from the `src` directory. This 
 - `tests/samples`: the expected outputs for the sample proofs.
 
 After an intended change in output, run `tests/run_tests.sh --update` to save the new outputs, and review them with `git diff`. After changing the grammar, run `tests/generate_state_tests.sh` first, since the parser states will have changed.
+
+## Correctness
+
+`correctness` contains a Lean 4 formalisation of the rules in the notes, with a proof that they are sound: if the definitions can all be true, the rules cannot prove `Falsity`. To check it, install Lean 4 with [elan](https://lean-lang.org/) and run `lake build` in `correctness`; elan fetches the Lean version pinned in `correctness/lean-toolchain` automatically, and no other libraries are needed. It proves the rules, not the OCaml implementation; see `correctness/README.md` for what is and is not proved.
 
 ## Usage
 

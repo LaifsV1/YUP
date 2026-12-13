@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected a proposition after ':', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
-    (line 2 , col 54) to (line 2 , col 59)  
+error parsing proof: expected a proposition after ':', hypothesis labelling must be of form 'we know [H] : A because p . q' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

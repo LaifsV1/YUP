@@ -1,0 +1,10 @@
+(* assume Q : prop with [q] : Q in scope would prove forall Q : prop . Q *)
+Signatures:
+    Q : prop ;
+Theorem [Q to everything]:
+    Statement: Q => forall Q : prop . Q
+    Proof:
+        assume [q] : Q .
+        assume Q : prop .
+        by [q]
+QED.

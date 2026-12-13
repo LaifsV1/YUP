@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_112.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' after 'since', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 47) to (line 2 , col 52)  
-
-exit: 1

@@ -1,0 +1,9 @@
+(* the instance must be a well-formed proposition *)
+Definitions:
+    [K] : forall A : prop . A => A ;
+Theorem [D to D]:
+    Statement: Truth
+    Proof:
+        we get [x] : Undeclared => Undeclared instantiating [K] with (A is Undeclared) .
+        tt
+QED.

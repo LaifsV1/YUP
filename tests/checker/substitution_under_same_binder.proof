@@ -1,0 +1,4 @@
+Theorem [shadow] :
+    Statement: forall x : nat . x = zero : nat => forall x : nat . x = zero : nat
+    Proof: assume y : nat . assume [h] : y = zero : nat . assume z : nat . by [h]
+QED.

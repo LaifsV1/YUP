@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/weget_undeclared_instance.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'Undeclared' is not in scope (missing variable). 
+Encountered while evaluating 'we get [x] instantiating [K]' clause.  
+    (line 7 , col 75) to (line 7 , col 85)  
+
+exit: 1

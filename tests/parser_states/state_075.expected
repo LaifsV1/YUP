@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_075.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing hypothesis: expected a proposition after ':' 
-    (line 2 , col 49) to (line 2 , col 54)  
+    (last token matched): "zero" 
+error parsing theorem: expected ':' after 'Proof', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 39) to (line 2 , col 44)  
 
 exit: 1

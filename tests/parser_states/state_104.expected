@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_104.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing we-get clause: expected ')', ';', '=>', 'or' or 'and' 
-    (line 2 , col 100) to (line 2 , col 105)  
+    (last token matched): "therefore" 
+error parsing proof: expected 'with', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
+    (line 2 , col 80) to (line 2 , col 90)  
 
 exit: 1

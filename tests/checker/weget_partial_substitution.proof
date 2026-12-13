@@ -1,0 +1,9 @@
+(* every A is replaced, including under quantifiers *)
+Definitions:
+    [T] : forall A : prop . A => exists x : nat . A ;
+Theorem [partial]:
+    Statement: Truth
+    Proof:
+        we get [x] : Truth => exists x : nat . Falsity instantiating [T] with (A is Truth) .
+        tt
+QED.

@@ -1,0 +1,12 @@
+(* we get on a premise about fixed propositions: P and Q are not quantified *)
+Signatures:
+    P : prop ; Q : prop ;
+Definitions:
+    [P to Q] : P => Q ;
+Theorem [false]:
+    Statement: Falsity
+    Proof:
+        we get [x] : Truth => Falsity instantiating [P to Q] with (P is Truth ; Q is Falsity) .
+        we know [t] : Truth because tt .
+        [x] with ([t]) therefore Falsity
+QED.

@@ -185,6 +185,7 @@ prop:
 | prop And_PROP_OP prop                       { ($startpos , $endpos) , And ($1,$3) }
 | term Eq_OP term COLON complex_type          { ($startpos , $endpos) , Eq ($1,$3,$5) }
 | Forall_PROP VAR COLON complex_type DOT prop { ($startpos , $endpos) , Forall ($2,$4,$6) } %prec Quant_PROP_OP
+| Forall_PROP PVAR COLON Prop_TYPE DOT prop   { ($startpos , $endpos) , ForallProp ($2,$6) } %prec Quant_PROP_OP
 | Exists_PROP VAR COLON complex_type DOT prop { ($startpos , $endpos) , Exists ($2,$4,$6) } %prec Quant_PROP_OP
 | OPEN_CURLY term CLOSE_CURLY                 { ($startpos , $endpos) , TermProp $2 }
 
@@ -212,6 +213,7 @@ proof:
 | WeKnow_PROOF h_var With_PROOF VAR
   Because_PROOF h_var DOT proof                               { ($startpos , $endpos) , ExistsL (($4,$2),$6,$8) }     (*changed syntax*)
 | Assume_PROOF VAR COLON complex_type DOT proof               { ($startpos , $endpos) , ForallR (($2,$4),$6) }
+| Assume_PROOF PVAR COLON Prop_TYPE DOT proof                 { ($startpos , $endpos) , ForallPropR ($2,$6) }
 (*| Let_PROOF h_var Eq_OP h_var With_PROOF term In_PROOF proof { ($startpos , $endpos) , ForallL ($2,$4,$6,$8) }*) (*not needed, causes conflicts*)
 | By_PROOF Induction_PROOF Nat_TYPE COLON
   Case_PROOF Zero_TERM COLON proof

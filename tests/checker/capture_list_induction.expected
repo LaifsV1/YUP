@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/capture_list_induction.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for ((x :: x) = (x :: x) : (nat list)) 
+    (line 8 , col 31) to (line 8 , col 35)  
+.....[error]***
+    [VALIDATION FAILURE]: 
+Variable 'x' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on list'.  
+    (line 6 , col 8) to (line 8 , col 35)  
+
+exit: 1

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_149.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected '=>', 'or', 'and' or the end of the proof, therefore proof must be of form 'p therefore A' 
-    (line 2 , col 62) to (line 2 , col 67)  
+    (last token matched): "zero" 
+error parsing proof: expected a hypothesis such as '[H]' after 'by absurdity of', falsity elim must be of form 'by absurdity of [H]' 
+    (line 2 , col 57) to (line 2 , col 62)  
 
 exit: 1

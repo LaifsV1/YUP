@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/weget_capture_exists.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(exists x : nat . (x = zero : nat))'  is not an equivalent proposition to 
+'(exists _var_1_ : nat . (x = zero : nat))'. 
+Encountered while evaluating 'we get [e] instantiating [E]' clause.  
+    (line 5 , col 28) to (line 5 , col 46)  
+
+exit: 1

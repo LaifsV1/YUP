@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_269.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing definitions: expected a proposition after ':', must be of form '[H] : A ;' 
+    (line 2 , col 19) to (line 2 , col 24)  
+
+exit: 1

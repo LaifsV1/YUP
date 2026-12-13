@@ -1,0 +1,5 @@
+Theorem [shadow] :
+    Statement: forall x : nat . (exists x : nat . x = zero : nat) => x = zero : nat
+    Proof: assume y : nat . assume [e] : exists x : nat . y = zero : nat .
+           we know [h] : y = zero : nat with w because [e] . by [h]
+QED.

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_213.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected ')', 'on the left', 'on the right' or 'therefore', and intro must be of form '(p , q)' 
-    (line 2 , col 51) to (line 2 , col 56)  
+    (last token matched): "zero" 
+error parsing proof: expected a proof after ':', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
+    (line 2 , col 76) to (line 2 , col 81)  
 
 exit: 1

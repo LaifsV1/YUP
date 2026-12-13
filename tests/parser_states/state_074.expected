@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_074.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing hypothesis: expected ':' or the end of the hypothesis 
-    (line 2 , col 47) to (line 2 , col 52)  
+    (last token matched): "with" 
+error parsing theorem: expected 'Proof', '=>', 'or' or 'and', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 33) to (line 2 , col 38)  
 
 exit: 1

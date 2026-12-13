@@ -1,0 +1,10 @@
+(* the same with a different bound name: Q is still used by [q] *)
+Signatures:
+    Q : prop ;
+Theorem [Q to everything]:
+    Statement: Q => forall R : prop . R
+    Proof:
+        assume [q] : Q .
+        assume Q : prop .
+        by [q]
+QED.

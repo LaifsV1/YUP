@@ -154,9 +154,9 @@ let rec expand_replace (t : npTerm) (t' : npTerm) (c : npTerm) :(npTerm option) 
                             | None   , Some b -> Some (Cons (x,b))
                             | None   , None   -> None)
         | Pair (v , v') -> (match expand_replace v t' c , expand_replace v' t' c with
-                            | Some a , Some b -> Some (Cons (a,b))
-                            | Some a , None   -> Some (Cons (a,v'))
-                            | None   , Some b -> Some (Cons (v,b))
+                            | Some a , Some b -> Some (Pair (a,b))
+                            | Some a , None   -> Some (Pair (a,v'))
+                            | None   , Some b -> Some (Pair (v,b))
                             | None   , None   -> None))
 
 (* replaces all occurances of t' in t with c, returns original t if nothing is replaced *)

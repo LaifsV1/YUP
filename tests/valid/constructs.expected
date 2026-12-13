@@ -2,15 +2,15 @@
     ***Opening file: valid/constructs.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file...............
+[warning]: incomplete proof for (zero = zero : nat) 
+    (line 45 , col 76) to (line 45 , col 80)  
+
 [warning]: incomplete proof for ((suc n) = (suc n) : nat) 
-    (line 23 , col 28) to (line 23 , col 32)  
+    (line 31 , col 28) to (line 31 , col 32)  
 
 [warning]: incomplete proof for (zero = zero : nat) 
-    (line 22 , col 20) to (line 22 , col 24)  
-.....[error]***
-    [VALIDATION FAILURE]: 
-Expected term of type 'nat' but got term 
-'((suc zero) :: nil)' of different type.  
-    (line 10 , col 15) to (line 10 , col 31)  
+    (line 30 , col 20) to (line 30 , col 24)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
 
 exit: 1

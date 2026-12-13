@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_176.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a variable after 'suc', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 89) to (line 2 , col 94)  
+    (last token matched): "with" 
+error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, implies intro must be of form 'assume [A] : A . p' 
+    (line 2 , col 57) to (line 2 , col 62)  
 
 exit: 1

@@ -1,0 +1,10 @@
+(* P is used in the goal: assume P : prop would make the two P the same *)
+Signatures:
+    P : prop ;
+Theorem [everything implies P]:
+    Statement: forall Q : prop . Q => P
+    Proof:
+        assume P : prop .
+        assume [p] : P .
+        by [p]
+QED.

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing theorem: expected '.' after 'QED', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
-    (line 2 , col 48) to (line 2 , col 53)  
+error parsing proof: expected a hypothesis such as '[H]' after 'because', exists elim must be of form 'we know [A] : A with x because [exists x : type . A] . p' 
+    (line 2 , col 68) to (line 2 , col 73)  
 
 exit: 1

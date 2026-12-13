@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing definitions: expected a definition such as '[H] : A ;' or the end of the definitions after ';', must be of form '[H] : A ;' 
-    (line 2 , col 29) to (line 2 , col 34)  
+error parsing signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;' 
+    (line 2 , col 23) to (line 2 , col 28)  
 
 exit: 1

@@ -1,0 +1,9 @@
+Definitions:
+    [refl] : forall xs : nat list . xs = xs : nat list ;
+Theorem [same name twice] :
+    Statement: forall xs : nat list . xs = xs : nat list
+    Proof:
+        by induction on list :
+        case [] : [refl] with ([])
+        case (x :: x) : [IH] . TODO
+QED.

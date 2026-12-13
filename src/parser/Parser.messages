@@ -2899,3 +2899,43 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PR
 
 file: expected 'Signatures', 'Definitions' or 'Theorem'
 
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR Zero_TERM
+
+proposition: expected ':', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Zero_TERM
+
+proposition: expected 'prop' after ':', a forall over propositions must be of form 'forall P : prop . A' (use a lower case variable such as 'forall x : nat . A' to quantify over terms)
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE Zero_TERM
+
+proposition: expected '.' after 'prop', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT With_PROOF
+
+proposition: expected a proposition after '.', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT Falsity_PROP Zero_TERM
+
+proposition: expected '=>', 'or', 'and' or the end of the proposition, a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR Zero_TERM
+
+proof: expected ':', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Zero_TERM
+
+proof: expected 'prop' after ':', forall intro over propositions must be of form 'assume P : prop . p' (use a lower case variable such as 'assume x : nat . p' for terms)
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE Zero_TERM
+
+proof: expected '.' after 'prop', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT Zero_TERM
+
+proof: expected a proof after '.', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT TT_PROOF With_PROOF
+
+proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, forall intro over propositions must be of form 'assume P : prop . p'
+

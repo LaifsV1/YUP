@@ -1,0 +1,11 @@
+(* a premise about Q makes Q fixed: it cannot be generalised *)
+Signatures:
+    Q : prop ;
+Definitions:
+    [q] : Q ;
+Theorem [everything]:
+    Statement: forall Q : prop . Q
+    Proof:
+        assume Q : prop .
+        by [q]
+QED.

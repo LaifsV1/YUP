@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/forallprop_intro_definition.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'Q' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'forall P : prop' introduction.  
+    (line 9 , col 8) to (line 10 , col 14)  
+
+exit: 1

@@ -107,15 +107,15 @@ Theorem [a choice exists]:
 Signatures:
     p : _a -> prop ;
     q : _a -> prop ;
-    a : _a ;
 
 Definitions:
     [there is an x such that Px implies Qx] : exists x : _a . {p x} => {q x} ;
     [all x are P]                           : forall x : _a . {p x} ;
 
 Theorem [Pa implies Qa so exists x Qx]:
-    Statement: ({p a} => {q a}) => exists x : _a . {q x}
+    Statement: forall a : _a . ({p a} => {q a}) => exists x : _a . {q x}
     Proof:
+        assume a : _a .
         assume [Pa implies Qa] : {p a} => {q a} .
         we know [Pa] : {p a} because [all x are P] with (a) .
         we know [Qa] : {q a} because [Pa implies Qa] with ([Pa]) .
@@ -129,7 +129,7 @@ Theorem [there is an x such that Qx]:
         because [there is an x such that Px implies Qx] .
 
         we know [exists x Qx] : exists x : _a . {q x}
-        because [Pa implies Qa so exists x Qx] with ([Pa implies Qa]) .
+        because [Pa implies Qa so exists x Qx] with (a ; [Pa implies Qa]) .
 
         by [exists x Qx]
     QED.

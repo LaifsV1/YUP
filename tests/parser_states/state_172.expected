@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_172.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected '.', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 95) to (line 2 , col 100)  
+    (last token matched): "zero" 
+error parsing proof: expected a proof after '.', forall intro over propositions must be of form 'assume P : prop . p' 
+    (line 2 , col 59) to (line 2 , col 64)  
 
 exit: 1

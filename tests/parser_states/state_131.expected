@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_131.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a proof after '.', exists intro must be of form 'choose t . p' 
-    (line 2 , col 56) to (line 2 , col 61)  
-
-exit: 1

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing hypothesis: expected ')', '=>', 'or' or 'and' 
-    (line 2 , col 63) to (line 2 , col 68)  
+error parsing hypotheses: expected ',' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

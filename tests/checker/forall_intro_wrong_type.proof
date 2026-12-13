@@ -1,0 +1,18 @@
+(* assume z : _b to prove a statement about every x : _a, _b may be empty *)
+Signatures:
+    a : _a ;
+Definitions:
+    [no b] : (exists y : _b . Truth) => Falsity ;
+Theorem [every a has a b]:
+    Statement: forall x : _a . exists y : _b . Truth
+    Proof:
+        assume z : _b .
+        choose z .
+        tt
+QED.
+Theorem [false]:
+    Statement: Falsity
+    Proof:
+        we know [b] : exists y : _b . Truth because [every a has a b] with (a) .
+        [no b] with ([b])
+QED.

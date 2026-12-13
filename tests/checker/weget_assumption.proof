@@ -1,0 +1,10 @@
+(* we get on an assumption: Q is one particular proposition here *)
+Signatures:
+    Q : prop ; R : prop ;
+Theorem [Q to R]:
+    Statement: Q => R
+    Proof:
+        assume [q] : Q .
+        we get [r] : R instantiating [q] with (Q is R) .
+        by [r]
+QED.

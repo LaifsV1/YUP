@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/weget_capture_prop.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall B : prop . (B => B))'  is not an equivalent proposition to 
+'(forall _var_1_ : prop . (B => _var_1_))'. 
+Encountered while evaluating 'we get [x] instantiating [K]' clause.  
+    (line 5 , col 28) to (line 5 , col 52)  
+
+exit: 1

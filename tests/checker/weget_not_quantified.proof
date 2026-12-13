@@ -1,0 +1,11 @@
+(* instantiating more variables than there are quantifiers *)
+Signatures:
+    C : prop ;
+Definitions:
+    [K] : forall A : prop . A => A ;
+Theorem [x]:
+    Statement: Truth
+    Proof:
+        we get [x] : C => C instantiating [K] with (A is C ; B is C) .
+        tt
+QED.

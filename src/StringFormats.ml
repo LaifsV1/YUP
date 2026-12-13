@@ -89,6 +89,7 @@ let rec to_string_prop ((p,a) : prop) :(string) =
   | Forall (x,tau,a) -> sprintf "(forall %s : %s . %s)" x (to_string_tp tau) (to_string_prop a)
   | Exists (x,tau,a) -> sprintf "(exists %s : %s . %s)" x (to_string_tp tau) (to_string_prop a)
   | PropVar x -> x
+  | ForallProp (x,a) -> sprintf "(forall %s : prop . %s)" x (to_string_prop a)
   | TermProp t -> sprintf "{%s}" (to_string_term t)
 
 let to_string_hvar ((h,a) : hvar) :(string) =
@@ -141,6 +142,7 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                (to_string_hvar h)
                                                (to_string_pf p)
   | ForallR ((x,tau),p)    -> proof_sf_ForallR x (to_string_tp tau) (to_string_pf p)
+  | ForallPropR (x,p)      -> proof_sf_ForallR x "prop" (to_string_pf p)
   | ForallL (h',h,t,p)     -> proof_sf_ForallL (to_string_hvar h')
                                                (to_string_hvar h)
                                                (to_string_term t)
@@ -168,6 +170,9 @@ let rec to_string_pf ((_,p) : pf) :(string) =
 
 let alpha_equiv_error (a : prop) (b : prop) :(string) =
   sprintf "@['%s' @, is not an equivalent proposition to @,'%s'.@]" (to_string_prop a) (to_string_prop b)
+
+let var_not_fresh (x : var) :(string) =
+  sprintf "@[Variable @,'%s' @,is already used in the goal or a hypothesis (variable not fresh), use a new name.@]" x
 
 let ctx_not_found (x : var) :(string) =
   sprintf "@[Variable @,'%s' @,is not in scope (missing variable).@]" x
@@ -221,6 +226,18 @@ let encountered_while (caller : string) (res : 'a result) :('a result) =
   | Ok a          -> return a
   | Wrong (msg,p) -> let new_msg = sprintf "%s @,Encountered while %s." msg caller
                      in Wrong (new_msg,p)
+
+let forall_type_mismatch (x : var) (tau : tp) (tau' : tp) :(string) =
+  sprintf "@[Variable @,'%s' @,is assumed of type '%s' but the proposition quantifies over type '%s'.@]"
+          x (to_string_tp tau) (to_string_tp tau')
+
+let instantiate_not_forall (x : var) (a : prop) :(string) =
+  sprintf "@[Expected a proposition of the form @,'forall %s : prop . ...' @,to instantiate '%s' but got @,'%s'. @,Only propositions that hold for every proposition (forall P : prop) can be instantiated.@]"
+          x x (to_string_prop a)
+
+let instantiate_wrong_name (x : var) (y : var) (a : prop) :(string) =
+  sprintf "@[Expected 'forall %s : prop' @,but the next quantifier in @,'%s' @,is 'forall %s : prop', @,write '%s is ...' instead.@]"
+          x (to_string_prop a) y y
 
 let not_Prop (x : var) (t : tp) :(string) =
   sprintf "@[Expected type 'prop' but got variable @,'%s' of type '%s'.@]" x (to_string_tp t)

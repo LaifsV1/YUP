@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/weget_exists_witness.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a proposition of the form 'forall Q : prop . ...' 
+to instantiate 'Q' but got '({(p c)} => Q)'. 
+Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
+Encountered while evaluating 'we get [g] instantiating [h]' clause. 
+Encountered while evaluating 'exists' elimination.  
+    (line 10 , col 8) to (line 11 , col 25)  
+
+exit: 1

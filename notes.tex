@@ -8,7 +8,7 @@
 \usepackage{mathtools}
 \usepackage{syntax}
 \usepackage{bussproofs}
-\usepackage{boxproof}
+% \usepackage{boxproof} % not used, and not on CTAN
 \usepackage[margin=2cm]{geometry}
 \usepackage{changepage}
 
@@ -514,8 +514,9 @@ Existentials:
 
 \[
 \AxiomC{$\psi, y:\tau ; \Gamma, $ H $:\exists x : \tau . A, $ H': $[x \mapsto y] A \vdash$ p : C}
+\AxiomC{$y \notin$ FV($\Gamma$ , $\exists x : \tau . A$ , C)}
 \RightLabel{\quad ($\exists$ L)}
-\UnaryInfC{$\psi ; \Gamma , $ H $:\exists x:\tau. $ A $ \vdash$
+\BinaryInfC{$\psi ; \Gamma , $ H $:\exists x:\tau. $ A $ \vdash$
 let ($y$,H') = H in p : C}
 \DisplayProof
 \]
@@ -523,8 +524,9 @@ let ($y$,H') = H in p : C}
 Universals:
 \[
 \AxiomC{$\psi , y : \tau  ; \Gamma , $ $\vdash$ p : [$x \mapsto y$] A}
+\AxiomC{$y \notin$ FV($\Gamma$ , $\forall x : \tau . A$)}
 \RightLabel{\quad ($\forall$ R)}
-\UnaryInfC{$\psi ; \Gamma \vdash$ Assume $y:\tau$ . p : $\forall x : \tau . A $}
+\BinaryInfC{$\psi ; \Gamma \vdash$ Assume $y:\tau$ . p : $\forall x : \tau . A $}
 \DisplayProof
 \]
 
@@ -538,6 +540,11 @@ H' : [x $\mapsto$ t] A  $\vdash$ p : C}
 let H' = H with t in p : C}
 \DisplayProof
 \]
+
+The side conditions on ($\exists$ L) and ($\forall$ R) ask for a fresh
+variable $y$: if $y$ appeared in $\Gamma$ or in the goal, the proof would
+be about that $y$ and not about every $y$. The same applies to the
+variables introduced by induction.
 
 \subsection{Substituting terms into variables}
 
@@ -789,7 +796,7 @@ Natural Numbers:
 $\psi ; \Gamma \vdash$ p : [$m$ $\mapsto$ zero] C
 }
 \AxiomC{
-$\psi$ , $n$ : nat ; $\Gamma$ , H : [$m$ $\mapsto$ zero] C $\vdash$ q : [m $\mapsto$ suc($n$)] C
+$\psi$ , $n$ : nat ; $\Gamma$ , H : [$m$ $\mapsto$ $n$] C $\vdash$ q : [m $\mapsto$ suc($n$)] C
 }
 \RightLabel{\quad (induction-nat)}
 \BinaryInfC{
@@ -799,6 +806,7 @@ $\psi ; \Gamma$ $\vdash$
 }
 \DisplayProof
 \]
+where $n \notin$ FV($\Gamma$ , $\forall m$ : nat . C).
 
 Lists:
 \[
@@ -817,6 +825,7 @@ $\psi ; \Gamma$ $\vdash$
 }
 \DisplayProof
 \]
+where $x , xs \notin$ FV($\Gamma$ , $\forall ys$ : list $\tau$ . C) and $x \neq xs$.
 
 Booleans:
 \[
@@ -1095,9 +1104,16 @@ Function signatures:
 \begin{tabular}{rll}
 (types)& $\tau$ ::= ... | prop
 \\
-(propositions)& A ::= ... | P : prop
+(propositions)& A ::= ... | P : prop | $\forall P$ : prop . A
 \end{tabular}
 \end{center}
+
+A proposition variable P declared in the signatures is fixed: it is one
+particular proposition, like a fixed type variable. Only a proposition
+variable bound by $\forall P$ : prop stands for any proposition, and only
+a hypothesis of the form $\forall P$ : prop . A can be instantiated.
+Instantiating a hypothesis without the quantifier is unsound: from
+[P to Q] : P $\supset$ Q we would get $\top \supset \bot$.
 
 \subsection{$\alpha$-equivalence}
 
@@ -1105,6 +1121,13 @@ Function signatures:
 \AxiomC{}
 \RightLabel{\quad (prop-var$\overset{\alpha}=$)}
 \UnaryInfC{P $\overset{\alpha}=$ P}
+\DisplayProof
+\]
+
+\[
+\AxiomC{$\new$ $R$ . $(P$ $R)$ A $\overset{\alpha}=$ $(Q$ $R)$ B}
+\RightLabel{\quad ($\forall$prop$\overset{\alpha}=$)}
+\UnaryInfC{$\forall P$ : prop . A $\overset{\alpha}=$ $\forall Q$ : prop . B}
 \DisplayProof
 \]
 
@@ -1117,19 +1140,93 @@ Function signatures:
 \DisplayProof
 \]
 
+\[
+\AxiomC{$\psi$ , P : prop $\vdash$ A prop}
+\RightLabel{\quad ($\forall$prop-prop)}
+\UnaryInfC{$\psi \vdash \forall P$ : prop . A prop}
+\DisplayProof
+\]
+
+\subsection{Substituting propositions into proposition variables}
+
+[P $\mapsto$ B] A replaces every free P in A with B, including under
+quantifiers. Bound variables are renamed when needed, so that the free
+variables of B are not captured.
+
+\begin{center}
+\begin{tabular}{rll}
+[P $\mapsto$ B] P &=& B
+\\
+{[P $\mapsto$ B]} Q &=& Q \quad (Q $\neq$ P)
+\\
+{[P $\mapsto$ B]} $\top$ &=& $\top$ \qquad [P $\mapsto$ B] $\bot$ = $\bot$
+\\
+{[P $\mapsto$ B]} (A $\circ$ A') &=& [P $\mapsto$ B] A $\circ$ [P $\mapsto$ B] A'
+\quad ($\circ \in \{\wedge , \vee , \supset\}$)
+\\
+{[P $\mapsto$ B]} (t = t' : $\tau$) &=& t = t' : $\tau$
+\\
+{[P $\mapsto$ B]} ($\forall x : \tau$ . A) &=& $\forall z : \tau$ . [P $\mapsto$ B] ($x$ $z$) A
+\quad ($z \notin$ FV(B , A))
+\\
+{[P $\mapsto$ B]} ($\exists x : \tau$ . A) &=& $\exists z : \tau$ . [P $\mapsto$ B] ($x$ $z$) A
+\quad ($z \notin$ FV(B , A))
+\\
+{[P $\mapsto$ B]} ($\forall$P : prop . A) &=& $\forall$P : prop . A
+\\
+{[P $\mapsto$ B]} ($\forall$Q : prop . A) &=& $\forall$R : prop . [P $\mapsto$ B] (Q R) A
+\quad (Q $\neq$ P , R $\notin$ FV(B , A))
+\end{tabular}
+\end{center}
+
+\subsection{Rules}
+
+\[
+\AxiomC{$\psi$ , P : prop ; $\Gamma \vdash$ p : A}
+\AxiomC{P $\notin$ FV($\Gamma$ , $\forall$P : prop . A)}
+\RightLabel{\quad ($\forall$prop R)}
+\BinaryInfC{$\psi ; \Gamma \vdash$ Assume P : prop . p : $\forall$P : prop . A}
+\DisplayProof
+\]
+
+\[
+\AxiomC{$\psi \vdash$ B prop}
+\AxiomC{$\psi ; \Gamma$ ,
+H : $\forall$P : prop . A ,
+H' : [P $\mapsto$ B] A $\vdash$ p : C}
+\RightLabel{\quad ($\forall$prop L)}
+\BinaryInfC{$\psi ; \Gamma , $ H : $\forall$P : prop . A $\vdash$
+let H' = H instantiating (P , B) in p : C}
+\DisplayProof
+\]
+
+The side condition on ($\forall$prop R) is the same as on ($\forall$ R):
+with [q] : Q in $\Gamma$ we could otherwise prove $\forall$Q : prop . Q,
+and instantiate it to $\bot$.
+
 \subsection{Instantiation}
 
 \begin{center}
 \begin{tabular}{rll}
-(instantiations)& ins ::= . | (X , A) , ins
+(instantiations)& ins ::= . | (P , B) , ins
 \end{tabular}
 \end{center}
 
+Instantiations are a spine for ($\forall$prop L), applied from left to
+right. Each one removes the outermost $\forall$P : prop.
+
 \[
-\AxiomC{$\psi \vdash$ Y prop}
-\AxiomC{$\psi ; \Gamma $ $\vdash$ ins : [Y $\mapsto$ X] A}
-\RightLabel{\quad ($\forall$-spine-app)}
-\BinaryInfC{$\psi ; \Gamma $ $\vdash$ (X,Y) , ins : A}
+\AxiomC{}
+\RightLabel{\quad (id-ins)}
+\UnaryInfC{$\psi ; \Gamma $ $\vdash$ . : A $\gg$ A}
+\DisplayProof
+\]
+
+\[
+\AxiomC{$\psi \vdash$ B prop}
+\AxiomC{$\psi ; \Gamma $ $\vdash$ ins : [P $\mapsto$ B] A $\gg$ C}
+\RightLabel{\quad ($\forall$prop-spine-app)}
+\BinaryInfC{$\psi ; \Gamma $ $\vdash$ (P , B) , ins : $\forall$P : prop . A $\gg$ C}
 \DisplayProof
 \]
 

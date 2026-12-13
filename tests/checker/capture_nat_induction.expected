@@ -1,0 +1,18 @@
+
+    ***Opening file: checker/capture_nat_induction.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for ((suc n) = (suc n) : nat) 
+    (line 9 , col 30) to (line 9 , col 34)  
+
+[warning]: incomplete proof for (zero = zero : nat) 
+    (line 8 , col 20) to (line 8 , col 24)  
+.....[error]***
+    [VALIDATION FAILURE]: 
+Variable 'n' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on nat'. 
+Encountered while evaluating 'exists' elimination.  
+    (line 7 , col 8) to (line 9 , col 34)  
+
+exit: 1

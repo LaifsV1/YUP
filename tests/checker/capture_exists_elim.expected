@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/capture_exists_elim.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'y' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'exists' elimination. 
+Encountered while evaluating 'forall' introduction.  
+    (line 6 , col 28) to (line 6 , col 85)  
+
+exit: 1

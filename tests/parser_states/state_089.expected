@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_089.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing hypothesis: expected ':' or the end of the hypothesis, hypotheses must be of form '[H]' or '[H] : A' 
+    (line 2 , col 45) to (line 2 , col 50)  
+
+exit: 1

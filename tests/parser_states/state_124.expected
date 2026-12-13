@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing equality: expected ';' or the end of the equality 
-    (line 2 , col 59) to (line 2 , col 64)  
+error parsing proof: expected '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 88) to (line 2 , col 93)  
 
 exit: 1

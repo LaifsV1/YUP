@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/weget_wrong_name.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected 'forall B : prop' but the next quantifier in 
+'(forall A : prop . (((A => Falsity) => Falsity) => A))' 
+is 'forall A : prop', write 'A is ...' instead. 
+Encountered while evaluating 'we get [C] instantiating [DNE]' clause.  
+    (line 9 , col 8) to (line 10 , col 14)  
+
+exit: 1

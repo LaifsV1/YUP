@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_165.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a proof after '.', implies intro must be of form 'assume [A] : A . p' 
-    (line 2 , col 54) to (line 2 , col 59)  
+    (last token matched): "with" 
+error parsing with clause: expected arguments such as 'a;[H]' after ';' 
+    (line 2 , col 58) to (line 2 , col 63)  
 
 exit: 1

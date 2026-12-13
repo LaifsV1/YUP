@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/forallprop_intro_not_fresh_goal.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'P' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'forall P : prop' introduction.  
+    (line 7 , col 8) to (line 9 , col 14)  
+
+exit: 1

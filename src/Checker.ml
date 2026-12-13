@@ -57,6 +57,7 @@ let rec check_prop (psi : ctx) ((p,prop) : prop) :(unit result) =
   | Eq (t,t',tau) -> (check_term psi t tau) >> (check_term psi t' tau)                   (*eq-prop*)
   | Forall (x,tau,a) -> check_prop ((x,tau)::psi) a                                      (*forall-prop*)
   | Exists (x,tau,a) -> check_prop ((x,tau)::psi) a                                      (*exists-prop*)
+  | ForallProp (x,a) -> check_prop ((x,Prop)::psi) a                                    (*forallprop-prop*)
   | PropVar x     -> (lookup_ctx_result psi x p) >>=
                        (fun t -> (match t with
                                   | Prop -> return ()
@@ -93,11 +94,36 @@ let rec check_spf ((pos,p) : pf) :(unit result) =
   | _              -> (Wrong (not_simple_proof (pos,p),pos))
 
 
+(******************** FRESH VARIABLES ********************)
+(* a variable introduced by a rule must not be free in the goal or the hypotheses *)
+let fresh_var_result (gamma : hyps) (goal : prop) (y : var) (p : pos_range) :(unit result) =
+  if List.mem y (freevars goal) || List.exists (fun (_,a) -> List.mem y (freevars a)) gamma
+  then Wrong (var_not_fresh y,p)
+  else return ()
+
+(* the same for proposition variables *)
+let fresh_propvar_result (gamma : hyps) (goal : prop) (y : var) (p : pos_range) :(unit result) =
+  if List.mem y (freevars_propvar goal) || List.exists (fun (_,a) -> List.mem y (freevars_propvar a)) gamma
+  then Wrong (var_not_fresh y,p)
+  else return ()
+
+
 (******************** INSTANTIATE PROP VARS ********************)
-let rec instantiate_var (xs : prop_instance) ((p,a) : prop) :(prop) =
-  match xs with
-  | []          -> (p,a)
-  | (x,b) :: xs -> instantiate_var xs (subs_prop_var x b (p,a))
+(* [notes: section 11.5] each 'P is B' removes the outermost 'forall P : prop', from left to right *)
+(* the names are checked against the hypothesis first, as substituting may rename later quantifiers *)
+let rec check_instance_names (xs : prop_instance) ((p,a) : prop) (pos : pos_range) :(unit result) =
+  match xs , a with
+  | []           , _                 -> return ()
+  | (x,_) :: xs' , ForallProp (y,a') -> if x = y then check_instance_names xs' a' pos
+                                        else Wrong (instantiate_wrong_name x y (p,a),pos)
+  | (x,_) :: _   , _                 -> Wrong (instantiate_not_forall x (p,a),pos)
+
+let rec instantiate (psi : ctx) (xs : prop_instance) ((p,a) : prop) (pos : pos_range) :(prop result) =
+  match xs , a with
+  | []           , _                 -> return (p,a)                                     (*id-ins*)
+  | (_,b) :: xs' , ForallProp (y,a') -> (check_prop psi b) >>                            (*forallprop-spine-app*)
+                                          (instantiate psi xs' (subs_propvar y b a') pos)
+  | (x,_) :: _   , _                 -> Wrong (instantiate_not_forall x (p,a),pos)
 
 
 (******************** CHECK PROOF FUNCTION ********************)
@@ -171,15 +197,25 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                              (function
                                                | (pos,Exists (x,tau,a)) ->
                                                   (some_alpha_equiv_result a' a) >>
+                                                  (fresh_var_result gamma (prop_pos,c) y pf_pos) >>
                                                     (check_pf ((y,tau)::psi)
                                                               ((h',subs_prop x (prop_pos,Var y) a)::gamma)
                                                               p (prop_pos,c))
                                                | d -> Wrong (hyp_of_type h d "exists elim",pf_pos)))
   | ForallR ((y,tau),p) , Forall (x,tau',a) -> (encountered_while "evaluating 'forall' introduction")
-                                                 (check_pf ((y,tau)::psi) gamma p        (*ForallR*)
-                                                           (subs_prop x (prop_pos,Var y) a))
+                                                 ((if tau <> tau' then Wrong (forall_type_mismatch y tau tau',pf_pos)
+                                                   else return ()) >>
+                                                  (fresh_var_result gamma (prop_pos,prop) y pf_pos) >>
+                                                    (check_pf ((y,tau)::psi) gamma p     (*ForallR*)
+                                                              (subs_prop x (prop_pos,Var y) a)))
   | ForallR _           , _ -> (encountered_while "evaluating 'forall' introduction")
                                  (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
+  | ForallPropR (y,p) , ForallProp (x,a) -> (encountered_while "evaluating 'forall P : prop' introduction")
+                                              ((fresh_propvar_result gamma (prop_pos,prop) y pf_pos) >>
+                                                 (check_pf ((y,Prop)::psi) gamma p       (*ForallPropR*)
+                                                           (subs_propvar x (prop_pos,PropVar y) a)))
+  | ForallPropR _     , _                -> (encountered_while "evaluating 'forall P : prop' introduction")
+                                              (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ForallL ((h',a'),h,t,p)  , c -> (encountered_while "evaluating 'forall' elimination")
                                       ((lookup_hyps_result gamma h pf_pos) >>=
                                          (function
@@ -194,7 +230,8 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
      let pred_n     = subs_prop m (prop_pos,Var n)                pred in
      let pred_suc_n = subs_prop m (prop_pos,Suc (prop_pos,Var n)) pred in
      (encountered_while "evaluating 'by induction on nat'")
-       ((some_alpha_equiv_result a' pred_n) >>
+       ((fresh_var_result gamma (prop_pos,prop) n pf_pos) >>
+        (some_alpha_equiv_result a' pred_n) >>
           ((check_pf psi gamma p pred_0) >>
              (check_pf ((n,Nat)::psi) ((h,pred_n)::gamma) q pred_suc_n)))
   | ByIndNat _ , _ -> (encountered_while "evaluating 'by induction on nat'")
@@ -204,7 +241,10 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
      let pred_xs   = subs_prop ys (prop_pos,Var xs)                                    pred in (*IH*)
      let pred_x_xs = subs_prop ys (prop_pos,Cons ((prop_pos,Var x),(prop_pos,Var xs))) pred in
      (encountered_while "evaluating 'by induction on list'")
-       ((some_alpha_equiv_result a' pred_xs) >>
+       ((fresh_var_result gamma (prop_pos,prop) x pf_pos) >>
+        (fresh_var_result gamma (prop_pos,prop) xs pf_pos) >>
+        (if x = xs then Wrong (var_not_fresh xs,pf_pos) else return ()) >>
+        (some_alpha_equiv_result a' pred_xs) >>
           ((check_pf psi gamma p pred_nil) >>
              (check_pf ((x,tau)::(xs,List tau)::psi) ((h,pred_xs)::gamma) q pred_x_xs)))
   | ByIndList _ , _ -> (encountered_while "evaluating 'by induction on list'")
@@ -240,9 +280,11 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
   | Instantiate (h',a,(h,d),xs,p) , c -> (encountered_while ("evaluating 'we get "^h'^" instantiating "^h^"' clause"))
                                            ((lookup_hyps_result gamma (h,d) pf_pos) >>=  (*Instantiate*)
                                               (fun a' ->
-                                               let new_prop = (instantiate_var xs a') in
-                                               (alpha_equiv_prop_result a new_prop) >>
-                                                 (check_pf psi ((h',new_prop)::gamma) p (prop_pos,c))))
+                                               (check_instance_names xs a' pf_pos) >>
+                                               (instantiate psi xs a' pf_pos) >>=
+                                                 (fun new_prop ->
+                                                  (alpha_equiv_prop_result a new_prop) >>
+                                                    (check_pf psi ((h',new_prop)::gamma) p (prop_pos,c)))))
   | Todo , c -> print_newline ();                                                        (*TODO*)
                 printf "%s @." (incomplete_proof (prop_pos,c));
                 printf "    @[%s @] @." (line_sprintf (fst pf_pos) (snd pf_pos));

@@ -37,6 +37,7 @@ type prop' = Truth | Falsity            (*top and bot*)
            | Forall of var * tp * prop  (*forall*)
            | Exists of var * tp * prop  (*exists*)
            | PropVar of var
+           | ForallProp of var * prop   (*forall P : prop*)
            | TermProp of term
 and prop = pos_range * prop'
 
@@ -73,6 +74,7 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
          | ExistsL of (var * hvar) * hvar * pf     (*let (x',H') = H in p*)
          | ForallR of (var * tp) * pf              (*Assume x:tau . p*)
          | ForallL of hvar * hvar * term * pf      (*let H' = H with t in p*)
+         | ForallPropR of var * pf                 (*Assume P : prop . p*)
          | ByIndNat  of pf * (var * hvar * pf)     (*ByInduction:case zero p;case suc(n),H,q*)
          | ByIndList of pf * ((var*var)*hvar*pf)   (*ByInduction:case nil p;case cons(y,ys),H,q*)
          | ByIndBool of pf * pf                    (*ByInduction:case true p;case false q*)

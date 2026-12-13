@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/substitution_under_same_binder_exists.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(exists x : nat . (x = zero : nat))'  is not an equivalent proposition to 
+'(exists x : nat . (y = zero : nat))'. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 3 , col 41) to (line 3 , col 72)  
+
+exit: 1

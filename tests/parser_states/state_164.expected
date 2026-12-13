@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected '.', implies intro must be of form 'assume [A] : A . p' 
-    (line 2 , col 52) to (line 2 , col 57)  
+error parsing with clause: expected ';' or the end of the with clause 
+    (line 2 , col 56) to (line 2 , col 61)  
 
 exit: 1

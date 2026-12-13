@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/weget_assumption.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a proposition of the form 'forall Q : prop . ...' 
+to instantiate 'Q' but got 'Q'. 
+Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
+Encountered while evaluating 'we get [r] instantiating [q]' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 8 , col 8) to (line 9 , col 14)  
+
+exit: 1

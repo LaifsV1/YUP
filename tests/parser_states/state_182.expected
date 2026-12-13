@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 104) to (line 2 , col 109)  
+error parsing proof: expected '.', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
+    (line 2 , col 95) to (line 2 , col 100)  
 
 exit: 1

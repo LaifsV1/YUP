@@ -1,0 +1,11 @@
+(* substituting x = zero under 'exists x' must not capture x *)
+Signatures:
+    x : nat ;
+Definitions:
+    [E] : forall A : prop . exists x : nat . A ;
+Theorem [captured]:
+    Statement: Truth
+    Proof:
+        we get [e] : exists x : nat . x = zero : nat instantiating [E] with (A is x = zero : nat) .
+        tt
+QED.
