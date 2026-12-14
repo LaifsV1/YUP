@@ -1,6 +1,10 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.1.1] - 2026-12-14
+### Fixes
+- The Notepad++ mode did not colour `then either` or type parameters (`'a`).
+
 ## [0.11.1] - 2026-12-14
 ### Features
 - **Facts about constructors.** Two new simple proofs: `by distinctness` proves `c ... = d ... : T => Falsity` for different constructors `c` and `d` of `T`, and `by injectivity` proves `c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i`, for one argument or for all of them joined by `and` in order. Both sides must be constructors applied to all their arguments. They work for declared types and for the built-in constructors (`zero` and `suc`, `[]` and `::`, `true` and `false`, pairs), so e.g. `zero = suc n : nat => Falsity` can now be proven. The rules are in the notes (section 14) and proven sound in Lean.
