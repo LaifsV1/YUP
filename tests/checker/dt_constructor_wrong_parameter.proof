@@ -1,0 +1,7 @@
+(* fails: a constructor with parameters used at a different instance *)
+Types:
+    'a box = box of 'a ;
+Signatures:
+    b : nat box ;
+Definitions:
+    [A] : b = box true : nat box ;

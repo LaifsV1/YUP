@@ -1,0 +1,3 @@
+(* fails: an undeclared type in exists *)
+Definitions:
+    [A] : exists t : tree . Truth ;

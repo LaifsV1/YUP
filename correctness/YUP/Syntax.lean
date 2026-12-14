@@ -14,9 +14,86 @@ inductive Ty where
   | list (t : Ty)
   | arrow (a b : Ty)
   | prop
-  | tvar (i : Nat)          -- fixed type variable  _a
+  | tvar (i : Nat)          -- fixed type variable  _a, and abstract named types (Types: hash ;)
   | pair (a b : Ty)
+  | data (d : Nat) (ps : Ty)  -- declared datatype d applied to the parameters ps (a tcons chain)
+  | param (i : Nat)         -- the i-th parameter 'a of a declaration; only inside Types declarations
+  | tnil                    -- parameter lists: tnil, tcons p ps (not types themselves)
+  | tcons (p ps : Ty)
   deriving DecidableEq
+
+/-- the i-th parameter of a parameter list (tnil when there is none) -/
+def Ty.nth : Ty → Nat → Ty
+  | .tcons p _,  0     => p
+  | .tcons _ ps, i + 1 => ps.nth i
+  | _,           _     => .tnil
+
+/-! τ[params := ps]: instantiating the parameters of a declared type (substL for parameter lists) -/
+mutual
+def Ty.subst : Ty → Ty → Ty
+  | .list t,     ps => .list (Ty.subst t ps)
+  | .arrow a b,  ps => .arrow (Ty.subst a ps) (Ty.subst b ps)
+  | .pair a b,   ps => .pair (Ty.subst a ps) (Ty.subst b ps)
+  | .data d qs,  ps => .data d (Ty.substL qs ps)
+  | .param i,    ps => ps.nth i
+  | .tcons _ _,  _  => .tnil
+  | t,           _  => t
+def Ty.substL : Ty → Ty → Ty
+  | .tcons p qs, ps => .tcons (Ty.subst p ps) (Ty.substL qs ps)
+  | _,           _  => .tnil
+end
+
+/-- every datatype mentioned in τ was declared before d -/
+def Ty.earlier (d : Nat) : Ty → Prop
+  | .list t     => t.earlier d
+  | .arrow a b  => a.earlier d ∧ b.earlier d
+  | .pair a b   => a.earlier d ∧ b.earlier d
+  | .data d' qs => d' < d ∧ qs.earlier d
+  | .tcons p qs => p.earlier d ∧ qs.earlier d
+  | _           => True
+
+/-! ## Datatype declarations (Types:)
+
+  A declaration lists its constructors; a constructor is the list of its arguments.
+  `self` is a direct recursive argument, with the same parameters (e.g. 'a tree in
+  'a tree = leaf | node of 'a tree * 'a * 'a tree). Any other argument is `ty τ`, where τ may
+  use the parameters and datatypes declared earlier, but not the one being declared: so there
+  is no nested, mutual or non-uniform recursion, and no recursion under an arrow. -/
+
+inductive Arg where
+  | self
+  | ty (τ : Ty)
+  deriving DecidableEq
+
+structure Decl where
+  nparams : Nat
+  ctors : List (List Arg)
+
+/-- datatype d is the d-th declaration -/
+abbrev Sig := List Decl
+
+def Sig.decl (sg : Sig) (d : Nat) : Decl := sg.getD d ⟨0, []⟩
+
+/-- the arguments of constructor c of datatype d -/
+def Sig.args (sg : Sig) (d c : Nat) : List Arg := (sg.decl d).ctors.getD c []
+
+/-- the well-formedness conditions checked on declarations -/
+def Sig.WF (sg : Sig) : Prop :=
+  ∀ d, ∀ as ∈ (sg.decl d).ctors, ∀ τ, Arg.ty τ ∈ as → τ.earlier d
+
+/-- the type of an argument of a constructor of `data d ps` -/
+def Arg.type (d : Nat) (ps : Ty) : Arg → Ty
+  | .self => .data d ps
+  | .ty τ => τ.subst ps
+
+/-- the curried type  τ₁ -> ... -> τₙ -> r -/
+def arrows : List Ty → Ty → Ty
+  | [],      r => r
+  | t :: ts, r => .arrow t (arrows ts r)
+
+/-- the type of constructor c of datatype d at parameters ps -/
+def ctorTy (sg : Sig) (d c : Nat) (ps : Ty) : Ty :=
+  arrows ((sg.args d c).map (Arg.type d ps)) (.data d ps)
 
 /-- terms (notes: Section 1, 12); terms have no binders -/
 inductive Tm where
@@ -30,7 +107,13 @@ inductive Tm where
   | nil
   | cons (a b : Tm)
   | pair (a b : Tm)
+  | con (d c : Nat)         -- constructor c of datatype d; applied with app, e.g. node l x r
   deriving DecidableEq
+
+/-- t u₁ ... uₙ -/
+def apps : Tm → List Tm → Tm
+  | t, []      => t
+  | t, u :: us => apps (.app t u) us
 
 /-- propositions (notes: Section 1, 11) -/
 inductive F where
@@ -61,6 +144,7 @@ def Tm.openT : Tm → Nat → Tm → Tm
   | .nil,      _, _ => .nil
   | .cons a b, k, u => .cons (a.openT k u) (b.openT k u)
   | .pair a b, k, u => .pair (a.openT k u) (b.openT k u)
+  | .con d c,  _, _ => .con d c
 
 /-- [x ↦ u] where x is the term variable bound at depth k -/
 def F.openT : F → Nat → Tm → F

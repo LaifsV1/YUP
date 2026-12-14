@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected '=>', 'or', 'and' or the end of the proof, therefore proof must be of form 'p therefore A' 
-    (line 2 , col 62) to (line 2 , col 67)  
+error parsing we-get clause: expected ')', ';', '=>', 'or' or 'and' 
+    (line 2 , col 100) to (line 2 , col 105)  
 
 exit: 1

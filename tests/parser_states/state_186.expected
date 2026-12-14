@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected a variable after 'suc', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 89) to (line 2 , col 94)  
+error parsing proof: expected a constructor after 'case', e.g. 'case leaf :' or 'case (node l x r) :'. An induction inside a case takes all the cases that follow it, so if more cases follow, put it in brackets, e.g. '(by induction on ...)' 
+    (line 2 , col 66) to (line 2 , col 71)  
 
 exit: 1

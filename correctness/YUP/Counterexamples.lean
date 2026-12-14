@@ -17,18 +17,18 @@ def neg (a : F) : F := .imp a .bot
 def DNE : F := .allP (.imp (neg (neg (.pb 0))) (.pb 0))
 
 /-- natural_deduction_2: [DNE] at P or (P ⇒ ⊥) -/
-example : D [] [DNE] (.imp (neg (neg (.or P (neg P)))) (.or P (neg P))) :=
+example : D [] [] [DNE] (.imp (neg (neg (.or P (neg P)))) (.or P (neg P))) :=
   D.weGet (List.Mem.head _)
     (Inst.step (.or P (neg P)) (by simp [P, neg, F.lcT]) (by simp [P, neg, F.lcP]) Inst.id)
     (D.byH (List.Mem.head _))
 
 /-- [P to Q] : P ⇒ Q together with [DNE] cannot prove Falsity under the new rules -/
-example : ¬ D [] [.imp P Q, DNE] .bot := by
-  apply consistent
-  let M0 : Model := ⟨fun _ _ => .nil, fun _ _ => True⟩
+example : ¬ D [] [] [.imp P Q, DNE] .bot := by
+  apply consistent (by intro d as h; simp [Sig.decl] at h)
+  let M0 : Model := { app := fun _ _ => .nil, tv := fun _ _ => True }
   let ρ0 : Nat → V := fun _ => .nil
   let v0 : Nat → Prop := fun _ => False
-  refine ⟨M0, ρ0, ρ0, v0, v0, ?_, ?_⟩
+  refine ⟨M0, ρ0, ρ0, v0, v0, rfl, ?_, ?_⟩
   · intro x τ h; simp [lookup] at h
   · intro g hg
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
@@ -36,7 +36,7 @@ example : ¬ D [] [.imp P Q, DNE] .bot := by
     · subst h; simp [P, Q, F.eval, v0]
     · subst h
       intro q
-      simp only [F.eval, DNE, neg, scons]
+      simp only [F.eval, neg, scons]
       exact fun h => Classical.byContradiction h
 
 /-! ## The old `we get`: instantiating a hypothesis without ∀P : prop -/
@@ -104,5 +104,123 @@ example (M : Model) (e : Nat → V) :
   · intro h
     have := h (.n 1) ⟨1, rfl⟩
     simp [F.eval, Tm.eval, scons] at this
+
+/-! ## Datatypes need a constructor without recursive arguments
+
+  `stream = cons of stream` has no values, so induction proves anything about streams.
+  This is not unsound (no model gives a value to a variable s : stream), but a harmless-looking
+  signature s : stream would let Falsity be proven, so the checker rejects such declarations. -/
+
+/-- stream = cons of stream -/
+def streamSig : Sig := [⟨0, [[.self]]⟩]
+def stream : Ty := .data 0 .tnil
+
+theorem streamSig_wf : streamSig.WF := by
+  intro d as h τ hτ
+  cases d with
+  | zero => simp [streamSig, Sig.decl] at h; subst h; simp at hτ
+  | succ => simp [streamSig, Sig.decl] at h
+
+/-- with s : stream, Falsity: by induction ∀ x : stream . Falsity, then at s -/
+example : D streamSig [(0, stream)] [] .bot := by
+  have hlen : ∀ c, c < (streamSig.decl 0).ctors.length → c = 0 := by
+    intro c hc; simp [streamSig, Sig.decl] at hc; omega
+  have hind : D streamSig [(0, stream)] [] (.all stream .bot) := by
+    refine D.indData (fun _ => [1]) ?_ ?_ ?_ ?_
+    · intro c hc; rw [hlen c hc]; rfl
+    · intro c _; simp
+    · intro c _ x hx; simp at hx; subst hx; simp [fvsTL, F.fvsT]
+    · intro c hc; rw [hlen c hc]
+      exact D.botL (by simp [ihs, streamSig, Sig.args, Sig.decl, F.openT])
+  refine D.label hind (D.allL (t := .fv 0) (List.Mem.head _) (Typ.infer (Typ.var rfl)) ?_)
+  exact D.botL (by simp [F.openT])
+
+/-- ... and no model gives s a value -/
+example (M : Model) (hM : M.sig = streamSig) (ρ : Nat → V) : ¬ Respects M [(0, stream)] ρ := by
+  intro hρ
+  have hs := hρ 0 stream rfl
+  refine has_data_elim M hs (fun _ => False) ?_
+  intro c args hc hargs
+  have : c = 0 := by rw [hM] at hc; simp [streamSig, Sig.decl] at hc; omega
+  subst this
+  rw [hM] at hargs
+  simp only [streamSig, Sig.args, Sig.decl] at hargs
+  cases hargs with
+  | cons r _ => exact r
+
+/-! ## A constructor without recursive arguments gives the datatype a value -/
+
+theorem exists_args (M : Model) (d : Nat) (ps : Ty) : ∀ as : List Arg,
+    (∀ a ∈ as, ∃ w, M.has (Arg.type d ps a) w) →
+    ∃ ws, Forall2 (fun a w => M.has (Arg.type d ps a) w) as ws := by
+  intro as
+  induction as with
+  | nil => intro _; exact ⟨[], .nil⟩
+  | cons a as ih =>
+    intro h
+    obtain ⟨w, hw⟩ := h a (List.mem_cons_self ..)
+    obtain ⟨ws, hws⟩ := ih (fun b hb => h b (List.mem_cons_of_mem _ hb))
+    exact ⟨w :: ws, .cons hw hws⟩
+
+/-- if constructor c has no recursive argument and its other arguments' types have values,
+    the datatype has a value -/
+theorem data_inhabited (M : Model) (hwf : M.sig.WF) {d c : Nat} (ps : Ty)
+    (hc : c < (M.sig.decl d).ctors.length) (hself : Arg.self ∉ M.sig.args d c)
+    (hty : ∀ τ, Arg.ty τ ∈ M.sig.args d c → ∃ w, M.has (τ.subst ps) w) :
+    ∃ v, M.has (.data d ps) v := by
+  obtain ⟨ws, hws⟩ := exists_args M d ps _ (fun a ha => by
+    cases a with
+    | self => exact absurd ha hself
+    | ty τ => exact hty τ ha)
+  exact ⟨_, has_con M hwf ps ws hc hws⟩
+
+/-! ## Consistency with a datatype: a model where trees have values -/
+
+/-- tree = leaf | node of tree * nat * tree -/
+def treeSig : Sig := [⟨0, [[], [.self, .ty .nat, .self]]⟩]
+def tree : Ty := .data 0 .tnil
+
+theorem treeSig_wf : treeSig.WF := by
+  intro d as h τ hτ
+  cases d with
+  | zero =>
+    simp [treeSig, Sig.decl] at h
+    rcases h with h | h <;> subst h <;> simp at hτ
+    subst hτ; trivial
+  | succ => simp [treeSig, Sig.decl] at h
+
+/-- applying a constructor adds the argument, up to its arity; anything else gives nil -/
+def treeApp : V → V → V
+  | .con d c args, x => if args.length < (treeSig.args d c).length then .con d c (args ++ [x]) else .nil
+  | _,             _ => .nil
+
+def treeModel : Model where
+  app := treeApp
+  tv := fun _ _ => True
+  sig := treeSig
+  app_con := by intro d c args x h; simp [treeApp, h]
+
+/-- leaf is a tree -/
+theorem leaf_has : treeModel.has tree (.con 0 0 []) :=
+  has_con treeModel treeSig_wf .tnil [] (by simp [treeModel, treeSig, Sig.decl])
+    (by simp [treeModel, treeSig, Sig.args, Sig.decl]; exact .nil)
+
+/-- with a variable t : tree and the true hypothesis ∀ t : tree . t = t, Falsity cannot be proven -/
+theorem tree_consistent :
+    ¬ D treeSig [(0, tree)] [.all tree (.eq (.bv 0) (.bv 0) tree)] .bot := by
+  apply consistent treeSig_wf
+  let ρ0 : Nat → V := fun _ => .con 0 0 []
+  let v0 : Nat → Prop := fun _ => False
+  refine ⟨treeModel, ρ0, ρ0, v0, v0, rfl, ?_, ?_⟩
+  · intro x τ h
+    simp only [lookup] at h
+    split at h
+    · cases h; exact leaf_has
+    · simp at h
+  · intro g hg
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+    subst hg
+    intro x _
+    rfl
 
 end YUP

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected 'case' after ':', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 65) to (line 2 , col 70)  
+error parsing theorem: expected ':' after 'Proof', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 39) to (line 2 , col 44)  
 
 exit: 1

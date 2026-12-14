@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_induction_case_arity.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'node' takes 3 argument(s), but the case names 2 variable(s). 
+Encountered while evaluating 'by induction on tree'.  
+    (line 11 , col 8) to (line 11 , col 40)  
+
+exit: 1

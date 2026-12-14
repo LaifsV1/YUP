@@ -1,0 +1,107 @@
+(* declared types: abstract types, constructors, type parameters and induction on declared types *)
+Types:
+    hash ;
+    tree = leaf | node of tree * nat * tree ;
+    'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;
+    ('a , 'b) either = left of 'a | right of 'b ;
+    triple = triple of nat * bool * nat list ;
+    block = block of hash * nat * hash ;
+    chain = genesis of block | add of block * chain ;
+
+Signatures:
+    mirror  : tree -> tree ;
+    bmirror : nat btree -> nat btree ;
+    first   : triple -> nat ;
+    length  : chain -> nat ;
+    apply   : (tree -> tree) -> tree -> tree ;
+    bapply  : (nat btree -> nat btree) -> nat btree -> nat btree ;
+
+Definitions:
+    [zero]          : zero = zero : nat ;
+    [mirror leaf]   : mirror leaf = leaf : tree ;
+    [mirror node]   : forall l : tree . forall x : nat . forall r : tree .
+                        mirror (node l x r) = node (mirror r) x (mirror l) : tree ;
+    [bmirror leaf]  : bmirror bleaf = bleaf : nat btree ;
+    [bmirror node]  : forall l : nat btree . forall x : nat . forall r : nat btree .
+                        bmirror (bnode l x r) = bnode (bmirror r) x (bmirror l) : nat btree ;
+    [first]         : forall a : nat . forall b : bool . forall c : nat list . first (triple a b c) = a : nat ;
+    [length genesis]: forall b : block . length (genesis b) = suc zero : nat ;
+    [length add]    : forall b : block . forall c : chain . length (add b c) = suc (length c) : nat ;
+    [apply]         : forall f : tree -> tree . forall t : tree . apply f t = f t : tree ;
+    [bapply]        : forall f : nat btree -> nat btree . forall t : nat btree . bapply f t = f t : nat btree ;
+
+Theorem [mirror involutive] :
+    Statement: forall t : tree . mirror (mirror t) = t : tree
+    Proof:
+        by induction on tree :
+        case leaf :
+            equality on ([mirror leaf])
+        case (node l x r) : [IH l] , [IH r] .
+            we know [step 1] : mirror (node l x r) = node (mirror r) x (mirror l) : tree
+                because [mirror node] with (l ; x ; r) .
+            we know [step 2] : mirror (node (mirror r) x (mirror l)) = node (mirror (mirror l)) x (mirror (mirror r)) : tree
+                because [mirror node] with (mirror r ; x ; mirror l) .
+            equality on ([step 1] ; [step 2] ; [IH l] ; [IH r])
+QED.
+
+Theorem [bmirror involutive] :
+    Statement: forall t : nat btree . bmirror (bmirror t) = t : nat btree
+    Proof:
+        by induction on btree :
+        case bleaf :
+            equality on ([bmirror leaf])
+        case bnode l x r : [IH l] : bmirror (bmirror l) = l : nat btree , [IH r] .
+            we know [step 1] : bmirror (bnode l x r) = bnode (bmirror r) x (bmirror l) : nat btree
+                because [bmirror node] with (l ; x ; r) .
+            we know [step 2] : bmirror (bnode (bmirror r) x (bmirror l)) = bnode (bmirror (bmirror l)) x (bmirror (bmirror r)) : nat btree
+                because [bmirror node] with (bmirror r ; x ; bmirror l) .
+            equality on ([step 1] ; [step 2] ; [IH l] ; [IH r])
+QED.
+
+Theorem [every triple has a first] :
+    Statement: forall t : triple . exists a : nat . first t = a : nat
+    Proof:
+        by induction on triple :
+        case (triple a b c) :
+            choose a . [first] with (a ; b ; c)
+QED.
+
+Theorem [either cases] :
+    Statement: forall e : (nat , bool) either . (exists n : nat . e = left n : (nat , bool) either) or (exists b : bool . e = right b : (nat , bool) either)
+    Proof:
+        by induction on either :
+        case (right b) : (choose b . equality on ([zero])) on the right
+        case (left n) : (choose n . equality on ([zero])) on the left
+QED.
+
+Theorem [chains are not empty] :
+    Statement: forall c : chain . exists n : nat . length c = suc n : nat
+    Proof:
+        by induction on chain :
+        case (genesis b) :
+            choose zero . [length genesis] with (b)
+        case (add b c) : [IH] .
+            choose length c . [length add] with (b ; c)
+QED.
+
+Theorem [partial application] :
+    Statement: apply (node leaf zero) leaf = node leaf zero leaf : tree
+    Proof: [apply] with (node leaf zero ; leaf)
+QED.
+
+Theorem [partial application with a parameter] :
+    Statement: bapply (bnode bleaf zero) bleaf = bnode bleaf zero bleaf : nat btree
+    Proof: [bapply] with (bnode bleaf zero ; bleaf)
+QED.
+
+Theorem [nested induction] :
+    Statement: forall t : tree . forall u : tree . Truth
+    Proof:
+        by induction on tree :
+        case leaf :
+            (by induction on tree :
+             case leaf : tt
+             case (node l x r) : [A] , [B] . tt)
+        case (node l x r) : [C] , [D] .
+            assume u : tree . tt
+QED.

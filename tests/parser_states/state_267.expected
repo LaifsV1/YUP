@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_267.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing definitions: expected a definition such as '[H] : A ;' after ':', must be of form 'Definitions: [H] : A ;' 
-    (line 2 , col 13) to (line 2 , col 18)  
+    (last token matched): "QED" 
+error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 77) to (line 2 , col 81)  
 
 exit: 1

@@ -1,0 +1,3 @@
+(* fails: two constructors with the same name *)
+Types:
+    t = a | a of nat ;

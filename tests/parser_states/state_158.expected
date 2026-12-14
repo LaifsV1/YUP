@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected '(' after 'with', with clause must be of form '[H] with (a;b;c)' 
-    (line 2 , col 50) to (line 2 , col 55)  
+error parsing proof: expected '.', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
+    (line 2 , col 102) to (line 2 , col 107)  
 
 exit: 1

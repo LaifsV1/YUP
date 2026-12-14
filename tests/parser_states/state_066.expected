@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_066.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proposition: expected ':', a forall over propositions must be of form 'forall P : prop . A' 
-    (line 2 , col 28) to (line 2 , col 33)  
-
-exit: 1

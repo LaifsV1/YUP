@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_329.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing signatures: expected ';', '->' or '*', must be of form 'f : type ;' 
+    (line 2 , col 21) to (line 2 , col 26)  
+
+exit: 1

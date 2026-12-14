@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_repeated.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'a' is already a constructor or a variable, use a new name.  
+    (line 3 , col 4) to (line 3 , col 22)  
+
+exit: 1

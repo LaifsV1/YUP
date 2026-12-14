@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/dt_induction_wrong_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'by induction on other : 
+case (o) : tt ' is not of type 
+'(forall t : tree . Truth)', proofs must match the proposition being proven. 
+Encountered while evaluating 'by induction on other'.  
+    (line 9 , col 8) to (line 10 , col 19)  
+
+exit: 1

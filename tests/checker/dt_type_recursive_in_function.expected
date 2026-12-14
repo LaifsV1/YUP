@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_type_recursive_in_function.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'bad' 
+can only be used in its own constructors as a whole argument of type 'bad', 
+but it appears in '(bad -> bool)'.  
+    (line 3 , col 4) to (line 3 , col 38)  
+
+exit: 1

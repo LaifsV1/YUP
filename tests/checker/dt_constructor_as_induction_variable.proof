@@ -1,0 +1,10 @@
+(* fails: a constructor used as a variable of an induction case *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Theorem [A] :
+    Statement: forall n : nat . Truth
+    Proof:
+        by induction on nat :
+        case zero : tt
+        case suc leaf : [IH] . tt
+QED.

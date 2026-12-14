@@ -1,0 +1,9 @@
+(* fails: a type whose constructors all have a recursive argument, so it has no values *)
+Types:
+    stream = cons_s of nat * stream ;
+Signatures:
+    s : stream ;
+Theorem [bad] :
+    Statement: Falsity
+    Proof: TODO
+QED.

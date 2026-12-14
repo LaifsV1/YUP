@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_induction_duplicate_case.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+There are two cases for constructor 'leaf'. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 10 , col 8) to (line 10 , col 22)  
+
+exit: 1

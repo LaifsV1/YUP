@@ -1,0 +1,7 @@
+(* fails: a constructor used at the wrong type *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    n : nat ;
+Definitions:
+    [A] : n = leaf : nat ;

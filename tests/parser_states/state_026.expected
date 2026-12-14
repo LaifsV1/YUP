@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proposition: expected '}', ',', a function argument or '::', term proposition must be of form '{ t }' 
-    (line 2 , col 27) to (line 2 , col 32)  
+error parsing type: expected ',' and the next parameter, or ')', e.g. '(nat , bool) either' 
+    (line 2 , col 30) to (line 2 , col 35)  
 
 exit: 1

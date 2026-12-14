@@ -1,0 +1,5 @@
+(* fails: an undeclared type in an equality *)
+Signatures:
+    x : nat ;
+Definitions:
+    [A] : x = x : tree ;

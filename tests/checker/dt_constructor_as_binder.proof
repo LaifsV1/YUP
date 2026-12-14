@@ -1,0 +1,5 @@
+(* fails: a constructor used as a bound variable *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Definitions:
+    [A] : forall leaf : nat . Truth ;

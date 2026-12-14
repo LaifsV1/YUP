@@ -1,0 +1,7 @@
+(* fails: a constructor used as the variable of forall introduction *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Theorem [A] :
+    Statement: forall x : nat . Truth
+    Proof: assume leaf : nat . tt
+QED.

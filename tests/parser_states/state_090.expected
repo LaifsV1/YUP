@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing hypothesis: expected a proposition after ':' 
-    (line 2 , col 47) to (line 2 , col 52)  
+error parsing proposition: expected a proposition after '.', forall must be of form 'forall x : type . A' 
+    (line 2 , col 37) to (line 2 , col 42)  
 
 exit: 1

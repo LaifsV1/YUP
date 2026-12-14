@@ -1,0 +1,4 @@
+(* fails: a type declared twice *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+    tree = empty ;

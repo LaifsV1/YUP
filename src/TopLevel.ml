@@ -7,17 +7,23 @@ open Lexing
 open Checker
 
 (* TopLevel Functions *)
+(* each item is checked before the rest of the file, with >>= so that the rest is only checked afterwards:
+   declared types must only be visible after their declaration *)
 let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
   match proof with
   | []        -> return ()
   | (x :: xs) -> (match x with
                   | Sig [] -> check_file ((types,axioms),xs)
                   | Def [] -> check_file ((types,axioms),xs)
-                  | Sig ((v,y)::ys) -> check_file ((((v,y)::types),axioms),(Sig ys :: xs))
-                  | Def ((h,y)::ys) -> (check_prop types y) >> (check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
-                  | Theorem (h,p,c) -> (check_prop types c) >>
-                                         ((check_pf types axioms p c) >>
-                                            (check_file ((types,((h,c)::axioms)),xs))))
+                  | Types [] -> check_file ((types,axioms),xs)
+                  | Types (d::ds) -> (declare_type types d) >>=
+                                       (fun () -> check_file ((types,axioms),(Types ds :: xs)))
+                  | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type [] y p)) >>=
+                                           (fun () -> check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
+                  | Def ((h,y)::ys) -> (check_prop types y) >>=
+                                         (fun () -> check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
+                  | Theorem (h,p,c) -> ((check_prop types c) >> (check_pf types axioms p c)) >>=
+                                         (fun () -> check_file ((types,((h,c)::axioms)),xs)))
 
 let from_file file = Lexing.from_channel (open_in file);;
 let print_usage () =

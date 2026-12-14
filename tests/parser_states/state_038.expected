@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_038.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing type: expected a type such as 'nat' or 'bool' after '*' 
-    (line 2 , col 23) to (line 2 , col 28)  
-
-exit: 1

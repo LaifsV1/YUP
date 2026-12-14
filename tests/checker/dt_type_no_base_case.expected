@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_type_no_base_case.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Every constructor of 'stream' has an argument of type 'stream', 
+so it would have no values. 
+Add a constructor without one, e.g. a leaf or an empty case.  
+    (line 3 , col 4) to (line 3 , col 37)  
+
+exit: 1

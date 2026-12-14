@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing theorem: expected 'Statement' after ':', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
-    (line 2 , col 13) to (line 2 , col 18)  
+error parsing Types: expected '=' and the constructors, e.g. 'tree = leaf | node of tree * nat * tree ;', or ';' to declare an abstract type, e.g. 'hash ;' 
+    (line 2 , col 9) to (line 2 , col 14)  
 
 exit: 1

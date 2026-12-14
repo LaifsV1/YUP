@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "*" 
-error parsing type: expected '->', 'list' or the end of the type, e.g. ';' to end a signature. '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat' 
+error parsing type: '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat' 
     (line 2 , col 17) to (line 2 , col 19)  
 
 exit: 1

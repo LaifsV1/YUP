@@ -21,6 +21,7 @@ Author: Yu-Yang Lin
 			- [`and`,`or`,`->` intro and elim](#section3.1.4.3)
 			- [`exists` and `forall` intro and elim](#section3.1.4.4) 
 			- [Induction on `list`,`nat`,`bool`](#section3.1.4.5)
+			- [Induction on declared types](#section3.1.4.13)
 			- [`equality on` clause](#section3.1.4.6)
 			- [`we know` clause](#section3.1.4.7)
 			- [`with` clause](#section3.1.4.8)
@@ -29,6 +30,7 @@ Author: Yu-Yang Lin
 			- [`we get` clause](#section3.1.4.11)
 			- [`TODO` keyword](#section3.1.4.12)
 		- [Top-Level](#section3.1.5)
+			- [Declared types (`Types`)](#section3.1.5.1)
 		- [Identifiers](#section3.1.6)
 	- [Organisation of Proof Files](#section3.2)
 	- [Precedence and Associativity](#section3.3)
@@ -137,6 +139,8 @@ This data type contains the type of terms.
 - **Functions**: `a -> b` where `a` and `b` are types. e.g. `nat -> nat`
 - **Proposition Type**: `prop`
 - **Pair Types**: `a * b` where `a` and `b` are types. Since `*` is non-associative binary operation, you need to provide brackets to specify the association. 
+- **Declared Types**: types declared in a `Types` section (see [Declared types](#section3.1.5.1)), e.g. `tree`. A declared type with parameters is written after its parameters, like `list`: `nat btree`, `(nat , bool) either`.
+- **Type Parameters**: `'a`, only inside the `Types` declaration they belong to, e.g. `'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;`.
 
 <a name="section3.1.2"></a>
 #### Terms ####
@@ -149,6 +153,7 @@ This data type category contains terms, which are instances of (provide values f
 - **Natural Numbers**: `zero` and `suc n` where `n` is a term of type `nat`. e.g. `suc (suc zero)`.
 - **Lists**: `nil` or `[]` and `x :: xs` where `x` is a term of some type `a`, and `xs` is a list of the same type (`a list`).
 - **Pairs**: `a,b` where `a` and `b` are terms. Since `,` is a non-associative binary operator, you need to provide brackets to specify the association.
+- **Constructors**: the constructors of a declared type, applied like functions, one argument at a time. e.g. with `tree = leaf | node of tree * nat * tree`, `node leaf zero leaf` is of type `tree`. A constructor can also be applied to fewer arguments, e.g. `node leaf zero` is of type `tree -> tree`. Like `[]`, a constructor of a type with parameters must be used where its type is known, e.g. as the argument of a function or in an equality `t = u : nat btree`.
 
 <a name="section3.1.3"></a>
 #### Propositions ####
@@ -262,6 +267,31 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 		case false : q
 
 	where `p` is a proof for the proposition with the inductive variable replaced with `true`, and `q` is a proof for the proposition with the inductive variable replced with `false`.
+- **Induction on Declared Types**:<a name="section3.1.4.13"></a>
+
+		by induction on tree :
+		case leaf : p
+		case (node l x r) : [IH l] , [IH r] . q
+
+	proves `forall t : tree . A`, for a type declared with constructors, here `tree = leaf | node of tree * nat * tree`. There is one case for each constructor, in any order. A case names the constructor and one new variable for each of its arguments, with or without brackets (`case node l x r :` is the same). Its proof proves `A` with `t` replaced by the constructor applied to the variables, e.g. `node l x r`, where the variables, with their argument types, are in scope.
+
+	A case has one induction hypothesis for each argument of the type being proven (a recursive argument), in order, separated by `,` and followed by `.`, as `[IH l]` and `[IH r]` above. Each says `A` with `t` replaced by that argument, e.g. `[IH l]` is `A` with `t` replaced by `l`. A case without recursive arguments has no hypotheses, e.g. `case leaf : p`. Hypotheses can be annotated, e.g. `[IH l] : mirror (mirror l) = l : tree`.
+
+	For a type with parameters, the goal fixes them: `forall t : nat btree . A` is proven with `by induction on btree :`, and the variables of the cases get the argument types with `'a` replaced by `nat`.
+
+	The variables of a case must be new and different: they cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh". There is no induction on abstract types, which have no constructors.
+
+	An induction inside a case takes all the cases that follow it, as a nested `match` does in OCaml. So if it is not in the last case, put it in brackets:
+
+		by induction on tree :
+		case leaf :
+			(by induction on tree :
+			 case leaf : p
+			 case (node l x r) : [A] , [B] . q)
+		case (node l x r) : [C] , [D] . s
+
+	The rule is in the [notes](notes.pdf), section 13. Induction on `nat`, `list` and `bool` is this rule for the built-in types.
+
 - **`equality on` - Proving Equality**:<a name="section3.1.4.6"></a>
 
 	`equality on ([H_1] ; [H_2] ; ... ; [H_n])` where `[H_1]` to `[H_n]` are the hypotheses used to prove equality of the desired terms, which would be stated by the proof's goal or statement.
@@ -340,6 +370,26 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 The top-level data type category contains the outermost hierarchical layer of the proof files. The first thing you write in a proof file is a top-level construct. In these, you can write proofs, propositions, and terms. A proof file can have multiple occurrences (or none) of these top-level constructs.
 
+- **Types**:<a name="section3.1.5.1"></a>
+
+		Types:
+			hash ;
+			tree   = leaf | node of tree * nat * tree ;
+			'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;
+			('a , 'b) either = left of 'a | right of 'b ;
+			triple = triple of nat * bool * nat list ;
+			chain  = genesis of hash | add of hash * chain ;
+
+	where the word `Types:` is followed by type declarations, each ending with a semi-colon (`;`), written as in ML. A declaration gives the name of the type, its parameters if any (`'a btree`, `('a , 'b) either`), and its constructors separated by `|`. A constructor with arguments lists their types after `of`, separated by `*`; an argument that is a pair or a function needs brackets, e.g. `mk of (nat * nat) * (nat -> nat)`. A declaration without constructors, such as `hash ;`, declares an abstract type, about which nothing is known (like `_a`).
+
+	Constructors are terms (see [Terms](#section3.1.2)), and each declared type gets an induction rule (see [Induction on declared types](#section3.1.4.13)). A declaration is checked before it is added:
+	- the type must not be declared already, and its parameters must be different;
+	- the constructors must be different, and must not be constructors of another type or variables from `Signatures`;
+	- an argument of a constructor is either the type being declared, with its own parameters in order (e.g. `'a btree` in the declaration of `'a btree`), or a type that does not mention it and only uses the parameters and types declared before. So `rose = rose of nat * rose list` (the type inside a list), `bad = base | mk of (bad -> bool)` (inside a function type) and `'a t = e | c of nat t` (with other parameters) are rejected;
+	- some constructor must have no argument of the type being declared. Otherwise the type has no values, like `stream = cons of nat * stream`, and induction would prove anything about it, so a signature `s : stream` would prove `Falsity`.
+
+	Types can only be used after they are declared, with their number of parameters. After a declaration, its constructor names cannot be used as variables: not in `Signatures`, quantifiers, `assume`, `we know ... with x` or induction cases.
+
 - **Signatures**: 
 
 		Signatures:
@@ -412,6 +462,15 @@ There are four kinds of identifiers in the proof language:
 - **Term Variables** : 
 
 	lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `append_list`
+- **Keywords** : 
+
+	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`.
+- **Type Names and Constructors** : 
+
+	like term variables, lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `tree` and `node`. They are declared in a `Types` section.
+- **Type Parameters** : 
+
+	apostrophe (`'`) followed by a lower case letter and any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `'a`
 - **Proposition Variables** : 
 
 	upper case letter (`A-Z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `A`
@@ -422,8 +481,11 @@ There are four kinds of identifiers in the proof language:
 <a name="section3.2"></a>
 ### Organisation of Proof Files ###
 
-Under the hood, a proof file contains two data-structures which the proof checker has to keep track of:
+Under the hood, a proof file contains three data-structures which the proof checker has to keep track of:
 
+- **Declared types**:
+
+	This is the list of the types declared in `Types` sections, with their parameters and constructors, in the order they are declared.
 - **Variable context**:
 
 	This is the set where all `term` and `proposition` variables are held. This is a set of pairs `variable , type`, so the checker can tell what type any given variable has.
@@ -431,8 +493,10 @@ Under the hood, a proof file contains two data-structures which the proof checke
 
 	This is the set where all `hypotheses` are held. This is a set of pairs `hypothesis , proposition`, so the checker can tell what proposition any given hypothesis is labelling.
 
-The `top-level` constructs simply feed into either of these contexts if they pass their corresponding check:
+The `top-level` constructs simply feed into these if they pass their corresponding check:
 
+- **Types**:
+	- These add to the declared types only if the declaration is well-formed (see [Declared types](#section3.1.5.1)). Everything after a declaration can use the type and its constructors; nothing before it can.
 - **Signatures**: 
 	- These add to the variable context only if the `type` is well-formed. For instance:
 		
@@ -474,12 +538,12 @@ The following details precedence and associativity. The enumerations go from hig
 
 For all non-associative binary operators, you must provide brackets to specify associativity. e.g. `a,b,c,d` wont work, you have to group comma operands in pairs.
 
-- **Types**:
-	1. `*` (pair type constructor) - non-associative binary op
-	2. `list` (list type constructor) - non-associative unary postfix op
+- **Types** (as in ML):
+	1. `list` and declared types with parameters (e.g. `nat btree`) - unary postfix ops
+	2. `*` (pair type constructor) - non-associative binary op
 	3. `->` (arrow/function type constructor) - right associative binary op
 
-    e.g. `nat * nat list * nat -> nat -> nat` is equivalent to `(((nat * nat) list) * nat) -> (nat -> nat)`
+    e.g. `nat * nat list -> nat btree -> nat` is equivalent to `(nat * (nat list)) -> ((nat btree) -> nat)`
  
 - **Terms**:
 	1. function application - left associative
@@ -514,8 +578,8 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 		/*~~~~~~~~~~~~~~~~~~~*/
 	(*** TYPES ***)
 	%right Arrow_TYPE_OP       (* binary  e.g. _a -> _b *)
-	%nonassoc List_TYPE_OP     (* postfix e.g. _a list  *)
 	%nonassoc Pair_TYPE_OP     (* binary  e.g. _a * _b  *)
+	                           (* postfix types bind tighter than these, e.g. _a list, nat tree *)
 	
 	(*** TERMS ***)
 	%nonassoc COMMA            (* binary pairs, 	e.g. a , b : _a * _b    *)
@@ -535,14 +599,25 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 
 ### Syntax Grammar
 
+	(*** DECLARED TYPES ***)
+	declaration ::= type_name ;                                   (*abstract type: hash ;*)
+           | params type_name = constructor | ... | constructor ;   (*e.g. 'a tree = leaf | node of ...*)
+	params ::= (nothing) | 'a | ( 'a , ... , 'a )
+	constructor ::= name | name of postfix_type * ... * postfix_type
+
 	(*** TYPES ***)
 	type ::= type -> type  				(*arrow*)
-           | type list     				(*list*)
            | type * type   				(*pair*)
-           | simple_type   		
+           | postfix_type
+	postfix_type ::= postfix_type list  		(*list*)
+           | postfix_type type_name    		(*declared type with one parameter: nat tree*)
+           | simple_type
 	simple_type ::= type_var    		(*fixed unknown type: _a*)
+           | 'a                 		(*type parameter, only in declarations*)
+           | type_name          		(*declared type: tree*)
            | bool | nat | prop  		(*primitives, note that*)
            | ( type )           		(*parentheses*)
+           | ( type , ... , type ) type_name  (*declared type with parameters: (nat , bool) either*)
 
 	(*** TERMS ***)
 	term ::= term term          		(*application*) 
@@ -551,6 +626,7 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 		   | term , term        		(*pairs*)
            | simple_term
 	simple_term ::= term_var    		(*term variable: a*)
+           | constructor        		(*constructor of a declared type: leaf*)
            | true | false       		(*bool true and false*)
            | nil                		(*list nil*)
            | zero               		(*nat zero*)

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_095.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected ':' or the end of the hypothesis, hypothesis labelling must be of form 'we know [H] : A because p . q' 
-    (line 2 , col 53) to (line 2 , col 58)  
+    (last token matched): "with" 
+error parsing proposition: expected '.', '->' or '*', exists must be of form 'exists x : type . A' 
+    (line 2 , col 35) to (line 2 , col 40)  
 
 exit: 1

@@ -20,6 +20,7 @@ let var = ['a'-'z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
 let hvar = '['['A'-'Z' 'a'-'z' '0'-'9' '_' ' ' '(' ')' '\'']*']'
 let pvar = ['A'-'Z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
 let tpvar = '_'['a'-'z' '0'-'9' '_' '\'']*
+let typaram = '\''['a'-'z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
 let open_comment = "(*"
 let close_comment = "*)"
 let white = [' ' '\t']+
@@ -44,6 +45,8 @@ rule read = parse
   | "->"            { Arrow_TYPE_OP }
   | '*'             { Pair_TYPE_OP }
   | "prop"          { Prop_TYPE }
+  | "of"            { Of_TYPE }
+  | '|'             { BAR }
   | "true"          { True_TERM }
   | "false"         { False_TERM }
   | "zero"          { Zero_TERM }
@@ -79,6 +82,7 @@ rule read = parse
   | "TODO"          { TODO_PROOF }
   | "Signatures"    { SIGNATURES }
   | "Definitions"   { DEFINITIONS }
+  | "Types"         { TYPES }
   | "Theorem"       { THEOREM }
   | "Statement"     { STATEMENT }
   | "Proof"         { PROOF }
@@ -86,6 +90,7 @@ rule read = parse
   | "Qed"           { QED }
   | hvar as x       { HVAR x }
   | tpvar as x      { TPVAR x }
+  | typaram as x    { TYPARAM x }
   | pvar as x       { PVAR x }
   | var as x        { VAR x }
   | eof             { EOF }

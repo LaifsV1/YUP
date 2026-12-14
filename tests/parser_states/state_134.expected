@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_134.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected a term after 'choose', exists intro must be of form 'choose t . p' 
-    (line 2 , col 48) to (line 2 , col 53)  
+    (last token matched): "zero" 
+error parsing hypothesis: expected ':' or the end of the hypothesis, hypotheses must be of form '[H]' or '[H] : A' 
+    (line 2 , col 45) to (line 2 , col 50)  
 
 exit: 1

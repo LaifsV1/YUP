@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_059.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proposition: expected a proposition after 'or' 
-    (line 2 , col 30) to (line 2 , col 35)  
+    (last token matched): "zero" 
+error parsing theorem: expected a hypothesis such as '[H]' after 'Theorem', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 7) to (line 2 , col 12)  
 
 exit: 1

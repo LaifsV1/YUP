@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected ':' after '[]', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
-    (line 2 , col 72) to (line 2 , col 77)  
+error parsing proof: expected the proof of the case, or its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
+    (line 2 , col 70) to (line 2 , col 75)  
 
 exit: 1

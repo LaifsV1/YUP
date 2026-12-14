@@ -1,0 +1,16 @@
+
+    ***Opening file: checker/dt_induction_wrong_hypothesis.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for {(p leaf)} 
+    (line 10 , col 20) to (line 10 , col 24)  
+
+[warning]: incomplete proof for {(p (((node l) x) r))} 
+    (line 11 , col 48) to (line 11 , col 52)  
+.....[error]***
+    [VALIDATION FAILURE]: 
+'{(p l)}'  is not an equivalent proposition to '{(p r)}'. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 11 , col 34) to (line 11 , col 39)  
+
+exit: 1

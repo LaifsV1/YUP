@@ -1,0 +1,3 @@
+(* fails: a type parameter repeated *)
+Types:
+    ('a , 'a) pair2 = mk of 'a * 'a ;

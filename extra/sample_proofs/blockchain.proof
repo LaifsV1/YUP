@@ -1,0 +1,42 @@
+(* this is a proof about a small blockchain *)
+(* a hash is an abstract type: nothing is known about it, like a hash function's output *)
+(* listing the blocks of a chain gives as many blocks as the length of the chain *)
+
+Types:
+    hash ;
+    block = block of hash * nat * hash ;            (* previous hash, data, hash *)
+    chain = genesis of block | add of block * chain ;
+
+Signatures:
+    length : chain -> nat ;
+    blocks : chain -> block list ;
+    count  : block list -> nat ;
+
+Definitions:
+    [length genesis] : forall b : block . length (genesis b) = suc zero : nat ;
+    [length add]     : forall b : block . forall c : chain . length (add b c) = suc (length c) : nat ;
+    [blocks genesis] : forall b : block . blocks (genesis b) = b :: [] : block list ;
+    [blocks add]     : forall b : block . forall c : chain . blocks (add b c) = b :: blocks c : block list ;
+    [count nil]      : count [] = zero : nat ;
+    [count cons]     : forall b : block . forall bs : block list . count (b :: bs) = suc (count bs) : nat ;
+
+Theorem [count of blocks] :
+    Statement: forall c : chain . count (blocks c) = length c : nat
+    Proof:
+        by induction on chain :
+
+        case (genesis b) :
+
+            we know [blocks] : blocks (genesis b) = b :: [] : block list because [blocks genesis] with (b) .
+            we know [count]  : count (b :: []) = suc (count []) : nat because [count cons] with (b ; []) .
+            we know [length] : length (genesis b) = suc zero : nat because [length genesis] with (b) .
+            equality on ([blocks] ; [count] ; [count nil] ; [length])
+
+        case (add b c) : [IH] : count (blocks c) = length c : nat .
+
+            we know [blocks] : blocks (add b c) = b :: blocks c : block list because [blocks add] with (b ; c) .
+            we know [count]  : count (b :: blocks c) = suc (count (blocks c)) : nat
+                because [count cons] with (b ; blocks c) .
+            we know [length] : length (add b c) = suc (length c) : nat because [length add] with (b ; c) .
+            equality on ([blocks] ; [count] ; [IH] ; [length])
+QED.

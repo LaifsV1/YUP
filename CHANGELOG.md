@@ -2,10 +2,20 @@
 This file will document changes of YUP.
 
 ## [Unreleased]
+### Features
+- **Declared types.** A new `Types` section declares types by their constructors, as in ML, e.g. `tree = leaf | node of tree * nat * tree ;`. Types can have parameters (`'a tree`, `('a , 'b) either`), used as `nat tree` or `(nat , bool) either`, and a declaration without constructors (`hash ;`) declares an abstract type. Constructors are terms, applied one argument at a time (`node l x r`).
+- **Induction on declared types**: `by induction on tree : case leaf : p case (node l x r) : [IH l] , [IH r] . q`, with one case for each constructor and one induction hypothesis for each recursive argument. The case variables must be fresh and distinct. An induction inside a case takes the cases that follow it, so it needs brackets unless it is in the last case.
+- Declarations are checked: types are declared once, with distinct parameters and constructors; a constructor argument is either the type itself with its own parameters, or a type using only the parameters and earlier types (no nested, mutual or non-uniform types, and no recursion under `->`); and some constructor has no recursive argument, so the type has values. Types must be declared before they are used, with their number of parameters, and type parameters only appear in declarations. Constructor names cannot be used as variables.
+- The rules are in the notes (section 13), and are proven sound in Lean (`correctness/`): constructors have their declared types, every value of a declared type is built by its constructors, and induction on declared types is sound. `correctness/README.md` explains why a type needs a constructor without recursive arguments.
+- New samples `binary_trees.proof` and `blockchain.proof`.
 ### Fixes
 - Fixed `equality on` rejecting valid proofs when an equation had a pair on both sides, e.g. `(a , b) = (b , a)` could not be used to prove `f (a , b) = f (b , a)`. The congruence closure never turned a pair into a constant, so such equations were never used. This only rejected valid proofs; it never accepted invalid ones. Tested by `tests/valid/equality_pairs.proof`.
 - Fixed `swap_prop` not renaming a binder named after the second variable of the swap. The checker only swaps with fresh names, so this could not happen in practice.
 ### Changes
+- **Language change:** in types, postfix types (`list` and declared types) bind tighter than `*`, as in ML: `nat * nat list` is now `nat * (nat list)`, it was `(nat * nat) list`. No proof in the repository was affected.
+- `Types`, `of`, `|` and type parameters (`'a`) are new tokens, so `of` can no longer be a variable name.
+- Each item of a proof file is now checked in order, before the rest of the file. Previously the rest of the file was checked first, so `TODO` warnings were printed starting from the last theorem.
+- Parse error messages for the new syntax, and updated messages for types: the parser now reads all postfix types in one state, so some type errors give a more general message.
 - Checked substitution, free variables and α-equivalence (`AlphaEquivalence.ml`) against a de Bruijn reference, and `equality on` (`CongruenceClosure.ml`) against a naive congruence closure, on random inputs. Apart from the two fixes above, they agree. The tests are in `tests/random`, run with `tests/random/run.sh`.
 - Built and tested with OCaml 4.07.1, 4.08.1, 4.14.1, 5.0.0 and 5.4.1: all tests pass on each.
 - Removed the unused precedence declaration for function application (`Apply_TERM_OP`) from `Parser.mly`, so Menhir builds the parser without warnings. The parser is unchanged: application already binds tightest through the precedence of the tokens that start an argument.

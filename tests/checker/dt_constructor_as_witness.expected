@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_constructor_as_witness.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'leaf' is a constructor of a declared type, 
+it cannot be used as a variable name. 
+Encountered while evaluating 'exists' elimination.  
+    (line 8 , col 11) to (line 8 , col 49)  
+
+exit: 1

@@ -17,6 +17,7 @@
 %token Arrow_TYPE_OP
 %token Pair_TYPE_OP
 %token Prop_TYPE
+%token Of_TYPE BAR
 
 (*** TERMS-TOKENS ***)
 %token True_TERM False_TERM
@@ -52,6 +53,7 @@
 (*** TOPLEVEL-TOKENS ***)
 %token SIGNATURES
 %token DEFINITIONS
+%token TYPES
 %token THEOREM STATEMENT PROOF QED
 
 (*** OTHER-TOKENS ***)
@@ -59,6 +61,7 @@
 %token <AbstractSyntax.var> HVAR
 %token <AbstractSyntax.var> PVAR
 %token <AbstractSyntax.var> TPVAR
+%token <AbstractSyntax.var> TYPARAM
 /*%token OPEN_BRACKET CLOSE_BRACKET*/
 %token OPEN_PAREN CLOSE_PAREN
 %token OPEN_CURLY CLOSE_CURLY
@@ -74,8 +77,8 @@
 	/*~~~~~~~~~~~~~~~~~~~*/
 (*** TYPES ***)
 %right Arrow_TYPE_OP       (* e.g. _a -> _b *)
-%nonassoc List_TYPE_OP     (* e.g. _a list  *)
 %nonassoc Pair_TYPE_OP     (* e.g. _a * _b  *)
+                           (* postfix types bind tightest, as in ML, e.g. nat * nat list = nat * (nat list) *)
 
 (*** TERMS ***)
 %nonassoc COMMA            (* pairs, 	 e.g. a , b : _a * _b    *)
@@ -86,6 +89,10 @@
                               binds tighter than 'suc', '::' and ',', e.g. x :: f y = x :: (f y) *)
 
 (*** PROOFS ***)
+%nonassoc below_Case_PROOF
+%nonassoc Case_PROOF       (* the cases of an induction on a declared type: a nested induction takes
+                              all the cases that follow it, so it must be in parentheses unless it is
+                              in the last case (as with a nested match in OCaml) *)
 %nonassoc DOT COLON        (* end of a proof step, e.g. assume [A] : A . p *)
 %nonassoc Therefore_PROOF Left_PROOF Right_PROOF
                            (* postfix proofs apply to the nearest proof,
@@ -125,15 +132,40 @@ file_toplevel:
 | syntax_toplevel file_toplevel { $1::$2 }
 
 syntax_toplevel:
+| TYPES COLON type_decls        { Types $3 }
 | SIGNATURES COLON signatures   { Sig $3 }
 | DEFINITIONS COLON definitions { Def $3 }
 | THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof QED DOT { Theorem ($2,$9,$6) }
 
 signatures:
-| VAR  COLON complex_type SEMICOLON signatures { ($1,$3)::$5 }
-| VAR  COLON complex_type SEMICOLON            { ($1,$3)::[] }
-| PVAR COLON complex_type SEMICOLON signatures { ($1,$3)::$5 }
-| PVAR COLON complex_type SEMICOLON            { ($1,$3)::[] }
+| signature signatures { $1::$2 }
+| signature            { $1::[] }
+signature:
+| VAR  COLON complex_type SEMICOLON { (($startpos , $endpos),$1,$3) }
+| PVAR COLON complex_type SEMICOLON { (($startpos , $endpos),$1,$3) }
+
+type_decls:
+| type_decl type_decls { $1::$2 }
+| type_decl            { $1::[] }
+type_decl:
+| VAR SEMICOLON                         { (($startpos , $endpos),{ dname = $1 ; dparams = [] ; dctors = None }) }
+| VAR Eq_OP constructors SEMICOLON      { (($startpos , $endpos),{ dname = $1 ; dparams = [] ; dctors = Some $3 }) }
+| TYPARAM VAR Eq_OP constructors SEMICOLON
+                                        { (($startpos , $endpos),{ dname = $2 ; dparams = [$1] ; dctors = Some $4 }) }
+| OPEN_PAREN typarams CLOSE_PAREN VAR Eq_OP constructors SEMICOLON
+                                        { (($startpos , $endpos),{ dname = $4 ; dparams = $2 ; dctors = Some $6 }) }
+typarams:
+| TYPARAM                  { $1::[] }
+| TYPARAM COMMA typarams   { $1::$3 }
+constructors:
+| constructor                  { $1::[] }
+| constructor BAR constructors { $1::$3 }
+constructor:
+| VAR                          { ($1,[]) }
+| VAR Of_TYPE constructor_args { ($1,$3) }
+constructor_args:
+| postfix_type                                 { $1::[] }
+| postfix_type Pair_TYPE_OP constructor_args   { $1::$3 }
 
 definitions:
 | HVAR COLON prop SEMICOLON definitions { ($1,$3)::$5 }
@@ -142,15 +174,26 @@ definitions:
 (*** TYPES ***)
 simple_type:
 | TPVAR                               { TypeVar $1 }
+| TYPARAM                             { TyParam $1 }
+| VAR                                 { Data ($1,[]) }
 | Bool_TYPE                           { Bool }
 | Nat_TYPE                            { Nat }
 | Prop_TYPE                           { Prop }
 | OPEN_PAREN complex_type CLOSE_PAREN { $2 }
+| OPEN_PAREN complex_type COMMA type_args CLOSE_PAREN VAR { Data ($6,$2::$4) }
+
+type_args:
+| complex_type                 { $1::[] }
+| complex_type COMMA type_args { $1::$3 }
+
+postfix_type:
+| simple_type                 { $1 }
+| postfix_type List_TYPE_OP   { List $1 }
+| postfix_type VAR            { Data ($2,[$1]) }
 
 complex_type:
-| simple_type                             { $1 }
+| postfix_type                            { $1 }
 | complex_type Arrow_TYPE_OP complex_type { Arrow ($1,$3) }
-| complex_type List_TYPE_OP               { List $1 }
 | complex_type Pair_TYPE_OP complex_type  { PairType ($1,$3) }
 
 (*** TERMS ***)
@@ -227,11 +270,28 @@ proof:
 | By_PROOF Induction_PROOF Bool_TYPE COLON
   Case_PROOF True_TERM COLON proof
   Case_PROOF False_TERM COLON proof                           { ($startpos , $endpos) , ByIndBool ($8,$12) }
+| By_PROOF Induction_PROOF VAR COLON ind_cases                 { ($startpos , $endpos) , ByIndData ($3,$5) }
 | WeKnow_PROOF HVAR COLON prop Because_PROOF proof DOT proof  { ($startpos , $endpos) , HypLabel ($2,$4,$6,$8) }
 | WeGet_PROOF HVAR COLON prop Instan_PROOF h_var
   With_PROOF OPEN_PAREN propvar_tuple DOT proof               { ($startpos , $endpos) , Instantiate ($2,$4,$6,$9,$11) }
 | TODO_PROOF                                                  { ($startpos , $endpos) , Todo }
 
+
+ind_cases:
+| ind_case            { $1::[] } %prec below_Case_PROOF
+| ind_case ind_cases  { $1::$2 }
+ind_case:
+| Case_PROOF ind_pattern COLON proof                    { (($startpos , $endpos),fst $2,snd $2,[],$4) }
+| Case_PROOF ind_pattern COLON ind_hyps DOT proof       { (($startpos , $endpos),fst $2,snd $2,$4,$6) }
+ind_pattern:
+| VAR vars                         { ($1,$2) }
+| OPEN_PAREN VAR vars CLOSE_PAREN  { ($2,$3) }
+vars:
+|                                  { [] }
+| VAR vars                         { $1::$2 }
+ind_hyps:
+| h_var                  { $1::[] }
+| h_var COMMA ind_hyps   { $1::$3 }
 
 h_pair:
 | h_var COMMA h_var              { ($1,$3) }

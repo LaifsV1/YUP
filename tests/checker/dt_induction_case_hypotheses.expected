@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_induction_case_hypotheses.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+The case for 'node' 
+has 2 induction hypothesis(es), one for each argument of the type being proven, but names 1. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 11 , col 8) to (line 11 , col 36)  
+
+exit: 1

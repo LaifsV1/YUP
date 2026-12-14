@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_119.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected ':' after 'then either', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 63) to (line 2 , col 68)  
+    (last token matched): "with" 
+error parsing theorem: expected 'Proof', '=>', 'or' or 'and', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 33) to (line 2 , col 38)  
 
 exit: 1

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_173.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, forall intro over propositions must be of form 'assume P : prop . p' 
-    (line 2 , col 62) to (line 2 , col 67)  
+    (last token matched): "zero" 
+error parsing proof: expected hypotheses such as '[A];[B]' after '(', equality must be of form 'equality on ([A];[B];[C])' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

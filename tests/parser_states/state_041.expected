@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_041.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing Types: expected the name of the type after its parameter, e.g. ''a tree = leaf | node of 'a tree * 'a * 'a tree ;' 
+    (line 2 , col 10) to (line 2 , col 15)  
+
+exit: 1

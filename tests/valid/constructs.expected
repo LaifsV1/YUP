@@ -2,14 +2,14 @@
     ***Opening file: valid/constructs.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file...............
-[warning]: incomplete proof for (zero = zero : nat) 
-    (line 45 , col 76) to (line 45 , col 80)  
-
 [warning]: incomplete proof for ((suc n) = (suc n) : nat) 
     (line 31 , col 28) to (line 31 , col 32)  
 
 [warning]: incomplete proof for (zero = zero : nat) 
     (line 30 , col 20) to (line 30 , col 24)  
+
+[warning]: incomplete proof for (zero = zero : nat) 
+    (line 45 , col 76) to (line 45 , col 80)  
     ***[done]***
     ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
 

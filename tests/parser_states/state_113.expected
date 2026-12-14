@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected '.', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
-    (line 2 , col 102) to (line 2 , col 107)  
+error parsing proposition: expected '.' after 'prop', a forall over propositions must be of form 'forall P : prop . A' 
+    (line 2 , col 35) to (line 2 , col 40)  
 
 exit: 1

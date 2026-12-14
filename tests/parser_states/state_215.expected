@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_215.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected 'false' after 'case', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
-    (line 2 , col 84) to (line 2 , col 89)  
+    (last token matched): "with" 
+error parsing with clause: expected arguments such as 'a;[H]' after ';' 
+    (line 2 , col 60) to (line 2 , col 65)  
 
 exit: 1

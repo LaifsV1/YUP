@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_induction_abstract.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'hash' is abstract (declared without constructors), 
+so there is no induction on it. 
+Encountered while evaluating 'by induction on hash'.  
+    (line 7 , col 8) to (line 8 , col 19)  
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_277.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 104) to (line 2 , col 109)  
+
+exit: 1

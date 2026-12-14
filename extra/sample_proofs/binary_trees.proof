@@ -1,0 +1,46 @@
+(* this is a proof about binary trees declared in a 'Types' section *)
+(* the type of trees has a parameter for the element type; the theorem is about trees of nat *)
+(* mirroring a tree twice gives back the same tree *)
+
+Types:
+    'a tree = leaf | node of 'a tree * 'a * 'a tree ;
+
+Signatures:
+    mirror : nat tree -> nat tree ;
+
+Definitions:
+    [mirror leaf] : mirror leaf = leaf : nat tree ;
+    [mirror node] : forall l : nat tree . forall x : nat . forall r : nat tree .
+                        mirror (node l x r) = node (mirror r) x (mirror l) : nat tree ;
+
+(****************************************************************************************)
+(* mirror (mirror t) = t                                                                *)
+(* Induction on trees:                                                                  *)
+(* Base:                                                                                *)
+(*     mirror (mirror leaf) = mirror leaf = leaf          -- by definition of mirror    *)
+(* Step, with IH for both subtrees l and r:                                             *)
+(*     mirror (mirror (node l x r))                                                     *)
+(*     = mirror (node (mirror r) x (mirror l))            -- by definition of mirror    *)
+(*     = node (mirror (mirror l)) x (mirror (mirror r))   -- by definition of mirror    *)
+(*     = node l x r                                       -- by IH on l and r           *)
+(****************************************************************************************)
+Theorem [mirror involution] :
+    Statement: forall t : nat tree . mirror (mirror t) = t : nat tree
+    Proof:
+        by induction on tree :
+
+        case leaf :
+
+            equality on ([mirror leaf])
+
+        case (node l x r) : [IH l] : mirror (mirror l) = l : nat tree ,
+                            [IH r] : mirror (mirror r) = r : nat tree .
+
+            we know [step 1] : mirror (node l x r) = node (mirror r) x (mirror l) : nat tree
+                because [mirror node] with (l ; x ; r) .
+            we know [step 2] : mirror (node (mirror r) x (mirror l))
+                             = node (mirror (mirror l)) x (mirror (mirror r)) : nat tree
+                because [mirror node] with (mirror r ; x ; mirror l) .
+
+            equality on ([step 1] ; [step 2] ; [IH l] ; [IH r])
+QED.

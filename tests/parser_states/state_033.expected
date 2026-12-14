@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing type: expected a type such as 'nat' or 'bool' after '(' 
-    (line 2 , col 18) to (line 2 , col 23)  
+error parsing Types: expected an argument type after '*', e.g. 'node of tree * nat * tree' 
+    (line 2 , col 23) to (line 2 , col 28)  
 
 exit: 1

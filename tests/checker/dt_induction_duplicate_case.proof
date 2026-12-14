@@ -1,0 +1,13 @@
+(* fails: two cases for the same constructor *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    size : tree -> nat ;
+Theorem [A] :
+    Statement: forall t : tree . Truth
+    Proof:
+        by induction on tree :
+        case leaf : tt
+        case leaf : tt
+        case (node l x r) : [L] , [R] . tt
+QED.

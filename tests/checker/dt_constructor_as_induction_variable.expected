@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_constructor_as_induction_variable.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'leaf' is a constructor of a declared type, 
+it cannot be used as a variable name. 
+Encountered while evaluating 'by induction on nat'.  
+    (line 7 , col 8) to (line 9 , col 33)  
+
+exit: 1

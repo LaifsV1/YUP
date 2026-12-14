@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected 'true' after 'case', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
-    (line 2 , col 69) to (line 2 , col 74)  
+error parsing proof: expected '(' after 'with', with clause must be of form '[H] with (a;b;c)' 
+    (line 2 , col 50) to (line 2 , col 55)  
 
 exit: 1

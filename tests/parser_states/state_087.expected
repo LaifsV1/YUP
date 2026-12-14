@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_087.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing hypothesis: expected a proposition after ':' 
-    (line 2 , col 55) to (line 2 , col 60)  
+    (last token matched): "zero" 
+error parsing proposition: expected ':', forall must be of form 'forall x : type . A' 
+    (line 2 , col 28) to (line 2 , col 33)  
 
 exit: 1

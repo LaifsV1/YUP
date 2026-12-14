@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "bool" 
-error parsing signatures: expected ';', '->', 'list' or '*', must be of form 'f : type ;' 
+error parsing type: expected '->', '*', 'list', the name of a type, e.g. 'nat tree', or the end of the type, e.g. ';' to end a signature 
     (line 2 , col 11) to (line 2 , col 16)  
 
 exit: 1

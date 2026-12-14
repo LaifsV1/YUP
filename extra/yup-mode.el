@@ -6,8 +6,8 @@
 ;;    (add-to-list 'auto-mode-alist '("\\.proof$" . yup-mode))
 
 ;; define categories of keywords
-(setq proof-toplevel '("Signatures" "Definitions" "Theorem" "Statement" "Proof" "QED" "Qed"))
-(setq proof-types    '("bool" "nat" "list" "prop" "*"))
+(setq proof-toplevel '("Types" "Signatures" "Definitions" "Theorem" "Statement" "Proof" "QED" "Qed"))
+(setq proof-types    '("bool" "nat" "list" "prop" "*" "of" "|"))
 (setq proof-terms    '("nil" "true" "false" "zero" "suc"))
 (setq proof-props    '("Truth" "Falsity" "and" "or" "forall" "exists"))
 (setq proof-proofs   '("tt" "by absurdity of" "since" "then either" "with" "on the left" "on the right"
@@ -34,6 +34,7 @@
         ("=>"                              . font-lock-function-name-face)
         ("="                               . font-lock-function-name-face)
         (" _[a-z][[:alnum:]_']*"           . font-lock-type-face)
+        ("'[a-z][[:alnum:]_']*"            . font-lock-type-face)
         ;; adding auto-generated regexp categories.
         (,proof-toplevel-regexp . font-lock-keyword-face)
         (,proof-types-regexp    . font-lock-type-face)

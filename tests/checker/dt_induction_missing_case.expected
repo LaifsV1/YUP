@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_induction_missing_case.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Missing the case for constructor 'node'. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 9 , col 8) to (line 10 , col 22)  
+
+exit: 1

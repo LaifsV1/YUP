@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_type_wrong_arity.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'box' takes 1 type parameter(s), but is given 0.  
+    (line 5 , col 4) to (line 5 , col 20)  
+
+exit: 1

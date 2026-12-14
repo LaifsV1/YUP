@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): ";" 
-error parsing type: expected ')', '->', 'list' or '*' 
+error parsing type: expected ')', '->', '*', or ',' and the next parameter of a type with several parameters, e.g. '(nat , bool) either' 
     (line 2 , col 19) to (line 2 , col 21)  
 
 exit: 1

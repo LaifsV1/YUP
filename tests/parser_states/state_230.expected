@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 117) to (line 2 , col 122)  
+error parsing proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof 
+    (line 2 , col 73) to (line 2 , col 78)  
 
 exit: 1

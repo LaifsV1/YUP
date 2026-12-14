@@ -1,0 +1,5 @@
+(* fails: a type with the wrong number of parameters *)
+Types:
+    'a box = box of 'a ;
+Signatures:
+    f : box -> nat ;

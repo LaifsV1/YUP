@@ -1,0 +1,3 @@
+(* fails: a type parameter that is not a parameter of the declaration *)
+Types:
+    'a t = mk of 'b ;

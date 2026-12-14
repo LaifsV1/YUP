@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_339.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing definitions: expected ';', '=>', 'or' or 'and', must be of form '[H] : A ;' 
+    (line 2 , col 27) to (line 2 , col 32)  
+
+exit: 1

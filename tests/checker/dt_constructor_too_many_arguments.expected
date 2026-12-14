@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_too_many_arguments.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'leaf' takes 0 argument(s), but is applied to more.  
+    (line 7 , col 14) to (line 7 , col 23)  
+
+exit: 1

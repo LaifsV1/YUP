@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_reused.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'leaf' is already a constructor or a variable, use a new name.  
+    (line 4 , col 4) to (line 4 , col 18)  
+
+exit: 1

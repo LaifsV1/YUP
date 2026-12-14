@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_type_not_declared.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'tree' is not declared, declare it in a 'Types' section first.  
+    (line 3 , col 4) to (line 3 , col 21)  
+
+exit: 1

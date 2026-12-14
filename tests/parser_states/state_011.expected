@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_011.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing term: expected a term after '(' 
-    (line 2 , col 25) to (line 2 , col 30)  
-
-exit: 1

@@ -1,0 +1,12 @@
+(* fails: an induction hypothesis annotated with the wrong proposition *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    p : tree -> prop ;
+Theorem [A] :
+    Statement: forall t : tree . {p t}
+    Proof:
+        by induction on tree :
+        case leaf : TODO
+        case (node l x r) : [L] : {p r} , [R] . TODO
+QED.

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing type: expected '->', 'list', '*' or the end of the type, e.g. ';' to end a signature 
-    (line 2 , col 29) to (line 2 , col 34)  
+error parsing Types: expected a constructor after '=', e.g. 'leaf' or 'node of 'a tree * 'a * 'a tree', constructors start with a lower case letter 
+    (line 2 , col 14) to (line 2 , col 19)  
 
 exit: 1

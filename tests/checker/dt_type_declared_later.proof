@@ -1,0 +1,5 @@
+(* fails: a type used before its declaration *)
+Signatures:
+    f : tree -> nat ;
+Types:
+    tree = leaf | node of tree * nat * tree ;

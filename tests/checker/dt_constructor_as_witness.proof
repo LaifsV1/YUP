@@ -1,0 +1,9 @@
+(* fails: a constructor used as an exists witness name *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Definitions:
+    [E] : exists x : nat . Truth ;
+Theorem [A] :
+    Statement: Truth
+    Proof: we know [W] with leaf because [E] . tt
+QED.

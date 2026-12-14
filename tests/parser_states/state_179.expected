@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_179.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a variable after 'suc', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 87) to (line 2 , col 92)  
+    (last token matched): "with" 
+error parsing proof: expected a term after 'choose', exists intro must be of form 'choose t . p' 
+    (line 2 , col 48) to (line 2 , col 53)  
 
 exit: 1

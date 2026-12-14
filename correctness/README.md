@@ -15,10 +15,15 @@ If the build succeeds, every proof has been checked by Lean. There is no `sorry`
 
 **The rules are sound.** `YUP.sound` (`YUP/Soundness.lean`): if `ψ;Γ ⊢ A` can be derived with the rules of the notes, then `A` is true in every model where the hypotheses `Γ` are true.
 - A model gives values to terms and truth to propositions.
-- Fixed types (`_a`) and function application are whatever the model chooses.
+- Fixed types (`_a`), abstract types (`Types: hash ;`) and function application are whatever the model chooses.
 - `∀ x : τ` ranges over the values of `τ`, and `∀P : prop` over all propositions.
+- The values of a declared datatype are exactly the values built by its constructors: the least set closed under them (`dataSem`, `YUP/Semantics.lean`). Different constructors, and different arguments, give different values.
+
+The theorem assumes the datatype declarations are well formed (`Sig.WF`): an argument of a constructor is either the type being declared, with the same parameters, or a type that only uses the parameters and datatypes declared earlier. So there are no nested (`tree list`), mutual or non-uniform datatypes, and no recursion under `->`. The checker rejects every other declaration.
 
 **Consistency.** `YUP.consistent`: if the definitions can all be true together, `Falsity` cannot be proven from them.
+
+**Datatypes** (`YUP/Datatypes.lean`): constructors have their declared types (`has_ctorTy`), and every value of a datatype is built by its constructors (`has_data_elim`), which is what makes `by induction on <type>` sound (the `indData` case of `sound`).
 
 **The congruence closure is sound.** `YUP.acc_sound` (`YUP/Congruence.lean`): the state transitions of the abstract congruence closure (notes, Section 8.1), followed by rewriting both sides, only accept `t = t'` when it holds in every model of the equations. This is the side condition of `equality on`.
 
@@ -29,6 +34,10 @@ If the build succeeds, every proof has been checked by Lean. There is no `sorry`
 
 It also checks that the samples' use of `[DNE]` still works.
 
+**Why a datatype needs a constructor without recursive arguments.** The checker rejects a declaration such as `stream = cons of nat * stream`, where every constructor has a recursive argument. Such a type has no values, so induction proves anything about it: with a signature `s : stream`, `Falsity` can be proven (`YUP/Counterexamples.lean`). This does not contradict soundness, since no model gives `s` a value, so the definitions cannot all be true. But it would let a harmless-looking signature prove `Falsity`, so the checker rejects it. Conversely, `data_inhabited`: a constructor without recursive arguments, whose other arguments' types have values, gives the datatype a value.
+
+`tree_consistent` applies `consistent` with a datatype: for `tree = leaf | node of tree * nat * tree`, it builds a model (`treeModel`) where `leaf` is a tree, so a variable `t : tree` and the hypothesis `∀ t : tree . t = t` cannot prove `Falsity`.
+
 ## What is not proved
 
 This is a proof about the **rules**, not about the program. Lean's own trust works the same way: a small trusted kernel, plus a soundness argument for the logic.
@@ -38,7 +47,8 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 - **The congruence closure implementation.** The transitions are proved sound, but not that `CongruenceClosure.ml` performs only those transitions. It is also not proved that the closure terminates: a non-terminating run hangs, it never accepts. On random equations, it agrees with a naive congruence closure, and has always terminated.
 - **The lexer and parser.** Not covered.
 - **`TODO`.** It accepts anything by design, and the tool reports such proofs as incomplete.
-- **Typing.** Well-typed statements are not needed for soundness: the semantics evaluates every term. Type checking is used only where it is needed (instantiating `∀ x : τ`), and is proved sound there (`typ_sound`).
+- **Typing.** Well-typed statements are not needed for soundness: the semantics evaluates every term. Type checking is used only where it is needed (instantiating `∀ x : τ`, and the variables of induction cases), and is proved sound there (`typ_sound`).
+- **Declarations and constructor names.** The formalisation takes the declarations as given (`Sig`, numbered in order) and constructors as their own kind of term (`Tm.con`), so they cannot be confused with variables. The checker uses names: it checks the conditions of `Sig.WF` on each declaration, and rejects any variable named like a constructor declared before it, in signatures, quantifiers, `assume`, exists elimination and induction cases. (A quantifier written before the declaration may use the name; it stays bound, and substitution renames it.) Abstract types (`Types: hash ;`) are modelled as fixed types (`Ty.tvar`). Type parameters (`'a`) only appear in declarations (`Ty.param`), and parameter lists are written `tcons`/`tnil`.
 
 ## Rules, formalisation and checker
 
@@ -57,7 +67,10 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 | spine-app (`with`) | `spine`, `Spine` | `SpineApp`, `apply_spine` |
 | ∀prop R (fresh `P`) | `allPR` | `ForallPropR` |
 | ∀prop L (`we get`) | `weGet`, `Inst` | `Instantiate`, `instantiate` |
+| induction on a declared datatype (fresh, distinct variables; one IH per recursive argument) | `indData` | `ByIndData` |
 | term typing | `Typ` | `infer_term`, `check_term` |
+| constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
+| datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
 
 ## Problems this found
 

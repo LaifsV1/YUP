@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_184.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 100) to (line 2 , col 105)  
+    (last token matched): "zero" 
+error parsing proof: expected ':' after the type, induction must be of form 'by induction on tree : case leaf : p case (node l x r) : [IH l] , [IH r] . q' 
+    (line 2 , col 59) to (line 2 , col 64)  
 
 exit: 1

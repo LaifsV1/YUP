@@ -19,24 +19,72 @@ inductive V where
   | cons (x xs : V)
   | pair (x y : V)
   | atom (i : Nat)
+  | con (d c : Nat) (args : List V)   -- constructor c of datatype d applied to args
 
 def ofList : List V → V
   | []      => .nil
   | x :: xs => .cons x (ofList xs)
 
+/-- A model: function application, the fixed types, and the declared datatypes.
+    Applying a constructor to one more argument adds it to its arguments. -/
 structure Model where
   app : V → V → V
   tv  : Nat → V → Prop
+  sig : Sig := []
+  app_con : ∀ d c args x, args.length < (sig.args d c).length →
+    app (.con d c args) x = .con d c (args ++ [x]) := by intros; simp_all [Sig.args, Sig.decl]
 
-/-- the values of a type -/
-def Model.has (M : Model) : Ty → V → Prop
+/-! the values of a type, given the meaning DS of datatypes and penv of parameters -/
+
+/-- R holds between the elements of two lists, pairwise -/
+inductive Forall2 {α β : Type} (R : α → β → Prop) : List α → List β → Prop where
+  | nil : Forall2 R [] []
+  | cons {a : α} {b : β} {as : List α} {bs : List β} :
+      R a b → Forall2 R as bs → Forall2 R (a :: as) (b :: bs)
+
+mutual
+def hasWith (M : Model) (DS : Nat → List (V → Prop) → V → Prop) (penv : List (V → Prop)) :
+    Ty → V → Prop
   | .bool,      v => ∃ x, v = .b x
   | .nat,       v => ∃ k, v = .n k
-  | .list τ,    v => ∃ xs : List V, v = ofList xs ∧ ∀ x ∈ xs, M.has τ x
-  | .arrow a c, v => ∀ x, M.has a x → M.has c (M.app v x)
+  | .list τ,    v => ∃ xs : List V, v = ofList xs ∧ ∀ x ∈ xs, hasWith M DS penv τ x
+  | .arrow a c, v => ∀ x, hasWith M DS penv a x → hasWith M DS penv c (M.app v x)
   | .prop,      v => ∃ x, v = .b x
   | .tvar i,    v => M.tv i v
-  | .pair a c,  v => ∃ x y, v = .pair x y ∧ M.has a x ∧ M.has c y
+  | .pair a c,  v => ∃ x y, v = .pair x y ∧ hasWith M DS penv a x ∧ hasWith M DS penv c y
+  | .data d ps, v => DS d (hasWithL M DS penv ps) v
+  | .param i,   v => (penv.getD i (fun _ => False)) v
+  | .tnil,      _ => False
+  | .tcons _ _, _ => False
+/-- the meanings of a list of parameters -/
+def hasWithL (M : Model) (DS : Nat → List (V → Prop) → V → Prop) (penv : List (V → Prop)) :
+    Ty → List (V → Prop)
+  | .tcons p ps => hasWith M DS penv p :: hasWithL M DS penv ps
+  | _           => []
+end
+
+/-- an argument of a constructor: recursive ones in S, the others of their type -/
+def ArgOK (M : Model) (DS : Nat → List (V → Prop) → V → Prop) (P : List (V → Prop))
+    (S : V → Prop) : Arg → V → Prop
+  | .self, w => S w
+  | .ty τ, w => hasWith M DS P τ w
+
+/-- S is closed under the constructors of datatype d (with parameters P) -/
+def Closed (M : Model) (d : Nat) (P : List (V → Prop)) (DS : Nat → List (V → Prop) → V → Prop)
+    (S : V → Prop) : Prop :=
+  ∀ c args, c < (M.sig.decl d).ctors.length →
+    Forall2 (ArgOK M DS P S) (M.sig.args d c) args → S (.con d c args)
+
+/-- the values of datatype d with parameters P: the least set closed under its constructors.
+    Argument types only mention datatypes declared earlier, so this recursion is on d. -/
+def dataSem (M : Model) (d : Nat) (P : List (V → Prop)) (v : V) : Prop :=
+  ∀ S : V → Prop,
+    Closed M d P (fun d' P' w => if _h : d' < d then dataSem M d' P' w else False) S → S v
+termination_by d
+decreasing_by assumption
+
+/-- the values of a type -/
+def Model.has (M : Model) : Ty → V → Prop := hasWith M (dataSem M) []
 
 def sucV : V → V
   | .n k => .n (k + 1)
@@ -86,6 +134,7 @@ def Tm.eval (M : Model) (ρ e : Nat → V) : Tm → V
   | .nil      => .nil
   | .cons a b => .cons (a.eval M ρ e) (b.eval M ρ e)
   | .pair a b => .pair (a.eval M ρ e) (b.eval M ρ e)
+  | .con d c  => .con d c []
 
 /-- v: free proposition variables, ep: bound proposition variables -/
 def F.eval (M : Model) (ρ e : Nat → V) (v ep : Nat → Prop) : F → Prop

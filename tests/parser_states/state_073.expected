@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_073.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing term: expected a term after '::' 
+    (line 2 , col 28) to (line 2 , col 33)  
+
+exit: 1

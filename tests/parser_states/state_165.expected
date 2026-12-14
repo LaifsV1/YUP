@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_165.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing with clause: expected arguments such as 'a;[H]' after ';' 
-    (line 2 , col 58) to (line 2 , col 63)  
+    (last token matched): "zero" 
+error parsing proof: expected 'case' after ':', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 65) to (line 2 , col 70)  
 
 exit: 1

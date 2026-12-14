@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_200.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a variable after '(', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
-    (line 2 , col 84) to (line 2 , col 89)  
+    (last token matched): "with" 
+error parsing proof: expected '.', '->' or '*', forall intro must be of form 'assume x : type . p' 
+    (line 2 , col 57) to (line 2 , col 62)  
 
 exit: 1

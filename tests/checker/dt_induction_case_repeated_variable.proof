@@ -1,0 +1,12 @@
+(* fails: a case that names the same variable twice *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    size : tree -> nat ;
+Theorem [A] :
+    Statement: forall t : tree . Truth
+    Proof:
+        by induction on tree :
+        case leaf : tt
+        case (node l x l) : [L] , [R] . tt
+QED.

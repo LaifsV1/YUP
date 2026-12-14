@@ -13,13 +13,127 @@ open Format
 let prop_entails a b = alpha_equiv_prop_result a b
 
 
+(******************** DECLARED TYPES ********************)
+(* the types declared so far in 'Types' sections, in order (one file per run) *)
+let datatypes : datatype list ref = ref []
+
+let find_datatype (n : var) :(datatype option) =
+  try Some (List.find (fun d -> d.dname = n) !datatypes) with Not_found -> None
+
+(* the declared type of a constructor, and its argument types (which may use the type's parameters) *)
+let find_constructor (c : var) :((datatype * tp list) option) =
+  let rec go ds =
+    match ds with
+    | [] -> None
+    | d :: ds' -> (match d.dctors with
+                   | Some cs when List.mem_assoc c cs -> Some (d, List.assoc c cs)
+                   | _ -> go ds')
+  in go !datatypes
+
+let is_constructor (c : var) :(bool) = find_constructor c <> None
+
+(* the declared type itself, e.g. 'a tree *)
+let self_type (d : datatype) :(tp) = Data (d.dname, List.map (fun a -> TyParam a) d.dparams)
+
+(* the type of a constructor: its arguments, curried, then the declared type *)
+let constructor_type (d : datatype) (args : tp list) :(tp) =
+  List.fold_right (fun a b -> Arrow (a,b)) args (self_type d)
+
+(* replaces the type parameters *)
+let rec subst_type (sub : (var * tp) list) (tau : tp) :(tp) =
+  match tau with
+  | TyParam a       -> (try List.assoc a sub with Not_found -> tau)
+  | List t          -> List (subst_type sub t)
+  | Arrow (a,b)     -> Arrow (subst_type sub a, subst_type sub b)
+  | PairType (a,b)  -> PairType (subst_type sub a, subst_type sub b)
+  | Data (n,ps)     -> Data (n, List.map (subst_type sub) ps)
+  | Bool | Nat | Prop | TypeVar _ -> tau
+
+(* finds the parameters that make pattern equal to tau *)
+let rec match_type (pat : tp) (tau : tp) (sub : (var * tp) list) :((var * tp) list option) =
+  match pat , tau with
+  | TyParam a , t -> (try if List.assoc a sub = t then Some sub else None
+                      with Not_found -> Some ((a,t)::sub))
+  | List a , List b -> match_type a b sub
+  | Arrow (a,b) , Arrow (c,d)
+  | PairType (a,b) , PairType (c,d) -> (match match_type a c sub with
+                                        | None -> None
+                                        | Some sub' -> match_type b d sub')
+  | Data (n,ps) , Data (m,qs) -> if n = m && List.length ps = List.length qs
+                                 then List.fold_left2 (fun s p q -> match s with
+                                                                    | None -> None
+                                                                    | Some s' -> match_type p q s')
+                                                      (Some sub) ps qs
+                                 else None
+  | a , b -> if a = b then Some sub else None
+
+let rec occurs_type (n : var) (tau : tp) :(bool) =
+  match tau with
+  | Data (m,ps)    -> m = n || List.exists (occurs_type n) ps
+  | List t         -> occurs_type n t
+  | Arrow (a,b)
+  | PairType (a,b) -> occurs_type n a || occurs_type n b
+  | Bool | Nat | Prop | TypeVar _ | TyParam _ -> false
+
+(* well-formed types: declared names with the right number of parameters, and
+   type parameters only from params (the parameters of the declaration being checked) *)
+let rec check_type (params : var list) (tau : tp) (p : pos_range) :(unit result) =
+  match tau with
+  | Bool | Nat | Prop | TypeVar _ -> return ()
+  | List t         -> check_type params t p
+  | Arrow (a,b)
+  | PairType (a,b) -> (check_type params a p) >> (check_type params b p)
+  | TyParam a      -> if List.mem a params then return () else Wrong (type_param_not_allowed a,p)
+  | Data (n,ps)    -> (match find_datatype n with
+                       | None   -> Wrong (type_not_declared n,p)
+                       | Some d -> if List.length ps <> List.length d.dparams
+                                   then Wrong (type_wrong_arity n (List.length d.dparams) (List.length ps),p)
+                                   else List.fold_left (fun r t -> r >> (check_type params t p)) (return ()) ps)
+
+(* constructor names can never be used as variables, so the terms built by induction keep their meaning *)
+let not_constructor_result (x : var) (p : pos_range) :(unit result) =
+  if is_constructor x then Wrong (constructor_as_variable x,p) else return ()
+
+(* [notes: section 13] a declaration, checked against the variables psi declared so far *)
+let declare_type (psi : ctx) ((p,d) : pos_range * datatype) :(unit result) =
+  let self = self_type d in
+  let rec distinct xs err =
+    match xs with
+    | [] -> return ()
+    | x :: xs' -> if List.mem x xs' then Wrong (err x,p) else distinct xs' err in
+  ((if find_datatype d.dname <> None then Wrong (type_already_declared d.dname,p) else return ()) >>
+  (distinct d.dparams type_param_repeated) >>
+  (match d.dctors with
+   | None    -> return ()
+   | Some cs ->
+      (distinct (List.map fst cs) constructor_already_used) >>
+      (List.fold_left
+         (fun r (c,args) ->
+          r >>
+          (if is_constructor c || List.mem_assoc c psi then Wrong (constructor_already_used c,p) else return ()) >>
+          (List.fold_left
+             (fun r' arg ->
+              r' >>
+              (if arg = self then return ()                                     (*a recursive argument*)
+               else if occurs_type d.dname arg then Wrong (type_recursive_not_direct d.dname arg self,p)
+               else check_type d.dparams arg p))
+             (return ()) args))
+         (return ()) cs) >>
+      (if List.exists (fun (_,args) -> not (List.mem self args)) cs then return ()
+       else Wrong (type_no_base_case d.dname,p)))) >>=
+  (fun () ->
+  (* >>= so that the type is only declared once every check has passed *)
+  datatypes := !datatypes @ [d]; return ())
+
+
 (******************** CHECK AND INFER TERM FUNCTIONS ********************)
 (* term type inference [notes: section 2 and 3], (psi |- t => tau) *)
 let rec infer_term (psi : ctx) ((p,t) : term) :(tp result) =
   match t with
   | Zero      -> return Nat                                                              (*nat-zero*)
   | Suc (t')  -> (check_term psi t' Nat) >> (return Nat)                                 (*nat-suc-n*)
-  | Var x     -> lookup_ctx_result psi x p                                               (*var*)
+  | Var x     -> if is_constructor x then Wrong (internal_error,p)     (*constructors are checked by check_term*)
+                 else lookup_ctx_result psi x p                                          (*var*)
   | App (e,v) -> (infer_term psi e) >>=                                                  (*application*)
                    (function
                      | Arrow (a,b) -> (check_term psi v a) >> (return b)
@@ -32,6 +146,9 @@ let rec infer_term (psi : ctx) ((p,t) : term) :(tp result) =
 
 (* term type checking [notes: section 2 and 3], (psi |- t <= tau) *)
 and check_term (psi : ctx) ((p,t) : term) (tau : tp) :(unit result) =
+  match constructor_spine (p,t) [] with
+  | Some (c,args) -> check_constructor psi c args (p,t) tau
+  | None ->
   match t , tau with
   | Cons (v,v') , List tau' -> (check_term psi v tau') >>                                (*list-hd::tl*)
                                  (check_term psi v' (List tau'))
@@ -46,6 +163,29 @@ and check_term (psi : ctx) ((p,t) : term) (tau : tp) :(unit result) =
                                                then (return ())
                                                else Wrong (term_of_type (p,t) tau'' tau',p))
 
+(* c t_1 ... t_k where c is a constructor *)
+and constructor_spine ((p,t) : term) (args : term list) :((var * term list) option) =
+  match t with
+  | App (e,v) -> constructor_spine e (v::args)
+  | Var x     -> if is_constructor x then Some (x,args) else None
+  | _         -> None
+
+(* [notes: section 13] the parameters of the constructor's type are found from the expected type *)
+and check_constructor (psi : ctx) (c : var) (args : term list) ((p,t) : term) (tau : tp) :(unit result) =
+  match find_constructor c with
+  | None -> Wrong (internal_error,p)
+  | Some (d,cargs) ->
+     let n = List.length cargs and k = List.length args in
+     if k > n then Wrong (constructor_too_many_args c n,p)
+     else
+       let rec drop i xs = if i = 0 then xs else (match xs with [] -> [] | _ :: xs' -> drop (i-1) xs') in
+       let rest = List.fold_right (fun a b -> Arrow (a,b)) (drop k cargs) (self_type d) in
+       (match match_type rest tau [] with
+        | None     -> Wrong (term_not_of_type (p,t) tau,p)
+        | Some sub -> let rec take i xs = if i = 0 then [] else (match xs with [] -> [] | x :: xs' -> x :: take (i-1) xs') in
+                      List.fold_left2 (fun r arg a -> r >> (check_term psi arg (subst_type sub a)))
+                                      (return ()) args (take k cargs))
+
 (* proposition type checking [notes: section 2 and 3] *)
 let rec check_prop (psi : ctx) ((p,prop) : prop) :(unit result) =
   match prop with
@@ -54,9 +194,12 @@ let rec check_prop (psi : ctx) ((p,prop) : prop) :(unit result) =
   | And (a,b)     -> (check_prop psi a) >> (check_prop psi b)                            (*and-prop*)
   | Or (a,b)      -> (check_prop psi a) >> (check_prop psi b)                            (*or-prop*)
   | Implies (a,b) -> (check_prop psi a) >> (check_prop psi b)                            (*implies-prop*)
-  | Eq (t,t',tau) -> (check_term psi t tau) >> (check_term psi t' tau)                   (*eq-prop*)
-  | Forall (x,tau,a) -> check_prop ((x,tau)::psi) a                                      (*forall-prop*)
-  | Exists (x,tau,a) -> check_prop ((x,tau)::psi) a                                      (*exists-prop*)
+  | Eq (t,t',tau) -> (check_type [] tau p) >>                                            (*eq-prop*)
+                       (check_term psi t tau) >> (check_term psi t' tau)
+  | Forall (x,tau,a) -> (not_constructor_result x p) >> (check_type [] tau p) >>          (*forall-prop*)
+                          (check_prop ((x,tau)::psi) a)
+  | Exists (x,tau,a) -> (not_constructor_result x p) >> (check_type [] tau p) >>          (*exists-prop*)
+                          (check_prop ((x,tau)::psi) a)
   | ForallProp (x,a) -> check_prop ((x,Prop)::psi) a                                    (*forallprop-prop*)
   | PropVar x     -> (lookup_ctx_result psi x p) >>=
                        (fun t -> (match t with
@@ -97,7 +240,8 @@ let rec check_spf ((pos,p) : pf) :(unit result) =
 (******************** FRESH VARIABLES ********************)
 (* a variable introduced by a rule must not be free in the goal or the hypotheses *)
 let fresh_var_result (gamma : hyps) (goal : prop) (y : var) (p : pos_range) :(unit result) =
-  if List.mem y (freevars goal) || List.exists (fun (_,a) -> List.mem y (freevars a)) gamma
+  if is_constructor y then Wrong (constructor_as_variable y,p)
+  else if List.mem y (freevars goal) || List.exists (fun (_,a) -> List.mem y (freevars a)) gamma
   then Wrong (var_not_fresh y,p)
   else return ()
 
@@ -255,6 +399,50 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
           (check_pf psi gamma q (subs_prop b (prop_pos,Boolean false) pred)))
   | ByIndBool _ , _ -> (encountered_while "evaluating 'by induction on bool'")
                          (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
+  | ByIndData (n,cases) , Forall (x,Data (m,ps),pred) when n = m ->                        (*ByInd-Data*)
+     (encountered_while ("evaluating 'by induction on "^n^"'"))
+       (match find_datatype n with
+        | None -> Wrong (type_not_declared n,pf_pos)
+        | Some { dctors = None ; _ } -> Wrong (induction_on_abstract n,pf_pos)
+        | Some ({ dctors = Some cs ; _ } as d) ->
+           let sub  = (try List.combine d.dparams ps with Invalid_argument _ -> []) in  (*same length: the goal is checked*)
+           let self = self_type d in
+           let names = List.map (fun (_,c,_,_,_) -> c) cases in
+           let rec cases_once cs' =
+             match cs' with
+             | [] -> return ()
+             | (cp,c,_,_,_) :: cs'' ->
+                (if not (List.mem_assoc c cs) then Wrong (induction_unknown_case c n,cp)
+                 else if List.exists (fun (_,c',_,_,_) -> c' = c) cs'' then Wrong (induction_duplicate_case c,cp)
+                 else return ()) >> (cases_once cs'') in
+           let rec distinct ys cp =
+             match ys with
+             | [] -> return ()
+             | y :: ys' -> if List.mem y ys' then Wrong (var_not_fresh y,cp) else distinct ys' cp in
+           let check_case (cp,c,ys,ihs,q) =
+             let args = List.assoc c cs in
+             if List.length ys <> List.length args
+             then Wrong (induction_case_arity c (List.length args) (List.length ys),cp)
+             else
+               let rec_ys = List.map fst (List.filter (fun (_,a) -> a = self) (List.combine ys args)) in
+               if List.length ihs <> List.length rec_ys
+               then Wrong (induction_case_hyps c (List.length rec_ys) (List.length ihs),cp)
+               else
+                 let ih_props = List.map (fun y -> subs_prop x (prop_pos,Var y) pred) rec_ys in
+                 let c_ys = List.fold_left (fun (t : term) y -> ((prop_pos,App (t,(prop_pos,Var y))) : term)) ((prop_pos,Var c) : term) ys in
+                 (List.fold_left (fun r y -> r >> (fresh_var_result gamma (prop_pos,prop) y cp)) (return ()) ys) >>
+                 (distinct ys cp) >>
+                 (List.fold_left2 (fun r (_,a') ih -> r >> (some_alpha_equiv_result a' ih)) (return ()) ihs ih_props) >>
+                 (check_pf ((List.combine ys (List.map (subst_type sub) args)) @ psi)
+                           ((List.combine (List.map fst ihs) ih_props) @ gamma)
+                           q (subs_prop x c_ys pred)) in
+           (* >>= so that the cases are only checked once each is known to be a constructor *)
+           ((cases_once cases) >>
+            (List.fold_left (fun r (c,_) -> r >> (if List.mem c names then return ()
+                                                  else Wrong (induction_missing_case c,pf_pos))) (return ()) cs)) >>=
+           (fun () -> List.fold_left (fun r case -> r >>= (fun () -> check_case case)) (return ()) cases))
+  | ByIndData (n,_) , _ -> (encountered_while ("evaluating 'by induction on "^n^"'"))
+                             (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ByEq hs , Eq (t,t',tau) -> (encountered_while "evaluating 'by equality' clause")     (*ByEquality*)
                                  ((List.fold_right
                                      (fun h hs ->

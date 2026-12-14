@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_induction_hypothesis_swapped.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'{(p l)}'  is not an equivalent proposition to '{(p (((node l) x) r))}'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 9 , col 33) to (line 9 , col 38)  
+
+exit: 1

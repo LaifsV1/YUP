@@ -53,6 +53,10 @@ let rec to_string_tp (tau : tp) :(string) =
   | Arrow (a,b)->  sprintf "(%s -> %s)" (to_string_tp a) (to_string_tp b)
   | TypeVar x  -> x
   | PairType (a,b) -> sprintf "(%s * %s)" (to_string_tp a) (to_string_tp b)
+  | Data (n,[])    -> n
+  | Data (n,[a])   -> sprintf "(%s %s)" (to_string_tp a) n
+  | Data (n,ps)    -> sprintf "((%s) %s)" (String.concat " , " (List.map to_string_tp ps)) n
+  | TyParam x      -> x
 
 let rec to_string_term ((_,t) : term) :(string) =
   match t with
@@ -152,6 +156,14 @@ let rec to_string_pf ((_,p) : pf) :(string) =
   | ByIndList (p,((x,xs),h,q)) -> proof_sf_ByIndList (to_string_pf p)
                                                      x xs (to_string_hvar h) (to_string_pf q)
   | ByIndBool (p,q)            -> proof_sf_ByIndBool (to_string_pf p) (to_string_pf q)
+  | ByIndData (n,cases)        -> sprintf "@[by induction on %s : %s@]" n
+                                    (String.concat ""
+                                       (List.map (fun (_,c,xs,hs,p) ->
+                                            sprintf "@,case (%s) : %s%s "
+                                                    (String.concat " " (c::xs))
+                                                    (if hs = [] then ""
+                                                     else String.concat " , " (List.map to_string_hvar hs) ^ " . ")
+                                                    (to_string_pf p)) cases))
   | ByEq hs                    -> proof_sf_ByEq (to_string_hs hs)
   | HypLabel (h,a,p,q)         -> proof_sf_HypLabel h (to_string_prop a)
                                                     (to_string_pf p)
@@ -238,6 +250,55 @@ let instantiate_not_forall (x : var) (a : prop) :(string) =
 let instantiate_wrong_name (x : var) (y : var) (a : prop) :(string) =
   sprintf "@[Expected 'forall %s : prop' @,but the next quantifier in @,'%s' @,is 'forall %s : prop', @,write '%s is ...' instead.@]"
           x (to_string_prop a) y y
+
+let constructor_too_many_args (c : var) (n : int) :(string) =
+  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but is applied to more.@]" c n
+
+let constructor_as_variable (x : var) :(string) =
+  sprintf "@['%s' @,is a constructor of a declared type, @,it cannot be used as a variable name.@]" x
+
+let type_not_declared (n : var) :(string) =
+  sprintf "@[Type @,'%s' @,is not declared, @,declare it in a 'Types' section first.@]" n
+
+let type_wrong_arity (n : var) (expected : int) (got : int) :(string) =
+  sprintf "@[Type @,'%s' @,takes %d type parameter(s), but is given %d.@]" n expected got
+
+let type_param_not_allowed (a : var) :(string) =
+  sprintf "@[Type parameter @,'%s' @,is not a parameter of the type being declared; @,type parameters can only be used in the 'Types' declaration they belong to.@]" a
+
+let type_already_declared (n : var) :(string) =
+  sprintf "@[Type @,'%s' @,is already declared.@]" n
+
+let type_param_repeated (a : var) :(string) =
+  sprintf "@[Type parameter @,'%s' @,is repeated.@]" a
+
+let constructor_already_used (c : var) :(string) =
+  sprintf "@[Constructor @,'%s' @,is already a constructor or a variable, @,use a new name.@]" c
+
+let type_recursive_not_direct (n : var) (arg : tp) (self : tp) :(string) =
+  sprintf "@[Type @,'%s' @,can only be used in its own constructors as a whole argument of type @,'%s', @,but it appears in @,'%s'.@]"
+          n (to_string_tp self) (to_string_tp arg)
+
+let type_no_base_case (n : var) :(string) =
+  sprintf "@[Every constructor of @,'%s' @,has an argument of type '%s', @,so it would have no values. @,Add a constructor without one, e.g. a leaf or an empty case.@]" n n
+
+let induction_on_abstract (n : var) :(string) =
+  sprintf "@[Type @,'%s' @,is abstract (declared without constructors), @,so there is no induction on it.@]" n
+
+let induction_unknown_case (c : var) (n : var) :(string) =
+  sprintf "@['%s' @,is not a constructor of '%s'.@]" c n
+
+let induction_duplicate_case (c : var) :(string) =
+  sprintf "@[There are two cases for constructor @,'%s'.@]" c
+
+let induction_missing_case (c : var) :(string) =
+  sprintf "@[Missing the case for constructor @,'%s'.@]" c
+
+let induction_case_arity (c : var) (n : int) (got : int) :(string) =
+  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but the case names %d variable(s).@]" c n got
+
+let induction_case_hyps (c : var) (n : int) (got : int) :(string) =
+  sprintf "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" c n got
 
 let not_Prop (x : var) (t : tp) :(string) =
   sprintf "@[Expected type 'prop' but got variable @,'%s' of type '%s'.@]" x (to_string_tp t)

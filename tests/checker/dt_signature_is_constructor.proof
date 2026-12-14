@@ -1,0 +1,5 @@
+(* fails: a variable in the signatures named after a constructor declared before it *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    leaf : nat ;

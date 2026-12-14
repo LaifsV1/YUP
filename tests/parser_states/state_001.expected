@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing theorem: expected a hypothesis such as '[H]' after 'Theorem', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
-    (line 2 , col 7) to (line 2 , col 12)  
+error parsing Types: expected ':' after 'Types', e.g. 'Types: tree = leaf | node of tree * nat * tree ;' 
+    (line 2 , col 5) to (line 2 , col 10)  
 
 exit: 1

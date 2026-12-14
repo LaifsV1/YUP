@@ -3,12 +3,12 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file...............
 [warning]: incomplete proof for 
-(((permutation (x :: xs)) (sort (x :: xs))) = true : bool) 
-    (line 147 , col 12) to (line 147 , col 16)  
-
-[warning]: incomplete proof for 
 ((sorted ((insert e) (x :: xs))) = true : bool) 
     (line 102 , col 12) to (line 102 , col 16)  
+
+[warning]: incomplete proof for 
+(((permutation (x :: xs)) (sort (x :: xs))) = true : bool) 
+    (line 147 , col 12) to (line 147 , col 16)  
     ***[done]***
     ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
 

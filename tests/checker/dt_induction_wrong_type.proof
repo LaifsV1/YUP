@@ -1,0 +1,11 @@
+(* fails: induction on a type other than the one quantified over *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Types:
+    other = o ;
+Theorem [A] :
+    Statement: forall t : tree . Truth
+    Proof:
+        by induction on other :
+        case o : tt
+QED.

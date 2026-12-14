@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected 'prop' after ':', forall intro over propositions must be of form 'assume P : prop . p' (use a lower case variable such as 'assume x : nat . p' for terms) 
-    (line 2 , col 52) to (line 2 , col 57)  
+error parsing proof: expected a proof after '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 90) to (line 2 , col 95)  
 
 exit: 1

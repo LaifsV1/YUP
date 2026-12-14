@@ -1,0 +1,3 @@
+(* fails: the type with different parameters in its own constructor *)
+Types:
+    'a t = nil_t | cons_t of 'a * nat t ;

@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_signature_is_constructor.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'leaf' is a constructor of a declared type, 
+it cannot be used as a variable name.  
+    (line 5 , col 4) to (line 5 , col 16)  
+
+exit: 1

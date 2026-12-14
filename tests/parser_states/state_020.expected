@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_020.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing term: expected a function argument, '::' or the end of the term. ',' is not associative, so repeated pairs need brackets, e.g. '(a , b) , c' 
-    (line 2 , col 33) to (line 2 , col 38)  
+    (last token matched): "zero" 
+error parsing type: expected a type such as 'nat' or 'bool' after '*' 
+    (line 2 , col 23) to (line 2 , col 28)  
 
 exit: 1

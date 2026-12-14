@@ -1,0 +1,5 @@
+(* fails: a constructor used as the variable of exists *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Definitions:
+    [A] : exists leaf : nat . Truth ;

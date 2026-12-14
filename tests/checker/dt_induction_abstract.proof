@@ -1,0 +1,9 @@
+(* fails: induction on an abstract type *)
+Types:
+    hash ;
+Theorem [A] :
+    Statement: forall h : hash . Truth
+    Proof:
+        by induction on hash :
+        case h : tt
+QED.

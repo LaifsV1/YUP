@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' after ':', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 84) to (line 2 , col 89)  
+error parsing hypotheses: expected a pair of hypotheses such as '([A] , [B])' or a hypothesis such as '[H]' after '(' 
+    (line 2 , col 51) to (line 2 , col 56)  
 
 exit: 1

@@ -9,6 +9,11 @@ type var = string
 
 (* Types *)
 type tp = Bool | Nat | List of tp | Arrow of tp * tp | Prop | TypeVar of var | PairType of tp * tp
+        | Data of var * tp list   (*declared type, e.g. tree or nat tree*)
+        | TyParam of var          (*type parameter 'a, only in Types declarations*)
+
+(* Type Declarations: name, parameters, constructors with their argument types (None if abstract) *)
+type datatype = { dname : var ; dparams : var list ; dctors : (var * tp list) list option }
 
 (* Terms *)
 (* f ( c_0 , ... , c_k ) where c_i : term *)
@@ -78,6 +83,7 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
          | ByIndNat  of pf * (var * hvar * pf)     (*ByInduction:case zero p;case suc(n),H,q*)
          | ByIndList of pf * ((var*var)*hvar*pf)   (*ByInduction:case nil p;case cons(y,ys),H,q*)
          | ByIndBool of pf * pf                    (*ByInduction:case true p;case false q*)
+         | ByIndData of var * ind_case list        (*ByInduction on a declared type: one case per constructor*)
          | ByEq of hvar list                       (*By Equality [H_i]*)
          | HypLabel of var * prop * pf * pf        (*We know [H] : A because spf , p*)
          | SpineApp of hvar * spine                (*[H] with s*) (***SPF***)
@@ -85,6 +91,7 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
                           * prop_instance * pf     (*We get [H'] : P' instantiating [H] : P with (A is a, B is b, ...)*)
          | Todo                                    (*TODO*)
 and pf = pos_range * pf'
+and ind_case = pos_range * var * var list * hvar list * pf (*case (c x_1 ... x_n) : [IH_1] , ... . p*)
 
 (* Monadic Errors *)
 type 'a result = Ok of 'a | Wrong of string * pos_range
@@ -100,6 +107,7 @@ let (>>) x y = x >>= (fun _ -> y)
 let success = ref 0 (* one file per run, reset if checking more *)
 
 (* TopLevel Syntax *)
-type toplevel = Sig of ctx | Def of hyps | Theorem of var * pf * prop
+type toplevel = Sig of (pos_range * var * tp) list | Def of hyps | Theorem of var * pf * prop
+              | Types of (pos_range * datatype) list
 type proof_file = toplevel list
 type proof_pair = (ctx * hyps) * proof_file

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_type_param_repeated.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type parameter ''a' is repeated.  
+    (line 3 , col 4) to (line 3 , col 37)  
+
+exit: 1

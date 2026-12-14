@@ -1,0 +1,7 @@
+(* fails: a constructor applied to too many arguments *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    t : tree ;
+Definitions:
+    [A] : t = leaf zero : tree ;

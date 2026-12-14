@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/dt_induction_case_repeated_variable.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'l' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 11 , col 8) to (line 11 , col 42)  
+
+exit: 1

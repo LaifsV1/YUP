@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_wrong_parameter.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 7 , col 18) to (line 7 , col 22)  
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_type_already_declared.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'tree' is already declared.  
+    (line 4 , col 4) to (line 4 , col 18)  
+
+exit: 1

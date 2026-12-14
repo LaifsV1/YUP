@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing hypothesis: expected a proposition after ':' 
-    (line 2 , col 49) to (line 2 , col 54)  
+error parsing term: expected ',', a function argument, '::' or the end of the term 
+    (line 2 , col 29) to (line 2 , col 34)  
 
 exit: 1

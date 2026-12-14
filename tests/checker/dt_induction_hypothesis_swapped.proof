@@ -1,0 +1,14 @@
+(* fails: using the induction hypothesis of one subtree for the other *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    p : tree -> prop ;
+Definitions:
+    [p leaf] : {p leaf} ;
+Theorem [A] :
+    Statement: forall t : tree . {p t}
+    Proof:
+        by induction on tree :
+        case leaf : by [p leaf]
+        case (node l x r) : [L] , [R] . by [L]
+QED.

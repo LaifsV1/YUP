@@ -2,27 +2,29 @@
   YUP formalisation: the rules of notes.tex.
 
   Each constructor is one rule; the comment gives its name in the notes.
-  `Typ ψ true t τ` is type inference  ψ ⊢ t ⇒ τ, `Typ ψ false t τ` is type checking  ψ ⊢ t ⇐ τ.
+  `Typ sg ψ true t τ` is type inference  ψ ⊢ t ⇒ τ, `Typ sg ψ false t τ` is type checking  ψ ⊢ t ⇐ τ.
 -/
 import YUP.Semantics
 
 namespace YUP
 
 /-- term type inference and checking (notes: Section 2, implementation rules, Section 12) -/
-inductive Typ (ψ : Ctx) : Bool → Tm → Ty → Prop where
-  | var  {x : Nat} {τ : Ty} : lookup ψ x = some τ → Typ ψ true (.fv x) τ                  -- (var)
+inductive Typ (sg : Sig) (ψ : Ctx) : Bool → Tm → Ty → Prop where
+  | var  {x : Nat} {τ : Ty} : lookup ψ x = some τ → Typ sg ψ true (.fv x) τ                  -- (var)
   | app  {f t : Tm} {a b : Ty} :
-      Typ ψ true f (.arrow a b) → Typ ψ false t a → Typ ψ true (.app f t) b                -- (app)
-  | zero : Typ ψ true .zero .nat                                                         -- (nat-zero)
-  | suc  {t : Tm} : Typ ψ false t .nat → Typ ψ true (.suc t) .nat                         -- (nat-suc-n)
-  | tt   : Typ ψ true .tt .bool                                                          -- (bool-true)
-  | ff   : Typ ψ true .ff .bool                                                          -- (bool-false)
-  | nil  {τ : Ty} : Typ ψ false .nil (.list τ)                                           -- (list-nil)
+      Typ sg ψ true f (.arrow a b) → Typ sg ψ false t a → Typ sg ψ true (.app f t) b                -- (app)
+  | zero : Typ sg ψ true .zero .nat                                                         -- (nat-zero)
+  | suc  {t : Tm} : Typ sg ψ false t .nat → Typ sg ψ true (.suc t) .nat                         -- (nat-suc-n)
+  | tt   : Typ sg ψ true .tt .bool                                                          -- (bool-true)
+  | ff   : Typ sg ψ true .ff .bool                                                          -- (bool-false)
+  | nil  {τ : Ty} : Typ sg ψ false .nil (.list τ)                                           -- (list-nil)
   | cons {a b : Tm} {τ : Ty} :
-      Typ ψ false a τ → Typ ψ false b (.list τ) → Typ ψ false (.cons a b) (.list τ)        -- (list-cons)
+      Typ sg ψ false a τ → Typ sg ψ false b (.list τ) → Typ sg ψ false (.cons a b) (.list τ)        -- (list-cons)
   | pair {a b : Tm} {τ₁ τ₂ : Ty} :
-      Typ ψ false a τ₁ → Typ ψ false b τ₂ → Typ ψ false (.pair a b) (.pair τ₁ τ₂)          -- (pairs)
-  | infer {t : Tm} {τ : Ty} : Typ ψ true t τ → Typ ψ false t τ                           -- (inference case)
+      Typ sg ψ false a τ₁ → Typ sg ψ false b τ₂ → Typ sg ψ false (.pair a b) (.pair τ₁ τ₂)          -- (pairs)
+  | infer {t : Tm} {τ : Ty} : Typ sg ψ true t τ → Typ sg ψ false t τ                           -- (inference case)
+  | con  {d c : Nat} {ps : Ty} :
+      c < (sg.decl d).ctors.length → Typ sg ψ true (.con d c) (ctorTy sg d c ps)          -- (constructor)
 
 /-- equality through congruence (notes: Section 8.2): t = u holds in every model of the equations E -/
 def Entails (E : List (Tm × Tm)) (t u : Tm) : Prop :=
@@ -30,11 +32,11 @@ def Entails (E : List (Tm × Tm)) (t u : Tm) : Prop :=
     t.eval M ρ e = u.eval M ρ e
 
 /-- spine application  ψ;Γ ⊢ s : A ≫ C  (notes: Section 9.2) -/
-inductive Spine (ψ : Ctx) (Γ : List F) : F → F → Prop where
-  | id  {a : F} : Spine ψ Γ a a                                                          -- (id-spine-app)
-  | imp {b c d : F} : b ∈ Γ → Spine ψ Γ c d → Spine ψ Γ (.imp b c) d                     -- (⊃-spine-app)
+inductive Spine (sg : Sig) (ψ : Ctx) (Γ : List F) : F → F → Prop where
+  | id  {a : F} : Spine sg ψ Γ a a                                                          -- (id-spine-app)
+  | imp {b c d : F} : b ∈ Γ → Spine sg ψ Γ c d → Spine sg ψ Γ (.imp b c) d                     -- (⊃-spine-app)
   | all {t : Tm} {τ : Ty} {a d : F} :
-      Typ ψ false t τ → Spine ψ Γ (a.openT 0 t) d → Spine ψ Γ (.all τ a) d               -- (∀-spine-app)
+      Typ sg ψ false t τ → Spine sg ψ Γ (a.openT 0 t) d → Spine sg ψ Γ (.all τ a) d               -- (∀-spine-app)
 
 /-- instantiations  ψ;Γ ⊢ ins : A ≫ C  (notes: Section 11.5); B.lcT 0 ∧ B.lcP 0 is what  ψ ⊢ B prop
     needs here: B has no dangling bound variables -/
@@ -42,56 +44,77 @@ inductive Inst : F → F → Prop where
   | id {a : F} : Inst a a                                                                -- (id-ins)
   | step {a d : F} (B : F) : B.lcT 0 → B.lcP 0 → Inst (a.openP 0 B) d → Inst (.allP a) d -- (∀prop-spine-app)
 
+/-- the context x₁ : τ₁, ..., xₙ : τₙ -/
+def ctxOf : List Nat → List Ty → Ctx
+  | x :: xs, t :: ts => (x, t) :: ctxOf xs ts
+  | _,       _       => []
+
+/-- the induction hypotheses A[x ↦ xᵢ], one for each recursive argument xᵢ, in order -/
+def ihs (a : F) : List Nat → List Arg → List F
+  | x :: xs, .self :: as => a.openT 0 (.fv x) :: ihs a xs as
+  | _ :: xs, .ty _ :: as => ihs a xs as
+  | _,       _           => []
+
 /-- proofs  ψ;Γ ⊢ p : A  (notes: Sections 4, 5, 7, 8, 9, 11) -/
-inductive D : Ctx → List F → F → Prop where
-  | topR {ψ : Ctx} {Γ : List F} : D ψ Γ .top                                             -- (⊤R)
-  | botL {ψ : Ctx} {Γ : List F} {c : F} : .bot ∈ Γ → D ψ Γ c                             -- (⊥L)
+inductive D (sg : Sig) : Ctx → List F → F → Prop where
+  | topR {ψ : Ctx} {Γ : List F} : D sg ψ Γ .top                                             -- (⊤R)
+  | botL {ψ : Ctx} {Γ : List F} {c : F} : .bot ∈ Γ → D sg ψ Γ c                             -- (⊥L)
   | andR {ψ : Ctx} {Γ : List F} {a b : F} :
-      D ψ Γ a → D ψ Γ b → D ψ Γ (.and a b)                                               -- (∧R)
+      D sg ψ Γ a → D sg ψ Γ b → D sg ψ Γ (.and a b)                                               -- (∧R)
   | andL {ψ : Ctx} {Γ : List F} {a b c : F} :
-      .and a b ∈ Γ → D ψ (a :: b :: Γ) c → D ψ Γ c                                       -- (∧L)
-  | orR1 {ψ : Ctx} {Γ : List F} {a b : F} : D ψ Γ a → D ψ Γ (.or a b)                     -- (∨R₁)
-  | orR2 {ψ : Ctx} {Γ : List F} {a b : F} : D ψ Γ b → D ψ Γ (.or a b)                     -- (∨R₂)
+      .and a b ∈ Γ → D sg ψ (a :: b :: Γ) c → D sg ψ Γ c                                       -- (∧L)
+  | orR1 {ψ : Ctx} {Γ : List F} {a b : F} : D sg ψ Γ a → D sg ψ Γ (.or a b)                     -- (∨R₁)
+  | orR2 {ψ : Ctx} {Γ : List F} {a b : F} : D sg ψ Γ b → D sg ψ Γ (.or a b)                     -- (∨R₂)
   | orL  {ψ : Ctx} {Γ : List F} {a b c : F} :
-      .or a b ∈ Γ → D ψ (a :: Γ) c → D ψ (b :: Γ) c → D ψ Γ c                             -- (∨L)
-  | impR {ψ : Ctx} {Γ : List F} {a b : F} : D ψ (a :: Γ) b → D ψ Γ (.imp a b)             -- (⊃R)
+      .or a b ∈ Γ → D sg ψ (a :: Γ) c → D sg ψ (b :: Γ) c → D sg ψ Γ c                             -- (∨L)
+  | impR {ψ : Ctx} {Γ : List F} {a b : F} : D sg ψ (a :: Γ) b → D sg ψ Γ (.imp a b)             -- (⊃R)
   | impL {ψ : Ctx} {Γ : List F} {a b c : F} :
-      .imp a b ∈ Γ → D ψ Γ a → D ψ (b :: Γ) c → D ψ Γ c                                   -- (⊃L)
-  | byH  {ψ : Ctx} {Γ : List F} {a : F} : a ∈ Γ → D ψ Γ a                                 -- (by)
+      .imp a b ∈ Γ → D sg ψ Γ a → D sg ψ (b :: Γ) c → D sg ψ Γ c                                   -- (⊃L)
+  | byH  {ψ : Ctx} {Γ : List F} {a : F} : a ∈ Γ → D sg ψ Γ a                                 -- (by)
   | exR  {ψ : Ctx} {Γ : List F} {a : F} {τ : Ty} {t : Tm} :
-      Typ ψ false t τ → D ψ Γ (a.openT 0 t) → D ψ Γ (.ex τ a)                             -- (∃R)
+      Typ sg ψ false t τ → D sg ψ Γ (a.openT 0 t) → D sg ψ Γ (.ex τ a)                             -- (∃R)
   | exL  {ψ : Ctx} {Γ : List F} {a c : F} {τ : Ty} (y : Nat) :
       .ex τ a ∈ Γ → y ∉ fvsTL Γ → y ∉ c.fvsT →
-      D ((y, τ) :: ψ) (a.openT 0 (.fv y) :: Γ) c → D ψ Γ c                                -- (∃L)
+      D sg ((y, τ) :: ψ) (a.openT 0 (.fv y) :: Γ) c → D sg ψ Γ c                                -- (∃L)
   | allR {ψ : Ctx} {Γ : List F} {a : F} {τ : Ty} (y : Nat) :
       y ∉ fvsTL Γ → y ∉ (F.all τ a).fvsT →
-      D ((y, τ) :: ψ) Γ (a.openT 0 (.fv y)) → D ψ Γ (.all τ a)                            -- (∀R)
+      D sg ((y, τ) :: ψ) Γ (a.openT 0 (.fv y)) → D sg ψ Γ (.all τ a)                            -- (∀R)
   | allL {ψ : Ctx} {Γ : List F} {a c : F} {τ : Ty} {t : Tm} :
-      .all τ a ∈ Γ → Typ ψ false t τ → D ψ (a.openT 0 t :: Γ) c → D ψ Γ c                -- (∀L)
+      .all τ a ∈ Γ → Typ sg ψ false t τ → D sg ψ (a.openT 0 t :: Γ) c → D sg ψ Γ c                -- (∀L)
   | indNat {ψ : Ctx} {Γ : List F} {a : F} (n : Nat) :
       n ∉ fvsTL Γ → n ∉ (F.all .nat a).fvsT →
-      D ψ Γ (a.openT 0 .zero) →
-      D ((n, .nat) :: ψ) (a.openT 0 (.fv n) :: Γ) (a.openT 0 (.suc (.fv n))) →
-      D ψ Γ (.all .nat a)                                                                -- (induction-nat)
+      D sg ψ Γ (a.openT 0 .zero) →
+      D sg ((n, .nat) :: ψ) (a.openT 0 (.fv n) :: Γ) (a.openT 0 (.suc (.fv n))) →
+      D sg ψ Γ (.all .nat a)                                                                -- (induction-nat)
   | indList {ψ : Ctx} {Γ : List F} {a : F} {τ : Ty} (x xs : Nat) :
       x ∉ fvsTL Γ → x ∉ (F.all (.list τ) a).fvsT →
       xs ∉ fvsTL Γ → xs ∉ (F.all (.list τ) a).fvsT → x ≠ xs →
-      D ψ Γ (a.openT 0 .nil) →
-      D ((x, τ) :: (xs, .list τ) :: ψ) (a.openT 0 (.fv xs) :: Γ)
+      D sg ψ Γ (a.openT 0 .nil) →
+      D sg ((x, τ) :: (xs, .list τ) :: ψ) (a.openT 0 (.fv xs) :: Γ)
         (a.openT 0 (.cons (.fv x) (.fv xs))) →
-      D ψ Γ (.all (.list τ) a)                                                           -- (induction-list)
+      D sg ψ Γ (.all (.list τ) a)                                                           -- (induction-list)
   | indBool {ψ : Ctx} {Γ : List F} {a : F} :
-      D ψ Γ (a.openT 0 .tt) → D ψ Γ (a.openT 0 .ff) → D ψ Γ (.all .bool a)               -- (induction-bool)
+      D sg ψ Γ (a.openT 0 .tt) → D sg ψ Γ (a.openT 0 .ff) → D sg ψ Γ (.all .bool a)               -- (induction-bool)
+  | indData {ψ : Ctx} {Γ : List F} {a : F} {d : Nat} {ps : Ty} (xs : Nat → List Nat) :
+      (∀ c, c < (sg.decl d).ctors.length → (xs c).length = (sg.args d c).length) →
+      (∀ c, c < (sg.decl d).ctors.length → (xs c).Nodup) →
+      (∀ c, c < (sg.decl d).ctors.length → ∀ x ∈ xs c,
+        x ∉ fvsTL Γ ∧ x ∉ (F.all (.data d ps) a).fvsT) →
+      (∀ c, c < (sg.decl d).ctors.length →
+        D sg (ctxOf (xs c) ((sg.args d c).map (Arg.type d ps)) ++ ψ)
+          (ihs a (xs c) (sg.args d c) ++ Γ)
+          (a.openT 0 (apps (.con d c) ((xs c).map .fv)))) →
+      D sg ψ Γ (.all (.data d ps) a)                                                     -- (induction on a datatype)
   | byEq {ψ : Ctx} {Γ : List F} {t u : Tm} {τ : Ty} (E : List (Tm × Tm)) :
-      (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ) → Entails E t u → D ψ Γ (.eq t u τ)           -- (eq)
+      (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ) → Entails E t u → D sg ψ Γ (.eq t u τ)           -- (eq)
   | label {ψ : Ctx} {Γ : List F} {a c : F} :
-      D ψ Γ a → D ψ (a :: Γ) c → D ψ Γ c                                                 -- (hyp-label)
+      D sg ψ Γ a → D sg ψ (a :: Γ) c → D sg ψ Γ c                                                 -- (hyp-label)
   | spine {ψ : Ctx} {Γ : List F} {a c : F} :
-      a ∈ Γ → Spine ψ Γ a c → D ψ Γ c                                                    -- (spine-app)
+      a ∈ Γ → Spine sg ψ Γ a c → D sg ψ Γ c                                                    -- (spine-app)
   | allPR {ψ : Ctx} {Γ : List F} {a : F} (P : Nat) :
       P ∉ fvsPL Γ → P ∉ (F.allP a).fvsP →
-      D ψ Γ (a.openP 0 (.pv P)) → D ψ Γ (.allP a)                                        -- (∀prop R)
+      D sg ψ Γ (a.openP 0 (.pv P)) → D sg ψ Γ (.allP a)                                        -- (∀prop R)
   | weGet {ψ : Ctx} {Γ : List F} {a a' c : F} :
-      a ∈ Γ → Inst a a' → D ψ (a' :: Γ) c → D ψ Γ c                                      -- (∀prop L), we get
+      a ∈ Γ → Inst a a' → D sg ψ (a' :: Γ) c → D sg ψ Γ c                                      -- (∀prop L), we get
 
 end YUP

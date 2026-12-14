@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_193.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected ':' after 'list', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
-    (line 2 , col 62) to (line 2 , col 67)  
+    (last token matched): ":" 
+error parsing proof: expected ')' after the variables of the constructor, e.g. 'case (node l x r) :' 
+    (line 2 , col 72) to (line 2 , col 74)  
 
 exit: 1

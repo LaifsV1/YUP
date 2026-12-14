@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_type_param_in_signature.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type parameter ''a' is not a parameter of the type being declared; 
+type parameters can only be used in the 'Types' declaration they belong to.  
+    (line 3 , col 4) to (line 3 , col 19)  
+
+exit: 1

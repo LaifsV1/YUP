@@ -1,0 +1,3 @@
+(* fails: a type parameter outside a declaration *)
+Signatures:
+    f : 'a -> nat ;

@@ -1,0 +1,15 @@
+(* fails: a case variable that is not fresh *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    l : tree ;
+    p : tree -> prop ;
+Definitions:
+    [P l] : {p l} ;
+Theorem [A] :
+    Statement: forall t : tree . {p t}
+    Proof:
+        by induction on tree :
+        case leaf : TODO
+        case (node l x r) : [L] , [R] . by [P l]
+QED.

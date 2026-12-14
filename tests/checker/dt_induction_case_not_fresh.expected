@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/dt_induction_case_not_fresh.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for {(p leaf)} 
+    (line 13 , col 20) to (line 13 , col 24)  
+.....[error]***
+    [VALIDATION FAILURE]: 
+Variable 'l' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 14 , col 8) to (line 14 , col 48)  
+
+exit: 1

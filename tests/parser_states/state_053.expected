@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_053.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proposition: expected a term after '=', equality must be of form 't = e : type' 
-    (line 2 , col 27) to (line 2 , col 32)  
+    (last token matched): "zero" 
+error parsing Types: expected a constructor after '=', e.g. 'left of 'a', constructors start with a lower case letter 
+    (line 2 , col 18) to (line 2 , col 23)  
 
 exit: 1

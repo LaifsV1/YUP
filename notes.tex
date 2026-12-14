@@ -1261,6 +1261,75 @@ right. Each one removes the outermost $\forall$P : prop.
 \DisplayProof
 \]
 
+\section{Adding declared types}
+
+\subsection{Syntax grammar}
+
+A \texttt{Types} section declares types by their constructors, as in ML. A type can have parameters $'a$, and can be abstract (no constructors, like a fixed type \_a).
+
+\begin{center}
+\begin{tabular}{rll}
+(declarations)& D ::= T ; \,|\, $\bar{a}$ T = $c_1$ of $\tau_{1,1}$ * ... * $\tau_{1,n_1}$ | ... | $c_k$ of ... ;
+\\
+(types)& $\tau$ ::= ... | $\bar{\tau}$ T | $'a$
+\\
+(terms)& e ::= ... | $c$
+\\
+(proofs)& p ::= ... | (Ind-T: $c_1\ \bar{x}_1$ : $\bar{H}_1$ , $p_1$ ; ... ; $c_k\ \bar{x}_k$ : $\bar{H}_k$ , $p_k$)
+\end{tabular}
+\end{center}
+where $\bar{a}$ is a list of type parameters, written \texttt{'a T} or \texttt{('a , 'b) T}, and $\bar{\tau}$ T is written \texttt{nat T} or \texttt{(nat , bool) T}. A constructor with no arguments has no \texttt{of}. Constructors are applied like functions, one argument at a time: \texttt{node l x r}.
+
+In types, postfix types (\texttt{list} and declared types) bind tighter than $\times$, which binds tighter than $\rightarrow$, as in ML: \texttt{nat * nat list} is \texttt{nat * (nat list)}.
+
+\subsection{Well-formed declarations and types}
+
+A declaration $\bar{a}$ T = ... is accepted when:
+\begin{itemize}
+\item T is not declared yet, and the parameters $\bar{a}$ are distinct;
+\item the constructors are distinct, and are not constructors of another type or variables of $\psi$;
+\item every argument type of a constructor is either $\bar{a}$ T itself, with its own parameters in order (a \emph{recursive argument}), or a well-formed type that does not mention T and only uses the parameters $\bar{a}$ and types declared before;
+\item some constructor has no recursive argument.
+\end{itemize}
+So there are no nested ($\bar{a}$ T list), mutual or non-uniform declarations, and no recursion under $\rightarrow$. The last condition rejects types without values, such as \texttt{stream = cons of nat * stream}: induction proves anything about such a type, so a signature \texttt{s : stream} would prove Falsity.
+
+A type is well formed when every declared type in it is given its number of parameters, and $'a$ only appears in the declaration it belongs to. Types in signatures, quantifiers and equalities must be well formed.
+
+Constructor names cannot be used as variables after their declaration: not in signatures, quantifiers, \texttt{assume}, exists elimination or induction cases. So the terms built by induction always mean the constructors. (A quantifier written before the declaration may use the name, but its variable is bound, so substitution renames it.)
+
+\subsection{Type checking}
+
+If $c$ is a constructor of $\bar{a}$ T with arguments $\tau_1 , ... , \tau_n$, then for any types $\bar{\sigma}$:
+\[
+\AxiomC{}
+\RightLabel{\quad (constructor)}
+\UnaryInfC{$\psi \vdash c : [\bar{a} \mapsto \bar{\sigma}] (\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T})$}
+\DisplayProof
+\]
+In the implementation, constructors are checked, not inferred (like [] and pairs): for $c\ t_1 ... t_m \Leftarrow \tau$, the parameters $\bar{\sigma}$ are found by matching $\tau_{m+1} \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}$ T with $\tau$, and then $t_i \Leftarrow [\bar{a} \mapsto \bar{\sigma}] \tau_i$.
+
+\subsection{Rule}
+
+Induction on a declared type has one case for each constructor $c_i$ with arguments $\tau_{i,1} , ... , \tau_{i,n_i}$, and one induction hypothesis for each recursive argument:
+\[
+\AxiomC{
+for each $i$: \quad
+$\psi$ , $x_{i,1}$ : $\tau'_{i,1}$ , ... , $x_{i,n_i}$ : $\tau'_{i,n_i}$ ;
+$\Gamma$ , $\bar{H}_i$ : [$y \mapsto x_{i,j}$] C $\vdash$ $p_i$ : [$y \mapsto c_i\ x_{i,1} ... x_{i,n_i}$] C
+}
+\RightLabel{\quad (induction-T)}
+\UnaryInfC{
+$\psi ; \Gamma \vdash$
+(Ind-T: $c_1\ \bar{x}_1$ : $\bar{H}_1$ , $p_1$ ; ... )
+: ($\forall$ $y$ : $\bar{\sigma}$ T . C)
+}
+\DisplayProof
+\]
+where $\tau'_{i,j} = [\bar{a} \mapsto \bar{\sigma}] \tau_{i,j}$, there is one hypothesis in $\bar{H}_i$ for each recursive argument $x_{i,j}$, in order, every constructor has exactly one case, and the variables $x_{i,j}$ of each case are distinct and $x_{i,j} \notin$ FV($\Gamma$ , $\forall y$ : $\bar{\sigma}$ T . C).
+
+Induction on nat, list and bool are this rule for \texttt{zero | suc of nat}, \texttt{'a list = [] | cons of 'a * 'a list} (with \texttt{cons x xs} written \texttt{x :: xs}) and \texttt{true | false}.
+
+
 \bibliography{notes}
 \bibliographystyle{plain}
 

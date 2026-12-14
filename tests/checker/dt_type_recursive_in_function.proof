@@ -1,0 +1,3 @@
+(* fails: the type inside a function type in its own constructor (not strictly positive) *)
+Types:
+    bad = base | mk of (bad -> bool) ;

@@ -14,11 +14,13 @@ syn match equals '='
 syn match implication '=>'
 syn match hLabel '\[[a-zA-Z0-9_ ()\']\+\]'
 syn match fixedType ' _[a-z][a-zA-Z0-9_\']*'
+syn match typeParam "'[a-z][a-zA-Z0-9_']*"
+syn match typeBar '|'
 
 syn keyword todo TODO
-syn keyword toplevel Signatures Definitions Theorem Statement Proof QED Qed
+syn keyword toplevel Types Signatures Definitions Theorem Statement Proof QED Qed
 " Looks like * doesn't really get matched ...
-syn keyword types bool nat list prop *
+syn keyword types bool nat list prop of *
 syn keyword terms nil true false zero suc
 syn keyword props Truth Falsity and or forall exists
 syn keyword proofs tt since with because assume therefore choose case instantiating is
@@ -44,3 +46,5 @@ hi def link implication Operator
 hi def link equals Operator
 hi def link hLabel Special
 hi def link fixedType Type
+hi def link typeParam Type
+hi def link typeBar Type

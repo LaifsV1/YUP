@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_099.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' after 'we get', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p' 
-    (line 2 , col 48) to (line 2 , col 53)  
+    (last token matched): "with" 
+error parsing proposition: expected ':', ',', a function argument or '::', equality must be of form 't = e : type' 
+    (line 2 , col 33) to (line 2 , col 38)  
 
 exit: 1

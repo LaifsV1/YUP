@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/dt_induction_unknown_case.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'other' is not a constructor of 'tree'. 
+Encountered while evaluating 'by induction on tree'.  
+    (line 12 , col 8) to (line 12 , col 23)  
+
+exit: 1

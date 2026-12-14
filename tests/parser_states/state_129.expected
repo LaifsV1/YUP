@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_129.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing equality: expected ';' or the end of the equality 
-    (line 2 , col 59) to (line 2 , col 64)  
+    (last token matched): "zero" 
+error parsing hypotheses: expected a hypothesis such as '[H]' after ',' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

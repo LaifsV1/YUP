@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected '.' after 'prop', forall intro over propositions must be of form 'assume P : prop . p' 
-    (line 2 , col 57) to (line 2 , col 62)  
+error parsing hypothesis: expected a hypothesis such as '[H]' or a proof after '(', and intro must be of form '(p , q)' 
+    (line 2 , col 43) to (line 2 , col 48)  
 
 exit: 1

@@ -5,7 +5,7 @@
   assignment of values to the variables of ψ (of the right types) that makes Γ true.
   Corollary `consistent`: if the definitions can all be true, Falsity cannot be proven.
 -/
-import YUP.Rules
+import YUP.Datatypes
 
 namespace YUP
 
@@ -57,10 +57,116 @@ theorem open_fv (M : Model) (ρ e : Nat → V) (v ep : Nat → Prop) (a : F) (y 
   simp only [Tm.eval, upd, ite_true]
   exact F.eval_updT M ρ v y x a _ ep hy
 
+/-! ## Setting several variables at once (the arguments of a constructor) -/
+
+def updL (ρ : Nat → V) : List Nat → List V → Nat → V
+  | x :: xs, w :: ws => upd (updL ρ xs ws) x w
+  | _,       _       => ρ
+
+theorem F.eval_updL (M : Model) (ρ : Nat → V) (v : Nat → Prop) (A : F) :
+    ∀ (xs : List Nat) (ws : List V) e ep, (∀ x ∈ xs, x ∉ A.fvsT) →
+      A.eval M (updL ρ xs ws) e v ep = A.eval M ρ e v ep := by
+  intro xs
+  induction xs with
+  | nil => intro ws e ep _; cases ws <;> rfl
+  | cons x xs ih =>
+    intro ws e ep h
+    cases ws with
+    | nil => rfl
+    | cons w ws =>
+      simp only [updL]
+      rw [F.eval_updT M _ v x w A e ep (h x (List.mem_cons_self ..))]
+      exact ih ws e ep (fun y hy => h y (List.mem_cons_of_mem _ hy))
+
+theorem holds_updL {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {Γ : List F}
+    (xs : List Nat) (ws : List V) (hx : ∀ x ∈ xs, x ∉ fvsTL Γ) (hG : Holds M ρ e v ep Γ) :
+    Holds M (updL ρ xs ws) e v ep Γ := by
+  intro g hg
+  rw [F.eval_updL M ρ v g xs ws e ep (fun x h => not_mem_fvsTL (hx x h) hg)]
+  exact hG g hg
+
+theorem respects_updL {M : Model} {ψ : Ctx} {ρ : Nat → V} (hρ : Respects M ψ ρ) :
+    ∀ (xs : List Nat) (ts : List Ty) (ws : List V), xs.length = ts.length →
+      Forall2 (fun t w => M.has t w) ts ws → Respects M (ctxOf xs ts ++ ψ) (updL ρ xs ws) := by
+  intro xs
+  induction xs with
+  | nil => intro ts ws hl hw; cases ts with
+    | nil => cases hw; exact hρ
+    | cons => simp at hl
+  | cons x xs ih =>
+    intro ts ws hl hw
+    cases hw with
+    | nil => simp at hl
+    | @cons t w ts ws ht hw' =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hl
+      exact respects_upd x (ih ts ws hl hw') ht
+
+theorem map_updL (ρ : Nat → V) : ∀ (xs : List Nat) (ws : List V), xs.Nodup → xs.length = ws.length →
+    xs.map (updL ρ xs ws) = ws := by
+  intro xs
+  induction xs with
+  | nil => intro ws _ hl; cases ws <;> simp_all
+  | cons x xs ih =>
+    intro ws hnd hl
+    cases ws with
+    | nil => simp at hl
+    | cons w ws =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hl
+      have hx : x ∉ xs := (List.nodup_cons.mp hnd).1
+      simp only [List.map_cons, updL, upd, ite_true, List.cons.injEq, true_and]
+      conv => rhs; rw [← ih ws (List.nodup_cons.mp hnd).2 hl]
+      apply List.map_congr_left
+      intro y hy
+      have : y ≠ x := fun h => hx (h ▸ hy)
+      simp [upd, this]
+
+/-- a constructor applied to terms is the constructor value of their values -/
+theorem eval_apps (M : Model) (ρ e : Nat → V) (d c : Nat) :
+    ∀ (us : List Tm) (t : Tm) (pre : List V), t.eval M ρ e = .con d c pre →
+      pre.length + us.length ≤ (M.sig.args d c).length →
+      (apps t us).eval M ρ e = .con d c (pre ++ us.map (fun u => u.eval M ρ e)) := by
+  intro us
+  induction us with
+  | nil => intro t pre ht _; simpa [apps] using ht
+  | cons u us ih =>
+    intro t pre ht hl
+    simp only [apps]
+    have h1 : (Tm.app t u).eval M ρ e = .con d c (pre ++ [u.eval M ρ e]) := by
+      simp only [Tm.eval, ht]
+      exact M.app_con d c pre _ (by simp at hl; omega)
+    rw [ih _ _ h1 (by simp at hl ⊢; omega)]
+    simp
+
+/-- the induction hypotheses hold when the recursive arguments are in S -/
+theorem ihs_holds {M : Model} {DS : Nat → List (V → Prop) → V → Prop} {P : List (V → Prop)}
+    {S : V → Prop} {a : F} {σ : Nat → V} {e : Nat → V} {v ep : Nat → Prop}
+    (hS : ∀ x, S (σ x) → (a.openT 0 (.fv x)).eval M σ e v ep) :
+    ∀ {as : List Arg} {ws : List V}, Forall2 (ArgOK M DS P S) as ws →
+      ∀ xs : List Nat, xs.map σ = ws → ∀ g ∈ ihs a xs as, g.eval M σ e v ep := by
+  intro as ws f
+  induction f with
+  | nil => intro xs _ g hg; cases xs <;> simp [ihs] at hg
+  | @cons arg w as ws r _ ih =>
+    intro xs hxs g hg
+    cases xs with
+    | nil => simp at hxs
+    | cons x xs =>
+      simp only [List.map_cons, List.cons.injEq] at hxs
+      cases arg with
+      | self =>
+        simp only [ihs, List.mem_cons] at hg
+        rcases hg with h | h
+        · subst h; apply hS; simp only [ArgOK] at r; rw [hxs.1]; exact r
+        · exact ih xs hxs.2 g h
+      | ty τ =>
+        simp only [ihs] at hg
+        exact ih xs hxs.2 g hg
+
 /-! ## Typed terms have values of their type -/
 
-theorem typ_sound {M : Model} {ψ : Ctx} {ρ e : Nat → V} {m : Bool} {t : Tm} {τ : Ty}
-    (d : Typ ψ m t τ) (hρ : Respects M ψ ρ) : M.has τ (t.eval M ρ e) := by
+theorem typ_sound {sg : Sig} {M : Model} {ψ : Ctx} {ρ e : Nat → V} {m : Bool} {t : Tm} {τ : Ty}
+    (d : Typ sg ψ m t τ) (hM : M.sig = sg) (hwf : sg.WF) (hρ : Respects M ψ ρ) :
+    M.has τ (t.eval M ρ e) := by
   induction d with
   | var h => exact hρ _ _ h
   | app _ _ ihf iht => exact ihf _ iht
@@ -82,8 +188,9 @@ theorem typ_sound {M : Model} {ψ : Ctx} {ρ e : Nat → V} {m : Bool} {t : Tm} 
       · exact hall w h
   | pair _ _ iha ihb => exact ⟨_, _, rfl, iha, ihb⟩
   | infer _ ih => exact ih
+  | con hc => subst hM; exact has_ctorTy M hwf _ hc
 
-theorem typ_lc {ψ : Ctx} {m : Bool} {t : Tm} {τ : Ty} (d : Typ ψ m t τ) : t.lc 0 := by
+theorem typ_lc {sg : Sig} {ψ : Ctx} {m : Bool} {t : Tm} {τ : Ty} (d : Typ sg ψ m t τ) : t.lc 0 := by
   induction d with
   | app _ _ ihf iht => exact ⟨ihf, iht⟩
   | suc _ ih => exact ih
@@ -94,8 +201,8 @@ theorem typ_lc {ψ : Ctx} {m : Bool} {t : Tm} {τ : Ty} (d : Typ ψ m t τ) : t.
 
 /-! ## Spines and instantiations -/
 
-theorem spine_sound {M : Model} {ψ : Ctx} {Γ : List F} {ρ e : Nat → V} {v ep : Nat → Prop}
-    {a c : F} (s : Spine ψ Γ a c) (hρ : Respects M ψ ρ) (hG : Holds M ρ e v ep Γ) :
+theorem spine_sound {sg : Sig} {M : Model} {ψ : Ctx} {Γ : List F} {ρ e : Nat → V} {v ep : Nat → Prop}
+    {a c : F} (s : Spine sg ψ Γ a c) (hM : M.sig = sg) (hwf : sg.WF) (hρ : Respects M ψ ρ) (hG : Holds M ρ e v ep Γ) :
     a.eval M ρ e v ep → c.eval M ρ e v ep := by
   induction s with
   | id => exact id
@@ -104,7 +211,7 @@ theorem spine_sound {M : Model} {ψ : Ctx} {Γ : List F} {ρ e : Nat → V} {v e
     intro h
     apply ih
     rw [open_tm M ρ e v ep _ _ (typ_lc ht)]
-    exact h _ (typ_sound (e := e) ht hρ)
+    exact h _ (typ_sound (e := e) ht hM hwf hρ)
 
 theorem inst_sound {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {a c : F}
     (i : Inst a c) : a.eval M ρ e v ep → c.eval M ρ e v ep := by
@@ -118,76 +225,76 @@ theorem inst_sound {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {a c : F
 
 /-! ## Soundness -/
 
-theorem sound {ψ : Ctx} {Γ : List F} {a : F} (d : D ψ Γ a) :
-    ∀ (M : Model) (ρ e : Nat → V) (v ep : Nat → Prop),
+theorem sound {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F} {a : F} (d : D sg ψ Γ a) :
+    ∀ (M : Model), M.sig = sg → ∀ (ρ e : Nat → V) (v ep : Nat → Prop),
       Respects M ψ ρ → Holds M ρ e v ep Γ → a.eval M ρ e v ep := by
   induction d with
   | topR => intros; trivial
-  | botL h => intro M ρ e v ep _ hG; exact absurd (hG _ h) id
-  | andR _ _ iha ihb => intro M ρ e v ep hρ hG; exact ⟨iha M ρ e v ep hρ hG, ihb M ρ e v ep hρ hG⟩
+  | botL h => intro M hM ρ e v ep _ hG; exact absurd (hG _ h) id
+  | andR _ _ iha ihb => intro M hM ρ e v ep hρ hG; exact ⟨iha M hM ρ e v ep hρ hG, ihb M hM ρ e v ep hρ hG⟩
   | andL h _ ih =>
-    intro M ρ e v ep hρ hG
+    intro M hM ρ e v ep hρ hG
     obtain ⟨ha, hb⟩ := hG _ h
-    exact ih M ρ e v ep hρ (holds_cons ha (holds_cons hb hG))
-  | orR1 _ ih => intro M ρ e v ep hρ hG; exact Or.inl (ih M ρ e v ep hρ hG)
-  | orR2 _ ih => intro M ρ e v ep hρ hG; exact Or.inr (ih M ρ e v ep hρ hG)
+    exact ih M hM ρ e v ep hρ (holds_cons ha (holds_cons hb hG))
+  | orR1 _ ih => intro M hM ρ e v ep hρ hG; exact Or.inl (ih M hM ρ e v ep hρ hG)
+  | orR2 _ ih => intro M hM ρ e v ep hρ hG; exact Or.inr (ih M hM ρ e v ep hρ hG)
   | orL h _ _ ih1 ih2 =>
-    intro M ρ e v ep hρ hG
+    intro M hM ρ e v ep hρ hG
     rcases hG _ h with ha | hb
-    · exact ih1 M ρ e v ep hρ (holds_cons ha hG)
-    · exact ih2 M ρ e v ep hρ (holds_cons hb hG)
-  | impR _ ih => intro M ρ e v ep hρ hG ha; exact ih M ρ e v ep hρ (holds_cons ha hG)
+    · exact ih1 M hM ρ e v ep hρ (holds_cons ha hG)
+    · exact ih2 M hM ρ e v ep hρ (holds_cons hb hG)
+  | impR _ ih => intro M hM ρ e v ep hρ hG ha; exact ih M hM ρ e v ep hρ (holds_cons ha hG)
   | impL h _ _ iha ihc =>
-    intro M ρ e v ep hρ hG
-    have hb := (hG _ h) (iha M ρ e v ep hρ hG)
-    exact ihc M ρ e v ep hρ (holds_cons hb hG)
-  | byH h => intro M ρ e v ep _ hG; exact hG _ h
+    intro M hM ρ e v ep hρ hG
+    have hb := (hG _ h) (iha M hM ρ e v ep hρ hG)
+    exact ihc M hM ρ e v ep hρ (holds_cons hb hG)
+  | byH h => intro M hM ρ e v ep _ hG; exact hG _ h
   | @exR ψ Γ a τ t ht _ ih =>
-    intro M ρ e v ep hρ hG
-    refine ⟨t.eval M ρ e, typ_sound (e := e) ht hρ, ?_⟩
+    intro M hM ρ e v ep hρ hG
+    refine ⟨t.eval M ρ e, typ_sound (e := e) ht hM hwf hρ, ?_⟩
     rw [← open_tm M ρ e v ep _ _ (typ_lc ht)]
-    exact ih M ρ e v ep hρ hG
+    exact ih M hM ρ e v ep hρ hG
   | @exL ψ Γ a c τ y h hyΓ hyc _ ih =>
-    intro M ρ e v ep hρ hG
+    intro M hM ρ e v ep hρ hG
     obtain ⟨x, hx, ha⟩ := hG _ h
     have hya : y ∉ a.fvsT := by
       have := not_mem_fvsTL hyΓ h; simpa [F.fvsT] using this
-    have hc := ih M (upd ρ y x) e v ep (respects_upd y hρ hx)
+    have hc := ih M hM (upd ρ y x) e v ep (respects_upd y hρ hx)
       (holds_cons (by rw [open_fv M ρ e v ep a y x hya]; exact ha) (holds_updT x hyΓ hG))
     rwa [F.eval_updT M ρ v y x c e ep hyc] at hc
   | @allR ψ Γ a τ y hyΓ hya _ ih =>
-    intro M ρ e v ep hρ hG x hx
-    have := ih M (upd ρ y x) e v ep (respects_upd y hρ hx) (holds_updT x hyΓ hG)
+    intro M hM ρ e v ep hρ hG x hx
+    have := ih M hM (upd ρ y x) e v ep (respects_upd y hρ hx) (holds_updT x hyΓ hG)
     rwa [open_fv M ρ e v ep a y x (by simpa [F.fvsT] using hya)] at this
   | allL h ht _ ih =>
-    intro M ρ e v ep hρ hG
-    have ha := (hG _ h) _ (typ_sound (e := e) ht hρ)
+    intro M hM ρ e v ep hρ hG
+    have ha := (hG _ h) _ (typ_sound (e := e) ht hM hwf hρ)
     rw [← open_tm M ρ e v ep _ _ (typ_lc ht)] at ha
-    exact ih M ρ e v ep hρ (holds_cons ha hG)
+    exact ih M hM ρ e v ep hρ (holds_cons ha hG)
   | @indNat ψ Γ a n hnΓ hna _ _ ih0 ihs =>
-    intro M ρ e v ep hρ hG x hx
+    intro M hM ρ e v ep hρ hG x hx
     have hna' : n ∉ a.fvsT := by simpa [F.fvsT] using hna
     obtain ⟨k, rfl⟩ := hx
     induction k with
     | zero =>
-      have := ih0 M ρ e v ep hρ hG
+      have := ih0 M hM ρ e v ep hρ hG
       rwa [open_tm M ρ e v ep a .zero (by simp [Tm.lc])] at this
     | succ k ihk =>
       have hρ' := respects_upd (τ := .nat) n hρ ⟨k, rfl⟩
       have hih : (a.openT 0 (.fv n)).eval M (upd ρ n (.n k)) e v ep := by
         rw [open_fv M ρ e v ep a n _ hna']; exact ihk
-      have := ihs M _ e v ep hρ' (holds_cons hih (holds_updT _ hnΓ hG))
+      have := ihs M hM _ e v ep hρ' (holds_cons hih (holds_updT _ hnΓ hG))
       rw [open_tm M _ e v ep a _ (by simp [Tm.lc])] at this
       simp only [Tm.eval, upd, ite_true, sucV] at this
       rwa [F.eval_updT M ρ v n _ a _ ep hna'] at this
   | @indList ψ Γ a τ x xs hxΓ hxa hxsΓ hxsa hne _ _ ihnil ihcons =>
-    intro M ρ e v ep hρ hG w hw
+    intro M hM ρ e v ep hρ hG w hw
     have hxa' : x ∉ a.fvsT := by simpa [F.fvsT] using hxa
     have hxsa' : xs ∉ a.fvsT := by simpa [F.fvsT] using hxsa
     obtain ⟨l, rfl, hl⟩ := hw
     induction l with
     | nil =>
-      have := ihnil M ρ e v ep hρ hG
+      have := ihnil M hM ρ e v ep hρ hG
       rwa [open_tm M ρ e v ep a .nil (by simp [Tm.lc])] at this
     | cons z l ihl =>
       have hz : M.has τ z := hl z (List.mem_cons_self ..)
@@ -208,48 +315,99 @@ theorem sound {ψ : Ctx} {Γ : List F} {a : F} (d : D ψ Γ a) :
         simp only [Tm.eval, hxs2]
         rw [strip]; exact ihl hl'
       have hG2 : Holds M ρ2 e v ep Γ := holds_updT z hxΓ (holds_updT _ hxsΓ hG)
-      have := ihcons M ρ2 e v ep hρ2 (holds_cons hih hG2)
+      have := ihcons M hM ρ2 e v ep hρ2 (holds_cons hih hG2)
       rw [open_tm M ρ2 e v ep a _ (by simp [Tm.lc])] at this
       simp only [Tm.eval, hxs2, hx2] at this
       rw [strip] at this
       exact this
   | indBool _ _ iht ihf =>
-    intro M ρ e v ep hρ hG x hx
+    intro M hM ρ e v ep hρ hG x hx
     obtain ⟨b, rfl⟩ := hx
     cases b
-    · have := ihf M ρ e v ep hρ hG
+    · have := ihf M hM ρ e v ep hρ hG
       rwa [open_tm M ρ e v ep _ .ff (by simp [Tm.lc])] at this
-    · have := iht M ρ e v ep hρ hG
+    · have := iht M hM ρ e v ep hρ hG
       rwa [open_tm M ρ e v ep _ .tt (by simp [Tm.lc])] at this
+  | @indData ψ Γ a d ps xs hlen hnd hfresh _ ih =>
+    intro M hM ρ e v ep hρ hG w hw
+    subst hM
+    let S : V → Prop := fun u => M.has (.data d ps) u ∧ a.eval M ρ (scons u e) v ep
+    refine (has_data_elim M hw S ?_).2
+    intro c args hc hargs
+    -- the arguments have the types of the constructor's arguments
+    have hT : Forall2 (fun t w => M.has t w) ((M.sig.args d c).map (Arg.type d ps)) args := by
+      have h' : Forall2 (fun a w => M.has (Arg.type d ps a) w) (M.sig.args d c) args := by
+        refine forall2_imp (fun arg u ha hu => ?_) hargs
+        cases arg with
+        | self => exact hu.1
+        | ty τ =>
+          rw [has_argType M d ps τ (hwf d _ (args_mem hc) τ ha)]; exact hu
+      clear hargs
+      generalize M.sig.args d c = as at h'
+      induction h' with
+      | nil => exact .nil
+      | cons r _ ihr => exact .cons r ihr
+    refine ⟨has_con M hwf ps args hc (by
+      refine forall2_imp (fun arg u ha hu => ?_) hargs
+      cases arg with
+      | self => exact hu.1
+      | ty τ => rw [has_argType M d ps τ (hwf d _ (args_mem hc) τ ha)]; exact hu), ?_⟩
+    have hlenA : (xs c).length = args.length := by
+      rw [hlen c hc]; exact forall2_length hargs
+    have hfa : ∀ x ∈ xs c, x ∉ a.fvsT := fun x hx => by
+      have := (hfresh c hc x hx).2; simpa [F.fvsT] using this
+    let ρ' := updL ρ (xs c) args
+    have hmap : (xs c).map ρ' = args := map_updL ρ (xs c) args (hnd c hc) hlenA
+    have strip : ∀ u, a.eval M ρ' (scons u e) v ep = a.eval M ρ (scons u e) v ep :=
+      fun u => F.eval_updL M ρ v a (xs c) args _ ep hfa
+    have hρ' : Respects M (ctxOf (xs c) ((M.sig.args d c).map (Arg.type d ps)) ++ ψ) ρ' :=
+      respects_updL hρ (xs c) _ args (by simp [hlen c hc]) hT
+    have hG' : Holds M ρ' e v ep (ihs a (xs c) (M.sig.args d c) ++ Γ) := by
+      intro g hg
+      rcases List.mem_append.mp hg with hg | hg
+      · refine ihs_holds (S := S) (fun x hx => ?_) hargs (xs c) hmap g hg
+        rw [open_tm M ρ' e v ep a _ (by simp [Tm.lc]), strip]
+        exact hx.2
+      · exact holds_updL (xs c) args (fun x hx => (hfresh c hc x hx).1) hG g hg
+    have := ih c hc M rfl ρ' e v ep hρ' hG'
+    rw [open_tm M ρ' e v ep a _ (by
+      have : ∀ (us : List Tm) (t : Tm), t.lc 0 → (∀ u ∈ us, u.lc 0) → (apps t us).lc 0 := by
+        intro us; induction us with
+        | nil => intro t ht _; exact ht
+        | cons u us ihu => intro t ht hu; exact ihu _ ⟨ht, hu u (List.mem_cons_self ..)⟩
+                             (fun u' h => hu u' (List.mem_cons_of_mem _ h))
+      exact this _ _ (by simp [Tm.lc]) (by simp [Tm.lc])), strip] at this
+    rw [eval_apps M ρ' e d c _ (.con d c) [] rfl (by simp [hlenA, forall2_length hargs])] at this
+    simpa [List.map_map, Function.comp_def, Tm.eval, hmap] using this
   | byEq E hE hent =>
-    intro M ρ e v ep _ hG
+    intro M hM ρ e v ep _ hG
     apply hent M ρ e
     intro p hp
     obtain ⟨τ', h⟩ := hE p hp
     exact hG _ h
   | label _ _ iha ihc =>
-    intro M ρ e v ep hρ hG
-    exact ihc M ρ e v ep hρ (holds_cons (iha M ρ e v ep hρ hG) hG)
+    intro M hM ρ e v ep hρ hG
+    exact ihc M hM ρ e v ep hρ (holds_cons (iha M hM ρ e v ep hρ hG) hG)
   | spine h s =>
-    intro M ρ e v ep hρ hG
-    exact spine_sound s hρ hG (hG _ h)
+    intro M hM ρ e v ep hρ hG
+    exact spine_sound s hM hwf hρ hG (hG _ h)
   | @allPR ψ Γ a P hPΓ hPa _ ih =>
-    intro M ρ e v ep hρ hG q
-    have := ih M ρ e (upd v P q) ep hρ (holds_updP q hPΓ hG)
+    intro M hM ρ e v ep hρ hG q
+    have := ih M hM ρ e (upd v P q) ep hρ (holds_updP q hPΓ hG)
     rw [F.eval_openP M ρ _ (.pv P) (by simp [F.lcT]) (by simp [F.lcP]) a 0 e ep, ins_zero] at this
     simp only [F.eval, upd, ite_true] at this
     rwa [F.eval_updP M ρ v P q a e _ (by simpa [F.fvsP] using hPa)] at this
   | weGet h i _ ih =>
-    intro M ρ e v ep hρ hG
-    exact ih M ρ e v ep hρ (holds_cons (inst_sound i (hG _ h)) hG)
+    intro M hM ρ e v ep hρ hG
+    exact ih M hM ρ e v ep hρ (holds_cons (inst_sound i (hG _ h)) hG)
 
 /-- If the definitions Γ can all be true, Falsity cannot be proven from them. -/
-theorem consistent {ψ : Ctx} {Γ : List F}
+theorem consistent {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F}
     (hsat : ∃ (M : Model) (ρ e : Nat → V) (v ep : Nat → Prop),
-      Respects M ψ ρ ∧ Holds M ρ e v ep Γ) :
-    ¬ D ψ Γ .bot := by
+      M.sig = sg ∧ Respects M ψ ρ ∧ Holds M ρ e v ep Γ) :
+    ¬ D sg ψ Γ .bot := by
   intro d
-  obtain ⟨M, ρ, e, v, ep, hρ, hG⟩ := hsat
-  exact sound d M ρ e v ep hρ hG
+  obtain ⟨M, ρ, e, v, ep, hM, hρ, hG⟩ := hsat
+  exact sound hwf d M hM ρ e v ep hρ hG
 
 end YUP

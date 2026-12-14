@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected 'zero' after 'case', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 68) to (line 2 , col 73)  
+error parsing proof: expected a proposition after ':', hypothesis labelling must be of form 'we know [H] : A because p . q' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

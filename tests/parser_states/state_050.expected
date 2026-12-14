@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_050.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proposition: expected '.', '->', 'list' or '*', exists must be of form 'exists x : type . A' 
-    (line 2 , col 35) to (line 2 , col 40)  
-
-exit: 1

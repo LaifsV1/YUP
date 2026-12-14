@@ -20,13 +20,397 @@ file_toplevel: Zero_TERM
 ##
 ##
 
-file: expected 'Signatures', 'Definitions' or 'Theorem'
+file: expected 'Types', 'Signatures', 'Definitions' or 'Theorem'
 
-file_toplevel: THEOREM Zero_TERM
+file_toplevel: TYPES Zero_TERM
 ##
 ## Ends in an error in state: 1.
 ##
-## syntax_toplevel -> THEOREM . HVAR COLON STATEMENT COLON prop PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> TYPES . COLON type_decls [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## TYPES
+##
+
+Types: expected ':' after 'Types', e.g. 'Types: tree = leaf | node of tree * nat * tree ;'
+
+file_toplevel: TYPES COLON Zero_TERM
+##
+## Ends in an error in state: 2.
+##
+## syntax_toplevel -> TYPES COLON . type_decls [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## TYPES COLON
+##
+
+Types: expected a type declaration after 'Types:', e.g. 'tree = leaf | node of tree * nat * tree ;', ''a tree = ...', or 'hash ;' for an abstract type
+
+file_toplevel: TYPES COLON VAR Zero_TERM
+##
+## Ends in an error in state: 3.
+##
+## type_decl -> VAR . SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+## type_decl -> VAR . Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## VAR
+##
+
+Types: expected '=' and the constructors, e.g. 'tree = leaf | node of tree * nat * tree ;', or ';' to declare an abstract type, e.g. 'hash ;'
+
+file_toplevel: TYPES COLON VAR Eq_OP Zero_TERM
+##
+## Ends in an error in state: 5.
+##
+## type_decl -> VAR Eq_OP . constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## VAR Eq_OP
+##
+
+Types: expected a constructor after '=', e.g. 'leaf' or 'node of tree * nat * tree', constructors start with a lower case letter
+
+file_toplevel: TYPES COLON VAR Eq_OP VAR Zero_TERM
+##
+## Ends in an error in state: 6.
+##
+## constructor -> VAR . [ SEMICOLON BAR ]
+## constructor -> VAR . Of_TYPE constructor_args [ SEMICOLON BAR ]
+##
+## The known suffix of the stack is as follows:
+## VAR
+##
+
+Types: expected 'of' and the argument types, '|' and the next constructor, or ';' to end the declaration, e.g. 'tree = leaf | node of tree * nat * tree ;'
+
+file_toplevel: TYPES COLON VAR Eq_OP VAR Of_TYPE Zero_TERM
+##
+## Ends in an error in state: 7.
+##
+## constructor -> VAR Of_TYPE . constructor_args [ SEMICOLON BAR ]
+##
+## The known suffix of the stack is as follows:
+## VAR Of_TYPE
+##
+
+Types: expected the argument types after 'of', separated by '*', e.g. 'node of tree * nat * tree'
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Zero_TERM
+##
+## Ends in an error in state: 12.
+##
+## simple_type -> OPEN_PAREN . complex_type CLOSE_PAREN [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+## simple_type -> OPEN_PAREN . complex_type COMMA type_args CLOSE_PAREN VAR [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN
+##
+
+type: expected a type such as 'nat' or 'bool' after '('
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE Zero_TERM
+##
+## Ends in an error in state: 16.
+##
+## complex_type -> postfix_type . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+## postfix_type -> postfix_type . List_TYPE_OP [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+## postfix_type -> postfix_type . VAR [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## postfix_type
+##
+
+type: expected '->', '*', 'list', the name of a type, e.g. 'nat tree', or the end of the type, e.g. ';' to end a signature
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE With_PROOF
+##
+## Ends in an error in state: 19.
+##
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP COMMA CLOSE_PAREN Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP COMMA CLOSE_PAREN Arrow_TYPE_OP ]
+## simple_type -> OPEN_PAREN complex_type . CLOSE_PAREN [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+## simple_type -> OPEN_PAREN complex_type . COMMA type_args CLOSE_PAREN VAR [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN complex_type
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
+
+type: expected ')', '->', '*', or ',' and the next parameter of a type with several parameters, e.g. '(nat , bool) either'
+
+file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Pair_TYPE_OP Zero_TERM
+##
+## Ends in an error in state: 20.
+##
+## complex_type -> complex_type Pair_TYPE_OP . complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## complex_type Pair_TYPE_OP
+##
+
+type: expected a type such as 'nat' or 'bool' after '*'
+
+file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Pair_TYPE_OP Bool_TYPE Pair_TYPE_OP
+##
+## Ends in an error in state: 21.
+##
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+## complex_type -> complex_type Pair_TYPE_OP complex_type . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## complex_type Pair_TYPE_OP complex_type
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
+
+type: '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat'
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE COMMA Zero_TERM
+##
+## Ends in an error in state: 22.
+##
+## simple_type -> OPEN_PAREN complex_type COMMA . type_args CLOSE_PAREN VAR [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN complex_type COMMA
+##
+
+type: expected a type after ',', e.g. '(nat , bool) either'
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE COMMA Bool_TYPE CLOSE_PAREN Zero_TERM
+##
+## Ends in an error in state: 24.
+##
+## simple_type -> OPEN_PAREN complex_type COMMA type_args CLOSE_PAREN . VAR [ With_PROOF VAR Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF BAR Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN complex_type COMMA type_args CLOSE_PAREN
+##
+
+type: expected the name of the type after its parameters, e.g. '(nat , bool) either'
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE COMMA Bool_TYPE With_PROOF
+##
+## Ends in an error in state: 26.
+##
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP COMMA CLOSE_PAREN Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP COMMA CLOSE_PAREN Arrow_TYPE_OP ]
+## type_args -> complex_type . [ CLOSE_PAREN ]
+## type_args -> complex_type . COMMA type_args [ CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## complex_type
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
+
+type: expected ',' and the next parameter, or ')', e.g. '(nat , bool) either'
+
+file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE COMMA Bool_TYPE COMMA Zero_TERM
+##
+## Ends in an error in state: 27.
+##
+## type_args -> complex_type COMMA . type_args [ CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## complex_type COMMA
+##
+
+type: expected a type after ',', e.g. '(nat , bool) either'
+
+file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Arrow_TYPE_OP Zero_TERM
+##
+## Ends in an error in state: 29.
+##
+## complex_type -> complex_type Arrow_TYPE_OP . complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## complex_type Arrow_TYPE_OP
+##
+
+type: expected a type such as 'nat' or 'bool' after '->'
+
+file_toplevel: TYPES COLON VAR Eq_OP VAR Of_TYPE Bool_TYPE Zero_TERM
+##
+## Ends in an error in state: 32.
+##
+## constructor_args -> postfix_type . [ SEMICOLON BAR ]
+## constructor_args -> postfix_type . Pair_TYPE_OP constructor_args [ SEMICOLON BAR ]
+## postfix_type -> postfix_type . List_TYPE_OP [ VAR SEMICOLON Pair_TYPE_OP List_TYPE_OP BAR ]
+## postfix_type -> postfix_type . VAR [ VAR SEMICOLON Pair_TYPE_OP List_TYPE_OP BAR ]
+##
+## The known suffix of the stack is as follows:
+## postfix_type
+##
+
+Types: expected '*' and the next argument type, '|' and the next constructor, or ';' to end the declaration. An argument that is a pair or a function needs brackets, e.g. 'node of (nat * nat) * tree'
+
+file_toplevel: TYPES COLON VAR Eq_OP VAR Of_TYPE Bool_TYPE Pair_TYPE_OP Zero_TERM
+##
+## Ends in an error in state: 33.
+##
+## constructor_args -> postfix_type Pair_TYPE_OP . constructor_args [ SEMICOLON BAR ]
+##
+## The known suffix of the stack is as follows:
+## postfix_type Pair_TYPE_OP
+##
+
+Types: expected an argument type after '*', e.g. 'node of tree * nat * tree'
+
+file_toplevel: TYPES COLON VAR Eq_OP VAR BAR Zero_TERM
+##
+## Ends in an error in state: 39.
+##
+## constructors -> constructor BAR . constructors [ SEMICOLON ]
+##
+## The known suffix of the stack is as follows:
+## constructor BAR
+##
+
+Types: expected a constructor after '|', e.g. 'leaf' or 'node of tree * nat * tree'
+
+file_toplevel: TYPES COLON TYPARAM Zero_TERM
+##
+## Ends in an error in state: 41.
+##
+## type_decl -> TYPARAM . VAR Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## TYPARAM
+##
+
+Types: expected the name of the type after its parameter, e.g. ''a tree = leaf | node of 'a tree * 'a * 'a tree ;'
+
+file_toplevel: TYPES COLON TYPARAM VAR Zero_TERM
+##
+## Ends in an error in state: 42.
+##
+## type_decl -> TYPARAM VAR . Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## TYPARAM VAR
+##
+
+Types: expected '=' and the constructors, e.g. ''a tree = leaf | node of 'a tree * 'a * 'a tree ;'
+
+file_toplevel: TYPES COLON TYPARAM VAR Eq_OP Zero_TERM
+##
+## Ends in an error in state: 43.
+##
+## type_decl -> TYPARAM VAR Eq_OP . constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## TYPARAM VAR Eq_OP
+##
+
+Types: expected a constructor after '=', e.g. 'leaf' or 'node of 'a tree * 'a * 'a tree', constructors start with a lower case letter
+
+file_toplevel: TYPES COLON OPEN_PAREN Zero_TERM
+##
+## Ends in an error in state: 46.
+##
+## type_decl -> OPEN_PAREN . typarams CLOSE_PAREN VAR Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN
+##
+
+Types: expected type parameters after '(', e.g. '('a , 'b) either = left of 'a | right of 'b ;'
+
+file_toplevel: TYPES COLON OPEN_PAREN TYPARAM Zero_TERM
+##
+## Ends in an error in state: 47.
+##
+## typarams -> TYPARAM . [ CLOSE_PAREN ]
+## typarams -> TYPARAM . COMMA typarams [ CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## TYPARAM
+##
+
+Types: expected ',' and the next type parameter, or ')', e.g. '('a , 'b) either = left of 'a | right of 'b ;'
+
+file_toplevel: TYPES COLON OPEN_PAREN TYPARAM COMMA Zero_TERM
+##
+## Ends in an error in state: 48.
+##
+## typarams -> TYPARAM COMMA . typarams [ CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## TYPARAM COMMA
+##
+
+Types: expected a type parameter after ',', e.g. ''b'
+
+file_toplevel: TYPES COLON OPEN_PAREN TYPARAM CLOSE_PAREN Zero_TERM
+##
+## Ends in an error in state: 51.
+##
+## type_decl -> OPEN_PAREN typarams CLOSE_PAREN . VAR Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN typarams CLOSE_PAREN
+##
+
+Types: expected the name of the type after its parameters, e.g. '('a , 'b) either = left of 'a | right of 'b ;'
+
+file_toplevel: TYPES COLON OPEN_PAREN TYPARAM CLOSE_PAREN VAR Zero_TERM
+##
+## Ends in an error in state: 52.
+##
+## type_decl -> OPEN_PAREN typarams CLOSE_PAREN VAR . Eq_OP constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN typarams CLOSE_PAREN VAR
+##
+
+Types: expected '=' and the constructors, e.g. '('a , 'b) either = left of 'a | right of 'b ;'
+
+file_toplevel: TYPES COLON OPEN_PAREN TYPARAM CLOSE_PAREN VAR Eq_OP Zero_TERM
+##
+## Ends in an error in state: 53.
+##
+## type_decl -> OPEN_PAREN typarams CLOSE_PAREN VAR Eq_OP . constructors SEMICOLON [ VAR TYPES TYPARAM THEOREM SIGNATURES OPEN_PAREN EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN typarams CLOSE_PAREN VAR Eq_OP
+##
+
+Types: expected a constructor after '=', e.g. 'left of 'a', constructors start with a lower case letter
+
+file_toplevel: TYPES COLON VAR SEMICOLON Zero_TERM
+##
+## Ends in an error in state: 57.
+##
+## type_decls -> type_decl . type_decls [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## type_decls -> type_decl . [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## type_decl
+##
+
+Types: expected the next type declaration, or the end of the types, e.g. 'Signatures:', 'Definitions:' or 'Theorem'. Each declaration ends with ';'
+
+file_toplevel: THEOREM Zero_TERM
+##
+## Ends in an error in state: 59.
+##
+## syntax_toplevel -> THEOREM . HVAR COLON STATEMENT COLON prop PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM
@@ -36,9 +420,9 @@ theorem: expected a hypothesis such as '[H]' after 'Theorem', must be of form 'T
 
 file_toplevel: THEOREM HVAR Zero_TERM
 ##
-## Ends in an error in state: 2.
+## Ends in an error in state: 60.
 ##
-## syntax_toplevel -> THEOREM HVAR . COLON STATEMENT COLON prop PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR . COLON STATEMENT COLON prop PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR
@@ -48,9 +432,9 @@ theorem: expected ':', must be of form 'Theorem [name] : Statement: A Proof: p Q
 
 file_toplevel: THEOREM HVAR COLON Zero_TERM
 ##
-## Ends in an error in state: 3.
+## Ends in an error in state: 61.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON . STATEMENT COLON prop PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON . STATEMENT COLON prop PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON
@@ -60,9 +444,9 @@ theorem: expected 'Statement' after ':', must be of form 'Theorem [name] : State
 
 file_toplevel: THEOREM HVAR COLON STATEMENT Zero_TERM
 ##
-## Ends in an error in state: 4.
+## Ends in an error in state: 62.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT . COLON prop PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT . COLON prop PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT
@@ -72,9 +456,9 @@ theorem: expected ':' after 'Statement', must be of form 'Theorem [name] : State
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON With_PROOF
 ##
-## Ends in an error in state: 5.
+## Ends in an error in state: 63.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON . prop PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON . prop PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON
@@ -84,7 +468,7 @@ theorem: expected a proposition after ':', must be of form 'Theorem [name] : Sta
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP With_PROOF
 ##
-## Ends in an error in state: 10.
+## Ends in an error in state: 68.
 ##
 ## term -> Suc_TERM_OP . term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ##
@@ -96,7 +480,7 @@ term: expected a term after 'suc'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP OPEN_PAREN With_PROOF
 ##
-## Ends in an error in state: 11.
+## Ends in an error in state: 69.
 ##
 ## simple_term -> OPEN_PAREN . term CLOSE_PAREN [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ##
@@ -108,7 +492,7 @@ term: expected a term after '('
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP OPEN_PAREN False_TERM With_PROOF
 ##
-## Ends in an error in state: 14.
+## Ends in an error in state: 72.
 ##
 ## simple_term -> OPEN_PAREN term . CLOSE_PAREN [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Cons_TERM_OP COMMA CLOSE_PAREN ]
@@ -123,7 +507,7 @@ term: expected ')', ',', a function argument or '::'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Cons_TERM_OP With_PROOF
 ##
-## Ends in an error in state: 15.
+## Ends in an error in state: 73.
 ##
 ## term -> term Cons_TERM_OP . term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ##
@@ -135,7 +519,7 @@ term: expected a term after '::'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Cons_TERM_OP False_TERM With_PROOF
 ##
-## Ends in an error in state: 16.
+## Ends in an error in state: 74.
 ##
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ## term -> term . simple_term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
@@ -150,7 +534,7 @@ term: expected ',', a function argument, '::' or the end of the term
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM COMMA With_PROOF
 ##
-## Ends in an error in state: 19.
+## Ends in an error in state: 77.
 ##
 ## term -> term COMMA . term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ##
@@ -162,7 +546,7 @@ term: expected a term after ','
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM COMMA False_TERM With_PROOF
 ##
-## Ends in an error in state: 20.
+## Ends in an error in state: 78.
 ##
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ## term -> term COMMA term . [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
@@ -177,7 +561,7 @@ term: expected a function argument, '::' or the end of the term. ',' is not asso
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP False_TERM With_PROOF
 ##
-## Ends in an error in state: 22.
+## Ends in an error in state: 80.
 ##
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
 ## term -> term . simple_term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
@@ -192,7 +576,7 @@ term: expected ',', a function argument, '::' or the end of the term
 
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_PAREN With_PROOF
 ##
-## Ends in an error in state: 24.
+## Ends in an error in state: 82.
 ##
 ## simple_prop -> OPEN_PAREN . prop CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## simple_term -> OPEN_PAREN . term CLOSE_PAREN [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Eq_OP Cons_TERM_OP COMMA CLOSE_PAREN ]
@@ -205,7 +589,7 @@ proposition: expected a proposition or a term after '('
 
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_CURLY With_PROOF
 ##
-## Ends in an error in state: 25.
+## Ends in an error in state: 83.
 ##
 ## prop -> OPEN_CURLY . term CLOSE_CURLY [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -217,7 +601,7 @@ proposition: expected a term after '{', term proposition must be of form '{ t }'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_CURLY False_TERM With_PROOF
 ##
-## Ends in an error in state: 26.
+## Ends in an error in state: 84.
 ##
 ## prop -> OPEN_CURLY term . CLOSE_CURLY [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Cons_TERM_OP COMMA CLOSE_CURLY ]
@@ -232,9 +616,10 @@ proposition: expected '}', ',', a function argument or '::', term proposition mu
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP Zero_TERM
 ##
-## Ends in an error in state: 28.
+## Ends in an error in state: 86.
 ##
 ## prop -> Forall_PROP . VAR COLON complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+## prop -> Forall_PROP . PVAR COLON Prop_TYPE DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
 ## The known suffix of the stack is as follows:
 ## Forall_PROP
@@ -244,7 +629,7 @@ proposition: expected a variable after 'forall', forall must be of form 'forall 
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR Zero_TERM
 ##
-## Ends in an error in state: 29.
+## Ends in an error in state: 87.
 ##
 ## prop -> Forall_PROP VAR . COLON complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -256,7 +641,7 @@ proposition: expected ':', forall must be of form 'forall x : type . A'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 30.
+## Ends in an error in state: 88.
 ##
 ## prop -> Forall_PROP VAR COLON . complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -266,105 +651,29 @@ file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Zero_TERM
 
 proposition: expected a type such as 'nat' or 'bool' after ':', forall must be of form 'forall x : type . A'
 
-file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Zero_TERM
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Bool_TYPE With_PROOF
 ##
-## Ends in an error in state: 33.
+## Ends in an error in state: 89.
 ##
-## simple_type -> OPEN_PAREN . complex_type CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## OPEN_PAREN
-##
-
-type: expected a type such as 'nat' or 'bool' after '('
-
-file_toplevel: SIGNATURES COLON PVAR COLON OPEN_PAREN Bool_TYPE Zero_TERM
-##
-## Ends in an error in state: 37.
-##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP CLOSE_PAREN Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ Pair_TYPE_OP List_TYPE_OP CLOSE_PAREN Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP CLOSE_PAREN Arrow_TYPE_OP ]
-## simple_type -> OPEN_PAREN complex_type . CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## OPEN_PAREN complex_type
-##
-
-type: expected ')', '->', 'list' or '*'
-
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Pair_TYPE_OP Zero_TERM
-##
-## Ends in an error in state: 38.
-##
-## complex_type -> complex_type Pair_TYPE_OP . complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## complex_type Pair_TYPE_OP
-##
-
-type: expected a type such as 'nat' or 'bool' after '*'
-
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Pair_TYPE_OP Bool_TYPE Zero_TERM
-##
-## Ends in an error in state: 39.
-##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type Pair_TYPE_OP complex_type . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## complex_type Pair_TYPE_OP complex_type
-##
-
-type: expected '->', 'list' or the end of the type, e.g. ';' to end a signature. '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat'
-
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Arrow_TYPE_OP Zero_TERM
-##
-## Ends in an error in state: 42.
-##
-## complex_type -> complex_type Arrow_TYPE_OP . complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## complex_type Arrow_TYPE_OP
-##
-
-type: expected a type such as 'nat' or 'bool' after '->'
-
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Arrow_TYPE_OP Bool_TYPE Zero_TERM
-##
-## Ends in an error in state: 43.
-##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type Arrow_TYPE_OP complex_type . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## complex_type Arrow_TYPE_OP complex_type
-##
-
-type: expected '->', 'list', '*' or the end of the type, e.g. ';' to end a signature
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Bool_TYPE Zero_TERM
-##
-## Ends in an error in state: 44.
-##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
 ## prop -> Forall_PROP VAR COLON complex_type . DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
 ## The known suffix of the stack is as follows:
 ## Forall_PROP VAR COLON complex_type
 ##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
 
-proposition: expected '.', '->', 'list' or '*', forall must be of form 'forall x : type . A'
+proposition: expected '.', '->' or '*', forall must be of form 'forall x : type . A'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Bool_TYPE DOT With_PROOF
 ##
-## Ends in an error in state: 45.
+## Ends in an error in state: 90.
 ##
 ## prop -> Forall_PROP VAR COLON complex_type DOT . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -376,7 +685,7 @@ proposition: expected a proposition after '.', forall must be of form 'forall x 
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP Zero_TERM
 ##
-## Ends in an error in state: 47.
+## Ends in an error in state: 92.
 ##
 ## prop -> Exists_PROP . VAR COLON complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -388,7 +697,7 @@ proposition: expected a variable after 'exists', exists must be of form 'exists 
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR Zero_TERM
 ##
-## Ends in an error in state: 48.
+## Ends in an error in state: 93.
 ##
 ## prop -> Exists_PROP VAR . COLON complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -400,7 +709,7 @@ proposition: expected ':', exists must be of form 'exists x : type . A'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 49.
+## Ends in an error in state: 94.
 ##
 ## prop -> Exists_PROP VAR COLON . complex_type DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -410,24 +719,29 @@ file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Zero_TERM
 
 proposition: expected a type such as 'nat' or 'bool' after ':', exists must be of form 'exists x : type . A'
 
-file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Bool_TYPE Zero_TERM
+file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Bool_TYPE With_PROOF
 ##
-## Ends in an error in state: 50.
+## Ends in an error in state: 95.
 ##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
 ## prop -> Exists_PROP VAR COLON complex_type . DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
 ## The known suffix of the stack is as follows:
 ## Exists_PROP VAR COLON complex_type
 ##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
 
-proposition: expected '.', '->', 'list' or '*', exists must be of form 'exists x : type . A'
+proposition: expected '.', '->' or '*', exists must be of form 'exists x : type . A'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Bool_TYPE DOT With_PROOF
 ##
-## Ends in an error in state: 51.
+## Ends in an error in state: 96.
 ##
 ## prop -> Exists_PROP VAR COLON complex_type DOT . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -439,7 +753,7 @@ proposition: expected a proposition after '.', exists must be of form 'exists x 
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM With_PROOF
 ##
-## Ends in an error in state: 52.
+## Ends in an error in state: 97.
 ##
 ## prop -> term . Eq_OP term COLON complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Eq_OP Cons_TERM_OP COMMA ]
@@ -454,7 +768,7 @@ proposition: expected '=', ',', a function argument or '::', equality must be of
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Eq_OP With_PROOF
 ##
-## Ends in an error in state: 53.
+## Ends in an error in state: 98.
 ##
 ## prop -> term Eq_OP . term COLON complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -466,7 +780,7 @@ proposition: expected a term after '=', equality must be of form 't = e : type'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Eq_OP False_TERM With_PROOF
 ##
-## Ends in an error in state: 54.
+## Ends in an error in state: 99.
 ##
 ## prop -> term Eq_OP term . COLON complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Cons_TERM_OP COMMA COLON ]
@@ -481,7 +795,7 @@ proposition: expected ':', ',', a function argument or '::', equality must be of
 
 file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Eq_OP False_TERM COLON Zero_TERM
 ##
-## Ends in an error in state: 55.
+## Ends in an error in state: 100.
 ##
 ## prop -> term Eq_OP term COLON . complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -491,24 +805,9 @@ file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Eq_OP False_TERM COLON Ze
 
 proposition: expected a type such as 'nat' or 'bool' after ':', equality must be of form 't = e : type'
 
-file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM Eq_OP False_TERM COLON Bool_TYPE Zero_TERM
-##
-## Ends in an error in state: 56.
-##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Pair_TYPE_OP PROOF Or_PROP_OP List_TYPE_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF Arrow_TYPE_OP And_PROP_OP ]
-## prop -> term Eq_OP term COLON complex_type . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
-##
-## The known suffix of the stack is as follows:
-## term Eq_OP term COLON complex_type
-##
-
-proposition: expected '->', 'list', '*' or the end of the proposition, equality must be of form 't = e : type'
-
 file_toplevel: DEFINITIONS COLON HVAR COLON Exists_PROP VAR COLON Bool_TYPE DOT Falsity_PROP Zero_TERM
 ##
-## Ends in an error in state: 58.
+## Ends in an error in state: 103.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
@@ -523,7 +822,7 @@ proposition: expected '=>', 'or', 'and' or the end of the proposition, exists mu
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP Or_PROP_OP With_PROOF
 ##
-## Ends in an error in state: 59.
+## Ends in an error in state: 104.
 ##
 ## prop -> prop Or_PROP_OP . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -535,7 +834,7 @@ proposition: expected a proposition after 'or'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP Or_PROP_OP Falsity_PROP Zero_TERM
 ##
-## Ends in an error in state: 60.
+## Ends in an error in state: 105.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
@@ -550,7 +849,7 @@ proposition: expected '=>', 'or', 'and' or the end of the proposition
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP And_PROP_OP With_PROOF
 ##
-## Ends in an error in state: 61.
+## Ends in an error in state: 106.
 ##
 ## prop -> prop And_PROP_OP . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -562,7 +861,7 @@ proposition: expected a proposition after 'and'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP Implies_PROP_OP With_PROOF
 ##
-## Ends in an error in state: 63.
+## Ends in an error in state: 108.
 ##
 ## prop -> prop Implies_PROP_OP . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ##
@@ -574,7 +873,7 @@ proposition: expected a proposition after '=>'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP Implies_PROP_OP Falsity_PROP Zero_TERM
 ##
-## Ends in an error in state: 64.
+## Ends in an error in state: 109.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## prop -> prop Implies_PROP_OP prop . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
@@ -589,7 +888,7 @@ proposition: expected '=>', 'or', 'and' or the end of the proposition
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Bool_TYPE DOT Falsity_PROP Zero_TERM
 ##
-## Ends in an error in state: 65.
+## Ends in an error in state: 110.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
@@ -602,9 +901,72 @@ file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP VAR COLON Bool_TYPE DOT 
 
 proposition: expected '=>', 'or', 'and' or the end of the proposition, forall must be of form 'forall x : type . A'
 
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR Zero_TERM
+##
+## Ends in an error in state: 111.
+##
+## prop -> Forall_PROP PVAR . COLON Prop_TYPE DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## Forall_PROP PVAR
+##
+
+proposition: expected ':', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Zero_TERM
+##
+## Ends in an error in state: 112.
+##
+## prop -> Forall_PROP PVAR COLON . Prop_TYPE DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## Forall_PROP PVAR COLON
+##
+
+proposition: expected 'prop' after ':', a forall over propositions must be of form 'forall P : prop . A' (use a lower case variable such as 'forall x : nat . A' to quantify over terms)
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE Zero_TERM
+##
+## Ends in an error in state: 113.
+##
+## prop -> Forall_PROP PVAR COLON Prop_TYPE . DOT prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## Forall_PROP PVAR COLON Prop_TYPE
+##
+
+proposition: expected '.' after 'prop', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT With_PROOF
+##
+## Ends in an error in state: 114.
+##
+## prop -> Forall_PROP PVAR COLON Prop_TYPE DOT . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## Forall_PROP PVAR COLON Prop_TYPE DOT
+##
+
+proposition: expected a proposition after '.', a forall over propositions must be of form 'forall P : prop . A'
+
+file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT Falsity_PROP Zero_TERM
+##
+## Ends in an error in state: 115.
+##
+## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+## prop -> prop . Or_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+## prop -> prop . And_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+## prop -> Forall_PROP PVAR COLON Prop_TYPE DOT prop . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED PROOF Or_PROP_OP Left_PROOF Instan_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
+##
+## The known suffix of the stack is as follows:
+## Forall_PROP PVAR COLON Prop_TYPE DOT prop
+##
+
+proposition: expected '=>', 'or', 'and' or the end of the proposition, a forall over propositions must be of form 'forall P : prop . A'
+
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_PAREN False_TERM With_PROOF
 ##
-## Ends in an error in state: 66.
+## Ends in an error in state: 116.
 ##
 ## prop -> term . Eq_OP term COLON complex_type [ Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
 ## simple_term -> OPEN_PAREN term . CLOSE_PAREN [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM Eq_OP Cons_TERM_OP COMMA CLOSE_PAREN ]
@@ -620,7 +982,7 @@ term: expected ')', '=', ',', a function argument or '::', equality must be of f
 
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_PAREN Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 67.
+## Ends in an error in state: 117.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
@@ -635,12 +997,12 @@ proposition: expected ')', '=>', 'or' or 'and'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 69.
+## Ends in an error in state: 119.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ PROOF Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ PROOF Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
 ## prop -> prop . And_PROP_OP prop [ PROOF Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop . PROOF COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop . PROOF COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON prop
@@ -650,9 +1012,9 @@ theorem: expected 'Proof', '=>', 'or' or 'and', must be of form 'Theorem [name] 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF Zero_TERM
 ##
-## Ends in an error in state: 70.
+## Ends in an error in state: 120.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF . COLON proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF . COLON proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON prop PROOF
@@ -662,9 +1024,9 @@ theorem: expected ':' after 'Proof', must be of form 'Theorem [name] : Statement
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Zero_TERM
 ##
-## Ends in an error in state: 71.
+## Ends in an error in state: 121.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON . proof QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON . proof QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON
@@ -674,7 +1036,7 @@ theorem: expected a proof after ':', must be of form 'Theorem [name] : Statement
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF Zero_TERM
 ##
-## Ends in an error in state: 72.
+## Ends in an error in state: 122.
 ##
 ## proof -> WeKnow_PROOF . h_pair Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> WeKnow_PROOF . h_var With_PROOF VAR Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -688,7 +1050,7 @@ proof: expected a hypothesis such as '[H]' or '([A] , [B])' after 'we know', e.g
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 73.
+## Ends in an error in state: 123.
 ##
 ## h_pair -> OPEN_PAREN . h_pair CLOSE_PAREN [ CLOSE_PAREN Because_PROOF ]
 ## h_var -> OPEN_PAREN . HVAR COLON prop CLOSE_PAREN [ With_PROOF COMMA ]
@@ -701,11 +1063,11 @@ hypotheses: expected a pair of hypotheses such as '([A] , [B])' or a hypothesis 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN HVAR Zero_TERM
 ##
-## Ends in an error in state: 74.
+## Ends in an error in state: 124.
 ##
 ## h_var -> HVAR . [ With_PROOF COMMA ]
 ## h_var -> HVAR . COLON prop [ With_PROOF COMMA ]
-## h_var -> OPEN_PAREN HVAR . COLON prop CLOSE_PAREN [ With_PROOF COMMA ]
+## h_var -> OPEN_PAREN HVAR . COLON prop CLOSE_PAREN [ With_PROOF DOT COMMA ]
 ##
 ## The known suffix of the stack is as follows:
 ## OPEN_PAREN HVAR
@@ -715,10 +1077,10 @@ hypothesis: expected ':' or the end of the hypothesis
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 75.
+## Ends in an error in state: 125.
 ##
 ## h_var -> HVAR COLON . prop [ With_PROOF COMMA ]
-## h_var -> OPEN_PAREN HVAR COLON . prop CLOSE_PAREN [ With_PROOF COMMA ]
+## h_var -> OPEN_PAREN HVAR COLON . prop CLOSE_PAREN [ With_PROOF DOT COMMA ]
 ##
 ## The known suffix of the stack is as follows:
 ## OPEN_PAREN HVAR COLON
@@ -728,10 +1090,10 @@ hypothesis: expected a proposition after ':'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN HVAR COLON Falsity_PROP Therefore_PROOF
 ##
-## Ends in an error in state: 76.
+## Ends in an error in state: 126.
 ##
 ## h_var -> HVAR COLON prop . [ With_PROOF COMMA ]
-## h_var -> OPEN_PAREN HVAR COLON prop . CLOSE_PAREN [ With_PROOF COMMA ]
+## h_var -> OPEN_PAREN HVAR COLON prop . CLOSE_PAREN [ With_PROOF DOT COMMA ]
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Or_PROP_OP Implies_PROP_OP COMMA CLOSE_PAREN And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ With_PROOF Or_PROP_OP Implies_PROP_OP COMMA CLOSE_PAREN And_PROP_OP ]
 ## prop -> prop . And_PROP_OP prop [ With_PROOF Or_PROP_OP Implies_PROP_OP COMMA CLOSE_PAREN And_PROP_OP ]
@@ -744,7 +1106,7 @@ hypothesis: expected ')', '=>', 'or', 'and' or the end of the hypothesis
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF OPEN_PAREN HVAR With_PROOF
 ##
-## Ends in an error in state: 78.
+## Ends in an error in state: 128.
 ##
 ## h_pair -> h_var . COMMA h_var [ CLOSE_PAREN ]
 ##
@@ -755,14 +1117,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKno
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 74, spurious reduction of production h_var -> HVAR
+## In state 124, spurious reduction of production h_var -> HVAR
 ##
 
 hypotheses: expected ','
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA Zero_TERM
 ##
-## Ends in an error in state: 79.
+## Ends in an error in state: 129.
 ##
 ## h_pair -> h_var COMMA . h_var [ CLOSE_PAREN Because_PROOF ]
 ##
@@ -774,7 +1136,7 @@ hypotheses: expected a hypothesis such as '[H]' after ','
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 80.
+## Ends in an error in state: 130.
 ##
 ## h_var -> OPEN_PAREN . HVAR COLON prop CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ##
@@ -786,7 +1148,7 @@ hypothesis: expected a hypothesis such as '[H]' after '('
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF OPEN_PAREN HVAR Zero_TERM
 ##
-## Ends in an error in state: 81.
+## Ends in an error in state: 131.
 ##
 ## h_var -> OPEN_PAREN HVAR . COLON prop CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ##
@@ -798,7 +1160,7 @@ hypothesis: expected ':'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF OPEN_PAREN HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 82.
+## Ends in an error in state: 132.
 ##
 ## h_var -> OPEN_PAREN HVAR COLON . prop CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ##
@@ -810,7 +1172,7 @@ hypothesis: expected a proposition after ':'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF OPEN_PAREN HVAR COLON Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 83.
+## Ends in an error in state: 133.
 ##
 ## h_var -> OPEN_PAREN HVAR COLON prop . CLOSE_PAREN [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ## prop -> prop . Implies_PROP_OP prop [ Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
@@ -825,7 +1187,7 @@ hypothesis: expected ')', '=>', 'or' or 'and'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR Zero_TERM
 ##
-## Ends in an error in state: 84.
+## Ends in an error in state: 134.
 ##
 ## h_var -> HVAR . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ## h_var -> HVAR . COLON prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
@@ -838,7 +1200,7 @@ hypothesis: expected ':' or the end of the hypothesis, hypotheses must be of for
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 85.
+## Ends in an error in state: 135.
 ##
 ## h_var -> HVAR COLON . prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ##
@@ -850,7 +1212,7 @@ hypothesis: expected a proposition after ':'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR COLON Falsity_PROP PROOF
 ##
-## Ends in an error in state: 86.
+## Ends in an error in state: 136.
 ##
 ## h_var -> HVAR COLON prop . [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF ]
 ## prop -> prop . Implies_PROP_OP prop [ With_PROOF Therefore_PROOF Then_PROOF SEMICOLON Right_PROOF QED Or_PROP_OP Left_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN Because_PROOF And_PROP_OP ]
@@ -865,7 +1227,7 @@ hypothesis: expected '=>', 'or', 'and' or the end of the hypothesis, hypotheses 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF OPEN_PAREN HVAR COMMA HVAR With_PROOF
 ##
-## Ends in an error in state: 88.
+## Ends in an error in state: 138.
 ##
 ## h_pair -> OPEN_PAREN h_pair . CLOSE_PAREN [ CLOSE_PAREN Because_PROOF ]
 ##
@@ -876,15 +1238,15 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKno
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
-## In state 87, spurious reduction of production h_pair -> h_var COMMA h_var
+## In state 134, spurious reduction of production h_var -> HVAR
+## In state 137, spurious reduction of production h_pair -> h_var COMMA h_var
 ##
 
 hypotheses: expected ')'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR Zero_TERM
 ##
-## Ends in an error in state: 90.
+## Ends in an error in state: 140.
 ##
 ## h_var -> HVAR . [ With_PROOF COMMA ]
 ## h_var -> HVAR . COLON prop [ With_PROOF COMMA ]
@@ -898,7 +1260,7 @@ proof: expected ':' or the end of the hypothesis, hypothesis labelling must be o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 91.
+## Ends in an error in state: 141.
 ##
 ## h_var -> HVAR COLON . prop [ With_PROOF COMMA ]
 ## proof -> WeKnow_PROOF HVAR COLON . prop Because_PROOF proof DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -911,7 +1273,7 @@ proof: expected a proposition after ':', hypothesis labelling must be of form 'w
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON Falsity_PROP Therefore_PROOF
 ##
-## Ends in an error in state: 92.
+## Ends in an error in state: 142.
 ##
 ## h_var -> HVAR COLON prop . [ With_PROOF COMMA ]
 ## proof -> WeKnow_PROOF HVAR COLON prop . Because_PROOF proof DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -927,7 +1289,7 @@ proof: expected 'because', '=>', 'or', 'and' or the end of the hypothesis, hypot
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON Falsity_PROP Because_PROOF Zero_TERM
 ##
-## Ends in an error in state: 93.
+## Ends in an error in state: 143.
 ##
 ## proof -> WeKnow_PROOF HVAR COLON prop Because_PROOF . proof DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -939,7 +1301,7 @@ proof: expected a proof after 'because', hypothesis labelling must be of form 'w
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF Zero_TERM
 ##
-## Ends in an error in state: 94.
+## Ends in an error in state: 144.
 ##
 ## proof -> WeGet_PROOF . HVAR COLON prop Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -951,7 +1313,7 @@ proof: expected a hypothesis such as '[H]' after 'we get', we-get clause must be
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR Zero_TERM
 ##
-## Ends in an error in state: 95.
+## Ends in an error in state: 145.
 ##
 ## proof -> WeGet_PROOF HVAR . COLON prop Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -963,7 +1325,7 @@ proof: expected ':', we-get clause must be of form 'we get [H'] : B instantiatin
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 96.
+## Ends in an error in state: 146.
 ##
 ## proof -> WeGet_PROOF HVAR COLON . prop Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -975,7 +1337,7 @@ proof: expected a proposition after ':', we-get clause must be of form 'we get [
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 97.
+## Ends in an error in state: 147.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop . Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## prop -> prop . Implies_PROP_OP prop [ Or_PROP_OP Instan_PROOF Implies_PROP_OP And_PROP_OP ]
@@ -990,7 +1352,7 @@ proof: expected 'instantiating', '=>', 'or' or 'and', we-get clause must be of f
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF Zero_TERM
 ##
-## Ends in an error in state: 98.
+## Ends in an error in state: 148.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF . h_var With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1002,7 +1364,7 @@ proof: expected a hypothesis such as '[H]' after 'instantiating', we-get clause 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR Therefore_PROOF
 ##
-## Ends in an error in state: 99.
+## Ends in an error in state: 149.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF h_var . With_PROOF OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1013,14 +1375,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected 'with', we-get clause must be of form 'we get [H'] : B instantiating [H] with (A is B) . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF Zero_TERM
 ##
-## Ends in an error in state: 100.
+## Ends in an error in state: 150.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF h_var With_PROOF . OPEN_PAREN propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1032,7 +1394,7 @@ proof: expected '(' after 'with', we-get clause must be of form 'we get [H'] : B
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 101.
+## Ends in an error in state: 151.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF h_var With_PROOF OPEN_PAREN . propvar_tuple DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1044,7 +1406,7 @@ proof: expected instances such as 'A is B' after '(', we-get clause must be of f
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Zero_TERM
 ##
-## Ends in an error in state: 102.
+## Ends in an error in state: 152.
 ##
 ## propvar_tuple -> PVAR . Is_PROOF prop CLOSE_PAREN [ DOT ]
 ## propvar_tuple -> PVAR . Is_PROOF prop SEMICOLON propvar_tuple [ DOT ]
@@ -1057,7 +1419,7 @@ we-get clause: expected 'is'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF With_PROOF
 ##
-## Ends in an error in state: 103.
+## Ends in an error in state: 153.
 ##
 ## propvar_tuple -> PVAR Is_PROOF . prop CLOSE_PAREN [ DOT ]
 ## propvar_tuple -> PVAR Is_PROOF . prop SEMICOLON propvar_tuple [ DOT ]
@@ -1070,7 +1432,7 @@ we-get clause: expected a proposition after 'is'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 104.
+## Ends in an error in state: 154.
 ##
 ## prop -> prop . Implies_PROP_OP prop [ SEMICOLON Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ SEMICOLON Or_PROP_OP Implies_PROP_OP CLOSE_PAREN And_PROP_OP ]
@@ -1086,7 +1448,7 @@ we-get clause: expected ')', ';', '=>', 'or' or 'and'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF Falsity_PROP SEMICOLON Zero_TERM
 ##
-## Ends in an error in state: 105.
+## Ends in an error in state: 155.
 ##
 ## propvar_tuple -> PVAR Is_PROOF prop SEMICOLON . propvar_tuple [ DOT ]
 ##
@@ -1098,7 +1460,7 @@ we-get clause: expected instances such as 'A is B' after ';'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF Falsity_PROP CLOSE_PAREN Zero_TERM
 ##
-## Ends in an error in state: 108.
+## Ends in an error in state: 158.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1110,7 +1472,7 @@ proof: expected '.', we-get clause must be of form 'we get [H'] : B instantiatin
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF Falsity_PROP CLOSE_PAREN DOT Zero_TERM
 ##
-## Ends in an error in state: 109.
+## Ends in an error in state: 159.
 ##
 ## proof -> WeGet_PROOF HVAR COLON prop Instan_PROOF h_var With_PROOF OPEN_PAREN propvar_tuple DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1122,7 +1484,7 @@ proof: expected a proof after '.', we-get clause must be of form 'we get [H'] : 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF Zero_TERM
 ##
-## Ends in an error in state: 112.
+## Ends in an error in state: 162.
 ##
 ## proof -> Since_PROOF . h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1134,7 +1496,7 @@ proof: expected a hypothesis such as '[H]' after 'since', or elim must be of for
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR With_PROOF
 ##
-## Ends in an error in state: 113.
+## Ends in an error in state: 163.
 ##
 ## proof -> Since_PROOF h_var . Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1145,14 +1507,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected 'then either', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF Zero_TERM
 ##
-## Ends in an error in state: 114.
+## Ends in an error in state: 164.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF . COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1164,7 +1526,7 @@ proof: expected ':' after 'then either', or elim must be of form 'since [A or B]
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Zero_TERM
 ##
-## Ends in an error in state: 115.
+## Ends in an error in state: 165.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON . Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1176,7 +1538,7 @@ proof: expected 'case' after ':', or elim must be of form 'since [A or B] then e
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 116.
+## Ends in an error in state: 166.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF . Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1188,7 +1550,7 @@ proof: expected 'on the left' after 'case', or elim must be of form 'since [A or
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF Zero_TERM
 ##
-## Ends in an error in state: 117.
+## Ends in an error in state: 167.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF . COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1200,7 +1562,7 @@ proof: expected ':' after 'on the left', or elim must be of form 'since [A or B]
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON Zero_TERM
 ##
-## Ends in an error in state: 118.
+## Ends in an error in state: 168.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON . h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1212,7 +1574,7 @@ proof: expected a hypothesis such as '[H]' after ':', or elim must be of form 's
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR With_PROOF
 ##
-## Ends in an error in state: 119.
+## Ends in an error in state: 169.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var . DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1223,14 +1585,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 120.
+## Ends in an error in state: 170.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT . proof Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1242,9 +1604,9 @@ proof: expected a proof after '.', or elim must be of form 'since [A or B] then 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 121.
+## Ends in an error in state: 171.
 ##
-## h_var -> OPEN_PAREN . HVAR COLON prop CLOSE_PAREN [ With_PROOF ]
+## h_var -> OPEN_PAREN . HVAR COLON prop CLOSE_PAREN [ With_PROOF DOT COMMA ]
 ## proof -> OPEN_PAREN . proof COMMA proof CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## simple_proof -> OPEN_PAREN . proof CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1256,7 +1618,7 @@ hypothesis: expected a hypothesis such as '[H]' or a proof after '(', and intro 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Equality_PROOF Zero_TERM
 ##
-## Ends in an error in state: 122.
+## Ends in an error in state: 172.
 ##
 ## simple_proof -> Equality_PROOF . OPEN_PAREN eq_tuple CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1268,7 +1630,7 @@ proof: expected '(' after 'equality on', equality must be of form 'equality on (
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Equality_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 123.
+## Ends in an error in state: 173.
 ##
 ## simple_proof -> Equality_PROOF OPEN_PAREN . eq_tuple CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1280,7 +1642,7 @@ proof: expected hypotheses such as '[A];[B]' after '(', equality must be of form
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Equality_PROOF OPEN_PAREN HVAR With_PROOF
 ##
-## Ends in an error in state: 124.
+## Ends in an error in state: 174.
 ##
 ## eq_tuple -> h_var . [ CLOSE_PAREN ]
 ## eq_tuple -> h_var . SEMICOLON eq_tuple [ CLOSE_PAREN ]
@@ -1292,14 +1654,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Equal
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 equality: expected ';' or the end of the equality
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Equality_PROOF OPEN_PAREN HVAR SEMICOLON Zero_TERM
 ##
-## Ends in an error in state: 125.
+## Ends in an error in state: 175.
 ##
 ## eq_tuple -> h_var SEMICOLON . eq_tuple [ CLOSE_PAREN ]
 ##
@@ -1311,7 +1673,7 @@ equality: expected hypotheses such as '[A];[B]' after ';'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Choose_PROOF With_PROOF
 ##
-## Ends in an error in state: 129.
+## Ends in an error in state: 179.
 ##
 ## proof -> Choose_PROOF . term DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1323,7 +1685,7 @@ proof: expected a term after 'choose', exists intro must be of form 'choose t . 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Choose_PROOF False_TERM With_PROOF
 ##
-## Ends in an error in state: 130.
+## Ends in an error in state: 180.
 ##
 ## proof -> Choose_PROOF term . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## term -> term . COMMA term [ Zero_TERM VAR True_TERM OPEN_PAREN Nil_TERM False_TERM DOT Cons_TERM_OP COMMA ]
@@ -1338,7 +1700,7 @@ proof: expected '.', ',', a function argument or '::', exists intro must be of f
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Choose_PROOF False_TERM DOT Zero_TERM
 ##
-## Ends in an error in state: 131.
+## Ends in an error in state: 181.
 ##
 ## proof -> Choose_PROOF term DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1350,12 +1712,13 @@ proof: expected a proof after '.', exists intro must be of form 'choose t . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Zero_TERM
 ##
-## Ends in an error in state: 132.
+## Ends in an error in state: 182.
 ##
 ## proof -> By_PROOF . Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF . Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF . Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF . Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF . Induction_PROOF VAR COLON ind_cases [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## simple_proof -> By_PROOF . h_var [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
@@ -1366,12 +1729,13 @@ proof: expected a hypothesis such as '[H]' or 'induction on' after 'by', e.g. 'b
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Zero_TERM
 ##
-## Ends in an error in state: 133.
+## Ends in an error in state: 183.
 ##
 ## proof -> By_PROOF Induction_PROOF . Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF Induction_PROOF . Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF Induction_PROOF . List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF Induction_PROOF . Bool_TYPE COLON Case_PROOF True_TERM COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF . VAR COLON ind_cases [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
 ## By_PROOF Induction_PROOF
@@ -1379,77 +1743,151 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PR
 
 proof: expected 'nat', 'list' or 'bool' after 'induction on', e.g. 'by induction on nat'
 
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE Zero_TERM
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR Zero_TERM
 ##
-## Ends in an error in state: 134.
+## Ends in an error in state: 184.
 ##
-## proof -> By_PROOF Induction_PROOF Nat_TYPE . COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-## proof -> By_PROOF Induction_PROOF Nat_TYPE . COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-##
-## The known suffix of the stack is as follows:
-## By_PROOF Induction_PROOF Nat_TYPE
-##
-
-proof: expected ':' after 'nat', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Zero_TERM
-##
-## Ends in an error in state: 135.
-##
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON . Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON . Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF VAR . COLON ind_cases [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
-## By_PROOF Induction_PROOF Nat_TYPE COLON
+## By_PROOF Induction_PROOF VAR
 ##
 
-proof: expected 'case' after ':', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+proof: expected ':' after the type, induction must be of form 'by induction on tree : case leaf : p case (node l x r) : [IH l] , [IH r] . q'
 
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF With_PROOF
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 136.
+## Ends in an error in state: 185.
 ##
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF . Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF . Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF VAR COLON . ind_cases [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
-## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF
+## By_PROOF Induction_PROOF VAR COLON
 ##
 
-proof: expected 'zero' after 'case', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+proof: expected 'case' and a constructor after 'by induction on ... :', one case for each constructor, e.g. 'case leaf : p'
 
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM Zero_TERM
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 137.
+## Ends in an error in state: 186.
 ##
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM . COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM . COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## ind_case -> Case_PROOF . ind_pattern COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## ind_case -> Case_PROOF . ind_pattern COLON ind_hyps DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
-## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM
+## Case_PROOF
 ##
 
-proof: expected ':' after 'zero', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+proof: expected a constructor after 'case', e.g. 'case leaf :' or 'case (node l x r) :'. An induction inside a case takes all the cases that follow it, so if more cases follow, put it in brackets, e.g. '(by induction on ...)'
 
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON Zero_TERM
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR Zero_TERM
 ##
-## Ends in an error in state: 138.
+## Ends in an error in state: 187.
 ##
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON . proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
-## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON . proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## ind_pattern -> VAR . vars [ COLON ]
 ##
 ## The known suffix of the stack is as follows:
-## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON
+## VAR
 ##
 
-proof: expected a proof after ':', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+proof: expected the variables of the constructor and ':', e.g. 'case node l x r :'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR VAR Zero_TERM
+##
+## Ends in an error in state: 188.
+##
+## vars -> VAR . vars [ COLON CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## VAR
+##
+
+proof: expected the variables of the constructor and ':', e.g. 'case node l x r :'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF OPEN_PAREN Zero_TERM
+##
+## Ends in an error in state: 191.
+##
+## ind_pattern -> OPEN_PAREN . VAR vars CLOSE_PAREN [ COLON ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN
+##
+
+proof: expected a constructor after '(', e.g. 'case (node l x r) :'. An induction inside a case takes all the cases that follow it, so if more cases follow, put it in brackets, e.g. '(by induction on ...)'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF OPEN_PAREN VAR Zero_TERM
+##
+## Ends in an error in state: 192.
+##
+## ind_pattern -> OPEN_PAREN VAR . vars CLOSE_PAREN [ COLON ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN VAR
+##
+
+proof: expected the variables of the constructor and ')', e.g. 'case (node l x r) :'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF OPEN_PAREN VAR VAR COLON
+##
+## Ends in an error in state: 193.
+##
+## ind_pattern -> OPEN_PAREN VAR vars . CLOSE_PAREN [ COLON ]
+##
+## The known suffix of the stack is as follows:
+## OPEN_PAREN VAR vars
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 188, spurious reduction of production vars ->
+## In state 189, spurious reduction of production vars -> VAR vars
+##
+
+proof: expected ')' after the variables of the constructor, e.g. 'case (node l x r) :'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR VAR CLOSE_PAREN
+##
+## Ends in an error in state: 195.
+##
+## ind_case -> Case_PROOF ind_pattern . COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## ind_case -> Case_PROOF ind_pattern . COLON ind_hyps DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Case_PROOF ind_pattern
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 188, spurious reduction of production vars ->
+## In state 189, spurious reduction of production vars -> VAR vars
+## In state 190, spurious reduction of production ind_pattern -> VAR vars
+##
+
+proof: expected ':' after the case, e.g. 'case (node l x r) : [IH l] , [IH r] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON Zero_TERM
+##
+## Ends in an error in state: 196.
+##
+## ind_case -> Case_PROOF ind_pattern COLON . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## ind_case -> Case_PROOF ind_pattern COLON . ind_hyps DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Case_PROOF ind_pattern COLON
+##
+
+proof: expected the proof of the case, or its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF Zero_TERM
 ##
-## Ends in an error in state: 139.
+## Ends in an error in state: 197.
 ##
 ## proof -> Assume_PROOF . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> Assume_PROOF . VAR COLON complex_type DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> Assume_PROOF . PVAR COLON Prop_TYPE DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
 ## Assume_PROOF
@@ -1459,7 +1897,7 @@ proof: expected a hypothesis such as '[A] : A' or a variable after 'assume', e.g
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR Zero_TERM
 ##
-## Ends in an error in state: 140.
+## Ends in an error in state: 198.
 ##
 ## proof -> Assume_PROOF VAR . COLON complex_type DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1471,7 +1909,7 @@ proof: expected ':', forall intro must be of form 'assume x : type . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 141.
+## Ends in an error in state: 199.
 ##
 ## proof -> Assume_PROOF VAR COLON . complex_type DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1481,24 +1919,29 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assum
 
 proof: expected a type such as 'nat' or 'bool' after ':', forall intro must be of form 'assume x : type . p'
 
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR COLON Bool_TYPE Zero_TERM
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR COLON Bool_TYPE With_PROOF
 ##
-## Ends in an error in state: 142.
+## Ends in an error in state: 200.
 ##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP List_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ Pair_TYPE_OP DOT Arrow_TYPE_OP ]
 ## proof -> Assume_PROOF VAR COLON complex_type . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
 ## The known suffix of the stack is as follows:
 ## Assume_PROOF VAR COLON complex_type
 ##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
+##
 
-proof: expected '.', '->', 'list' or '*', forall intro must be of form 'assume x : type . p'
+proof: expected '.', '->' or '*', forall intro must be of form 'assume x : type . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR COLON Bool_TYPE DOT Zero_TERM
 ##
-## Ends in an error in state: 143.
+## Ends in an error in state: 201.
 ##
 ## proof -> Assume_PROOF VAR COLON complex_type DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1510,7 +1953,7 @@ proof: expected a proof after '.', forall intro must be of form 'assume x : type
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Absurd_PROOF Zero_TERM
 ##
-## Ends in an error in state: 144.
+## Ends in an error in state: 202.
 ##
 ## simple_proof -> Absurd_PROOF . h_var [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1522,7 +1965,7 @@ proof: expected a hypothesis such as '[H]' after 'by absurdity of', falsity elim
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF VAR COLON Bool_TYPE DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 147.
+## Ends in an error in state: 205.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -1537,7 +1980,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF Therefore_PROOF With_PROOF
 ##
-## Ends in an error in state: 148.
+## Ends in an error in state: 206.
 ##
 ## proof -> proof Therefore_PROOF . prop [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1549,7 +1992,7 @@ proof: expected a proposition after 'therefore', therefore proof must be of form
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF Therefore_PROOF Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 149.
+## Ends in an error in state: 207.
 ##
 ## proof -> proof Therefore_PROOF prop . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## prop -> prop . Implies_PROP_OP prop [ Therefore_PROOF Right_PROOF QED Or_PROP_OP Left_PROOF Implies_PROP_OP DOT Case_PROOF COMMA CLOSE_PAREN And_PROP_OP ]
@@ -1564,7 +2007,7 @@ proof: expected '=>', 'or', 'and' or the end of the proof, therefore proof must 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR Therefore_PROOF
 ##
-## Ends in an error in state: 152.
+## Ends in an error in state: 210.
 ##
 ## simple_proof -> h_var . With_PROOF OPEN_PAREN spine CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1575,14 +2018,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR 
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected 'with' after a hypothesis, to use a hypothesis write 'by [H]' or '[H] with (a;b;c)'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF Zero_TERM
 ##
-## Ends in an error in state: 153.
+## Ends in an error in state: 211.
 ##
 ## simple_proof -> h_var With_PROOF . OPEN_PAREN spine CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1594,7 +2037,7 @@ proof: expected '(' after 'with', with clause must be of form '[H] with (a;b;c)'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN With_PROOF
 ##
-## Ends in an error in state: 154.
+## Ends in an error in state: 212.
 ##
 ## simple_proof -> h_var With_PROOF OPEN_PAREN . spine CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1606,7 +2049,7 @@ proof: expected arguments such as 'a;[H]' after '(', with clause must be of form
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN OPEN_PAREN With_PROOF
 ##
-## Ends in an error in state: 155.
+## Ends in an error in state: 213.
 ##
 ## h_var -> OPEN_PAREN . HVAR COLON prop CLOSE_PAREN [ SEMICOLON CLOSE_PAREN ]
 ## simple_term -> OPEN_PAREN . term CLOSE_PAREN [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Cons_TERM_OP COMMA CLOSE_PAREN ]
@@ -1619,7 +2062,7 @@ hypothesis: expected a hypothesis such as '[H]' or a term after '('
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN False_TERM With_PROOF
 ##
-## Ends in an error in state: 156.
+## Ends in an error in state: 214.
 ##
 ## spine -> term . [ CLOSE_PAREN ]
 ## spine -> term . SEMICOLON spine [ CLOSE_PAREN ]
@@ -1635,7 +2078,7 @@ with clause: expected ';', ',', a function argument, '::' or the end of the with
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN False_TERM SEMICOLON With_PROOF
 ##
-## Ends in an error in state: 157.
+## Ends in an error in state: 215.
 ##
 ## spine -> term SEMICOLON . spine [ CLOSE_PAREN ]
 ##
@@ -1647,7 +2090,7 @@ with clause: expected arguments such as 'a;[H]' after ';'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN HVAR With_PROOF
 ##
-## Ends in an error in state: 159.
+## Ends in an error in state: 217.
 ##
 ## spine -> h_var . [ CLOSE_PAREN ]
 ## spine -> h_var . SEMICOLON spine [ CLOSE_PAREN ]
@@ -1659,14 +2102,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR 
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 with clause: expected ';' or the end of the with clause
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR With_PROOF OPEN_PAREN HVAR SEMICOLON With_PROOF
 ##
-## Ends in an error in state: 160.
+## Ends in an error in state: 218.
 ##
 ## spine -> h_var SEMICOLON . spine [ CLOSE_PAREN ]
 ##
@@ -1676,9 +2119,72 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON HVAR 
 
 with clause: expected arguments such as 'a;[H]' after ';'
 
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR Zero_TERM
+##
+## Ends in an error in state: 222.
+##
+## proof -> Assume_PROOF PVAR . COLON Prop_TYPE DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Assume_PROOF PVAR
+##
+
+proof: expected ':', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Zero_TERM
+##
+## Ends in an error in state: 223.
+##
+## proof -> Assume_PROOF PVAR COLON . Prop_TYPE DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Assume_PROOF PVAR COLON
+##
+
+proof: expected 'prop' after ':', forall intro over propositions must be of form 'assume P : prop . p' (use a lower case variable such as 'assume x : nat . p' for terms)
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE Zero_TERM
+##
+## Ends in an error in state: 224.
+##
+## proof -> Assume_PROOF PVAR COLON Prop_TYPE . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Assume_PROOF PVAR COLON Prop_TYPE
+##
+
+proof: expected '.' after 'prop', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT Zero_TERM
+##
+## Ends in an error in state: 225.
+##
+## proof -> Assume_PROOF PVAR COLON Prop_TYPE DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Assume_PROOF PVAR COLON Prop_TYPE DOT
+##
+
+proof: expected a proof after '.', forall intro over propositions must be of form 'assume P : prop . p'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT TT_PROOF With_PROOF
+##
+## Ends in an error in state: 226.
+##
+## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Therefore_PROOF prop [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> Assume_PROOF PVAR COLON Prop_TYPE DOT proof . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Assume_PROOF PVAR COLON Prop_TYPE DOT proof
+##
+
+proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, forall intro over propositions must be of form 'assume P : prop . p'
+
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF HVAR With_PROOF
 ##
-## Ends in an error in state: 164.
+## Ends in an error in state: 227.
 ##
 ## proof -> Assume_PROOF h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1689,14 +2195,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assum
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', implies intro must be of form 'assume [A] : A . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 165.
+## Ends in an error in state: 228.
 ##
 ## proof -> Assume_PROOF h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1708,7 +2214,7 @@ proof: expected a proof after '.', implies intro must be of form 'assume [A] : A
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 166.
+## Ends in an error in state: 229.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -1721,9 +2227,167 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assum
 
 proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, implies intro must be of form 'assume [A] : A . p'
 
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON TT_PROOF With_PROOF
+##
+## Ends in an error in state: 230.
+##
+## ind_case -> Case_PROOF ind_pattern COLON proof . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Therefore_PROOF prop [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Case_PROOF ind_pattern COLON proof
+##
+
+proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON HVAR DOT Zero_TERM
+##
+## Ends in an error in state: 232.
+##
+## ind_case -> Case_PROOF ind_pattern COLON ind_hyps DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Case_PROOF ind_pattern COLON ind_hyps DOT
+##
+
+proof: expected the proof of the case after its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON HVAR DOT TT_PROOF With_PROOF
+##
+## Ends in an error in state: 233.
+##
+## ind_case -> Case_PROOF ind_pattern COLON ind_hyps DOT proof . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> proof . Therefore_PROOF prop [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## Case_PROOF ind_pattern COLON ind_hyps DOT proof
+##
+
+proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON HVAR Therefore_PROOF
+##
+## Ends in an error in state: 234.
+##
+## ind_hyps -> h_var . [ DOT ]
+## ind_hyps -> h_var . COMMA ind_hyps [ DOT ]
+## simple_proof -> h_var . With_PROOF OPEN_PAREN spine CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## h_var
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 134, spurious reduction of production h_var -> HVAR
+##
+
+proof: expected ',' and the next induction hypothesis, '.' after the induction hypotheses, or 'with' to use the hypothesis, e.g. 'case (node l x r) : [IH l] , [IH r] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON HVAR COMMA Zero_TERM
+##
+## Ends in an error in state: 235.
+##
+## ind_hyps -> h_var COMMA . ind_hyps [ DOT ]
+##
+## The known suffix of the stack is as follows:
+## h_var COMMA
+##
+
+proof: expected the next induction hypothesis after ',', e.g. '[IH r]'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF VAR COLON Case_PROOF VAR COLON HVAR COMMA HVAR With_PROOF
+##
+## Ends in an error in state: 237.
+##
+## ind_hyps -> h_var . [ DOT ]
+## ind_hyps -> h_var . COMMA ind_hyps [ DOT ]
+##
+## The known suffix of the stack is as follows:
+## h_var
+##
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 134, spurious reduction of production h_var -> HVAR
+##
+
+proof: expected ',' and the next induction hypothesis, or '.' after the induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE Zero_TERM
+##
+## Ends in an error in state: 241.
+##
+## proof -> By_PROOF Induction_PROOF Nat_TYPE . COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF Nat_TYPE . COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## By_PROOF Induction_PROOF Nat_TYPE
+##
+
+proof: expected ':' after 'nat', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Zero_TERM
+##
+## Ends in an error in state: 242.
+##
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON . Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON . Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## By_PROOF Induction_PROOF Nat_TYPE COLON
+##
+
+proof: expected 'case' after ':', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF With_PROOF
+##
+## Ends in an error in state: 243.
+##
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF . Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF . Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF
+##
+
+proof: expected 'zero' after 'case', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM Zero_TERM
+##
+## Ends in an error in state: 244.
+##
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM . COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM . COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM
+##
+
+proof: expected ':' after 'zero', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+
+file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON Zero_TERM
+##
+## Ends in an error in state: 245.
+##
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON . proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON . proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
+##
+## The known suffix of the stack is as follows:
+## By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON
+##
+
+proof: expected a proof after ':', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
+
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 167.
+## Ends in an error in state: 246.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
@@ -1739,7 +2403,7 @@ proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 168.
+## Ends in an error in state: 247.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF . Suc_TERM_OP VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF . OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -1752,7 +2416,7 @@ proof: expected 'suc' or '(' after 'case', induction on nat must be of form 'by 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP Zero_TERM
 ##
-## Ends in an error in state: 169.
+## Ends in an error in state: 248.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP . VAR COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1764,7 +2428,7 @@ proof: expected a variable after 'suc', induction on nat must be of form 'by ind
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP VAR Zero_TERM
 ##
-## Ends in an error in state: 170.
+## Ends in an error in state: 249.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR . COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1776,7 +2440,7 @@ proof: expected ':', induction on nat must be of form 'by induction on nat : cas
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 171.
+## Ends in an error in state: 250.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1788,7 +2452,7 @@ proof: expected a hypothesis such as '[H]' after ':', induction on nat must be o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP VAR COLON HVAR With_PROOF
 ##
-## Ends in an error in state: 172.
+## Ends in an error in state: 251.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1799,14 +2463,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PR
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP VAR COLON HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 173.
+## Ends in an error in state: 252.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF Suc_TERM_OP VAR COLON h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1818,7 +2482,7 @@ proof: expected a proof after '.', induction on nat must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF Suc_TERM_OP VAR COLON HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 174.
+## Ends in an error in state: 253.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -1833,7 +2497,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 175.
+## Ends in an error in state: 254.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN . Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1845,7 +2509,7 @@ proof: expected 'suc' after '(', induction on nat must be of form 'by induction 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP Zero_TERM
 ##
-## Ends in an error in state: 176.
+## Ends in an error in state: 255.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP . VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1857,7 +2521,7 @@ proof: expected a variable after 'suc', induction on nat must be of form 'by ind
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR Zero_TERM
 ##
-## Ends in an error in state: 177.
+## Ends in an error in state: 256.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR . CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1869,7 +2533,7 @@ proof: expected ')', induction on nat must be of form 'by induction on nat : cas
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN Zero_TERM
 ##
-## Ends in an error in state: 178.
+## Ends in an error in state: 257.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN . COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1881,7 +2545,7 @@ proof: expected ':' after ')', induction on nat must be of form 'by induction on
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON Zero_TERM
 ##
-## Ends in an error in state: 179.
+## Ends in an error in state: 258.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1893,7 +2557,7 @@ proof: expected a hypothesis such as '[H]' after ':', induction on nat must be o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON HVAR With_PROOF
 ##
-## Ends in an error in state: 180.
+## Ends in an error in state: 259.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1904,14 +2568,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PR
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 181.
+## Ends in an error in state: 260.
 ##
 ## proof -> By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON proof Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1923,7 +2587,7 @@ proof: expected a proof after '.', induction on nat must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Nat_TYPE COLON Case_PROOF Zero_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 182.
+## Ends in an error in state: 261.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -1938,7 +2602,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP Zero_TERM
 ##
-## Ends in an error in state: 183.
+## Ends in an error in state: 262.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP . COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1950,7 +2614,7 @@ proof: expected ':' after 'list', induction on list must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Zero_TERM
 ##
-## Ends in an error in state: 184.
+## Ends in an error in state: 263.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON . Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1962,7 +2626,7 @@ proof: expected 'case' after ':', induction on list must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 185.
+## Ends in an error in state: 264.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF . Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1974,7 +2638,7 @@ proof: expected '[]' after 'case', induction on list must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM Zero_TERM
 ##
-## Ends in an error in state: 186.
+## Ends in an error in state: 265.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM . COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1986,7 +2650,7 @@ proof: expected ':' after '[]', induction on list must be of form 'by induction 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON Zero_TERM
 ##
-## Ends in an error in state: 187.
+## Ends in an error in state: 266.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON . proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -1998,7 +2662,7 @@ proof: expected a proof after ':', induction on list must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 188.
+## Ends in an error in state: 267.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
@@ -2013,7 +2677,7 @@ proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 189.
+## Ends in an error in state: 268.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF . OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2025,7 +2689,7 @@ proof: expected '(' after 'case', induction on list must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN Zero_TERM
 ##
-## Ends in an error in state: 190.
+## Ends in an error in state: 269.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN . VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2037,7 +2701,7 @@ proof: expected a variable after '(', induction on list must be of form 'by indu
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Zero_TERM
 ##
-## Ends in an error in state: 191.
+## Ends in an error in state: 270.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR . Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2049,7 +2713,7 @@ proof: expected '::', induction on list must be of form 'by induction on list : 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP Zero_TERM
 ##
-## Ends in an error in state: 192.
+## Ends in an error in state: 271.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP . VAR CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2061,7 +2725,7 @@ proof: expected a variable after '::', induction on list must be of form 'by ind
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR Zero_TERM
 ##
-## Ends in an error in state: 193.
+## Ends in an error in state: 272.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR . CLOSE_PAREN COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2073,7 +2737,7 @@ proof: expected ')', induction on list must be of form 'by induction on list : c
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN Zero_TERM
 ##
-## Ends in an error in state: 194.
+## Ends in an error in state: 273.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN . COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2085,7 +2749,7 @@ proof: expected ':' after ')', induction on list must be of form 'by induction o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON Zero_TERM
 ##
-## Ends in an error in state: 195.
+## Ends in an error in state: 274.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2097,7 +2761,7 @@ proof: expected a hypothesis such as '[H]' after ':', induction on list must be 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON HVAR With_PROOF
 ##
-## Ends in an error in state: 196.
+## Ends in an error in state: 275.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2108,14 +2772,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PR
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 197.
+## Ends in an error in state: 276.
 ##
 ## proof -> By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON proof Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2127,7 +2791,7 @@ proof: expected a proof after '.', induction on list must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF List_TYPE_OP COLON Case_PROOF Nil_TERM COLON TT_PROOF Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN COLON HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 198.
+## Ends in an error in state: 277.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2142,7 +2806,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE Zero_TERM
 ##
-## Ends in an error in state: 199.
+## Ends in an error in state: 278.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE . COLON Case_PROOF True_TERM COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2154,7 +2818,7 @@ proof: expected ':' after 'bool', induction on bool must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Zero_TERM
 ##
-## Ends in an error in state: 200.
+## Ends in an error in state: 279.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON . Case_PROOF True_TERM COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2166,7 +2830,7 @@ proof: expected 'case' after ':', induction on bool must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 201.
+## Ends in an error in state: 280.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF . True_TERM COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2178,7 +2842,7 @@ proof: expected 'true' after 'case', induction on bool must be of form 'by induc
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM Zero_TERM
 ##
-## Ends in an error in state: 202.
+## Ends in an error in state: 281.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM . COLON proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2190,7 +2854,7 @@ proof: expected ':' after 'true', induction on bool must be of form 'by inductio
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON Zero_TERM
 ##
-## Ends in an error in state: 203.
+## Ends in an error in state: 282.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON . proof Case_PROOF False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2202,7 +2866,7 @@ proof: expected a proof after ':', induction on bool must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 204.
+## Ends in an error in state: 283.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
@@ -2217,7 +2881,7 @@ proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON TT_PROOF Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 205.
+## Ends in an error in state: 284.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON proof Case_PROOF . False_TERM COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2229,7 +2893,7 @@ proof: expected 'false' after 'case', induction on bool must be of form 'by indu
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON TT_PROOF Case_PROOF False_TERM Zero_TERM
 ##
-## Ends in an error in state: 206.
+## Ends in an error in state: 285.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON proof Case_PROOF False_TERM . COLON proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2241,7 +2905,7 @@ proof: expected ':' after 'false', induction on bool must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON TT_PROOF Case_PROOF False_TERM COLON Zero_TERM
 ##
-## Ends in an error in state: 207.
+## Ends in an error in state: 286.
 ##
 ## proof -> By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON proof Case_PROOF False_TERM COLON . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2253,7 +2917,7 @@ proof: expected a proof after ':', induction on bool must be of form 'by inducti
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON By_PROOF Induction_PROOF Bool_TYPE COLON Case_PROOF True_TERM COLON TT_PROOF Case_PROOF False_TERM COLON TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 208.
+## Ends in an error in state: 287.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2268,7 +2932,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Choose_PROOF False_TERM DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 210.
+## Ends in an error in state: 289.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2283,7 +2947,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 211.
+## Ends in an error in state: 290.
 ##
 ## proof -> OPEN_PAREN proof . COMMA proof CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF COMMA CLOSE_PAREN ]
@@ -2299,7 +2963,7 @@ proof: expected ',', ')', 'on the left', 'on the right' or 'therefore', and intr
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN TT_PROOF COMMA Zero_TERM
 ##
-## Ends in an error in state: 212.
+## Ends in an error in state: 291.
 ##
 ## proof -> OPEN_PAREN proof COMMA . proof CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2311,7 +2975,7 @@ proof: expected a proof after ',', and intro must be of form '(p , q)'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON OPEN_PAREN TT_PROOF COMMA TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 213.
+## Ends in an error in state: 292.
 ##
 ## proof -> OPEN_PAREN proof COMMA proof . CLOSE_PAREN [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF CLOSE_PAREN ]
@@ -2326,7 +2990,7 @@ proof: expected ')', 'on the left', 'on the right' or 'therefore', and intro mus
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 216.
+## Ends in an error in state: 295.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof . Case_PROOF Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF Case_PROOF ]
@@ -2341,7 +3005,7 @@ proof: expected 'case', 'on the left', 'on the right' or 'therefore', or elim mu
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Zero_TERM
 ##
-## Ends in an error in state: 217.
+## Ends in an error in state: 296.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF . Right_PROOF COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2353,7 +3017,7 @@ proof: expected 'on the right' after 'case', or elim must be of form 'since [A o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Right_PROOF Zero_TERM
 ##
-## Ends in an error in state: 218.
+## Ends in an error in state: 297.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF . COLON h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2365,7 +3029,7 @@ proof: expected ':' after 'on the right', or elim must be of form 'since [A or B
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Right_PROOF COLON Zero_TERM
 ##
-## Ends in an error in state: 219.
+## Ends in an error in state: 298.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2377,7 +3041,7 @@ proof: expected a hypothesis such as '[H]' after ':', or elim must be of form 's
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Right_PROOF COLON HVAR With_PROOF
 ##
-## Ends in an error in state: 220.
+## Ends in an error in state: 299.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2388,14 +3052,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Right_PROOF COLON HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 221.
+## Ends in an error in state: 300.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2407,7 +3071,7 @@ proof: expected a proof after '.', or elim must be of form 'since [A or B] then 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Since_PROOF HVAR Then_PROOF COLON Case_PROOF Left_PROOF COLON HVAR DOT TT_PROOF Case_PROOF Right_PROOF COLON HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 222.
+## Ends in an error in state: 301.
 ##
 ## proof -> Since_PROOF h_var Then_PROOF COLON Case_PROOF Left_PROOF COLON h_var DOT proof Case_PROOF Right_PROOF COLON h_var DOT proof . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2422,7 +3086,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeGet_PROOF HVAR COLON Falsity_PROP Instan_PROOF HVAR With_PROOF OPEN_PAREN PVAR Is_PROOF Falsity_PROP CLOSE_PAREN DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 223.
+## Ends in an error in state: 302.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2437,7 +3101,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON Falsity_PROP Because_PROOF TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 224.
+## Ends in an error in state: 303.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF DOT ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF Left_PROOF DOT ]
@@ -2452,7 +3116,7 @@ proof: expected '.', 'on the left', 'on the right' or 'therefore', hypothesis la
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON Falsity_PROP Because_PROOF TT_PROOF DOT Zero_TERM
 ##
-## Ends in an error in state: 225.
+## Ends in an error in state: 304.
 ##
 ## proof -> WeKnow_PROOF HVAR COLON prop Because_PROOF proof DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2464,7 +3128,7 @@ proof: expected a proof after '.', hypothesis labelling must be of form 'we know
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COLON Falsity_PROP Because_PROOF TT_PROOF DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 226.
+## Ends in an error in state: 305.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2479,7 +3143,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF OPEN_PAREN HVAR COLON Falsity_PROP CLOSE_PAREN Zero_TERM
 ##
-## Ends in an error in state: 227.
+## Ends in an error in state: 306.
 ##
 ## h_pair -> h_var . COMMA h_var [ Because_PROOF ]
 ## proof -> WeKnow_PROOF h_var . With_PROOF VAR Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2492,7 +3156,7 @@ proof: expected 'with' or ',', exists elim must be of form 'we know [A] : A with
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF Zero_TERM
 ##
-## Ends in an error in state: 228.
+## Ends in an error in state: 307.
 ##
 ## proof -> WeKnow_PROOF h_var With_PROOF . VAR Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2504,7 +3168,7 @@ proof: expected a variable after 'with', exists elim must be of form 'we know [A
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF VAR Zero_TERM
 ##
-## Ends in an error in state: 229.
+## Ends in an error in state: 308.
 ##
 ## proof -> WeKnow_PROOF h_var With_PROOF VAR . Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2516,7 +3180,7 @@ proof: expected 'because', exists elim must be of form 'we know [A] : A with x b
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF VAR Because_PROOF Zero_TERM
 ##
-## Ends in an error in state: 230.
+## Ends in an error in state: 309.
 ##
 ## proof -> WeKnow_PROOF h_var With_PROOF VAR Because_PROOF . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2528,7 +3192,7 @@ proof: expected a hypothesis such as '[H]' after 'because', exists elim must be 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF VAR Because_PROOF HVAR With_PROOF
 ##
-## Ends in an error in state: 231.
+## Ends in an error in state: 310.
 ##
 ## proof -> WeKnow_PROOF h_var With_PROOF VAR Because_PROOF h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2539,14 +3203,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKno
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', exists elim must be of form 'we know [A] : A with x because [exists x : type . A] . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF VAR Because_PROOF HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 232.
+## Ends in an error in state: 311.
 ##
 ## proof -> WeKnow_PROOF h_var With_PROOF VAR Because_PROOF h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2558,7 +3222,7 @@ proof: expected a proof after '.', exists elim must be of form 'we know [A] : A 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR With_PROOF VAR Because_PROOF HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 233.
+## Ends in an error in state: 312.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2573,7 +3237,7 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA HVAR With_PROOF
 ##
-## Ends in an error in state: 234.
+## Ends in an error in state: 313.
 ##
 ## proof -> WeKnow_PROOF h_pair . Because_PROOF h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2584,15 +3248,15 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKno
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
-## In state 87, spurious reduction of production h_pair -> h_var COMMA h_var
+## In state 134, spurious reduction of production h_var -> HVAR
+## In state 137, spurious reduction of production h_pair -> h_var COMMA h_var
 ##
 
 proof: expected 'because', and elim must be of form 'we know ([A] , [B]) because [A and B] . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA HVAR Because_PROOF Zero_TERM
 ##
-## Ends in an error in state: 235.
+## Ends in an error in state: 314.
 ##
 ## proof -> WeKnow_PROOF h_pair Because_PROOF . h_var DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2604,7 +3268,7 @@ proof: expected a hypothesis such as '[H]' after 'because', and elim must be of 
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA HVAR Because_PROOF HVAR With_PROOF
 ##
-## Ends in an error in state: 236.
+## Ends in an error in state: 315.
 ##
 ## proof -> WeKnow_PROOF h_pair Because_PROOF h_var . DOT proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2615,14 +3279,14 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKno
 ## This implies that, although the LR(1) items shown above provide an
 ## accurate view of the past (what has been recognized so far), they
 ## may provide an INCOMPLETE view of the future (what was expected next).
-## In state 84, spurious reduction of production h_var -> HVAR
+## In state 134, spurious reduction of production h_var -> HVAR
 ##
 
 proof: expected '.', and elim must be of form 'we know ([A] , [B]) because [A and B] . p'
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA HVAR Because_PROOF HVAR DOT Zero_TERM
 ##
-## Ends in an error in state: 237.
+## Ends in an error in state: 316.
 ##
 ## proof -> WeKnow_PROOF h_pair Because_PROOF h_var DOT . proof [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ##
@@ -2634,7 +3298,7 @@ proof: expected a proof after '.', and elim must be of form 'we know ([A] , [B])
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON WeKnow_PROOF HVAR COMMA HVAR Because_PROOF HVAR DOT TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 238.
+## Ends in an error in state: 317.
 ##
 ## proof -> WeKnow_PROOF h_pair Because_PROOF h_var DOT proof . [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF DOT Case_PROOF COMMA CLOSE_PAREN ]
@@ -2649,12 +3313,12 @@ proof: expected 'on the left', 'on the right', 'therefore' or the end of the pro
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF With_PROOF
 ##
-## Ends in an error in state: 239.
+## Ends in an error in state: 318.
 ##
 ## proof -> proof . Left_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF ]
 ## proof -> proof . Right_PROOF [ Therefore_PROOF Right_PROOF QED Left_PROOF ]
 ## proof -> proof . Therefore_PROOF prop [ Therefore_PROOF Right_PROOF QED Left_PROOF ]
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof . QED DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof . QED DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof
@@ -2664,9 +3328,9 @@ theorem: expected 'QED', 'on the left', 'on the right' or 'therefore', must be o
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF QED Zero_TERM
 ##
-## Ends in an error in state: 240.
+## Ends in an error in state: 319.
 ##
-## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof QED . DOT [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof QED . DOT [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## THEOREM HVAR COLON STATEMENT COLON prop PROOF COLON proof QED
@@ -2676,9 +3340,9 @@ theorem: expected '.' after 'QED', must be of form 'Theorem [name] : Statement: 
 
 file_toplevel: SIGNATURES Zero_TERM
 ##
-## Ends in an error in state: 242.
+## Ends in an error in state: 321.
 ##
-## syntax_toplevel -> SIGNATURES . COLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> SIGNATURES . COLON signatures [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## SIGNATURES
@@ -2688,9 +3352,9 @@ signatures: expected ':' after 'Signatures', must be of form 'Signatures: f : ty
 
 file_toplevel: SIGNATURES COLON Zero_TERM
 ##
-## Ends in an error in state: 243.
+## Ends in an error in state: 322.
 ##
-## syntax_toplevel -> SIGNATURES COLON . signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> SIGNATURES COLON . signatures [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## SIGNATURES COLON
@@ -2700,10 +3364,9 @@ signatures: expected a signature such as 'f : nat -> nat ;' after ':', must be o
 
 file_toplevel: SIGNATURES COLON VAR Zero_TERM
 ##
-## Ends in an error in state: 244.
+## Ends in an error in state: 323.
 ##
-## signatures -> VAR . COLON complex_type SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> VAR . COLON complex_type SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## signature -> VAR . COLON complex_type SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## VAR
@@ -2713,10 +3376,9 @@ signatures: expected ':', must be of form 'f : type ;'
 
 file_toplevel: SIGNATURES COLON VAR COLON Zero_TERM
 ##
-## Ends in an error in state: 245.
+## Ends in an error in state: 324.
 ##
-## signatures -> VAR COLON . complex_type SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> VAR COLON . complex_type SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## signature -> VAR COLON . complex_type SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## VAR COLON
@@ -2724,41 +3386,31 @@ file_toplevel: SIGNATURES COLON VAR COLON Zero_TERM
 
 signatures: expected a type such as 'nat' or 'bool' after ':', must be of form 'f : type ;'
 
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE Zero_TERM
+file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE With_PROOF
 ##
-## Ends in an error in state: 246.
+## Ends in an error in state: 325.
 ##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## signatures -> VAR COLON complex_type . SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> VAR COLON complex_type . SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP Arrow_TYPE_OP ]
+## signature -> VAR COLON complex_type . SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## VAR COLON complex_type
 ##
-
-signatures: expected ';', '->', 'list' or '*', must be of form 'f : type ;'
-
-file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE SEMICOLON Zero_TERM
-##
-## Ends in an error in state: 247.
-##
-## signatures -> VAR COLON complex_type SEMICOLON . signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> VAR COLON complex_type SEMICOLON . [ THEOREM SIGNATURES EOF DEFINITIONS ]
-##
-## The known suffix of the stack is as follows:
-## VAR COLON complex_type SEMICOLON
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
 ##
 
-signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;'
+signatures: expected ';', '->' or '*', must be of form 'f : type ;'
 
 file_toplevel: SIGNATURES COLON PVAR Zero_TERM
 ##
-## Ends in an error in state: 248.
+## Ends in an error in state: 327.
 ##
-## signatures -> PVAR . COLON complex_type SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> PVAR . COLON complex_type SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## signature -> PVAR . COLON complex_type SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## PVAR
@@ -2768,10 +3420,9 @@ signatures: expected ':', must be of form 'f : type ;'
 
 file_toplevel: SIGNATURES COLON PVAR COLON Zero_TERM
 ##
-## Ends in an error in state: 249.
+## Ends in an error in state: 328.
 ##
-## signatures -> PVAR COLON . complex_type SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> PVAR COLON . complex_type SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## signature -> PVAR COLON . complex_type SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## PVAR COLON
@@ -2779,40 +3430,44 @@ file_toplevel: SIGNATURES COLON PVAR COLON Zero_TERM
 
 signatures: expected a type such as 'nat' or 'bool' after ':', must be of form 'f : type ;'
 
-file_toplevel: SIGNATURES COLON PVAR COLON Bool_TYPE Zero_TERM
+file_toplevel: SIGNATURES COLON PVAR COLON Bool_TYPE With_PROOF
 ##
-## Ends in an error in state: 250.
+## Ends in an error in state: 329.
 ##
-## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## complex_type -> complex_type . List_TYPE_OP [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## complex_type -> complex_type . Pair_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP List_TYPE_OP Arrow_TYPE_OP ]
-## signatures -> PVAR COLON complex_type . SEMICOLON signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> PVAR COLON complex_type . SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## complex_type -> complex_type . Arrow_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP Arrow_TYPE_OP ]
+## complex_type -> complex_type . Pair_TYPE_OP complex_type [ SEMICOLON Pair_TYPE_OP Arrow_TYPE_OP ]
+## signature -> PVAR COLON complex_type . SEMICOLON [ VAR TYPES THEOREM SIGNATURES PVAR EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## PVAR COLON complex_type
 ##
-
-signatures: expected ';', '->', 'list' or '*', must be of form 'f : type ;'
-
-file_toplevel: SIGNATURES COLON PVAR COLON Bool_TYPE SEMICOLON Zero_TERM
+## WARNING: This example involves spurious reductions.
+## This implies that, although the LR(1) items shown above provide an
+## accurate view of the past (what has been recognized so far), they
+## may provide an INCOMPLETE view of the future (what was expected next).
+## In state 16, spurious reduction of production complex_type -> postfix_type
 ##
-## Ends in an error in state: 251.
+
+signatures: expected ';', '->' or '*', must be of form 'f : type ;'
+
+file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE SEMICOLON Zero_TERM
 ##
-## signatures -> PVAR COLON complex_type SEMICOLON . signatures [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## signatures -> PVAR COLON complex_type SEMICOLON . [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## Ends in an error in state: 332.
+##
+## signatures -> signature . signatures [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## signatures -> signature . [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
-## PVAR COLON complex_type SEMICOLON
+## signature
 ##
 
 signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;'
 
 file_toplevel: DEFINITIONS Zero_TERM
 ##
-## Ends in an error in state: 256.
+## Ends in an error in state: 335.
 ##
-## syntax_toplevel -> DEFINITIONS . COLON definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> DEFINITIONS . COLON definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## DEFINITIONS
@@ -2822,9 +3477,9 @@ definitions: expected ':' after 'Definitions', must be of form 'Definitions: [H]
 
 file_toplevel: DEFINITIONS COLON Zero_TERM
 ##
-## Ends in an error in state: 257.
+## Ends in an error in state: 336.
 ##
-## syntax_toplevel -> DEFINITIONS COLON . definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## syntax_toplevel -> DEFINITIONS COLON . definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## DEFINITIONS COLON
@@ -2834,10 +3489,10 @@ definitions: expected a definition such as '[H] : A ;' after ':', must be of for
 
 file_toplevel: DEFINITIONS COLON HVAR Zero_TERM
 ##
-## Ends in an error in state: 258.
+## Ends in an error in state: 337.
 ##
-## definitions -> HVAR . COLON prop SEMICOLON definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## definitions -> HVAR . COLON prop SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR . COLON prop SEMICOLON definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR . COLON prop SEMICOLON [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## HVAR
@@ -2847,10 +3502,10 @@ definitions: expected ':', must be of form '[H] : A ;'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON With_PROOF
 ##
-## Ends in an error in state: 259.
+## Ends in an error in state: 338.
 ##
-## definitions -> HVAR COLON . prop SEMICOLON definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## definitions -> HVAR COLON . prop SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON . prop SEMICOLON definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON . prop SEMICOLON [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## HVAR COLON
@@ -2860,10 +3515,10 @@ definitions: expected a proposition after ':', must be of form '[H] : A ;'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP With_PROOF
 ##
-## Ends in an error in state: 260.
+## Ends in an error in state: 339.
 ##
-## definitions -> HVAR COLON prop . SEMICOLON definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## definitions -> HVAR COLON prop . SEMICOLON [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON prop . SEMICOLON definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON prop . SEMICOLON [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ## prop -> prop . Implies_PROP_OP prop [ SEMICOLON Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
 ## prop -> prop . Or_PROP_OP prop [ SEMICOLON Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
 ## prop -> prop . And_PROP_OP prop [ SEMICOLON Or_PROP_OP Implies_PROP_OP And_PROP_OP ]
@@ -2876,10 +3531,10 @@ definitions: expected ';', '=>', 'or' or 'and', must be of form '[H] : A ;'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP SEMICOLON Zero_TERM
 ##
-## Ends in an error in state: 261.
+## Ends in an error in state: 340.
 ##
-## definitions -> HVAR COLON prop SEMICOLON . definitions [ THEOREM SIGNATURES EOF DEFINITIONS ]
-## definitions -> HVAR COLON prop SEMICOLON . [ THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON prop SEMICOLON . definitions [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## definitions -> HVAR COLON prop SEMICOLON . [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
 ##
 ## The known suffix of the stack is as follows:
 ## HVAR COLON prop SEMICOLON
@@ -2889,7 +3544,7 @@ definitions: expected a definition such as '[H] : A ;' or the end of the definit
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF QED DOT Zero_TERM
 ##
-## Ends in an error in state: 264.
+## Ends in an error in state: 343.
 ##
 ## file_toplevel -> syntax_toplevel . file_toplevel [ # ]
 ##
@@ -2897,45 +3552,4 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PR
 ## syntax_toplevel
 ##
 
-file: expected 'Signatures', 'Definitions' or 'Theorem'
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR Zero_TERM
-
-proposition: expected ':', a forall over propositions must be of form 'forall P : prop . A'
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Zero_TERM
-
-proposition: expected 'prop' after ':', a forall over propositions must be of form 'forall P : prop . A' (use a lower case variable such as 'forall x : nat . A' to quantify over terms)
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE Zero_TERM
-
-proposition: expected '.' after 'prop', a forall over propositions must be of form 'forall P : prop . A'
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT With_PROOF
-
-proposition: expected a proposition after '.', a forall over propositions must be of form 'forall P : prop . A'
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Forall_PROP PVAR COLON Prop_TYPE DOT Falsity_PROP Zero_TERM
-
-proposition: expected '=>', 'or', 'and' or the end of the proposition, a forall over propositions must be of form 'forall P : prop . A'
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR Zero_TERM
-
-proof: expected ':', forall intro over propositions must be of form 'assume P : prop . p'
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Zero_TERM
-
-proof: expected 'prop' after ':', forall intro over propositions must be of form 'assume P : prop . p' (use a lower case variable such as 'assume x : nat . p' for terms)
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE Zero_TERM
-
-proof: expected '.' after 'prop', forall intro over propositions must be of form 'assume P : prop . p'
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT Zero_TERM
-
-proof: expected a proof after '.', forall intro over propositions must be of form 'assume P : prop . p'
-
-file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON Assume_PROOF PVAR COLON Prop_TYPE DOT TT_PROOF With_PROOF
-
-proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, forall intro over propositions must be of form 'assume P : prop . p'
-
+file: expected 'Types', 'Signatures', 'Definitions' or 'Theorem'

@@ -1,0 +1,12 @@
+(* fails: a case with the wrong number of induction hypotheses *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Signatures:
+    size : tree -> nat ;
+Theorem [A] :
+    Statement: forall t : tree . Truth
+    Proof:
+        by induction on tree :
+        case leaf : tt
+        case (node l x r) : [L] . tt
+QED.

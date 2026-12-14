@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_is_signature.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'leaf' is already a constructor or a variable, use a new name.  
+    (line 5 , col 4) to (line 5 , col 45)  
+
+exit: 1

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected '.', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
-    (line 2 , col 99) to (line 2 , col 104)  
+error parsing proof: expected a proposition after 'therefore', therefore proof must be of form 'p therefore A' 
+    (line 2 , col 54) to (line 2 , col 59)  
 
 exit: 1

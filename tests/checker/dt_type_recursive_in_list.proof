@@ -1,0 +1,3 @@
+(* fails: the type inside a list in its own constructor *)
+Types:
+    rose = rose of nat * rose list ;

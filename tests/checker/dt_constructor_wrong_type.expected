@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/dt_constructor_wrong_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'leaf' of different type.  
+    (line 7 , col 14) to (line 7 , col 18)  
+
+exit: 1
