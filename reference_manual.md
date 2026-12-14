@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.10.0` #####
+##### `version: 0.11.0` #####
 
 ## Table of Contents ##
 

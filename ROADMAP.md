@@ -14,7 +14,7 @@ An addition that is taken up follows the same process as the declared datatypes:
 
 ## Declared datatypes
 
-**Status: Done (unreleased).** See `CHANGELOG.md`.
+**Status: Done (0.11.0).** See `CHANGELOG.md`.
 
 Taken: `Types` sections in ML syntax (`'a tree = leaf | node of 'a tree * 'a * 'a tree ;`), type parameters used at concrete instances (`nat tree`), abstract types (`hash ;`), and structural induction (`by induction on tree`). Declarations are restricted to direct, uniform recursion, and need a constructor without recursive arguments.
 

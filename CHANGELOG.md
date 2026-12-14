@@ -1,7 +1,7 @@
 # Change Log
 This file will document changes of YUP.
 
-## [Unreleased]
+## [0.11.0] - 2026-12-14
 ### Features
 - **Declared types.** A new `Types` section declares types by their constructors, as in ML, e.g. `tree = leaf | node of tree * nat * tree ;`. Types can have parameters (`'a tree`, `('a , 'b) either`), used as `nat tree` or `(nat , bool) either`, and a declaration without constructors (`hash ;`) declares an abstract type. Constructors are terms, applied one argument at a time (`node l x r`).
 - **Induction on declared types**: `by induction on tree : case leaf : p case (node l x r) : [IH l] , [IH r] . q`, with one case for each constructor and one induction hypothesis for each recursive argument. The case variables must be fresh and distinct. An induction inside a case takes the cases that follow it, so it needs brackets unless it is in the last case.
