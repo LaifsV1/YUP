@@ -234,6 +234,8 @@ let rec check_spf ((pos,p) : pf) :(unit result) =
   | By h           -> return ()
   | SpineApp (h,s) -> return ()
   | Todo           -> return ()
+  | Distinctness   -> return ()
+  | Injectivity    -> return ()
   | _              -> (Wrong (not_simple_proof (pos,p),pos))
 
 
@@ -268,6 +270,35 @@ let rec instantiate (psi : ctx) (xs : prop_instance) ((p,a) : prop) (pos : pos_r
   | (_,b) :: xs' , ForallProp (y,a') -> (check_prop psi b) >>                            (*forallprop-spine-app*)
                                           (instantiate psi xs' (subs_propvar y b a') pos)
   | (x,_) :: _   , _                 -> Wrong (instantiate_not_forall x (p,a),pos)
+
+
+(******************** FACTS ABOUT CONSTRUCTORS ********************)
+(* [notes: section 14] t is a constructor of tau applied to all its arguments: the constructor,
+   its arguments, and their types *)
+let constructor_app (t : term) (tau : tp) :((var * term list * tp list) option) =
+  match snd t , tau with
+  | Zero          , Nat            -> Some ("zero",[],[])
+  | Suc n         , Nat            -> Some ("suc",[n],[Nat])
+  | Nil           , List _         -> Some ("[]",[],[])
+  | Cons (x,xs)   , List a         -> Some ("::",[x;xs],[a;List a])
+  | Boolean b     , Bool           -> Some ((if b then "true" else "false"),[],[])
+  | Pair (x,y)    , PairType (a,b) -> Some (",",[x;y],[a;b])
+  | _             , Data (n,ps)    ->
+     (match constructor_spine t [] with
+      | None -> None
+      | Some (c,args) ->
+         (match find_constructor c with
+          | Some (d,cargs) when d.dname = n && List.length args = List.length cargs
+                                && List.length d.dparams = List.length ps ->
+             Some (c,args,List.map (subst_type (List.combine d.dparams ps)) cargs)
+          | _ -> None))
+  | _ -> None
+
+(* the conjuncts of a conjunction, in order, with any brackets *)
+let rec conjuncts ((p,a) : prop) :(prop list) =
+  match a with
+  | And (b,c) -> conjuncts b @ conjuncts c
+  | _         -> [(p,a)]
 
 
 (******************** CHECK PROOF FUNCTION ********************)
@@ -473,6 +504,37 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                                  (fun new_prop ->
                                                   (alpha_equiv_prop_result a new_prop) >>
                                                     (check_pf psi ((h',new_prop)::gamma) p (prop_pos,c)))))
+  | Distinctness , Implies ((_,Eq (t,u,tau)),(_,Falsity)) ->                              (*Distinctness*)
+     (encountered_while "evaluating 'by distinctness'")
+       (((check_term psi t tau) >> (check_term psi u tau)) >>=
+          (fun () ->
+           match constructor_app t tau , constructor_app u tau with
+           | None , _ -> Wrong (not_constructor_application t tau,pf_pos)
+           | _ , None -> Wrong (not_constructor_application u tau,pf_pos)
+           | Some (c,_,_) , Some (d,_,_) -> if c <> d then return ()
+                                            else Wrong (distinct_same_constructor c,pf_pos)))
+  | Distinctness , _ -> (encountered_while "evaluating 'by distinctness'")
+                          (Wrong (distinct_not_shape (prop_pos,prop),pf_pos))
+  | Injectivity , Implies ((_,Eq (t,u,tau)),b) ->                                          (*Injectivity*)
+     (encountered_while "evaluating 'by injectivity'")
+       (((check_term psi t tau) >> (check_term psi u tau)) >>=
+          (fun () ->
+           match constructor_app t tau , constructor_app u tau with
+           | None , _ -> Wrong (not_constructor_application t tau,pf_pos)
+           | _ , None -> Wrong (not_constructor_application u tau,pf_pos)
+           | Some (c,ts,taus) , Some (d,us,_) ->
+              if c <> d then Wrong (injective_different_constructors c d,pf_pos)
+              else if ts = [] then Wrong (injective_no_arguments c,pf_pos)
+              else
+                let eqs = List.map2 (fun (t',u') ty -> ((prop_pos,Eq (t',u',ty)) : prop)) (List.combine ts us) taus in
+                let same a a' = (alpha_equiv_prop a a' = Some ()) in
+                let bs = conjuncts b in
+                if List.exists (fun e -> same e b) eqs                                    (*one argument*)
+                   || (List.length bs = List.length eqs && List.for_all2 same bs eqs)    (*all of them, in order*)
+                then return ()
+                else Wrong (injective_wrong_conclusion eqs b,pf_pos)))
+  | Injectivity , _ -> (encountered_while "evaluating 'by injectivity'")
+                         (Wrong (injective_not_shape (prop_pos,prop),pf_pos))
   | Todo , c -> print_newline ();                                                        (*TODO*)
                 printf "%s @." (incomplete_proof (prop_pos,c));
                 printf "    @[%s @] @." (line_sprintf (fst pf_pos) (snd pf_pos));

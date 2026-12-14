@@ -1,6 +1,18 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.1] - 2026-12-14
+### Features
+- **Facts about constructors.** Two new simple proofs: `by distinctness` proves `c ... = d ... : T => Falsity` for different constructors `c` and `d` of `T`, and `by injectivity` proves `c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i`, for one argument or for all of them joined by `and` in order. Both sides must be constructors applied to all their arguments. They work for declared types and for the built-in constructors (`zero` and `suc`, `[]` and `::`, `true` and `false`, pairs), so e.g. `zero = suc n : nat => Falsity` can now be proven. The rules are in the notes (section 14) and proven sound in Lean.
+- New sample `constructor_facts.proof`: no number is its own successor, and no tree is its own left subtree.
+- Syntax highlighting: justifications (`tt`, `by [H]`, `by absurdity of`, `equality on`, `by distinctness`, `by injectivity`) have their own colour, apart from the keywords that build a proof.
+### Fixes
+- The Emacs mode did not colour `by absurdity of` since `of` became a keyword in 0.11.0.
+- The message for a proof after `because` that is not a simple proof listed syntax that does not exist (`left p`, `by equality on`); it now lists every simple proof. Proofs are printed with `on the left` and `on the right`, as they are written.
+- The reference manual listed the old syntax for simple proofs and `with` clauses (`p on left`, `equality on ([A],[B])`, `[H] with (a,b,c)`); it now uses `on the left` and `;`.
+### Changes
+- `ROADMAP.md` records, for each idea, its options and which was taken; entries are kept when done.
+
 ## [0.11.0] - 2026-12-14
 ### Features
 - **Declared types.** A new `Types` section declares types by their constructors, as in ML, e.g. `tree = leaf | node of tree * nat * tree ;`. Types can have parameters (`'a tree`, `('a , 'b) either`), used as `nat tree` or `(nat , bool) either`, and a declaration without constructors (`hash ;`) declares an abstract type. Constructors are terms, applied one argument at a time (`node l x r`).

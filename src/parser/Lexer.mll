@@ -69,6 +69,8 @@ rule read = parse
   | "on the right"  { Right_PROOF }    (*changed syntax*)
   | "because"       { Because_PROOF }
   | "assume"        { Assume_PROOF }
+  | "by distinctness" { Distinct_PROOF }
+  | "by injectivity" { Inject_PROOF }
   | "by"            { By_PROOF }
   | "therefore"     { Therefore_PROOF }
   | "choose"        { Choose_PROOF }

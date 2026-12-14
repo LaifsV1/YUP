@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_233.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof 
-    (line 2 , col 79) to (line 2 , col 84)  
-
-exit: 1

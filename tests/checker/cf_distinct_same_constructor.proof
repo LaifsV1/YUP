@@ -1,0 +1,9 @@
+(* fails: by distinctness with the same constructor on both sides *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+Signatures:
+    r : nat ; w : nat ; h : nat ; w2 : nat ; h2 : nat ; s : shape ;
+Theorem [T] :
+    Statement: circle r = circle w : shape => Falsity
+    Proof: by distinctness
+QED.

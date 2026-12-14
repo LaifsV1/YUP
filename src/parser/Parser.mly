@@ -49,6 +49,7 @@
 %token WeKnow_PROOF
 %token WeGet_PROOF Instan_PROOF Is_PROOF
 %token TODO_PROOF
+%token Distinct_PROOF Inject_PROOF
 
 (*** TOPLEVEL-TOKENS ***)
 %token SIGNATURES
@@ -233,6 +234,8 @@ prop:
 (*** PROOFS ***)                /* for props in rules, once we add them, do we call check_prop where there are props? */
 simple_proof:
 | TT_PROOF                                          { ($startpos , $endpos) , TruthR }
+| Distinct_PROOF                                    { ($startpos , $endpos) , Distinctness }
+| Inject_PROOF                                      { ($startpos , $endpos) , Injectivity }
 | Absurd_PROOF h_var                                { ($startpos , $endpos) , FalsityL $2 }
 | By_PROOF h_var                                    { ($startpos , $endpos) , By $2 }
 | h_var With_PROOF OPEN_PAREN spine CLOSE_PAREN     { ($startpos , $endpos) , SpineApp ($1,$4) }

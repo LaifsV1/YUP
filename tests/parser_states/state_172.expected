@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_172.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected '(' after 'equality on', equality must be of form 'equality on ([A];[B];[C])' 
-    (line 2 , col 53) to (line 2 , col 58)  
-
-exit: 1

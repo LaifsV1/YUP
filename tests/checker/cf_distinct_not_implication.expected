@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/cf_distinct_not_implication.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'by distinctness' proves that different constructors are never equal, 
+'c ... = d ... : T => Falsity', e.g. 'leaf = node l x r : tree => Falsity', 
+but the proposition is 'Truth'. 
+Encountered while evaluating 'by distinctness'.  
+    (line 8 , col 11) to (line 8 , col 26)  
+
+exit: 1

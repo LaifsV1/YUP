@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/cf_injective_partial_conjunction.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected one of '(w = w2 : nat)', '(h = h2 : nat)', 
+or all of them joined by 'and' in this order, but got 
+'((h = h2 : nat) and (h = h2 : nat))'. 
+Encountered while evaluating 'by injectivity'.  
+    (line 8 , col 11) to (line 8 , col 25)  
+
+exit: 1

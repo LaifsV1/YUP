@@ -89,6 +89,8 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
          | SpineApp of hvar * spine                (*[H] with s*) (***SPF***)
          | Instantiate of var * prop * hvar
                           * prop_instance * pf     (*We get [H'] : P' instantiating [H] : P with (A is a, B is b, ...)*)
+         | Distinctness                            (*by distinctness : c ... = d ... : T => Falsity*) (***SPF***)
+         | Injectivity                             (*by injectivity : c ts = c us : T => t_i = u_i : T_i*) (***SPF***)
          | Todo                                    (*TODO*)
 and pf = pos_range * pf'
 and ind_case = pos_range * var * var list * hvar list * pf (*case (c x_1 ... x_n) : [IH_1] , ... . p*)

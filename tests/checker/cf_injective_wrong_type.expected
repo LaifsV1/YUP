@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/cf_injective_wrong_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'bool' but got term 'w' of type 'nat'.  
+    (line 7 , col 48) to (line 7 , col 49)  
+
+exit: 1

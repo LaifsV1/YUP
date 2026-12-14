@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_208.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected a proposition after 'therefore', therefore proof must be of form 'p therefore A' 
+    (line 2 , col 67) to (line 2 , col 72)  
+
+exit: 1

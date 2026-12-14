@@ -1,0 +1,9 @@
+(* fails: by injectivity with the wrong type in the conclusion *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+Signatures:
+    r : nat ; w : nat ; h : nat ; w2 : nat ; h2 : nat ; s : shape ;
+Theorem [T] :
+    Statement: rect w h = rect w2 h2 : shape => w = w2 : bool
+    Proof: by injectivity
+QED.

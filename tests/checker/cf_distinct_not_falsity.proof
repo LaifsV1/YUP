@@ -1,0 +1,9 @@
+(* fails: by distinctness concluding something other than Falsity *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+Signatures:
+    r : nat ; w : nat ; h : nat ; w2 : nat ; h2 : nat ; s : shape ;
+Theorem [T] :
+    Statement: point = circle r : shape => Truth
+    Proof: by distinctness
+QED.

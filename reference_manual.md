@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.0` #####
+##### `version: 0.11.1` #####
 
 ## Table of Contents ##
 
@@ -22,6 +22,7 @@ Author: Yu-Yang Lin
 			- [`exists` and `forall` intro and elim](#section3.1.4.4) 
 			- [Induction on `list`,`nat`,`bool`](#section3.1.4.5)
 			- [Induction on declared types](#section3.1.4.13)
+			- [`by distinctness` and `by injectivity`](#section3.1.4.14)
 			- [`equality on` clause](#section3.1.4.6)
 			- [`we know` clause](#section3.1.4.7)
 			- [`with` clause](#section3.1.4.8)
@@ -224,7 +225,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	where `[B]` is a new hypothesis of type `B`, `[A to B]` is an existing hypothesis of type `A => B`, `[A]` an existing hypothesis of type `A`, and `rest` a proof where the new hypothesis `[B]` is in scope.
 
-	Note that this rule is actually the combination of two rules, a hypothesis labelling clause (`we know [H] because p`), and a `with` clause (`[H] with (a,b,c)`). This will be mentioned in more detail in their own sections.
+	Note that this rule is actually the combination of two rules, a hypothesis labelling clause (`we know [H] because p`), and a `with` clause (`[H] with (a;b;c)`). This will be mentioned in more detail in their own sections.
 - **Existential Introduction**:<a name="section3.1.4.4"></a>
 
 	`choose t . rest` where `t` is a term and `rest` is a proof where `t` is now replacing the variable.
@@ -245,7 +246,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 	
 	where `[y A]` is a hypothesis of type `A` where all instances of `x` have been replaced with term `y` in `A`, `[A]` a hypothesis, and `rest` is a proof where `[y A]` is in scope.
 
-	Note that this rule is actually the combination of two rules, a hypothesis labelling clause (`we know [H] because p`), and a `with` clause (`[H] with (a,b,c)`). This will be mentioned in more detail in their own sections.
+	Note that this rule is actually the combination of two rules, a hypothesis labelling clause (`we know [H] because p`), and a `with` clause (`[H] with (a;b;c)`). This will be mentioned in more detail in their own sections.
 - **Induction on Natural Numbers**:<a name="section3.1.4.5"></a>
 
 		by induction on nat :
@@ -292,6 +293,32 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	The rule is in the [notes](notes.pdf), section 13. Induction on `nat`, `list` and `bool` is this rule for the built-in types.
 
+- **Distinctness and Injectivity of Constructors**:<a name="section3.1.4.14"></a>
+
+		by distinctness
+		by injectivity
+
+	Constructors are free: different constructors never give equal values, and a constructor's arguments are determined by its value. `by distinctness` proves
+
+		c t_1 ... t_n = d u_1 ... u_m : T => Falsity
+
+	when `c` and `d` are different constructors of `T`, and `by injectivity` proves
+
+		c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i
+
+	for any argument `i` of a constructor `c` of `T`, where `T_i` is the type of that argument. `by injectivity` also proves the conjunction of all of them, in order: `... => (t_1 = u_1 : T_1 and ... and t_n = u_n : T_n)`. Both sides must be constructors of `T` applied to all their arguments, and can be either way round.
+
+	They work for declared types and for the built-in constructors: `zero` and `suc`, `[]` and `::`, `true` and `false`, and pairs. e.g. with `shape = point | circle of nat | rect of nat * nat`:
+
+		we know [no]     : circle r = rect w h : shape => Falsity because by distinctness .
+		we know [height] : rect w h = rect w2 h2 : shape => h = h2 : nat because by injectivity .
+		we know [both]   : rect w h = rect w2 h2 : shape => (w = w2 : nat and h = h2 : nat) because by injectivity .
+		we know [zero]   : zero = suc n : nat => Falsity because by distinctness .
+
+	They are simple proofs, so they can be used after `because`, or as a whole proof. To use one on a hypothesis `[h] : circle r = rect w h : shape`, apply it with `with`: `[no] with ([h])`.
+
+	Only full applications count: `rect w` and `circle` are functions of type `nat -> shape`, and two different constructors can be equal as functions, so the rules do not apply to them.
+
 - **`equality on` - Proving Equality**:<a name="section3.1.4.6"></a>
 
 	`equality on ([H_1] ; [H_2] ; ... ; [H_n])` where `[H_1]` to `[H_n]` are the hypotheses used to prove equality of the desired terms, which would be stated by the proof's goal or statement.
@@ -309,7 +336,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	Given this rule is useful to keep moving forward in a proof, and use proven propositions later in the same proof, it's commonly paired with almost every rule in the proof data type.
 
-	Note that you cannot give any proof after a `because` keyword. You can only give what is called a `simple proof`, `tt`, `(p , q)`, `p on left`, `q on right`, `equality on ([A],[B],[C])`, `by [H]`, `[H] with (a,[A])`, and `p therefore A`. i.e. no case elimination rules such as induction or disjunction elimination.
+	Note that you cannot give any proof after a `because` keyword. You can only give what is called a `simple proof`, `tt`, `(p , q)`, `p on the left`, `q on the right`, `equality on ([A];[B];[C])`, `by [H]`, `[H] with (a;[A])`, `by distinctness`, `by injectivity`, `TODO`, and `p therefore A`. i.e. no case elimination rules such as induction or disjunction elimination.
 - **`with` Clause**:<a name="section3.1.4.8"></a>
 
 		[H] with (a;b;c;[A];[B];C])

@@ -1,0 +1,79 @@
+(* distinctness and injectivity of constructors, for declared and built-in types *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+    'a box = box of 'a ;
+
+Signatures:
+    r : nat ; s : nat ; w : nat ; h : nat ; w2 : nat ; h2 : nat ;
+    x : nat ; y : nat ; xs : nat list ; ys : nat list ;
+
+Theorem [point is not a circle] :
+    Statement: point = circle r : shape => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [either order] :
+    Statement: rect w h = circle r : shape => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [one argument] :
+    Statement: rect w h = rect w2 h2 : shape => h = h2 : nat
+    Proof: by injectivity
+QED.
+
+Theorem [all arguments] :
+    Statement: rect w h = rect w2 h2 : shape => (w = w2 : nat and h = h2 : nat)
+    Proof: by injectivity
+QED.
+
+Theorem [with a parameter] :
+    Statement: box true = box false : bool box => true = false : bool
+    Proof: by injectivity
+QED.
+
+Theorem [zero is not a successor] :
+    Statement: zero = suc x : nat => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [suc is injective] :
+    Statement: suc x = suc y : nat => x = y : nat
+    Proof: by injectivity
+QED.
+
+Theorem [true is not false] :
+    Statement: true = false : bool => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [cons is not nil] :
+    Statement: x :: xs = [] : nat list => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [cons is injective] :
+    Statement: x :: xs = y :: ys : nat list => (x = y : nat and xs = ys : nat list)
+    Proof: by injectivity
+QED.
+
+Theorem [pairs are injective] :
+    Statement: (x , xs) = (y , ys) : nat * nat list => xs = ys : nat list
+    Proof: by injectivity
+QED.
+
+Theorem [no number is its own successor] :
+    Statement: forall n : nat . suc n = n : nat => Falsity
+    Proof:
+        by induction on nat :
+        case zero :
+            assume [h] : suc zero = zero : nat .
+            we know [no] : zero = suc zero : nat => Falsity because by distinctness .
+            we know [flip] : zero = suc zero : nat because equality on ([h]) .
+            [no] with ([flip])
+        case suc m : [IH] .
+            assume [h] : suc (suc m) = suc m : nat .
+            we know [inj] : suc (suc m) = suc m : nat => suc m = m : nat because by injectivity .
+            we know [smaller] : suc m = m : nat because [inj] with ([h]) .
+            [IH] with ([smaller])
+QED.

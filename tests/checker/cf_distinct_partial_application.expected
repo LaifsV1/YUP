@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/cf_distinct_partial_application.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a constructor of '(nat -> shape)' applied to all its arguments, 
+but got '(rect w)'. 
+Encountered while evaluating 'by distinctness'.  
+    (line 8 , col 11) to (line 8 , col 26)  
+
+exit: 1

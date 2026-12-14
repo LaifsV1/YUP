@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/cf_distinct_same_constructor.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Both sides are built by the same constructor 'circle', 
+'by distinctness' needs different constructors (for the same constructor, use 'by injectivity'). 
+Encountered while evaluating 'by distinctness'.  
+    (line 8 , col 11) to (line 8 , col 26)  
+
+exit: 1

@@ -1,0 +1,9 @@
+(* fails: by injectivity for a proposition that is not an implication *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+Signatures:
+    r : nat ; w : nat ; h : nat ; w2 : nat ; h2 : nat ; s : shape ;
+Theorem [T] :
+    Statement: Truth
+    Proof: by injectivity
+QED.

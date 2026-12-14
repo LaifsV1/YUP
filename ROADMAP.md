@@ -27,7 +27,21 @@ Not taken (for now):
 
 ## Facts about constructors
 
-**Status: Open.**
+**Status: Done (0.11.1).** See `CHANGELOG.md`.
+
+Taken: option 2, two proof rules where the student writes the fact, named `by distinctness` and `by injectivity`. `by injectivity` concludes either one argument equation or all of them joined by `and`, in order. They work for declared types and for the built-in constructors (`zero`/`suc`, `[]`/`::`, `true`/`false`, pairs), only on full applications. Reasons: every fact used is visible in the proof, nothing is generated, so there are no names to learn or clash, and only two shapes are trusted, proven sound in Lean.
+
+Not taken:
+- **Option 1 (generated hypotheses)**: with several constructors, a student cannot tell what a generated name states, and own hypotheses with the same name shadow it.
+- **Option 3 (generator)**: not needed yet; it can be added on top of the rules if writing the facts out proves tedious.
+- **Option 4 (derive from function definitions)**: remains possible as an exercise once function definitions exist.
+- **Option 5 (automation in `equality on`)**: equality would prove `Falsity` and hide the reasoning, against YUP's explicit propositional reasoning.
+- **Option 6 (extend `by absurdity of`)**: overloads an existing rule, and injectivity would still need its own form.
+- **Option 7 (show generated hypotheses)**: only needed with option 1.
+- **Other names** (see below): `by distinctness` and `by injectivity` name the principle, like `by absurdity of` and `by induction on`.
+- **Partial applications**: at a function type, two different constructors can be equal as functions (e.g. on an empty type), so the rules only apply at the type the constructors build.
+
+The options as they were considered:
 
 Every declared type has two facts that hold by construction, and that YUP cannot prove today:
 - **distinctness**: different constructors give different values, e.g. `leaf = node l x r : tree => Falsity` (and `zero = suc n : nat => Falsity`, `true = false : bool => Falsity`);
@@ -150,7 +164,9 @@ Options: reject a definition or theorem that reuses a name; or warn; or keep the
 
 ## Highlighting structure and justifications differently
 
-**Status: Open.** To do with the rules for distinctness and injectivity, which add justifications.
+**Status: Done (0.11.1).** Justifications use a second colour in Emacs (`font-lock-preprocessor-face`), Vim (`PreProc`) and Notepad++ (keyword group 3, freed by moving `Statement`, `Proof` and `QED` into group 1). In Notepad++, `by` in `by induction on` may take the justification colour, since its keyword groups cannot be ordered; the README already warns that the Notepad++ mode is less accurate.
+
+As proposed:
 
 The highlighters (Emacs, Vim, Notepad++) colour all proof keywords alike. Two colours would show the shape of a proof: structure builds it, and each branch ends in a justification (or in `TODO`).
 - **Justifications** (close a goal): `tt`, `by [H]`, `by absurdity of`, `equality on`, and later `by distinctness` and `by injectivity`.

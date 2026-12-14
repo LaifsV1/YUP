@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/cf_distinct_ill_typed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'shape' but got term 'zero' of type 'nat'.  
+    (line 7 , col 23) to (line 7 , col 27)  
+
+exit: 1

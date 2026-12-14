@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/cf_injective_not_implication.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'by injectivity' proves that a constructor's arguments are equal when its values are, 
+'c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i', 
+or all of these joined by 'and', 
+e.g. 'node l x r = node l2 x2 r2 : tree => x = x2 : nat', 
+but the proposition is 'Truth'. 
+Encountered while evaluating 'by injectivity'.  
+    (line 8 , col 11) to (line 8 , col 25)  
+
+exit: 1

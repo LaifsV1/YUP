@@ -1,0 +1,7 @@
+(* fails: a valid proof after 'because' that is not a simple proof *)
+Definitions:
+    [C] : Truth or Truth ;
+Theorem [A] :
+    Statement: Truth
+    Proof: we know [B] : Truth because since [C] then either : case on the left : [D] . tt case on the right : [E] . tt . tt
+QED.

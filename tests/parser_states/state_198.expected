@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected ':', forall intro must be of form 'assume x : type . p' 
-    (line 2 , col 50) to (line 2 , col 55)  
+error parsing proof: expected the proof of the case, or its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
+    (line 2 , col 70) to (line 2 , col 75)  
 
 exit: 1

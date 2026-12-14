@@ -223,6 +223,77 @@ theorem inst_sound {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {a c : F
     rw [F.eval_openP M ρ v B hT hP _ 0 e ep, ins_zero]
     exact h _
 
+/-! ## Constructors are distinct and injective -/
+
+/-- the value of constructor k applied to the values vs -/
+def valOf : Key → List V → V
+  | .zero,    _      => .n 0
+  | .suc,     [v]    => sucV v
+  | .nil,     _      => .nil
+  | .cons,    [a, b] => .cons a b
+  | .tt,      _      => .b true
+  | .ff,      _      => .b false
+  | .pair,    [a, b] => .pair a b
+  | .con d c, vs     => .con d c vs
+  | _,        _      => .nil
+
+theorem ctorApp_eval {sg : Sig} {M : Model} (hM : M.sig = sg) (ρ e : Nat → V)
+    {τ : Ty} {t : Tm} {k : Key} {ts : List Tm} (h : CtorApp sg τ t k ts) :
+    t.eval M ρ e = valOf k (ts.map (fun u => u.eval M ρ e)) := by
+  cases h with
+  | @con d c _ _ hl =>
+    subst hM
+    have := eval_apps M ρ e d c ts (.con d c) [] rfl (by rw [List.length_nil, Nat.zero_add, hl]; exact Nat.le_refl _)
+    simpa [valOf] using this
+  | _ => rfl
+
+theorem sucV_ne_zero (v : V) : sucV v ≠ .n 0 := by
+  cases v <;> simp [sucV]
+
+theorem sucV_inj {a b : V} (h : sucV a = sucV b) : a = b := by
+  cases a <;> cases b <;> simp_all [sucV]
+
+/-- different constructors of the same type give different values -/
+theorem valOf_distinct {sg : Sig} {τ : Ty} {t u : Tm} {k k' : Key} {ts us : List Tm}
+    (ht : CtorApp sg τ t k ts) (hu : CtorApp sg τ u k' us) (hk : k ≠ k') (f : Tm → V) :
+    valOf k (ts.map f) ≠ valOf k' (us.map f) := by
+  cases ht <;> cases hu <;> simp only [List.map_cons, List.map_nil, valOf]
+  all_goals first
+    | exact (sucV_ne_zero _).symm
+    | exact sucV_ne_zero _
+    | exact absurd rfl hk
+    | (intro h; cases h)
+    | (intro h; injection h with h1 h2; exact hk (by rw [h2]))
+
+/-- the same constructor gives the same value only from the same arguments -/
+theorem valOf_inj {sg : Sig} {τ : Ty} {t u : Tm} {k : Key} {ts us : List Tm}
+    (ht : CtorApp sg τ t k ts) (hu : CtorApp sg τ u k us) (f : Tm → V)
+    (h : valOf k (ts.map f) = valOf k (us.map f)) : ts.map f = us.map f := by
+  cases ht <;> cases hu <;> simp only [List.map_cons, List.map_nil, valOf] at h ⊢
+  all_goals first
+    | rfl
+    | rw [sucV_inj h]
+    | (injection h with h1 h2; rw [h1, h2])
+    | exact (V.con.inj h).2.2
+
+theorem mem_zip_map {f : Tm → V} : ∀ {ts us : List Tm} {a b : Tm},
+    (a, b) ∈ ts.zip us → ts.map f = us.map f → f a = f b
+  | t :: ts, u :: us, a, b, hm, he => by
+    simp only [List.map_cons, List.cons.injEq] at he
+    simp only [List.zip_cons_cons, List.mem_cons, Prod.mk.injEq] at hm
+    rcases hm with ⟨h1, h2⟩ | hm
+    · subst h1; subst h2; exact he.1
+    · exact mem_zip_map hm he.2
+  | [], _, _, _, hm, _ => by simp at hm
+  | _ :: _, [], _, _, hm, _ => by simp at hm
+
+theorem eqConj_sound {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {ts us : List Tm} {C : F}
+    (hC : EqConj ts us C) (he : ts.map (fun u => u.eval M ρ e) = us.map (fun u => u.eval M ρ e)) :
+    C.eval M ρ e v ep := by
+  induction hC with
+  | leaf hm => exact mem_zip_map hm he
+  | and _ _ iha ihb => exact ⟨iha, ihb⟩
+
 /-! ## Soundness -/
 
 theorem sound {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F} {a : F} (d : D sg ψ Γ a) :
@@ -400,6 +471,16 @@ theorem sound {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F} {a : F} (d : D s
   | weGet h i _ ih =>
     intro M hM ρ e v ep hρ hG
     exact ih M hM ρ e v ep hρ (holds_cons (inst_sound i (hG _ h)) hG)
+  | distinct ht hu hk _ _ =>
+    intro M hM ρ e v ep _ _ heq
+    simp only [F.eval] at heq
+    rw [ctorApp_eval hM ρ e ht, ctorApp_eval hM ρ e hu] at heq
+    exact valOf_distinct ht hu hk _ heq
+  | inject ht hu _ _ hC =>
+    intro M hM ρ e v ep _ _ heq
+    simp only [F.eval] at heq
+    rw [ctorApp_eval hM ρ e ht, ctorApp_eval hM ρ e hu] at heq
+    exact eqConj_sound hC (valOf_inj ht hu _ heq)
 
 /-- If the definitions Γ can all be true, Falsity cannot be proven from them. -/
 theorem consistent {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F}

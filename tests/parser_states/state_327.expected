@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_327.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing signatures: expected ':', must be of form 'f : type ;' 
-    (line 2 , col 14) to (line 2 , col 19)  
+    (last token matched): "with" 
+error parsing signatures: expected ';', '->' or '*', must be of form 'f : type ;' 
+    (line 2 , col 21) to (line 2 , col 26)  
 
 exit: 1

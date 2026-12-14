@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing definitions: expected ':', must be of form '[H] : A ;' 
-    (line 2 , col 17) to (line 2 , col 22)  
+error parsing definitions: expected ':' after 'Definitions', must be of form 'Definitions: [H] : A ;' 
+    (line 2 , col 11) to (line 2 , col 16)  
 
 exit: 1

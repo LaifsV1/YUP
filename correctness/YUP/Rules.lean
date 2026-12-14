@@ -55,6 +55,30 @@ def ihs (a : F) : List Nat → List Arg → List F
   | _ :: xs, .ty _ :: as => ihs a xs as
   | _,       _           => []
 
+/-- the constructors: the built-in ones, and constructor c of datatype d -/
+inductive Key where
+  | zero | suc | nil | cons | tt | ff | pair
+  | con (d c : Nat)
+  deriving DecidableEq
+
+/-- `CtorApp sg τ t k ts`: t is constructor k of type τ applied to all its arguments ts -/
+inductive CtorApp (sg : Sig) : Ty → Tm → Key → List Tm → Prop where
+  | zero : CtorApp sg .nat .zero .zero []
+  | suc  {s : Tm} : CtorApp sg .nat (.suc s) .suc [s]
+  | nil  {σ : Ty} : CtorApp sg (.list σ) .nil .nil []
+  | cons {σ : Ty} {a b : Tm} : CtorApp sg (.list σ) (.cons a b) .cons [a, b]
+  | tt   : CtorApp sg .bool .tt .tt []
+  | ff   : CtorApp sg .bool .ff .ff []
+  | pair {σ₁ σ₂ : Ty} {a b : Tm} : CtorApp sg (.pair σ₁ σ₂) (.pair a b) .pair [a, b]
+  | con  {d c : Nat} {ps : Ty} {ts : List Tm} :
+      ts.length = (sg.args d c).length → CtorApp sg (.data d ps) (apps (.con d c) ts) (.con d c) ts
+
+/-- `EqConj ts us C`: C is a conjunction (any bracketing) of equations tᵢ = uᵢ between arguments
+    in the same position (any of them, in any order, at any type annotation) -/
+inductive EqConj (ts us : List Tm) : F → Prop where
+  | leaf {a b : Tm} {τ : Ty} : (a, b) ∈ ts.zip us → EqConj ts us (.eq a b τ)
+  | and  {A B : F} : EqConj ts us A → EqConj ts us B → EqConj ts us (.and A B)
+
 /-- proofs  ψ;Γ ⊢ p : A  (notes: Sections 4, 5, 7, 8, 9, 11) -/
 inductive D (sg : Sig) : Ctx → List F → F → Prop where
   | topR {ψ : Ctx} {Γ : List F} : D sg ψ Γ .top                                             -- (⊤R)
@@ -116,5 +140,13 @@ inductive D (sg : Sig) : Ctx → List F → F → Prop where
       D sg ψ Γ (a.openP 0 (.pv P)) → D sg ψ Γ (.allP a)                                        -- (∀prop R)
   | weGet {ψ : Ctx} {Γ : List F} {a a' c : F} :
       a ∈ Γ → Inst a a' → D sg ψ (a' :: Γ) c → D sg ψ Γ c                                      -- (∀prop L), we get
+  | distinct {ψ : Ctx} {Γ : List F} {t u : Tm} {τ : Ty} {k k' : Key} {ts us : List Tm} :
+      CtorApp sg τ t k ts → CtorApp sg τ u k' us → k ≠ k' →
+      Typ sg ψ false t τ → Typ sg ψ false u τ →
+      D sg ψ Γ (.imp (.eq t u τ) .bot)                                                     -- (distinctness)
+  | inject {ψ : Ctx} {Γ : List F} {t u : Tm} {τ : Ty} {k : Key} {ts us : List Tm} {C : F} :
+      CtorApp sg τ t k ts → CtorApp sg τ u k us →
+      Typ sg ψ false t τ → Typ sg ψ false u τ → EqConj ts us C →
+      D sg ψ Γ (.imp (.eq t u τ) C)                                                        -- (injectivity)
 
 end YUP

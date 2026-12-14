@@ -223,4 +223,39 @@ theorem tree_consistent :
     intro x _
     rfl
 
+/-! ## Distinctness and injectivity -/
+
+/-- zero = suc n => Falsity, for a variable n : nat -/
+example : D [] [(0, .nat)] [] (.imp (.eq .zero (.suc (.fv 0)) .nat) .bot) :=
+  .distinct .zero .suc (by decide) (.infer .zero) (.infer (.suc (.infer (.var rfl))))
+
+/-- the variables l x r l' x' r' of a tree example: l, r, l', r' : tree and x, x' : nat -/
+def treeCtx : Ctx := [(0, tree), (1, .nat), (2, tree), (3, tree), (4, .nat), (5, tree)]
+
+theorem node_typ (l x r : Nat) (hl : lookup treeCtx l = some tree) (hx : lookup treeCtx x = some .nat)
+    (hr : lookup treeCtx r = some tree) :
+    Typ treeSig treeCtx false (apps (.con 0 1) [.fv l, .fv x, .fv r]) tree :=
+  .infer (.app (.app (.app (.con (ps := .tnil) (by decide))
+    (.infer (.var hl))) (.infer (.var hx))) (.infer (.var hr)))
+
+/-- leaf = node l x r => Falsity -/
+example : D treeSig treeCtx []
+    (.imp (.eq (apps (.con 0 0) []) (apps (.con 0 1) [.fv 0, .fv 1, .fv 2]) tree) .bot) :=
+  .distinct (.con rfl) (.con rfl) (by decide)
+    (.infer (.con (ps := .tnil) (by decide))) (node_typ 0 1 2 rfl rfl rfl)
+
+/-- node l x r = node l' x' r' => x = x' -/
+example : D treeSig treeCtx []
+    (.imp (.eq (apps (.con 0 1) [.fv 0, .fv 1, .fv 2]) (apps (.con 0 1) [.fv 3, .fv 4, .fv 5]) tree)
+      (.eq (.fv 1) (.fv 4) .nat)) :=
+  .inject (.con rfl) (.con rfl) (node_typ 0 1 2 rfl rfl rfl) (node_typ 3 4 5 rfl rfl rfl)
+    (.leaf (by simp))
+
+/-- node l x r = node l' x' r' => l = l' and x = x' and r = r' -/
+example : D treeSig treeCtx []
+    (.imp (.eq (apps (.con 0 1) [.fv 0, .fv 1, .fv 2]) (apps (.con 0 1) [.fv 3, .fv 4, .fv 5]) tree)
+      (.and (.and (.eq (.fv 0) (.fv 3) tree) (.eq (.fv 1) (.fv 4) .nat)) (.eq (.fv 2) (.fv 5) tree))) :=
+  .inject (.con rfl) (.con rfl) (node_typ 0 1 2 rfl rfl rfl) (node_typ 3 4 5 rfl rfl rfl)
+    (.and (.and (.leaf (by simp)) (.leaf (by simp))) (.leaf (by simp)))
+
 end YUP

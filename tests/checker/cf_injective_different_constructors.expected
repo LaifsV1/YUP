@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/cf_injective_different_constructors.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+The sides are built by different constructors 'circle' and 'rect', 
+'by injectivity' needs the same constructor (for different constructors, use 'by distinctness'). 
+Encountered while evaluating 'by injectivity'.  
+    (line 8 , col 11) to (line 8 , col 25)  
+
+exit: 1

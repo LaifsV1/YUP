@@ -1330,6 +1330,39 @@ where $\tau'_{i,j} = [\bar{a} \mapsto \bar{\sigma}] \tau_{i,j}$, there is one hy
 Induction on nat, list and bool are this rule for \texttt{zero | suc of nat}, \texttt{'a list = [] | cons of 'a * 'a list} (with \texttt{cons x xs} written \texttt{x :: xs}) and \texttt{true | false}.
 
 
+\section{Facts about constructors}
+
+Constructors are free: different constructors give different values (\emph{distinctness}), and a constructor's arguments are determined by its value (\emph{injectivity}). These hold for declared types and for the built-in constructors: zero and suc, [] and ::, true and false, and pairs.
+
+Say that $t$ is a \emph{constructor application} of $\tau$ when $t$ is a constructor of $\tau$ applied to all its arguments: $c\ t_1 ... t_n$ for a constructor $c$ of $\tau = \bar{\sigma}$ T, or zero, suc $t_1$ (at nat), [], $t_1$ :: $t_2$ (at $\tau'$ list), true, false (at bool), or $(t_1 , t_2)$ (at $\tau_1 \times \tau_2$). Its argument types $\tau_1 , ... , \tau_n$ are those of the constructor, with the parameters replaced by $\bar{\sigma}$.
+
+\subsection{Rules}
+
+\[
+\AxiomC{$t = c\ t_1 ... t_n$ and $u = d\ u_1 ... u_m$ are constructor applications of $\tau$, with $c \neq d$}
+\AxiomC{$\psi \vdash t , u : \tau$}
+\RightLabel{\quad (distinctness)}
+\BinaryInfC{$\psi ; \Gamma \vdash$ by distinctness : ($t = u : \tau$) $\supset$ Falsity}
+\DisplayProof
+\]
+
+\[
+\AxiomC{$t = c\ t_1 ... t_n$ and $u = c\ u_1 ... u_n$ are constructor applications of $\tau$, with $n > 0$}
+\AxiomC{$\psi \vdash t , u : \tau$}
+\RightLabel{\quad (injectivity)}
+\BinaryInfC{$\psi ; \Gamma \vdash$ by injectivity : ($t = u : \tau$) $\supset$ C}
+\DisplayProof
+\]
+where C is $t_i = u_i : \tau_i$ for some $i$, or $t_1 = u_1 : \tau_1 \wedge ... \wedge t_n = u_n : \tau_n$, all of them in order (in any bracketing).
+
+The equation can be either way round in both rules. Both are simple proofs, so they can be used after \texttt{because}, e.g.
+\begin{center}
+\texttt{we know [no] : circle r = rect w h : shape => Falsity because by distinctness .}
+\end{center}
+
+Partial applications are not constructor applications: at a function type, two different constructors can be equal as functions (e.g.\ on an empty type), so the rules only apply at the type the constructors build.
+
+
 \bibliography{notes}
 \bibliographystyle{plain}
 

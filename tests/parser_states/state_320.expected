@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_320.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "case" 
+error parsing theorem: expected 'QED', 'on the left', 'on the right' or 'therefore', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 57) to (line 2 , col 62)  
+
+exit: 1

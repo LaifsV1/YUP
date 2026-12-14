@@ -19,9 +19,9 @@ let proof_sf_TruthR      = "tt"
 let proof_sf_FalsityL    = sprintf "@[absurd %s @]"
 let proof_sf_AndL        = sprintf "@[we know ( %s , %s ) because %s . @,%s @]"
 let proof_sf_AndR        = sprintf "@[( %s , @,%s )@]"
-let proof_sf_OrL         = sprintf "@[since %s then either : @, case on left : @[%s .@, %s @] @, case on right : @[ %s .@, %s @] @]"
-let proof_sf_OrR1        = sprintf "@[%s @,on left @]"
-let proof_sf_OrR2        = sprintf "@[%s @,on right @]"
+let proof_sf_OrL         = sprintf "@[since %s then either : @, case on the left : @[%s .@, %s @] @, case on the right : @[ %s .@, %s @] @]"
+let proof_sf_OrR1        = sprintf "@[%s @,on the left @]"
+let proof_sf_OrR2        = sprintf "@[%s @,on the right @]"
 let proof_sf_ImpliesL    = sprintf "@[%s .@, %s because %s .@, %s @]" (***NOT IN USE***)
 let proof_sf_ImpliesR    = sprintf "@[assume %s .@, %s @]"
 let proof_sf_By          = sprintf "@[by %s @]"
@@ -173,6 +173,8 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                        (to_string_hvar h)
                                                        (to_string_prop_instance xs)
                                                        (to_string_pf p)
+  | Distinctness -> "by distinctness"
+  | Injectivity -> "by injectivity"
   | Todo -> proof_sf_Todo
 
 
@@ -222,7 +224,7 @@ let apply_spine_error (sarg : spine_arg) (a : prop) :(string) =
 
 
 let not_simple_proof (p : pf) :(string) =
-  sprintf "@[Expected proof of form: @,'tt', @,'(p,q)', @,'left p', @,'right q', @,'by equality on (e)', @,'by [H]', or @,'[H] with (s)'; @,but got '%s'.@]" (to_string_pf p)
+  sprintf "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
 
 let proof_not_of_type (p : pf) (a : prop) =
   sprintf "@['%s' is not of type @,'%s', @,proofs must match the proposition being proven.@]" (to_string_pf p) (to_string_prop a)
@@ -299,6 +301,28 @@ let induction_case_arity (c : var) (n : int) (got : int) :(string) =
 
 let induction_case_hyps (c : var) (n : int) (got : int) :(string) =
   sprintf "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" c n got
+
+let distinct_not_shape (a : prop) :(string) =
+  sprintf "@['by distinctness' proves that different constructors are never equal, @,'c ... = d ... : T => Falsity', @,e.g. 'leaf = node l x r : tree => Falsity', @,but the proposition is @,'%s'.@]" (to_string_prop a)
+
+let injective_not_shape (a : prop) :(string) =
+  sprintf "@['by injectivity' proves that a constructor's arguments are equal when its values are, @,'c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i', @,or all of these joined by 'and', @,e.g. 'node l x r = node l2 x2 r2 : tree => x = x2 : nat', @,but the proposition is @,'%s'.@]" (to_string_prop a)
+
+let not_constructor_application (t : term) (tau : tp) :(string) =
+  sprintf "@[Expected a constructor of @,'%s' @,applied to all its arguments, @,but got @,'%s'.@]" (to_string_tp tau) (to_string_term t)
+
+let distinct_same_constructor (c : var) :(string) =
+  sprintf "@[Both sides are built by the same constructor @,'%s', @,'by distinctness' needs different constructors (for the same constructor, use 'by injectivity').@]" c
+
+let injective_different_constructors (c : var) (d : var) :(string) =
+  sprintf "@[The sides are built by different constructors @,'%s' and '%s', @,'by injectivity' needs the same constructor (for different constructors, use 'by distinctness').@]" c d
+
+let injective_no_arguments (c : var) :(string) =
+  sprintf "@[Constructor @,'%s' @,has no arguments, so there is nothing to conclude by injectivity.@]" c
+
+let injective_wrong_conclusion (eqs : prop list) (b : prop) :(string) =
+  sprintf "@[Expected one of @,%s, @,or all of them joined by 'and' in this order, @,but got @,'%s'.@]"
+          (String.concat ", " (List.map (fun e -> "'" ^ to_string_prop e ^ "'") eqs)) (to_string_prop b)
 
 let not_Prop (x : var) (t : tp) :(string) =
   sprintf "@[Expected type 'prop' but got variable @,'%s' of type '%s'.@]" x (to_string_tp t)

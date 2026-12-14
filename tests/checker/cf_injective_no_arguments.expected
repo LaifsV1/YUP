@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/cf_injective_no_arguments.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Constructor 'point' 
+has no arguments, so there is nothing to conclude by injectivity. 
+Encountered while evaluating 'by injectivity'.  
+    (line 8 , col 11) to (line 8 , col 25)  
+
+exit: 1

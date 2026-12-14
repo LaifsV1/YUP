@@ -1,0 +1,59 @@
+(* this is a proof using distinctness and injectivity of constructors *)
+(* different constructors never build equal values, and equal values have equal arguments *)
+
+Types:
+    tree = leaf | node of tree * nat * tree ;
+
+(****************************************************************************************)
+(* suc n = n is impossible, by induction on n:                                          *)
+(*     zero:  suc zero = zero contradicts distinctness of zero and suc                  *)
+(*     suc m: suc (suc m) = suc m gives suc m = m by injectivity of suc, which the IH   *)
+(*            says is impossible                                                        *)
+(****************************************************************************************)
+Theorem [no number is its own successor] :
+    Statement: forall n : nat . suc n = n : nat => Falsity
+    Proof:
+        by induction on nat :
+
+        case zero :
+
+            assume [h] : suc zero = zero : nat .
+            we know [no] : suc zero = zero : nat => Falsity because by distinctness .
+            [no] with ([h])
+
+        case suc m : [IH] : suc m = m : nat => Falsity .
+
+            assume [h] : suc (suc m) = suc m : nat .
+            we know [inj] : suc (suc m) = suc m : nat => suc m = m : nat because by injectivity .
+            we know [smaller] : suc m = m : nat because [inj] with ([h]) .
+            [IH] with ([smaller])
+QED.
+
+(****************************************************************************************)
+(* a tree is never its own left subtree, by induction on the tree:                      *)
+(*     leaf:       node leaf x r = leaf contradicts distinctness of leaf and node        *)
+(*     node l y s: node (node l y s) x r = node l y s gives node l y s = l by            *)
+(*                 injectivity of node (first argument), which the IH for l rules out    *)
+(****************************************************************************************)
+Theorem [no tree is its own left subtree] :
+    Statement: forall t : tree . forall x : nat . forall r : tree . node t x r = t : tree => Falsity
+    Proof:
+        by induction on tree :
+
+        case leaf :
+
+            assume x : nat . assume r : tree .
+            assume [h] : node leaf x r = leaf : tree .
+            we know [no] : node leaf x r = leaf : tree => Falsity because by distinctness .
+            [no] with ([h])
+
+        case (node l y s) : [IH l] : forall x : nat . forall r : tree . node l x r = l : tree => Falsity ,
+                            [IH s] .
+
+            assume x : nat . assume r : tree .
+            assume [h] : node (node l y s) x r = node l y s : tree .
+            we know [left] : node (node l y s) x r = node l y s : tree => node l y s = l : tree
+                because by injectivity .
+            we know [smaller] : node l y s = l : tree because [left] with ([h]) .
+            [IH l] with (y ; s ; [smaller])
+QED.

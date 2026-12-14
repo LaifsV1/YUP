@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/cf_distinct_left_not_constructor.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a constructor of 'shape' applied to all its arguments, but got 's'. 
+Encountered while evaluating 'by distinctness'.  
+    (line 8 , col 11) to (line 8 , col 26)  
+
+exit: 1

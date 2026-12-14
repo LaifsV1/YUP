@@ -25,6 +25,8 @@ The theorem assumes the datatype declarations are well formed (`Sig.WF`): an arg
 
 **Datatypes** (`YUP/Datatypes.lean`): constructors have their declared types (`has_ctorTy`), and every value of a datatype is built by its constructors (`has_data_elim`), which is what makes `by induction on <type>` sound (the `indData` case of `sound`).
 
+**Constructors are distinct and injective** (`YUP/Soundness.lean`): the rules `distinct` and `inject` of `D` are the cases of `sound` that make `by distinctness` and `by injectivity` sound. `CtorApp sg τ t k ts` says that `t` is constructor `k` of `τ` applied to all its arguments `ts`, for declared types and for `zero`/`suc`, `[]`/`::`, `true`/`false` and pairs. Different constructors give different values (`valOf_distinct`), and the same constructor gives the same value only from the same arguments (`valOf_inj`). The conclusion of `inject` is any conjunction of equations between arguments in the same position (`EqConj`); the checker accepts the two cases of it that students write, one equation or all of them in order. `YUP/Counterexamples.lean` has an example of each.
+
 **The congruence closure is sound.** `YUP.acc_sound` (`YUP/Congruence.lean`): the state transitions of the abstract congruence closure (notes, Section 8.1), followed by rewriting both sides, only accept `t = t'` when it holds in every model of the equations. This is the side condition of `equality on`.
 
 **The side conditions are needed.** `YUP/Counterexamples.lean` removes one condition at a time and derives something false from hypotheses that are true in some model:
@@ -71,6 +73,8 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 | term typing | `Typ` | `infer_term`, `check_term` |
 | constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
 | datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
+| distinctness (`by distinctness`) | `distinct`, `CtorApp` | `Distinctness` |
+| injectivity (`by injectivity`) | `inject`, `CtorApp`, `EqConj` | `Injectivity` |
 
 ## Problems this found
 

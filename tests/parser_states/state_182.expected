@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_182.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' or 'induction on' after 'by', e.g. 'by [H]' or 'by induction on nat' 
-    (line 2 , col 44) to (line 2 , col 49)  
+    (last token matched): "with" 
+error parsing proof: expected '.', ',', a function argument or '::', exists intro must be of form 'choose t . p' 
+    (line 2 , col 54) to (line 2 , col 59)  
 
 exit: 1

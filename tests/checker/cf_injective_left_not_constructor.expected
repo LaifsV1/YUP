@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/cf_injective_left_not_constructor.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a constructor of 'shape' applied to all its arguments, but got 's'. 
+Encountered while evaluating 'by injectivity'.  
+    (line 8 , col 11) to (line 8 , col 25)  
+
+exit: 1

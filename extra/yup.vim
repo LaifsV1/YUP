@@ -23,11 +23,15 @@ syn keyword toplevel Types Signatures Definitions Theorem Statement Proof QED Qe
 syn keyword types bool nat list prop of *
 syn keyword terms nil true false zero suc
 syn keyword props Truth Falsity and or forall exists
-syn keyword proofs tt since with because assume therefore choose case instantiating is
+syn keyword proofs since with because assume therefore choose case instantiating is
+" justifications: they close a goal, so each branch of a proof ends in one (or in TODO)
+syn keyword justification tt
 
 " Match multiple-word keywords. I've included the 'by' keyword here because
 " `by absurdity of` won't work if placed anywhere else
-syn match wordyProofs 'then\seither\|we\sknow\|by\sabsurdity\sof\|by\|on\sthe\sleft\|on\sthe\sright\|induction\son\|equality\son\|we\sget'
+syn match wordyJustification 'by\sabsurdity\sof\|by\sdistinctness\|by\sinjectivity\|equality\son\|\<by\>'
+" defined after the justifications, so 'by induction on' is structure, not 'by'
+syn match wordyProofs 'then\seither\|we\sknow\|on\sthe\sleft\|on\sthe\sright\|by\sinduction\son\|induction\son\|we\sget'
 
 let b:current_syntax = "yup"
 
@@ -37,6 +41,8 @@ hi def link terms Constant
 hi def link props Function
 hi def link proofs Keyword
 hi def link wordyProofs Keyword
+hi def link justification PreProc
+hi def link wordyJustification PreProc
 
 hi def link todo Todo
 hi def link comment Comment

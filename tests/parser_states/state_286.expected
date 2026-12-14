@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected a proof after ':', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
-    (line 2 , col 92) to (line 2 , col 97)  
+error parsing proof: expected 'false' after 'case', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
+    (line 2 , col 97) to (line 2 , col 102)  
 
 exit: 1

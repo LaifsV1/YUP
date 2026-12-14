@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_230.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof 
-    (line 2 , col 73) to (line 2 , col 78)  
+    (last token matched): "zero" 
+error parsing proof: expected a proof after '.', implies intro must be of form 'assume [A] : A . p' 
+    (line 2 , col 54) to (line 2 , col 59)  
 
 exit: 1
