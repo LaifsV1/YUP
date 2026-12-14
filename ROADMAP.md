@@ -1,44 +1,176 @@
 # Potential additions
 
-Potential additions to YUP, not yet decided. If one is taken up, it follows the same process as the datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual. Additions that are done move to `CHANGELOG.md`.
+Ideas for YUP, with the options considered for each. Nothing here is decided until its status says so.
+
+**How this file is kept.** Entries are not deleted. Each has a status:
+
+- **Open**: not decided; the options are listed with their pros and cons.
+- **Done (version)**: implemented. The entry says which option was taken and why, and the options not taken stay listed with why they were dropped. Details are in `CHANGELOG.md`.
+- **Dropped**: decided against, with the reason.
+
+An addition that is taken up follows the same process as the declared datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual.
+
+---
+
+## Declared datatypes
+
+**Status: Done (unreleased).** See `CHANGELOG.md`.
+
+Taken: `Types` sections in ML syntax (`'a tree = leaf | node of 'a tree * 'a * 'a tree ;`), type parameters used at concrete instances (`nat tree`), abstract types (`hash ;`), and structural induction (`by induction on tree`). Declarations are restricted to direct, uniform recursion, and need a constructor without recursive arguments.
+
+Not taken (for now):
+- **Nested and mutual datatypes** (`rose = node of nat * rose list`): they make the semantics and the induction rule harder. Listed below as a later addition.
+- **GADTs** (constructors returning specific instances, e.g. `int expr`): induction needs quantification over types inside propositions and type refinement in the checker, beyond HOL-style provers. Inductive predicates (below) cover most uses in teaching.
+- **Rejecting a variable and a type with the same name**: not needed, since types and terms never appear in the same place.
+
+---
 
 ## Facts about constructors
 
-Generate named hypotheses for each declared type, so they do not have to be written (and trusted) as definitions:
+**Status: Open.**
 
-- distinctness: `[tree distinct]`, e.g. `leaf = node l x r` gives `Falsity`;
-- injectivity: `[node injective]`, e.g. `node l x r = node l' x' r'` gives `l = l'`, `x = x'` and `r = r'`.
+Every declared type has two facts that hold by construction, and that YUP cannot prove today:
+- **distinctness**: different constructors give different values, e.g. `leaf = node l x r : tree => Falsity` (and `zero = suc n : nat => Falsity`, `true = false : bool => Falsity`);
+- **injectivity**: a constructor's arguments are determined by its value, e.g. `node l x r = node l' x' r' : tree => x = x' : nat`.
 
-They hold in the Lean model already (different constructors give different values). To decide: whether to generate the same facts for `nat`, `bool` and `list`.
+Both hold in the Lean model already. The question is how students get them.
+
+1. **Generated hypotheses with a naming scheme**, e.g. `[tree distinct]`, `[node injective]`, added to the context after the declaration.
+   - Pro: quickest to use; closest to what Lean and Isabelle generate.
+   - Con: the statement is hidden. With several constructors, a student cannot tell what `[tree distinct]` states (one big conjunction? one name per pair?) without learning the naming scheme. A student's own hypothesis with the same name silently shadows it (duplicate names are allowed today).
+2. **Proof rules where the student writes the fact**: `we know [h] : leaf = node l x r : tree => Falsity because distinct constructors .`, and `because injective constructors` for injectivity. The checker only accepts the exact shapes.
+   - Pro: every fact used is written in the proof, like `equality on`; no names to learn or clash; works for nat, list and bool too.
+   - Con: the student writes the statement each time.
+3. **A generator that writes the facts as checked theorems**: `yup.exe --constructor-facts file.proof` prints, for every declared type, `Theorem`s whose proofs use the rules of option 2, ready to paste into the file.
+   - Pro: saves typing, and the facts are visible and named in the file. They are theorems, so they are checked on every run, and an edited or outdated one is rejected.
+   - Con: needs option 2 as well; a command-line feature; the pasted text must be regenerated if the type changes.
+   - Variant: write them to a separate file, or append them to the file (`--write`), rather than printing them. Editing the student's file risks overwriting their work.
+4. **Derive them from function definitions and one primitive**: with function definitions (below), injectivity follows from selectors and congruence (`left (node l x r) = l`), and distinctness from a discriminator (`is_leaf`) plus one built-in fact, `true = false : bool => Falsity`.
+   - Pro: the least trusted machinery; shows students why constructors are free.
+   - Con: needs function definitions first; tedious per type, unless a library provides them.
+5. **Automate them in `equality on`**: make the congruence closure use injectivity (from `node l x r = node l' x' r'` derive `x = x'`) and detect clashes (`leaf = node ...` proves anything).
+   - Pro: no extra work for students; equality is already automated.
+   - Con: a bigger change to the congruence closure and its soundness proof; proving `Falsity` by equality is a new kind of rule; the reasoning becomes less visible.
+6. **Extend existing rules**: `by absurdity of [h]` also accepts a hypothesis `[h]` that equates different constructors, and injectivity is a `we know ... because [h]` variant.
+   - Pro: no new keywords for distinctness; reads naturally ("leaf = node is absurd").
+   - Con: overloads existing rules; injectivity still needs its own form.
+7. **Show generated hypotheses on demand** (to fix the main con of option 1): a command-line option or error message that prints what a generated name states.
+   - Pro: keeps option 1's convenience.
+   - Con: the statement is still not in the proof file.
+
+Options 2 and 3 can be combined (the rules, plus a generator for convenience), as can 2 and 4 (the rules now, derivations as exercises).
+
+Example, for `shape = point | circle of nat | rect of nat * nat`. With option 1 (one hypothesis per pair), a type with n constructors gets n(n-1)/2 hypotheses, e.g. `[circle rect distinct] : forall r : nat . forall w : nat . forall h : nat . circle r = rect w h : shape => Falsity`, and the student must know the name, the order of the variables and which side of `=` each constructor is on. With option 2, the student writes the fact they use, in either order, and the checker checks its shape:
+
+    we know [no] : circle r = rect w h : shape => Falsity because by distinctness .
+    we know [radius] : circle r = circle s : shape => r = s : nat because by injectivity .
+
+As rules: `c t1...tn = d u1...um : T => Falsity` for different constructors `c` and `d` of `T`, and `c t1...tn = c u1...un : T => ti = ui : τi`, with the terms well typed.
+
+**Naming the rules of option 2.** These are justifications (they close a goal, like `by [H]` and `by absurdity of`), not proof structure (like `we know` and `assume`), so they follow the `by <principle>` pattern. The terms are standard: Isabelle generates `distinct` and `inject` lemmas for every datatype, Lean `noConfusion` and `inj`, Coq has the tactics `discriminate` and `injection`, and mathematically the constructors of a free datatype are injective and disjoint.
+- **`by distinctness` / `by injectivity`** (suggested): name the principle; match `by absurdity of` and `by induction on`; read well as a whole proof (`Proof: by distinctness`); nouns students are unlikely to use as names, and only reserved as part of the phrase.
+- **`distinct constructors` / `injective constructors`**: say what is distinct, but read as a description rather than a rule.
+- **`because distinct` / `because injective`** as two-word keywords: short, and leave the words free, but say nothing about constructors and only work after `because`.
+- **`distinct` / `injective` / `disjoint` / `inject`** alone: reserve words students do use as names (e.g. `distinct : nat list -> bool`, `injective : (nat -> nat) -> prop`), and have no subject.
+- **`discrimination` / `injection`**: Coq's tactic names; YUP is not tactic-based, and "discrimination" has an unfortunate everyday meaning.
+
+---
 
 ## Function definitions
 
-Define functions by cases on constructors, instead of stating their equations as axioms in `Definitions`:
+**Status: Open.**
+
+Define functions by cases on constructors, instead of stating their equations as axioms in `Definitions`. The checker checks that the clauses cover every constructor exactly once and that recursive calls are only on subterms (so the function terminates and the equations have a model), then adds the equations as hypotheses. Today a wrong or contradictory equation silently makes the file inconsistent.
+
+Proposed syntax, with a label per clause:
 
     Functions:
         mirror : tree -> tree
         [mirror leaf] mirror leaf         = leaf
         [mirror node] mirror (node l x r) = node (mirror r) x (mirror l) ;
 
-- Each clause has a label, and becomes the hypothesis a student would write by hand today, e.g. `[mirror node] : forall l : tree . forall x : nat . forall r : tree . mirror (node l x r) = node (mirror r) x (mirror l) : tree`, with the pattern variables quantified in order. So proofs that cite `[mirror node]` do not change.
-- The checker checks that the clauses cover every constructor exactly once, and that recursive calls are only on subterms (so the function terminates). Then the equations always have a model, unlike hand-written ones, which can contradict each other.
-- `Signatures` and `Definitions` stay for what is assumed rather than defined: unknown functions (e.g. a hash function), axioms (e.g. `[DNE]`), and functions the termination check does not accept (e.g. merge sort).
-- To decide: the exact syntax, and whether a clause without a label is an error (proposed) or gets a default name.
+`[mirror node]` becomes `forall l : tree . forall x : nat . forall r : tree . mirror (node l x r) = node (mirror r) x (mirror l) : tree`, with the pattern variables quantified in order, so proofs that cite it do not change. `Signatures` and `Definitions` stay for what is assumed rather than defined: unknown functions (e.g. a hash function), axioms (e.g. `[DNE]`), and functions the termination check rejects (e.g. merge sort).
+
+Options:
+- **Labels**: required on every clause (every cited hypothesis is named by the student), or a default name such as `[mirror 2]`.
+- **Patterns**: one constructor deep only (`node l x r`), or nested (`node leaf x r`), which needs a more complex coverage check.
+- **Termination**: structural recursion only, or also a measure, for functions like merge sort.
+
+---
 
 ## Built-in types on the same mechanism
 
-Declare `bool`, `nat`, `list` and pairs in a prelude loaded automatically, keeping their syntax (`[]`, `x :: xs`, `(a , b)`, `suc`) as shorthand for their constructors. This removes the special induction rules and special cases from the checker and the Lean proof. Existing proofs must check unchanged.
+**Status: Open.**
+
+Declare `bool`, `nat`, `list` and pairs as datatypes, keeping their syntax (`[]`, `x :: xs`, `(a , b)`, `suc`) as shorthand for their constructors. This removes the special induction rules and special cases from the checker and the Lean proof. Existing proofs and error messages must not change.
+
+Options:
+- **Where they are declared**: a prelude file students can read, or built into the checker.
+- **Pairs**: a declared type `('a , 'b) pair` with `(a , b)` as shorthand, or kept primitive.
+
+---
 
 ## Polymorphic theorems
 
-Allow type parameters (`'a`) in signatures and statements, so one theorem about `'a tree` can be used at `nat tree` and `bool tree`, e.g. `mirror : 'a tree -> 'a tree`. `'a` is instantiable and `_a` is fixed, so the two are spelled differently. To decide: implicit quantification over `'a` (as in HOL and Isabelle) or explicit `forall 'a : type .` (to match `forall P : prop`).
+**Status: Open.**
+
+Allow type parameters in signatures and statements, so one theorem about `'a tree` can be used at `nat tree` and `bool tree`, e.g. `mirror : 'a tree -> 'a tree`. This is the fixed-or-instantiable question of `we get`, for types: `'a` is instantiable and `_a` is fixed, so the two are spelled differently.
+
+Options:
+- **Implicit** quantification over `'a`, as in HOL and Isabelle: reads naturally, and the spelling already shows what is instantiable.
+- **Explicit** `forall 'a : type .`, to match `forall P : prop`: easier to explain, and consistent with the fix for `we get`.
+
+---
 
 ## Inductive predicates
 
+**Status: Open.**
+
 Relations defined by rules, e.g. "sorted", "valid chain" or "well typed", with rule induction. These can only be stated as axioms today, without induction.
 
-## Possible later additions
+---
 
-- Nested datatypes (`rose = node of nat * rose list`) and mutual datatypes.
-- Strong or well-founded induction.
-- A counterexample in Lean showing why recursion under `->` (`bad = mk of (bad -> bool)`) must be rejected. Today the restriction is only needed to define the model.
+## Libraries and imports
+
+**Status: Open.**
+
+Every proof file stands alone today. Reusing declarations, functions and proven theorems across files (e.g. a library of facts about trees, or the prelude) needs a way to load another file. Name clashes then matter (see below).
+
+---
+
+## Duplicate hypothesis names
+
+**Status: Open.**
+
+A hypothesis with the same name as an earlier one silently replaces it: after `[A] : Truth ; [A] : Falsity ;`, `by [A]` refers to the second. This is not unsound (both are axioms), but it is confusing, and it matters for generated facts and libraries.
+
+Options: reject a definition or theorem that reuses a name; or warn; or keep the current behaviour.
+
+---
+
+## Highlighting structure and justifications differently
+
+**Status: Open.** To do with the rules for distinctness and injectivity, which add justifications.
+
+The highlighters (Emacs, Vim, Notepad++) colour all proof keywords alike. Two colours would show the shape of a proof: structure builds it, and each branch ends in a justification (or in `TODO`).
+- **Justifications** (close a goal): `tt`, `by [H]`, `by absurdity of`, `equality on`, and later `by distinctness` and `by injectivity`.
+- **Structure** (build the proof): `assume`, `we know`, `because`, `we get`, `instantiating`, `is`, `since`, `then either`, `case`, `choose`, `on the left`, `on the right`, `therefore`, and `by induction on` (it opens cases, though it starts with `by`).
+- `with` stays structure: it closes a goal in `[H] with (x)` but introduces a variable in `we know [P x] with x because [E]`, and a highlighter cannot tell them apart. `TODO` keeps its warning colour.
+
+Use each editor's standard faces so the colours follow the user's theme: in Emacs a face not already used (e.g. preprocessor), in Vim `PreProc` or `Special` (`Statement` looks like `Keyword` in many themes), in Notepad++ a new keyword group. In Vim, `by induction on` must be matched before `by` alone.
+
+---
+
+## Whitespace in multi-word keywords
+
+**Status: Open.**
+
+Multi-word keywords (`we know`, `equality on`, `by absurdity of`, ...) are matched by the lexer with exactly one space between the words, so with two spaces or a line break between them (`equality  on`), the words are read as names and the proof fails to parse. They could allow any whitespace.
+
+---
+
+## Other possible additions
+
+- **Nested and mutual datatypes** (`rose = node of nat * rose list`).
+- **Strong or well-founded induction.**
+- **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity` without injectivity.
