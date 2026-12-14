@@ -34,8 +34,8 @@ It also checks that the samples' use of `[DNE]` still works.
 This is a proof about the **rules**, not about the program. Lean's own trust works the same way: a small trusted kernel, plus a soundness argument for the logic.
 
 - **The OCaml checker.** That `src/Checker.ml` implements these rules was checked by reading it rule by rule (see the table below), and is tested by `make test`. Each side condition has a test that must fail, and each guard was mutation-checked.
-- **Names and α-equivalence.** The formalisation uses locally nameless syntax: bound variables are de Bruijn indices, so substitution cannot capture and α-equivalent propositions are equal. The checker uses names, with renaming (`subs_prop`, `subs_propvar`) and `alpha_equiv_prop`. That the two agree is standard, but here it is tested, not proved.
-- **The congruence closure implementation.** The transitions are proved sound, but not that `CongruenceClosure.ml` performs only those transitions. It is also not proved that the closure terminates: a non-terminating run hangs, it never accepts.
+- **Names and α-equivalence.** The formalisation uses locally nameless syntax: bound variables are de Bruijn indices, so substitution cannot capture and α-equivalent propositions are equal. The checker uses names, with renaming (`subs_prop`, `subs_propvar`) and `alpha_equiv_prop`. That the two agree is standard, but here it is tested, not proved: by `make test`, and by comparing substitution, free variables and α-equivalence with a de Bruijn version on random propositions.
+- **The congruence closure implementation.** The transitions are proved sound, but not that `CongruenceClosure.ml` performs only those transitions. It is also not proved that the closure terminates: a non-terminating run hangs, it never accepts. On random equations, it agrees with a naive congruence closure, and has always terminated.
 - **The lexer and parser.** Not covered.
 - **`TODO`.** It accepts anything by design, and the tool reports such proofs as incomplete.
 - **Typing.** Well-typed statements are not needed for soundness: the semantics evaluates every term. Type checking is used only where it is needed (instantiating `∀ x : τ`), and is proved sound there (`typ_sound`).
@@ -66,4 +66,5 @@ Writing the formalisation and checking the checker against it found the followin
 - **`assume x : τ` did not check `τ`** against the quantifier's type. This proved `Falsity`.
 - **Fresh variables were not checked** in exists elimination, forall introduction and induction. This was the capture bug, fixed before this formalisation.
 - **The congruence closure turned pairs into list cells** when rewriting inside a pair. It rewrote both sides the same way, so no false proof and no test failure was found, but it was not the rule.
+- **The congruence closure never turned a pair into a constant**, so `equality on` ignored equations with a pair on both sides. This only rejected valid proofs. Found by comparing with a naive congruence closure.
 - **The notes** gave the induction hypothesis of nat induction as `[m ↦ zero] C` instead of `[m ↦ n] C`, and the freshness side conditions were missing.

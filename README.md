@@ -14,7 +14,7 @@ The proof rules are proven sound in Lean 4 (see [Documentation](#documentation))
 
 ## Compiling
 
-You will require GNU make, Menhir, `ocamllex`, and the OCaml batch compiler `ocamlc`. The compiled tool is named `yup.exe` on every system.
+You will require GNU make, Menhir, `ocamllex`, and the OCaml batch compiler `ocamlc`, version 4.07 or later (tested with OCaml 4.07.1, 4.08.1, 4.14.1, 5.0.0 and 5.4.1). The compiled tool is named `yup.exe` on every system.
 
 ### Linux and macOS
 
@@ -74,6 +74,8 @@ To check that nothing is broken, run `make test` from the `src` directory. This 
 - `tests/samples`: the expected outputs for the sample proofs.
 
 After an intended change in output, run `tests/run_tests.sh --update` to save the new outputs, and review them with `git diff`.
+
+`tests/random/run.sh` runs random tests of substitution, α-equivalence and `equality on`, comparing them with simpler reference versions. They are not part of `make test`.
 
 ### Changing the Grammar
 

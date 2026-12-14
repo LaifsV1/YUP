@@ -128,6 +128,9 @@ let rec expand_extract (t : npTerm) (k : k_set) :(drule option) =
                                            (expand_extract (Var xs) k)
    | Cons (x , xs)         -> or_else (expand_extract x  k)
                                       (expand_extract xs k)
+   | Pair (Var v , Var v') -> if List.mem v k && List.mem v' k then Some (Pair (Var v, Var v') , c)
+                              else or_else (expand_extract (Var v)  k)
+                                           (expand_extract (Var v') k)
    | Pair (v , v')         -> or_else (expand_extract v  k)
                                       (expand_extract v' k))
 

@@ -2,7 +2,12 @@
 This file will document changes of YUP.
 
 ## [Unreleased]
+### Fixes
+- Fixed `equality on` rejecting valid proofs when an equation had a pair on both sides, e.g. `(a , b) = (b , a)` could not be used to prove `f (a , b) = f (b , a)`. The congruence closure never turned a pair into a constant, so such equations were never used. This only rejected valid proofs; it never accepted invalid ones. Tested by `tests/valid/equality_pairs.proof`.
+- Fixed `swap_prop` not renaming a binder named after the second variable of the swap. The checker only swaps with fresh names, so this could not happen in practice.
 ### Changes
+- Checked substitution, free variables and α-equivalence (`AlphaEquivalence.ml`) against a de Bruijn reference, and `equality on` (`CongruenceClosure.ml`) against a naive congruence closure, on random inputs. Apart from the two fixes above, they agree. The tests are in `tests/random`, run with `tests/random/run.sh`.
+- Built and tested with OCaml 4.07.1, 4.08.1, 4.14.1, 5.0.0 and 5.4.1: all tests pass on each.
 - Removed the unused precedence declaration for function application (`Apply_TERM_OP`) from `Parser.mly`, so Menhir builds the parser without warnings. The parser is unchanged: application already binds tightest through the precedence of the tokens that start an argument.
 
 ## [0.10.0] - 2026-12-13

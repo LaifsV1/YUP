@@ -1,0 +1,11 @@
+(* equality on equations between pairs: the congruence closure must flatten pairs as well *)
+Signatures:
+    a : nat ;
+    b : nat ;
+    f : (nat * nat) -> nat ;
+Definitions:
+    [swap] : (a , b) = (b , a) : (nat * nat) ;
+Theorem [f swap] :
+    Statement: f (a , b) = f (b , a) : nat
+    Proof: equality on ([swap])
+QED.
