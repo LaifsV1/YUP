@@ -1,6 +1,11 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.2.1] - 2026-12-15
+### Extras
+- Standard library: `classical` **assumes** double negation elimination for every proposition (`[DNE]`) and proves excluded middle from it; importing it is the choice to reason classically. `extensionality` **assumes** function extensionality for `nat -> nat`, `nat -> bool`, `bool -> bool` and `bool -> nat` (per type, since there is no polymorphism yet). Both are trusted, not checked, and say so.
+- Roadmap: function extensionality, anonymous functions, YUP in YUP, and libraries of assumptions.
+
 ## [0.11.2] - 2026-12-15
 ### Features
 - **Libraries.** A file can start with `Imports: nat_arith ; lists ;` to use other proof files: their types, signatures, definitions and theorems, whose proofs are checked too. A name `lists` is the file `lists.proof`, looked for next to the importing file, then in the standard library folder `extra/library/`. Libraries can import libraries; each file is included at most once, and a cycle is an error. Errors and `TODO`s in a library are reported with its file name.

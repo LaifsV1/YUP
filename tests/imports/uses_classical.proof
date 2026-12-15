@@ -1,0 +1,12 @@
+(* importing the classical library: excluded middle for a particular proposition *)
+Imports: classical ;
+Signatures:
+    P : prop ;
+Theorem [P or not P either way] :
+    Statement: (P => Falsity) or P
+    Proof:
+        we get [em] : P or (P => Falsity) instantiating [excluded middle] with (A is P) .
+        since [em] then either :
+        case on the left : [p] . (by [p]) on the right
+        case on the right : [np] . (by [np]) on the left
+QED.

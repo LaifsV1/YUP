@@ -1,0 +1,44 @@
+(* classical logic: this library ASSUMES double negation elimination                        *)
+(* [DNE] is an axiom, not checked: YUP's rules are intuitionistic, so importing this library *)
+(* is the choice to reason classically, and leaving it out keeps proofs intuitionistic.      *)
+(* Provides: [DNE], [not not excluded middle] (intuitionistic, without DNE), and             *)
+(* [excluded middle] (from DNE).                                                             *)
+
+Definitions:
+    [DNE] : forall A : prop . ((A => Falsity) => Falsity) => A ;
+
+(* if A or not A were false, then A would be false, so A or not A would be true *)
+Theorem [not A from not excluded middle] :
+    Statement: forall A : prop . ((A or (A => Falsity)) => Falsity) => (A => Falsity)
+    Proof:
+        assume A : prop .
+        assume [n] : (A or (A => Falsity)) => Falsity .
+        assume [a] : A .
+        we know [l] : A or (A => Falsity) because (by [a]) on the left .
+        [n] with ([l])
+QED.
+
+(* intuitionistic: excluded middle cannot be false *)
+Theorem [not not excluded middle] :
+    Statement: forall A : prop . ((A or (A => Falsity)) => Falsity) => Falsity
+    Proof:
+        assume A : prop .
+        assume [n] : (A or (A => Falsity)) => Falsity .
+        we get [not A lemma] : ((A or (A => Falsity)) => Falsity) => (A => Falsity)
+            instantiating [not A from not excluded middle] with (A is A) .
+        we know [na] : A => Falsity because [not A lemma] with ([n]) .
+        we know [r] : A or (A => Falsity) because (by [na]) on the right .
+        [n] with ([r])
+QED.
+
+(* classical: excluded middle, from DNE *)
+Theorem [excluded middle] :
+    Statement: forall A : prop . A or (A => Falsity)
+    Proof:
+        assume A : prop .
+        we get [nn] : ((A or (A => Falsity)) => Falsity) => Falsity
+            instantiating [not not excluded middle] with (A is A) .
+        we get [dne] : (((A or (A => Falsity)) => Falsity) => Falsity) => (A or (A => Falsity))
+            instantiating [DNE] with (A is A or (A => Falsity)) .
+        [dne] with ([nn])
+QED.

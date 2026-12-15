@@ -1,0 +1,28 @@
+(* function extensionality: this library ASSUMES that functions that agree on every argument  *)
+(* are equal. The definitions are axioms, not checked. They are consistent (they hold in the  *)
+(* standard model, where function types are actual functions), but YUP's Lean consistency    *)
+(* proof does not cover them as axioms. Extensionality is not about classical logic:          *)
+(* constructive mathematics generally accepts it.                                             *)
+(* YUP has no polymorphism yet, so it is stated once per function type. For another type,     *)
+(* add a definition of the same form, e.g. for nat list -> nat.                               *)
+
+Definitions:
+    [ext nat nat]   : forall f : nat -> nat . forall g : nat -> nat .
+                        (forall x : nat . f x = g x : nat) => f = g : nat -> nat ;
+    [ext nat bool]  : forall f : nat -> bool . forall g : nat -> bool .
+                        (forall x : nat . f x = g x : bool) => f = g : nat -> bool ;
+    [ext bool bool] : forall f : bool -> bool . forall g : bool -> bool .
+                        (forall x : bool . f x = g x : bool) => f = g : bool -> bool ;
+    [ext bool nat]  : forall f : bool -> nat . forall g : bool -> nat .
+                        (forall x : bool . f x = g x : nat) => f = g : bool -> nat ;
+
+(* an example: functions that agree everywhere are equal, either way round *)
+Theorem [ext nat nat symmetric] :
+    Statement: forall f : nat -> nat . forall g : nat -> nat .
+                 (forall x : nat . f x = g x : nat) => g = f : nat -> nat
+    Proof:
+        assume f : nat -> nat . assume g : nat -> nat .
+        assume [agree] : forall x : nat . f x = g x : nat .
+        we know [fg] : f = g : nat -> nat because [ext nat nat] with (f ; g ; [agree]) .
+        equality on ([fg])
+QED.

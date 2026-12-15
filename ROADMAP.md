@@ -343,7 +343,7 @@ Feasible now, as a sample: soundness of the **propositional fragment**, with for
 
 ## Libraries of assumptions
 
-**Status: Open.** Being added in 0.11.2.1.
+**Status: Done (0.11.2.1).**
 
 Common assumptions as libraries in `extra/library/`, imported when wanted, instead of copied into each file:
 - `classical`: `[DNE]` for every proposition, and excluded middle proven from it. Importing it is the visible choice to reason classically; leaving it out keeps a proof intuitionistic.

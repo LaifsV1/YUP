@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.2` #####
+##### `version: 0.11.2.1` #####
 
 ## Table of Contents ##
 
@@ -408,6 +408,15 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 	Errors in a library are reported with its file name, e.g. `(file lists.proof , line 3 , col 4)`, and a `TODO` in a library makes the importing file incomplete.
 
+	The standard library in [extra/library](/extra/library) has:
+	- `nat_arith`: addition (`plus`), and that it is commutative;
+	- `nat_order`: `lt` (less than) and strong induction;
+	- `lists`: `append` and `length` (imports `nat_arith`);
+	- `classical`: **assumes** double negation elimination, `[DNE]`, for every proposition, and proves excluded middle from it. YUP's rules are intuitionistic, so importing it is the choice to reason classically;
+	- `extensionality`: **assumes** that functions agreeing on every argument are equal, for a few function types (`nat -> nat`, `nat -> bool`, `bool -> bool`, `bool -> nat`).
+
+	The assumptions in `classical` and `extensionality` are trusted, not checked, like any definition.
+
 	Names declared in `Signatures` are shared by everything imported, so a variable cannot be declared twice, in one file or across libraries: two libraries that both declared `plus` would give one `plus` with both of their definitions. If two libraries need the same function, declare it in a library that both import.
 
 - **Types**:<a name="section3.1.5.1"></a>
@@ -465,7 +474,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	
 	where the word `Definitions` is followed by a list of `hypotheses` with corresponding `proposition`, each separated by a semi-colon (`;`).
 
-	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic. To use it for any proposition, state it with `forall A : prop`, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`, and instantiate it with `we get`.
+	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic. To use it for any proposition, state it with `forall A : prop`, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`, and instantiate it with `we get`, or import it from the standard library with `Imports: classical ;`.
 
 	All given `Definitions` will be fed into the rest of the file's `hypothesis context`, and thus be globally available (in scope) of any top-level construct underneath it.
 
