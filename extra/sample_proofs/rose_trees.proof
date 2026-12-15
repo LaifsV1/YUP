@@ -1,0 +1,107 @@
+(* this is a proof about trees where a node can have any number of children (rose trees) *)
+(* YUP does not yet allow a type inside a list in its own constructors, e.g.              *)
+(*     tree = leaf of nat | node of tree list * nat                                       *)
+(* so this uses the first-child, next-sibling encoding: each node keeps its first child   *)
+(* and its next sibling, and the list of children is the chain of next siblings.          *)
+(*                                                                                        *)
+(*         1                    node 1 (node 2 (node 4 empty empty)                       *)
+(*       / | \                             (node 3 empty                                  *)
+(*      2  3  5      becomes                       (node 5 empty empty)))                 *)
+(*      |                              empty                                              *)
+(*      4                                                                                 *)
+(*                                                                                        *)
+(* 1 has first child 2 and no sibling; 2 has first child 4 and next sibling 3;            *)
+(* 3 has no children and next sibling 5; 4 and 5 have neither.                            *)
+(* The theorem: listing the values of a tree gives as many values as it has nodes.        *)
+
+Types:
+    rtree = empty | node of nat * rtree * rtree ;        (* value, first child, next sibling *)
+
+Signatures:
+    plus   : nat -> nat -> nat ;
+    append : nat list -> nat list -> nat list ;
+    length : nat list -> nat ;
+    values : rtree -> nat list ;
+    count  : rtree -> nat ;
+
+Definitions:
+    [plus zero]     : forall n : nat . plus zero n = n : nat ;
+    [plus suc]      : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+    [append nil]    : forall ys : nat list . append [] ys = ys : nat list ;
+    [append cons]   : forall x : nat . forall xs : nat list . forall ys : nat list .
+                        append (x :: xs) ys = x :: append xs ys : nat list ;
+    [length nil]    : length [] = zero : nat ;
+    [length cons]   : forall x : nat . forall xs : nat list . length (x :: xs) = suc (length xs) : nat ;
+    [values empty]  : values empty = [] : nat list ;
+    [values node]   : forall v : nat . forall c : rtree . forall s : rtree .
+                        values (node v c s) = v :: append (values c) (values s) : nat list ;
+    [count empty]   : count empty = zero : nat ;
+    [count node]    : forall v : nat . forall c : rtree . forall s : rtree .
+                        count (node v c s) = suc (plus (count c) (count s)) : nat ;
+
+(****************************************************************************************)
+(* length (append xs ys) = plus (length xs) (length ys)                                 *)
+(* Induction on xs:                                                                     *)
+(* Base:  length (append [] ys) = length ys = plus zero (length ys)                     *)
+(* Step:  length (append (x :: xs) ys) = length (x :: append xs ys)                     *)
+(*        = suc (length (append xs ys)) = suc (plus (length xs) (length ys))  -- by IH  *)
+(*        = plus (suc (length xs)) (length ys) = plus (length (x :: xs)) (length ys)    *)
+(****************************************************************************************)
+Theorem [length of append] :
+    Statement: forall xs : nat list . forall ys : nat list .
+                 length (append xs ys) = plus (length xs) (length ys) : nat
+    Proof:
+        by induction on list :
+
+        case [] :
+
+            assume ys : nat list .
+            we know [a] : append [] ys = ys : nat list because [append nil] with (ys) .
+            we know [b] : plus zero (length ys) = length ys : nat because [plus zero] with (length ys) .
+            equality on ([a] ; [b] ; [length nil])
+
+        case (x :: xs) : [IH] .
+
+            assume ys : nat list .
+            we know [a] : append (x :: xs) ys = x :: append xs ys : nat list because [append cons] with (x ; xs ; ys) .
+            we know [b] : length (x :: append xs ys) = suc (length (append xs ys)) : nat
+                because [length cons] with (x ; append xs ys) .
+            we know [c] : length (append xs ys) = plus (length xs) (length ys) : nat because [IH] with (ys) .
+            we know [d] : length (x :: xs) = suc (length xs) : nat because [length cons] with (x ; xs) .
+            we know [e] : plus (suc (length xs)) (length ys) = suc (plus (length xs) (length ys)) : nat
+                because [plus suc] with (length xs ; length ys) .
+            equality on ([a] ; [b] ; [c] ; [d] ; [e])
+QED.
+
+(****************************************************************************************)
+(* length (values t) = count t                                                          *)
+(* Induction on t, with one IH for the first child c and one for the next sibling s:    *)
+(* Base:  length (values empty) = length [] = zero = count empty                        *)
+(* Step:  length (values (node v c s)) = length (v :: append (values c) (values s))     *)
+(*        = suc (length (append (values c) (values s)))                                 *)
+(*        = suc (plus (length (values c)) (length (values s)))   -- by [length of append]*)
+(*        = suc (plus (count c) (count s))                       -- by IH on c and s    *)
+(*        = count (node v c s)                                                          *)
+(****************************************************************************************)
+Theorem [values and count] :
+    Statement: forall t : rtree . length (values t) = count t : nat
+    Proof:
+        by induction on rtree :
+
+        case empty :
+
+            equality on ([values empty] ; [length nil] ; [count empty])
+
+        case (node v c s) : [IH c] : length (values c) = count c : nat ,
+                            [IH s] : length (values s) = count s : nat .
+
+            we know [a] : values (node v c s) = v :: append (values c) (values s) : nat list
+                because [values node] with (v ; c ; s) .
+            we know [b] : length (v :: append (values c) (values s)) = suc (length (append (values c) (values s))) : nat
+                because [length cons] with (v ; append (values c) (values s)) .
+            we know [d] : length (append (values c) (values s)) = plus (length (values c)) (length (values s)) : nat
+                because [length of append] with (values c ; values s) .
+            we know [e] : count (node v c s) = suc (plus (count c) (count s)) : nat
+                because [count node] with (v ; c ; s) .
+            equality on ([a] ; [b] ; [d] ; [IH c] ; [IH s] ; [e])
+QED.

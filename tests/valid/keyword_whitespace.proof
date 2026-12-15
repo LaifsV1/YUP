@@ -1,0 +1,21 @@
+(* multi-word keywords with any whitespace between their words *)
+Signatures:
+    a : nat ;
+Definitions:
+    [A] : a = a : nat ;
+    [B] : Truth or Truth ;
+Theorem [spaces] :
+    Statement: a = a : nat
+    Proof: equality   on ([A])
+QED.
+Theorem [tabs and line breaks] :
+    Statement: Truth
+    Proof:
+        we
+          know [C] : a = a : nat because equality	on ([A]) .
+        since [B] then
+            either :
+        case on   the
+             left : [D] . tt
+        case on the right : [E] . tt
+QED.

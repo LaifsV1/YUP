@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/keyword_whitespace_line.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Hypothesis '[missing]' is not in scope (missing hypothesis). 
+Encountered while evaluating 'by equality' clause.  
+    (line 6 , col 11) to (line 7 , col 25)  
+
+exit: 1

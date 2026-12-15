@@ -21,8 +21,9 @@
 (setq proof-types-regexp    (regexp-opt proof-types    'words))
 (setq proof-terms-regexp    (regexp-opt proof-terms    'words))
 (setq proof-props-regexp    (regexp-opt proof-props    'words))
-(setq proof-proofs-regexp   (regexp-opt proof-proofs   'words))
-(setq proof-justify-regexp  (regexp-opt proof-justify  'words))
+;; multi-word keywords can have any spaces or tabs between their words
+(setq proof-proofs-regexp   (replace-regexp-in-string " " "[ \t]+" (regexp-opt proof-proofs   'words)))
+(setq proof-justify-regexp  (replace-regexp-in-string " " "[ \t]+" (regexp-opt proof-justify  'words)))
 
 ;; create the list for font-lock.
 ;; each category of keyword is given a particular face

@@ -11,6 +11,18 @@
         Lexing.pos_bol = pos.Lexing.pos_cnum;
       }
 
+  (* a multi-word keyword can have line breaks between its words: count them, for line numbers *)
+  let keyword_lines lexbuf =
+    String.iteri (fun i c ->
+        if c = '\n' then
+          let pos = lexbuf.Lexing.lex_curr_p in
+          lexbuf.Lexing.lex_curr_p <-
+            { pos with
+              Lexing.pos_lnum = pos.Lexing.pos_lnum + 1;
+              Lexing.pos_bol = lexbuf.Lexing.lex_start_p.Lexing.pos_cnum + i + 1;
+            })
+      (Lexing.lexeme lexbuf)
+
   let lex_failure (msg : string) (pos1 : position) (pos2 : position) =
     SyntaxError (("error lexing "^ msg),(pos1,pos2))
 
@@ -24,6 +36,7 @@ let typaram = '\''['a'-'z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
 let open_comment = "(*"
 let close_comment = "*)"
 let white = [' ' '\t']+
+let gap = [' ' '\t' '\r' '\n']+           (* between the words of a multi-word keyword *)
 let newline = '\r' | '\n' | "\r\n"
 
 rule read = parse
@@ -61,24 +74,24 @@ rule read = parse
   | "forall"        { Forall_PROP }
   | "exists"        { Exists_PROP }
   | "tt"            { TT_PROOF }
-  | "by absurdity of"{ Absurd_PROOF }
+  | "by" gap "absurdity" gap "of" { keyword_lines lexbuf; Absurd_PROOF }
   | "since"         { Since_PROOF }    (*changed syntax*)
-  | "then either"   { Then_PROOF }     (*changed syntax*)
+  | "then" gap "either" { keyword_lines lexbuf; Then_PROOF }     (*changed syntax*)
   | "with"          { With_PROOF }
-  | "on the left"   { Left_PROOF }     (*changed syntax*)
-  | "on the right"  { Right_PROOF }    (*changed syntax*)
+  | "on" gap "the" gap "left" { keyword_lines lexbuf; Left_PROOF }     (*changed syntax*)
+  | "on" gap "the" gap "right" { keyword_lines lexbuf; Right_PROOF }    (*changed syntax*)
   | "because"       { Because_PROOF }
   | "assume"        { Assume_PROOF }
-  | "by distinctness" { Distinct_PROOF }
-  | "by injectivity" { Inject_PROOF }
+  | "by" gap "distinctness" { keyword_lines lexbuf; Distinct_PROOF }
+  | "by" gap "injectivity" { keyword_lines lexbuf; Inject_PROOF }
   | "by"            { By_PROOF }
   | "therefore"     { Therefore_PROOF }
   | "choose"        { Choose_PROOF }
-  | "induction on"  { Induction_PROOF }
+  | "induction" gap "on" { keyword_lines lexbuf; Induction_PROOF }
   | "case"          { Case_PROOF }
-  | "equality on"   { Equality_PROOF }
-  | "we know"       { WeKnow_PROOF }
-  | "we get"        { WeGet_PROOF }
+  | "equality" gap "on" { keyword_lines lexbuf; Equality_PROOF }
+  | "we" gap "know" { keyword_lines lexbuf; WeKnow_PROOF }
+  | "we" gap "get" { keyword_lines lexbuf; WeGet_PROOF }
   | "instantiating" { Instan_PROOF }
   | "is"            { Is_PROOF }
   | "TODO"          { TODO_PROOF }

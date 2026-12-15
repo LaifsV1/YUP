@@ -331,5 +331,8 @@ let not_Prop (x : var) (t : tp) :(string) =
 (************************)
 (*** WARNING MESSAGES ***)
 (************************)
+let hypothesis_redefined (h : var) (old : prop) (a : prop) :(string) =
+  sprintf "@[[warning]: hypothesis %s @,was already defined as @,'%s', @,from here on it means @,'%s'.@]" h (to_string_prop old) (to_string_prop a)
+
 let incomplete_proof (c : prop) :(string) =
   sprintf "@[[warning]: incomplete proof for @,%s@]" (to_string_prop c)

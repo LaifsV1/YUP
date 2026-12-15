@@ -1,0 +1,8 @@
+(* fails: line numbers stay right after a keyword split over lines *)
+Signatures:
+    a : nat ;
+Theorem [T] :
+    Statement: a = a : nat
+    Proof: equality
+           on ([missing])
+QED.

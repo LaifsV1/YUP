@@ -29,9 +29,9 @@ syn keyword justification tt
 
 " Match multiple-word keywords. I've included the 'by' keyword here because
 " `by absurdity of` won't work if placed anywhere else
-syn match wordyJustification 'by\sabsurdity\sof\|by\sdistinctness\|by\sinjectivity\|equality\son\|\<by\>'
+syn match wordyJustification 'by\s\+absurdity\s\+of\|by\s\+distinctness\|by\s\+injectivity\|equality\s\+on\|\<by\>'
 " defined after the justifications, so 'by induction on' is structure, not 'by'
-syn match wordyProofs 'then\seither\|we\sknow\|on\sthe\sleft\|on\sthe\sright\|by\sinduction\son\|induction\son\|we\sget'
+syn match wordyProofs 'then\s\+either\|we\s\+know\|on\s\+the\s\+left\|on\s\+the\s\+right\|by\s\+induction\s\+on\|induction\s\+on\|we\s\+get'
 
 let b:current_syntax = "yup"
 

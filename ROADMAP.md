@@ -208,7 +208,9 @@ Assessment:
 
 ## Duplicate hypothesis names
 
-**Status: Open.**
+**Status: Done (0.11.1.2).** Taken: a warning, only for top-level definitions and theorems, and only when the name is reused for a different proposition (reusing it for the same proposition is harmless, and some samples do). Nothing is rejected, so no existing file breaks. Not taken: rejecting (breaks files that were accepted); warning inside proofs (names like `[IH]` are normally reused in each case).
+
+As considered:
 
 A hypothesis with the same name as an earlier one silently replaces it: after `[A] : Truth ; [A] : Falsity ;`, `by [A]` refers to the second. This is not unsound (both are axioms), but it is confusing, and it matters for generated facts and libraries.
 
@@ -238,7 +240,9 @@ Use each editor's standard faces so the colours follow the user's theme: in Emac
 
 ## Whitespace in multi-word keywords
 
-**Status: Open.**
+**Status: Done (0.11.1.2).** Taken: any spaces, tabs or line breaks between the words, with line numbers kept right when a keyword spans lines. The Emacs and Vim modes match any spaces or tabs on one line (they highlight line by line); Notepad++ already matched any whitespace.
+
+As considered:
 
 Multi-word keywords (`we know`, `equality on`, `by absurdity of`, ...) are matched by the lexer with exactly one space between the words, so with two spaces or a line break between them (`equality  on`), the words are read as names and the proof fails to parse. They could allow any whitespace.
 
@@ -257,5 +261,6 @@ Assessment:
     1. **A measure**: compare by a number, e.g. `size : tree -> nat`, with `t` smaller than `u` when `size t < size u`. Induction on the measure follows from strong induction on `nat`, so only `<` on `nat` and a measure function per type are needed. This is how merge sort's termination is usually argued.
     2. **The subtree order**: `t` is smaller than `u` when it is a proper subtree (a child, a child's child, ...). It can be an inductive predicate, or generated for each declared type like its induction rule; "induction on all subtrees" follows from ordinary structural induction.
   - Order: `<` on `nat` first, then measure functions as needed (function definitions make them easy), then strong and measure induction as library theorems; the subtree order is optional.
+  - Done as a sample, without new features: `strong_induction.proof` defines `lt` by its equations, proves strong induction from ordinary induction, and uses it on a function that halves. The property must be a `bool` function (`p n = true`), since YUP cannot rewrite inside a predicate `{p m}`.
   - Could it fail? No: the theory is standard. Size: 0.0.1 if added as rules; nothing if provided as library theorems.
 - **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity`. With `by injectivity` (0.11.1), a Cantor-style argument might now go through, but it also needs a function on `bad` defined by cases, which YUP cannot define without function definitions. Could it fail? Yes: it may not be derivable with YUP's rules, in which case the README should keep saying so. Size: none (it changes no behaviour), or 0.0.0.1 with the README.

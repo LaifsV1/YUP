@@ -1,6 +1,15 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.1.2] - 2026-12-15
+### Changes
+- **Warning for reused names:** a top-level definition or theorem that reuses a name for a different proposition prints a warning, since from then on the name means the new proposition. Reusing a name for the same proposition gives no warning. The sample `natural_deduction_1.proof`, which reused `[DNE]` for a different proposition, now calls the second one `[DNE D]`.
+- **Whitespace in multi-word keywords:** `we know`, `equality on`, `by absurdity of`, `on the left` and the other multi-word keywords can have any spaces, tabs or line breaks between their words (before, exactly one space). Line numbers stay right when a keyword spans lines. The Emacs and Vim modes also highlight them with extra spaces or tabs.
+- After a warning, the end of the checking line is laid out as after a `TODO` warning.
+### Extras
+- New sample `rose_trees.proof`: trees with any number of children, in the first-child, next-sibling encoding, since nested types are not supported yet.
+- New sample `strong_induction.proof`: strong induction on `nat` proven from ordinary induction, with `lt` defined by its equations, and used on a function that halves (`zeroes (suc n) = zeroes (half (suc n))`) to prove `zeroes n = zero`.
+
 ## [0.11.1.1] - 2026-12-14
 ### Fixes
 - The Notepad++ mode did not colour `then either` or type parameters (`'a`).

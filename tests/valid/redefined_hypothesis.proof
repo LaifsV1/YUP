@@ -1,0 +1,16 @@
+(* reusing a top-level name: no warning for the same statement ([A]), a warning for a different one ([B]) *)
+Signatures:
+    P : prop ; Q : prop ;
+Definitions:
+    [A] : P ;
+    [A] : P ;
+    [B] : P ;
+    [B] : Q ;
+Theorem [A] :
+    Statement: P
+    Proof: by [A]
+QED.
+Theorem [B] :
+    Statement: P
+    Proof: by [A]
+QED.

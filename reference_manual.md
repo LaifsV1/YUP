@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.1.1` #####
+##### `version: 0.11.1.2` #####
 
 ## Table of Contents ##
 
@@ -491,7 +491,7 @@ There are four kinds of identifiers in the proof language:
 	lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `append_list`
 - **Keywords** : 
 
-	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`.
+	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
 - **Type Names and Constructors** : 
 
 	like term variables, lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `tree` and `node`. They are declared in a `Types` section.
@@ -541,6 +541,8 @@ The `top-level` constructs simply feed into these if they pass their correspondi
 				[plus 1] : forall n : nat . suc n
 
 		will only add `[A to B]`, `[not A]` and `[plus 1]` into the hypothesis context if `A => B`, `(A => Falsity)`, and `forall n : nat . suc n` are respectively well-formed `propositions`.
+
+	- A name can be reused for a later definition or theorem; from then on, the name means the new proposition. If the new proposition is different from the old one, the checker prints a warning, since a proof using the name might mean the old one. Reusing a name for the same proposition gives no warning.
 - **Theorems**: 
 	- These add to the hypothesis context the `Theorem` label, and its corresponding `Statement` only if the `Statement` is a well-formed proposition and the proof provided under `Proof` is valid. For instance:
 

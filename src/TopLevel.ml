@@ -6,6 +6,20 @@ open Format
 open Lexing
 open Checker
 
+(* whether a warning was printed, so the end of the checking line is laid out as after a TODO warning *)
+let warned = ref false
+
+(* warns when a top-level name is reused for a different statement: later uses of the name mean the new one *)
+let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
+  match (try Some (List.assoc h axioms) with Not_found -> None) with
+  | Some old when AlphaEquivalence.alpha_equiv_prop old a = None ->
+     let (p1,p2) = Helper.getpos a in
+     warned := true;
+     print_newline ();
+     printf "%s @." (hypothesis_redefined h old a);
+     printf "    @[%s @] @." (line_sprintf p1 p2)
+  | _ -> ()
+
 (* TopLevel Functions *)
 (* each item is checked before the rest of the file, with >>= so that the rest is only checked afterwards:
    declared types must only be visible after their declaration *)
@@ -21,9 +35,11 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                   | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type [] y p)) >>=
                                            (fun () -> check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
                   | Def ((h,y)::ys) -> (check_prop types y) >>=
-                                         (fun () -> check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
+                                         (fun () -> warn_redefined axioms h y;
+                                                    check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
                   | Theorem (h,p,c) -> ((check_prop types c) >> (check_pf types axioms p c)) >>=
-                                         (fun () -> check_file ((types,((h,c)::axioms)),xs)))
+                                         (fun () -> warn_redefined axioms h c;
+                                                    check_file ((types,((h,c)::axioms)),xs)))
 
 let from_file file = Lexing.from_channel (open_in file);;
 let print_usage () =
@@ -57,7 +73,7 @@ let _ =
         printf "    @[***Checking file...............";
         (match check_file (([],[]),new_proof) with
          | Ok () -> let i = !success in
-                    if i=0
+                    if i=0 && not !warned
                     then printf ".....[done]***@]"
                     else printf "    ***[done]***";
                     print_newline ();

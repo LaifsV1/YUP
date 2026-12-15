@@ -1,0 +1,15 @@
+
+    ***Opening file: valid/redefined_hypothesis.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: hypothesis [B] was already defined as 'P', from here on it means 
+'Q'. 
+    (line 8 , col 10) to (line 8 , col 11)  
+
+[warning]: hypothesis [B] was already defined as 'Q', from here on it means 
+'P'. 
+    (line 14 , col 15) to (line 14 , col 16)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0
