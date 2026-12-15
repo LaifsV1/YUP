@@ -195,13 +195,27 @@ Assessment:
 
 ## Libraries and imports
 
-**Status: Open.**
+**Status: Done (0.11.2).** Taken:
+- **Syntax**: an `Imports:` section with library names, `Imports: nat_arith ; lists ;`, which must come first in a file. This matches the other sections (`Types:`, `Signatures:`), and refers to libraries by name, as Lean, Isabelle, Agda and Haskell do. A name `lists` is the file `lists.proof`, looked for next to the importing file, then in `extra/library/`.
+- **Meaning**: the imported files are checked and spliced in before the file, as if their contents came first. So checking with imports is checking one concatenated file, and the soundness proof covers it as it is; nothing new is trusted.
+- **Each file at most once**, so a library imported by two others is not declared twice; a cycle is an error naming the chain of files.
+- **Redeclaring a signature name is an error**, in a file or across libraries: names are global symbols, so two libraries each declaring `plus` would merge into one `plus` with both sets of equations, which can be inconsistent though each library is consistent alone. Shared functions go in a library that both import (see Namespaces).
+- Positions in imported files name the file; parse errors in them are reported with the file's last token.
+
+Not taken:
+- **Paths in strings** (`Import "trees.proof"`, as HOL Light's `needs`): YUP has no strings, and names keep proof files the same on every system.
+- **Folders in names** (`library.lists`, as Lean): `.` already ends proof steps and quantifiers; the library folder covers the main use.
+- **Imports anywhere in a file**: dependencies at the top are visible at a glance, as in Lean and Isabelle.
+- **Namespaces**, as OCaml's modules: see Namespaces.
+- **A warning, or nothing, for a redeclared signature name with the same type**: redeclaring is never needed, so an error is simplest and safe.
+
+As considered:
 
 Every proof file stands alone today. Reusing declarations, functions and proven theorems across files (e.g. a library of facts about trees, or the prelude) needs a way to load another file. Name clashes then matter (see below).
 
 Assessment:
 - **Difficulties**: finding files (relative paths), import cycles, what an imported file provides (types, signatures, definitions and checked theorems), name clashes between files, and whether imported files are checked again each time.
-- **Could it fail?** No: it is engineering, with no new rules (imported theorems were checked in their own file, and their soundness is that file's). Fallback: one import at the top of a file, no cycles.
+- **Could it fail?** No: it is engineering, with no new rules (imported files are rechecked together with the importing file, so the result is one checked file). Fallback: one import at the top of a file, no cycles.
 - **Size**: 0.0.1.
 
 ---
@@ -220,6 +234,21 @@ Assessment:
 - **Difficulties**: deciding the scope. Inside proofs, reusing a name in different branches is normal (`[IH]` in each case), so the check is probably for top-level definitions and theorems only, or for names in scope at the same time. Rejecting would break existing files that reuse names.
 - **Could it fail?** No.
 - **Size**: 0.0.0.1 as a warning; 0.0.1 if it rejects files that were accepted before.
+
+---
+
+## Namespaces
+
+**Status: Open.**
+
+Names in `Signatures` are global symbols, and statements refer to them by name, so two libraries cannot both declare `plus`: imported together, they would be one `plus` with both sets of equations, which can be inconsistent though each library is consistent alone. With imports (0.11.2), redeclaring a signature name is an error; the fix is a shared library that both import.
+
+OCaml avoids the clash with namespaces: each file is a module, `Lists.plus` and `Trees.plus` are different functions, `open Lists` allows writing `plus` (a later `open` hides an earlier one), and redefining a value makes a new one that hides the old, without changing what earlier code meant.
+
+Assessment:
+- **Difficulties**: qualified names (`lists.plus`, which gives `.` yet another meaning, or another separator); a rule for which unqualified name wins (`open`); and the checker and the Lean model keeping symbols apart internally rather than by name, so a hidden name never changes what earlier statements mean.
+- **Could it fail?** No: modules are well understood. The work is in the design and in keeping proofs readable.
+- **Size**: 0.1.0.
 
 ---
 

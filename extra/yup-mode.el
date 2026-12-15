@@ -6,7 +6,7 @@
 ;;    (add-to-list 'auto-mode-alist '("\\.proof$" . yup-mode))
 
 ;; define categories of keywords
-(setq proof-toplevel '("Types" "Signatures" "Definitions" "Theorem" "Statement" "Proof" "QED" "Qed"))
+(setq proof-toplevel '("Imports" "Types" "Signatures" "Definitions" "Theorem" "Statement" "Proof" "QED" "Qed"))
 (setq proof-types    '("bool" "nat" "list" "prop" "*" "of" "|"))
 (setq proof-terms    '("nil" "true" "false" "zero" "suc"))
 (setq proof-props    '("Truth" "Falsity" "and" "or" "forall" "exists"))

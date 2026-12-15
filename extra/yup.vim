@@ -18,7 +18,7 @@ syn match typeParam "'[a-z][a-zA-Z0-9_']*"
 syn match typeBar '|'
 
 syn keyword todo TODO
-syn keyword toplevel Types Signatures Definitions Theorem Statement Proof QED Qed
+syn keyword toplevel Imports Types Signatures Definitions Theorem Statement Proof QED Qed
 " Looks like * doesn't really get matched ...
 syn keyword types bool nat list prop of *
 syn keyword terms nil true false zero suc

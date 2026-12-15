@@ -1,0 +1,3 @@
+(* a library in a subfolder, imported by the file next to it *)
+Definitions:
+    [inner fact] : Truth ;

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_248.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "QED" 
+    (last token matched): "with" 
 error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 91) to (line 2 , col 95)  
+    (line 2 , col 91) to (line 2 , col 96)  
 
 exit: 1

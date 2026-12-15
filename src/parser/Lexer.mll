@@ -98,6 +98,7 @@ rule read = parse
   | "Signatures"    { SIGNATURES }
   | "Definitions"   { DEFINITIONS }
   | "Types"         { TYPES }
+  | "Imports"       { IMPORTS }
   | "Theorem"       { THEOREM }
   | "Statement"     { STATEMENT }
   | "Proof"         { PROOF }

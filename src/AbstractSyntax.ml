@@ -111,5 +111,6 @@ let success = ref 0 (* one file per run, reset if checking more *)
 (* TopLevel Syntax *)
 type toplevel = Sig of (pos_range * var * tp) list | Def of hyps | Theorem of var * pf * prop
               | Types of (pos_range * datatype) list
+              | Imports of (pos_range * var) list   (*only first in a file: the libraries it uses*)
 type proof_file = toplevel list
 type proof_pair = (ctx * hyps) * proof_file

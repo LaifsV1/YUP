@@ -1,6 +1,15 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.2] - 2026-12-15
+### Features
+- **Libraries.** A file can start with `Imports: nat_arith ; lists ;` to use other proof files: their types, signatures, definitions and theorems, whose proofs are checked too. A name `lists` is the file `lists.proof`, looked for next to the importing file, then in the standard library folder `extra/library/`. Libraries can import libraries; each file is included at most once, and a cycle is an error. Errors and `TODO`s in a library are reported with its file name.
+- **Standard library** in `extra/library/`: `nat_arith` (addition), `nat_order` (`lt` and strong induction) and `lists` (`append`, `length`). New sample `using_libraries.proof`.
+### Changes
+- Redeclaring a variable in `Signatures` is now an error, in a file or across libraries (before, the second declaration silently took over). No proof in the repository did this.
+- `Imports` is a new keyword.
+- Parse errors report the last token of the file where they happened.
+
 ## [0.11.1.2] - 2026-12-15
 ### Changes
 - **Warning for reused names:** a top-level definition or theorem that reuses a name for a different proposition prints a warning, since from then on the name means the new proposition. Reusing a name for the same proposition gives no warning. The sample `natural_deduction_1.proof`, which reused `[DNE]` for a different proposition, now calls the second one `[DNE D]`.

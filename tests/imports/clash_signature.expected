@@ -1,0 +1,11 @@
+
+    ***Opening file: imports/clash_signature.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'plus' is already declared, of type '(nat -> (nat -> nat))', 
+and cannot be declared again (here of type '(nat -> (nat -> nat))'). 
+If two libraries need the same function, declare it in one library that both import.  
+    (line 4 , col 4) to (line 4 , col 30)  
+
+exit: 1

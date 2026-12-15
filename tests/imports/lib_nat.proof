@@ -1,0 +1,15 @@
+(* a small library, imported by the other tests in this folder *)
+Signatures:
+    plus : nat -> nat -> nat ;
+Definitions:
+    [plus zero] : forall n : nat . plus zero n = n : nat ;
+    [plus suc]  : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+Theorem [plus zero right] :
+    Statement: forall n : nat . plus n zero = n : nat
+    Proof:
+        by induction on nat :
+        case zero : [plus zero] with (zero)
+        case suc n : [IH] .
+            we know [a] : plus (suc n) zero = suc (plus n zero) : nat because [plus suc] with (n ; zero) .
+            equality on ([a] ; [IH])
+QED.

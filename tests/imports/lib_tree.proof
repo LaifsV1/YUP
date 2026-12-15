@@ -1,0 +1,3 @@
+(* a library declaring a type, imported by clash_type.proof *)
+Types:
+    tree = leaf | node of tree * nat * tree ;

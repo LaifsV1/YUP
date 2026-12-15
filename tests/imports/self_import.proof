@@ -1,0 +1,2 @@
+(* fails: a file importing itself *)
+Imports: self_import ;

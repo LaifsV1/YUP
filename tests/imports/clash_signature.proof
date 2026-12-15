@@ -1,0 +1,4 @@
+(* fails: plus is already declared by lib_nat *)
+Imports: lib_nat ;
+Signatures:
+    plus : nat -> nat -> nat ;

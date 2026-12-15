@@ -55,6 +55,7 @@
 %token SIGNATURES
 %token DEFINITIONS
 %token TYPES
+%token IMPORTS
 %token THEOREM STATEMENT PROOF QED
 
 (*** OTHER-TOKENS ***)
@@ -129,8 +130,16 @@
 
 (*** TOPLEVEL ***)
 file_toplevel:
+| IMPORTS COLON imports toplevels { Imports $3 :: $4 }
+| toplevels                       { $1 }
+
+toplevels:
 | EOF                           { [] }
-| syntax_toplevel file_toplevel { $1::$2 }
+| syntax_toplevel toplevels     { $1::$2 }
+
+imports:
+| VAR SEMICOLON imports         { (($startpos($1) , $endpos($1)),$1)::$3 }
+| VAR SEMICOLON                 { (($startpos($1) , $endpos($1)),$1)::[] }
 
 syntax_toplevel:
 | TYPES COLON type_decls        { Types $3 }

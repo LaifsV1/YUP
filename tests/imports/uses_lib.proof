@@ -1,0 +1,6 @@
+(* importing a library: its signatures, definitions and theorems can be used *)
+Imports: lib_nat ;
+Theorem [two plus zero] :
+    Statement: plus (suc (suc zero)) zero = suc (suc zero) : nat
+    Proof: [plus zero right] with (suc (suc zero))
+QED.

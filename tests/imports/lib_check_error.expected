@@ -1,0 +1,11 @@
+
+    ***Opening file: imports/lib_check_error.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type 'Falsity', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction.  
+    (line 4 , col 11) to (line 4 , col 13)  
+
+exit: 1

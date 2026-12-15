@@ -1,0 +1,9 @@
+
+    ***Opening file: imports/missing_import.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [IMPORT ERROR]: 
+Library 'no_such_library' not found, looked for 
+'imports/no_such_library.proof' and 'extra/library/no_such_library.proof'.  
+    (line 2 , col 9) to (line 2 , col 24)  
+
+exit: 1

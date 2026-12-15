@@ -1,0 +1,51 @@
+(* library: append and length on lists of natural numbers                               *)
+(* uses the library nat_arith, for plus                                                  *)
+(* provides append and length, defined by their equations, and:                         *)
+(*     [append nil right]  : append xs [] = xs                                            *)
+(*     [length of append]  : length (append xs ys) = plus (length xs) (length ys)        *)
+(* import it with 'Imports: lists ;'                                                      *)
+
+Imports: nat_arith ;
+
+Signatures:
+    append : nat list -> nat list -> nat list ;
+    length : nat list -> nat ;
+
+Definitions:
+    [append nil]  : forall ys : nat list . append [] ys = ys : nat list ;
+    [append cons] : forall x : nat . forall xs : nat list . forall ys : nat list .
+                      append (x :: xs) ys = x :: append xs ys : nat list ;
+    [length nil]  : length [] = zero : nat ;
+    [length cons] : forall x : nat . forall xs : nat list . length (x :: xs) = suc (length xs) : nat ;
+
+Theorem [append nil right] :
+    Statement: forall xs : nat list . append xs [] = xs : nat list
+    Proof:
+        by induction on list :
+        case [] :
+            [append nil] with ([])
+        case (x :: xs) : [IH] .
+            we know [a] : append (x :: xs) [] = x :: append xs [] : nat list because [append cons] with (x ; xs ; []) .
+            equality on ([a] ; [IH])
+QED.
+
+Theorem [length of append] :
+    Statement: forall xs : nat list . forall ys : nat list . length (append xs ys) = plus (length xs) (length ys) : nat
+    Proof:
+        by induction on list :
+        case [] :
+            assume ys : nat list .
+            we know [a] : append [] ys = ys : nat list because [append nil] with (ys) .
+            we know [b] : plus zero (length ys) = length ys : nat because [plus zero] with (length ys) .
+            equality on ([a] ; [b] ; [length nil])
+        case (x :: xs) : [IH] .
+            assume ys : nat list .
+            we know [a] : append (x :: xs) ys = x :: append xs ys : nat list because [append cons] with (x ; xs ; ys) .
+            we know [b] : length (x :: append xs ys) = suc (length (append xs ys)) : nat
+                because [length cons] with (x ; append xs ys) .
+            we know [c] : length (append xs ys) = plus (length xs) (length ys) : nat because [IH] with (ys) .
+            we know [d] : length (x :: xs) = suc (length xs) : nat because [length cons] with (x ; xs) .
+            we know [e] : plus (suc (length xs)) (length ys) = suc (plus (length xs) (length ys)) : nat
+                because [plus suc] with (length xs ; length ys) .
+            equality on ([a] ; [b] ; [c] ; [d] ; [e])
+QED.

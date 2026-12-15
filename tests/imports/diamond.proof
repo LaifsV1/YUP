@@ -1,0 +1,6 @@
+(* two libraries that both import lib_nat: lib_nat is included once, so plus is declared once *)
+Imports: diamond_left ; diamond_right ;
+Theorem [both] :
+    Statement: plus zero zero = zero : nat and plus zero (suc zero) = suc zero : nat
+    Proof: (by [left] , by [right])
+QED.

@@ -1,0 +1,2 @@
+(* fails: a library that does not exist *)
+Imports: no_such_library ;

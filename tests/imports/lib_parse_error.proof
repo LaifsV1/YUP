@@ -1,0 +1,3 @@
+(* fails to parse: imported by imports_parse_error.proof *)
+Signatures:
+    f : nat -> ;

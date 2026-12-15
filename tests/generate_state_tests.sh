@@ -33,7 +33,7 @@ BEGIN {
   t["OPEN_CURLY"]="{";         t["CLOSE_CURLY"]="}";           t["COLON"]=":"
   t["COMMA"]=",";              t["SEMICOLON"]=";";             t["DOT"]="."
   t["Eq_OP"]="=";              t["EOF"]=""
-  t["TYPES"]="Types";          t["Of_TYPE"]="of";              t["BAR"]="|"
+  t["IMPORTS"]="Imports";      t["TYPES"]="Types";          t["Of_TYPE"]="of";              t["BAR"]="|"
   t["TYPARAM"]="\047a"
   t["Distinct_PROOF"]="by distinctness"; t["Inject_PROOF"]="by injectivity"
 }

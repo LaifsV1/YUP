@@ -1,0 +1,5 @@
+(* fails checking: imported by imports_check_error.proof *)
+Theorem [wrong] :
+    Statement: Falsity
+    Proof: tt
+QED.

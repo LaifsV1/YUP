@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/imports_not_first.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "Imports" 
+error parsing signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;' ('Imports' can only come first in a file) 
+    (line 3 , col 13) to (line 4 , col 7)  
+
+exit: 1

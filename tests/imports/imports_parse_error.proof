@@ -1,0 +1,2 @@
+(* fails: a parse error in an imported file is reported with its file name *)
+Imports: lib_parse_error ;

@@ -1,0 +1,9 @@
+
+    ***Opening file: imports/clash_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'tree' is already declared.  
+    (line 4 , col 4) to (line 4 , col 17)  
+
+exit: 1

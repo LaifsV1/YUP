@@ -1,0 +1,97 @@
+(* library: the order < on natural numbers, and strong induction                        *)
+(* provides lt, defined by its equations (lt m n = true when m < n), and:               *)
+(*     [true is not false] : true = false : bool => Falsity                              *)
+(*     [below suc]         : lt m (suc n) = true => lt m n = true or m = n               *)
+(*     [everything below]  : the step of strong induction gives p for everything below n *)
+(*     [strong induction]  : forall p : nat -> bool .                                    *)
+(*                             (forall n . (forall m . lt m n = true => p m = true)      *)
+(*                                         => p n = true)                                 *)
+(*                             => forall n . p n = true                                   *)
+(* The property p is a bool function (p n = true), since equality on can rewrite inside  *)
+(* p m = true but not inside a predicate {p m}. See the sample strong_induction.proof.   *)
+(* import it with 'Imports: nat_order ;'                                                  *)
+
+Signatures:
+    lt : nat -> nat -> bool ;
+
+Definitions:
+    [lt zero]     : forall m : nat . lt m zero = false : bool ;
+    [lt zero suc] : forall n : nat . lt zero (suc n) = true : bool ;
+    [lt suc suc]  : forall m : nat . forall n : nat . lt (suc m) (suc n) = lt m n : bool ;
+
+Theorem [true is not false] :
+    Statement: true = false : bool => Falsity
+    Proof: by distinctness
+QED.
+
+Theorem [below suc] :
+    Statement: forall n : nat . forall m : nat . lt m (suc n) = true : bool => (lt m n = true : bool or m = n : nat)
+    Proof:
+        by induction on nat :
+        case zero :
+
+            (by induction on nat :
+             case zero : assume [h] : lt zero (suc zero) = true : bool . (equality on ([h])) on the right
+             case suc k : [K] .
+                assume [h] : lt (suc k) (suc zero) = true : bool .
+                we know [a] : lt (suc k) (suc zero) = lt k zero : bool because [lt suc suc] with (k ; zero) .
+                we know [b] : lt k zero = false : bool because [lt zero] with (k) .
+                we know [tf] : true = false : bool because equality on ([h] ; [a] ; [b]) .
+                we know [no] : Falsity because [true is not false] with ([tf]) .
+                by absurdity of [no])
+        case suc n : [IH] .
+
+            by induction on nat :
+            case zero :
+                assume [h] : lt zero (suc (suc n)) = true : bool .
+                (we know [a] : lt zero (suc n) = true : bool because [lt zero suc] with (n) . by [a]) on the left
+            case suc k : [K] .
+                assume [h] : lt (suc k) (suc (suc n)) = true : bool .
+                we know [a] : lt (suc k) (suc (suc n)) = lt k (suc n) : bool because [lt suc suc] with (k ; suc n) .
+                we know [b] : lt k (suc n) = true : bool because equality on ([h] ; [a]) .
+                we know [c] : lt k n = true : bool or k = n : nat because [IH] with (k ; [b]) .
+                since [c] then either :
+                case on the left : [d] .
+                    (we know [e] : lt (suc k) (suc n) = lt k n : bool because [lt suc suc] with (k ; n) .
+                     equality on ([d] ; [e])) on the left
+                case on the right : [d] .
+                    (equality on ([d])) on the right
+QED.
+
+Theorem [everything below] :
+    Statement: forall p : nat -> bool .
+                 (forall n : nat . (forall m : nat . lt m n = true : bool => p m = true : bool) => p n = true : bool)
+                 => forall n : nat . forall m : nat . lt m n = true : bool => p m = true : bool
+    Proof:
+        assume p : nat -> bool .
+        assume [step] : forall n : nat . (forall m : nat . lt m n = true : bool => p m = true : bool) => p n = true : bool .
+        by induction on nat :
+        case zero :
+            assume m : nat . assume [h] : lt m zero = true : bool .
+            we know [a] : lt m zero = false : bool because [lt zero] with (m) .
+            we know [tf] : true = false : bool because equality on ([h] ; [a]) .
+            we know [no] : Falsity because [true is not false] with ([tf]) .
+            by absurdity of [no]
+        case suc n : [IH] .
+            assume m : nat . assume [h] : lt m (suc n) = true : bool .
+            we know [c] : lt m n = true : bool or m = n : nat because [below suc] with (n ; m ; [h]) .
+            since [c] then either :
+            case on the left : [d] .
+                [IH] with (m ; [d])
+            case on the right : [d] .
+                we know [pn] : p n = true : bool because [step] with (n ; [IH]) .
+                equality on ([d] ; [pn])
+QED.
+
+Theorem [strong induction] :
+    Statement: forall p : nat -> bool .
+                 (forall n : nat . (forall m : nat . lt m n = true : bool => p m = true : bool) => p n = true : bool)
+                 => forall n : nat . p n = true : bool
+    Proof:
+        assume p : nat -> bool .
+        assume [step] : forall n : nat . (forall m : nat . lt m n = true : bool => p m = true : bool) => p n = true : bool .
+        we know [below] : forall n : nat . forall m : nat . lt m n = true : bool => p m = true : bool because [everything below] with (p ; [step]) .
+        assume n : nat .
+        we know [all below n] : forall m : nat . lt m n = true : bool => p m = true : bool because [below] with (n) .
+        [step] with (n ; [all below n])
+QED.

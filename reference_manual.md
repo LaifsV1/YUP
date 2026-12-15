@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.1.2` #####
+##### `version: 0.11.2` #####
 
 ## Table of Contents ##
 
@@ -31,6 +31,7 @@ Author: Yu-Yang Lin
 			- [`we get` clause](#section3.1.4.11)
 			- [`TODO` keyword](#section3.1.4.12)
 		- [Top-Level](#section3.1.5)
+			- [Libraries (`Imports`)](#section3.1.5.2)
 			- [Declared types (`Types`)](#section3.1.5.1)
 		- [Identifiers](#section3.1.6)
 	- [Organisation of Proof Files](#section3.2)
@@ -395,7 +396,19 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 <a name="section3.1.5"></a>
 #### Top-Level ####
 
-The top-level data type category contains the outermost hierarchical layer of the proof files. The first thing you write in a proof file is a top-level construct. In these, you can write proofs, propositions, and terms. A proof file can have multiple occurrences (or none) of these top-level constructs.
+The top-level data type category contains the outermost hierarchical layer of the proof files. The first thing you write in a proof file is a top-level construct. In these, you can write proofs, propositions, and terms. A proof file can have multiple occurrences (or none) of these top-level constructs, except `Imports`, which can only be the first.
+
+- **Imports**:<a name="section3.1.5.2"></a>
+
+		Imports: nat_arith ; lists ;
+
+	where the word `Imports:` is followed by the names of libraries, each ending with a semi-colon (`;`). It can only be the first section of a file. A library is another proof file: `lists` is the file `lists.proof`, looked for next to the importing file, then in the standard library folder [extra/library](/extra/library). A library name is written like a variable, so library files are named with lower case letters, digits and underscores.
+
+	Importing a library is like writing its contents at the top of the file: its types, signatures, definitions and theorems can all be used, and its proofs are checked too. A library can import other libraries. Each file is included at most once, so two libraries that both import `nat_arith` do not declare it twice. Libraries that import each other in a cycle are an error.
+
+	Errors in a library are reported with its file name, e.g. `(file lists.proof , line 3 , col 4)`, and a `TODO` in a library makes the importing file incomplete.
+
+	Names declared in `Signatures` are shared by everything imported, so a variable cannot be declared twice, in one file or across libraries: two libraries that both declared `plus` would give one `plus` with both of their definitions. If two libraries need the same function, declare it in a library that both import.
 
 - **Types**:<a name="section3.1.5.1"></a>
 
@@ -491,7 +504,7 @@ There are four kinds of identifiers in the proof language:
 	lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `append_list`
 - **Keywords** : 
 
-	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
+	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Imports`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
 - **Type Names and Constructors** : 
 
 	like term variables, lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `tree` and `node`. They are declared in a `Types` section.
@@ -522,6 +535,8 @@ Under the hood, a proof file contains three data-structures which the proof chec
 
 The `top-level` constructs simply feed into these if they pass their corresponding check:
 
+- **Imports**:
+	- These check the libraries first, and feed everything they declare into all three, as if their contents came first in the file.
 - **Types**:
 	- These add to the declared types only if the declaration is well-formed (see [Declared types](#section3.1.5.1)). Everything after a declaration can use the type and its constructors; nothing before it can.
 - **Signatures**: 
@@ -531,7 +546,7 @@ The `top-level` constructs simply feed into these if they pass their correspondi
 				A   : prop ;
 				rev : nat list -> nat list ;
 
-		will only add `A` and `rev` into the variable context if `prop` and `nat list -> nat list` are well-formed `types`. 
+		will only add `A` and `rev` into the variable context if `prop` and `nat list -> nat list` are well-formed `types`, and `A` and `rev` are not already declared (in the file or in a library it imports). 
 - **Definitions**: 
 	- These add to the hypothesis context only if the `proposition` is well-formed. For instance:
 		
@@ -627,6 +642,10 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 		/*~~~~~~~~~~~~~~~~~~~~*/
 
 ### Syntax Grammar
+
+	(*** FILE ***)
+	file ::= [ Imports: library_name ; ... ; ] toplevel ...   (*imports only first*)
+	toplevel ::= Types: ... | Signatures: ... | Definitions: ... | Theorem [name] : Statement: Prop Proof: proof QED.
 
 	(*** DECLARED TYPES ***)
 	declaration ::= type_name ;                                   (*abstract type: hash ;*)

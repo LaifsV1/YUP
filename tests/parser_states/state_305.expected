@@ -2,7 +2,7 @@
     ***Opening file: parser_states/state_305.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "case" 
+    (last token matched): "with" 
 error parsing proof: expected '.', 'on the left', 'on the right' or 'therefore', hypothesis labelling must be of form 'we know [H] : A because p . q' 
     (line 2 , col 87) to (line 2 , col 92)  
 

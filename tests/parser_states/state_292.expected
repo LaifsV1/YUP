@@ -2,7 +2,7 @@
     ***Opening file: parser_states/state_292.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "case" 
+    (last token matched): "with" 
 error parsing proof: expected ',', ')', 'on the left', 'on the right' or 'therefore', and intro must be of form '(p , q)' 
     (line 2 , col 59) to (line 2 , col 64)  
 

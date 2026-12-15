@@ -1,0 +1,44 @@
+(* this is a proof using libraries                                                      *)
+(* 'Imports:' must be the first section of a file. Each name is a library: name.proof,  *)
+(* looked for next to this file, then in YUP's library folder extra/library. Imported   *)
+(* files are checked, and their types, signatures, definitions and theorems can then be  *)
+(* used here. A library imported by several files is included once, so lists, which    *)
+(* imports nat_arith, gives plus here too.                                               *)
+
+Imports: lists ; nat_order ;
+
+(****************************************************************************************)
+(* length (append xs []) = length xs, in two ways:                                       *)
+(*     directly, by [append nil right] from the library lists;                           *)
+(*     by [length of append] from lists, and [plus zero right] from nat_arith.           *)
+(****************************************************************************************)
+Theorem [length of append nil] :
+    Statement: forall xs : nat list . length (append xs []) = length xs : nat
+    Proof:
+        assume xs : nat list .
+        we know [a] : append xs [] = xs : nat list because [append nil right] with (xs) .
+        equality on ([a])
+QED.
+
+Theorem [length of append nil by plus] :
+    Statement: forall xs : nat list . length (append xs []) = length xs : nat
+    Proof:
+        assume xs : nat list .
+        we know [a] : length (append xs []) = plus (length xs) (length []) : nat
+            because [length of append] with (xs ; []) .
+        we know [b] : plus (length xs) zero = length xs : nat because [plus zero right] with (length xs) .
+        equality on ([a] ; [length nil] ; [b])
+QED.
+
+(****************************************************************************************)
+(* nothing is below zero, by the definition of lt in the library nat_order              *)
+(****************************************************************************************)
+Theorem [nothing below zero] :
+    Statement: forall m : nat . lt m zero = true : bool => Falsity
+    Proof:
+        assume m : nat .
+        assume [h] : lt m zero = true : bool .
+        we know [a] : lt m zero = false : bool because [lt zero] with (m) .
+        we know [tf] : true = false : bool because equality on ([h] ; [a]) .
+        [true is not false] with ([tf])
+QED.

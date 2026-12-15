@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/signature_redeclared.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'c' is already declared, of type 'nat', 
+and cannot be declared again (here of type 'bool'). 
+If two libraries need the same function, declare it in one library that both import.  
+    (line 4 , col 4) to (line 4 , col 14)  
+
+exit: 1

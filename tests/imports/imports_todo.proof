@@ -1,0 +1,6 @@
+(* a TODO in an imported file makes the file incomplete *)
+Imports: lib_todo ;
+Theorem [now] :
+    Statement: Truth
+    Proof: by [later]
+QED.

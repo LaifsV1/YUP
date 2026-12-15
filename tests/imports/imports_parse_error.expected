@@ -1,0 +1,9 @@
+
+    ***Opening file: imports/imports_parse_error.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): ";" 
+error parsing type: expected a type such as 'nat' or 'bool' after '->' 
+    (file imports/lib_parse_error.proof , line 3 , col 14) to (line 3 , col 16)  
+
+exit: 1

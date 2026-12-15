@@ -1,5 +1,5 @@
 # YUP Proof Checker
-##### `version: 0.11.1.2` #####
+##### `version: 0.11.2` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
 **To learn how to write proofs in YUP, read the [reference manual](/reference_manual.md).** It is the guide to the proof language. The [sample proofs](/extra/sample_proofs) show it in use.
@@ -38,7 +38,7 @@ To use the tool, run `yup.exe` on a proof file. By default, the extension for pr
 
 If every proof in the file is valid, YUP prints `VALIDATION SUCCESSFUL` and returns `0`. If the file contains a `TODO`, it prints `VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND` with a warning for each `TODO`, and returns `1`. Otherwise it prints an error message with the position where checking failed, and returns `1`.
 
-For examples of the proof syntax, see the sample proofs in [extra/sample_proofs](/extra/sample_proofs). For the full language, see the [reference manual](/reference_manual.md).
+For examples of the proof syntax, see the sample proofs in [extra/sample_proofs](/extra/sample_proofs). Proof files can use libraries with `Imports:`; the standard library is in [extra/library](/extra/library). For the full language, see the [reference manual](/reference_manual.md).
 
 ### Syntax Highlighting
 

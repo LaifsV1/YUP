@@ -11,7 +11,9 @@ exception ParseError of string * pos_range
 (*** FORMATED STRING FROM INPUTS ***)
 (***********************************)
 
-let line_sprintf p1 p2 = sprintf "(line %d , col %d) to (line %d , col %d)"
+(* positions in imported files name the file; the file being checked has no name in its positions *)
+let line_sprintf p1 p2 = sprintf "(%sline %d , col %d) to (line %d , col %d)"
+                            (if p1.pos_fname = "" then "" else "file " ^ p1.pos_fname ^ " , ")
                             (p1.pos_lnum) (p1.pos_cnum - p1.pos_bol) (p2.pos_lnum) (p2.pos_cnum - p2.pos_bol)
 
 (*all proof sprintf formatted functions*)
@@ -331,6 +333,16 @@ let not_Prop (x : var) (t : tp) :(string) =
 (************************)
 (*** WARNING MESSAGES ***)
 (************************)
+let signature_redeclared (x : var) (old : tp) (tau : tp) :(string) =
+  sprintf "@[Variable @,'%s' @,is already declared, of type '%s', @,and cannot be declared again (here of type '%s'). @,If two libraries need the same function, declare it in one library that both import.@]"
+          x (to_string_tp old) (to_string_tp tau)
+
+let import_not_found (name : var) (places : string list) :(string) =
+  sprintf "@[Library @,'%s' @,not found, looked for @,%s.@]" name (String.concat " and " (List.map (fun p -> "'" ^ p ^ "'") places))
+
+let import_cycle (chain : string list) :(string) =
+  sprintf "@[Libraries import each other in a cycle: @,%s.@]" (String.concat " imports " chain)
+
 let hypothesis_redefined (h : var) (old : prop) (a : prop) :(string) =
   sprintf "@[[warning]: hypothesis %s @,was already defined as @,'%s', @,from here on it means @,'%s'.@]" h (to_string_prop old) (to_string_prop a)
 

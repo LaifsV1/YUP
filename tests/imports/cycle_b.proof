@@ -1,0 +1,2 @@
+(* fails: imports cycle_a, which imports this file *)
+Imports: cycle_a ;

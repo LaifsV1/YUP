@@ -1,0 +1,58 @@
+(* library: addition on natural numbers                                                  *)
+(* provides plus, defined by its equations, and lemmas about it:                         *)
+(*     [plus zero right] : plus n zero = n                                                *)
+(*     [plus suc right]  : plus m (suc n) = suc (plus m n)                                *)
+(*     [plus comm]       : plus m n = plus n m                                            *)
+(* import it with 'Imports: nat_arith ;'                                                  *)
+
+Signatures:
+    plus : nat -> nat -> nat ;
+
+Definitions:
+    [plus zero] : forall n : nat . plus zero n = n : nat ;
+    [plus suc]  : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+
+Theorem [plus zero right] :
+    Statement: forall n : nat . plus n zero = n : nat
+    Proof:
+        by induction on nat :
+        case zero :
+            [plus zero] with (zero)
+        case suc n : [IH] .
+            we know [a] : plus (suc n) zero = suc (plus n zero) : nat because [plus suc] with (n ; zero) .
+            equality on ([a] ; [IH])
+QED.
+
+Theorem [plus suc right] :
+    Statement: forall m : nat . forall n : nat . plus m (suc n) = suc (plus m n) : nat
+    Proof:
+        by induction on nat :
+        case zero :
+            assume n : nat .
+            we know [a] : plus zero (suc n) = suc n : nat because [plus zero] with (suc n) .
+            we know [b] : plus zero n = n : nat because [plus zero] with (n) .
+            equality on ([a] ; [b])
+        case suc m : [IH] .
+            assume n : nat .
+            we know [a] : plus (suc m) (suc n) = suc (plus m (suc n)) : nat because [plus suc] with (m ; suc n) .
+            we know [b] : plus m (suc n) = suc (plus m n) : nat because [IH] with (n) .
+            we know [c] : plus (suc m) n = suc (plus m n) : nat because [plus suc] with (m ; n) .
+            equality on ([a] ; [b] ; [c])
+QED.
+
+Theorem [plus comm] :
+    Statement: forall m : nat . forall n : nat . plus m n = plus n m : nat
+    Proof:
+        by induction on nat :
+        case zero :
+            assume n : nat .
+            we know [a] : plus zero n = n : nat because [plus zero] with (n) .
+            we know [b] : plus n zero = n : nat because [plus zero right] with (n) .
+            equality on ([a] ; [b])
+        case suc m : [IH] .
+            assume n : nat .
+            we know [a] : plus (suc m) n = suc (plus m n) : nat because [plus suc] with (m ; n) .
+            we know [b] : plus n (suc m) = suc (plus n m) : nat because [plus suc right] with (n ; m) .
+            we know [c] : plus m n = plus n m : nat because [IH] with (n) .
+            equality on ([a] ; [b] ; [c])
+QED.

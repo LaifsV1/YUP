@@ -1,0 +1,6 @@
+(* a library from the library folder: there is no nat_arith.proof next to this file *)
+Imports: nat_arith ;
+Theorem [three plus zero] :
+    Statement: plus (suc (suc (suc zero))) zero = suc (suc (suc zero)) : nat
+    Proof: [plus zero right] with (suc (suc (suc zero)))
+QED.

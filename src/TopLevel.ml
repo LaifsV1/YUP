@@ -32,7 +32,11 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                   | Types [] -> check_file ((types,axioms),xs)
                   | Types (d::ds) -> (declare_type types d) >>=
                                        (fun () -> check_file ((types,axioms),(Types ds :: xs)))
-                  | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type [] y p)) >>=
+                  | Imports _ -> check_file ((types,axioms),xs)          (* already spliced in by load *)
+                  | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type [] y p) >>
+                                          (match (try Some (List.assoc v types) with Not_found -> None) with
+                                           | Some old -> Wrong (signature_redeclared v old y,p)
+                                           | None     -> return ())) >>=
                                            (fun () -> check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
                   | Def ((h,y)::ys) -> (check_prop types y) >>=
                                          (fun () -> warn_redefined axioms h y;
@@ -40,6 +44,79 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                   | Theorem (h,p,c) -> ((check_prop types c) >> (check_pf types axioms p c)) >>=
                                          (fun () -> warn_redefined axioms h c;
                                                     check_file ((types,((h,c)::axioms)),xs)))
+
+(******************** IMPORTS ********************)
+(* Imports are spliced into the file before checking: each imported file's items come first, so checking
+   the result is checking the files one after the other. A file is included at most once (so a library
+   imported twice, e.g. by two other libraries, is not declared twice), and a cycle is an error. *)
+
+exception ImportError of string * pos_range                 (* a library that is missing or in a cycle *)
+exception FileParseError of string * string * pos_range     (* last token matched, message, position *)
+
+(* libraries are looked for next to the importing file, then in the library folder of YUP *)
+let library_dir = Filename.concat (Filename.concat (Filename.dirname Sys.executable_name) Filename.parent_dir_name)
+                                  (Filename.concat "extra" "library")
+
+(* an absolute path without '.' and '..', to tell whether two paths are the same file *)
+let canonical (path : string) :(string) =
+  let abs = if Filename.is_relative path then Filename.concat (Sys.getcwd ()) path else path in
+  let parts = String.split_on_char '/' abs in
+  let rec go acc ps =
+    match ps with
+    | [] -> List.rev acc
+    | ("" | ".") :: ps' -> go acc ps'
+    | ".." :: ps' -> go (match acc with [] -> [] | _ :: acc' -> acc') ps'
+    | p :: ps' -> go (p :: acc) ps' in
+  "/" ^ String.concat "/" (go [] parts)
+
+let done_files : string list ref = ref []     (* files already included *)
+
+(* parse a file; positions are given the file name shown (none for the file being checked) *)
+let parse_from (path : string) (shown : string) :(proof_file) =
+  let ch = open_in path in
+  let lexbuf = Lexing.from_channel ch in
+  lexbuf.lex_curr_p <- { lexbuf.lex_curr_p with pos_fname = shown };
+  let close () = close_in_noerr ch in
+  try let f = ParserDriver.parse_file lexbuf in close (); f
+  with
+  | ParseError (msg,p) ->
+     close ();
+     let tok = (match Lexing.lexeme lexbuf with "" -> "end of file" | s -> "\"" ^ s ^ "\"") in
+     raise (FileParseError (tok,msg,p))
+  | e -> close (); raise e
+
+(* the items of a file with its imports spliced in front; in_progress is the chain of files importing it *)
+let rec expand (path : string) (shown : string) (in_progress : string list) (shown_chain : string list) (items : proof_file) :(proof_file) =
+  match items with
+  | Imports names :: rest ->
+     let imported =
+       List.concat
+         (List.map
+            (fun (p,name) ->
+             let file = name ^ ".proof" in
+             let local = Filename.concat (Filename.dirname path) file in
+             let lib = Filename.concat library_dir file in
+             let found, found_shown =
+               if Sys.file_exists local then local, Filename.concat (Filename.dirname (if shown = "" then path else shown)) file
+               else if Sys.file_exists lib then lib, Filename.concat (Filename.concat "extra" "library") file
+               else raise (ImportError (import_not_found name [local; Filename.concat "extra/library" file],p)) in
+             let c = canonical found in
+             if List.mem c in_progress then raise (ImportError (import_cycle (List.rev (found_shown :: shown_chain)),p))
+             else if List.mem c !done_files then []
+             else begin
+               let f = expand found found_shown (c :: in_progress) (found_shown :: shown_chain) (parse_from found found_shown) in
+               done_files := c :: !done_files;
+               f
+             end)
+            names) in
+     imported @ rest
+  | _ -> items
+
+(* the file being checked, with its imports *)
+let load (path : string) :(proof_file) =
+  let c = canonical path in
+  done_files := [c];
+  expand path "" [c] [path] (parse_from path "")
 
 let from_file file = Lexing.from_channel (open_in file);;
 let print_usage () =
@@ -61,13 +138,13 @@ let _ =
       print_newline ();
       let file = Sys.argv.(1) in
       printf "    @[***Opening file: %s" file;
-      let lexbuf = from_file file in
+      let _ = open_in file in                                   (* a missing file is reported here *)
       printf ".....[done]***";
       close_box ();
       print_newline ();
       try
         printf "    @[***Lexing and Parsing file.....";
-        let new_proof = ParserDriver.parse_file lexbuf in
+        let new_proof = load file in
         printf ".....[done]*** @]";
         print_newline ();
         printf "    @[***Checking file...............";
@@ -91,9 +168,7 @@ let _ =
                                   print_newline ();
                                   exit 1)
       with
-      | ParseError (msg,(p1,p2)) -> let tok_error = (match Lexing.lexeme lexbuf with
-                                                     | "" -> "end of file"
-                                                     | s  -> "\""^s^"\"") in
+      | FileParseError (tok_error,msg,(p1,p2)) ->
                                     printf ".....[error]***@]";
                                     print_newline ();
                                     printf "    @[[PARSE ERROR]:@] @.";
@@ -102,6 +177,13 @@ let _ =
                                     printf "    @[%s @] @." (line_sprintf p1 p2);
                                     print_newline ();
                                     exit 1
+      | ImportError (msg,(p1,p2)) -> printf ".....[error]***@]";
+                                     print_newline ();
+                                     printf "    @[[IMPORT ERROR]:@] @.";
+                                     printf "@[%s @] @." msg;
+                                     printf "    @[%s @] @." (line_sprintf p1 p2);
+                                     print_newline ();
+                                     exit 1
       | SyntaxError (msg,(p1,p2)) -> printf ".....[error]***@]";
                                      print_newline ();
                                      printf "    @[[SYNTAX ERROR]:@] @. ";

@@ -1,0 +1,4 @@
+(* fails to parse: Imports must come first in a file *)
+Signatures:
+    a : nat ;
+Imports: lists ;

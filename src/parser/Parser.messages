@@ -20,7 +20,7 @@ file_toplevel: Zero_TERM
 ##
 ##
 
-file: expected 'Types', 'Signatures', 'Definitions' or 'Theorem'
+file: expected 'Imports', 'Types', 'Signatures', 'Definitions' or 'Theorem'
 
 file_toplevel: TYPES Zero_TERM
 ##
@@ -404,7 +404,7 @@ file_toplevel: TYPES COLON VAR SEMICOLON Zero_TERM
 ## type_decl
 ##
 
-Types: expected the next type declaration, or the end of the types, e.g. 'Signatures:', 'Definitions:' or 'Theorem'. Each declaration ends with ';'
+Types: expected the next type declaration, or the end of the types, e.g. 'Signatures:', 'Definitions:' or 'Theorem'. Each declaration ends with ';' ('Imports' can only come first in a file)
 
 file_toplevel: THEOREM Zero_TERM
 ##
@@ -3461,7 +3461,7 @@ file_toplevel: SIGNATURES COLON VAR COLON Bool_TYPE SEMICOLON Zero_TERM
 ## signature
 ##
 
-signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;'
+signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;' ('Imports' can only come first in a file)
 
 file_toplevel: DEFINITIONS Zero_TERM
 ##
@@ -3540,7 +3540,7 @@ file_toplevel: DEFINITIONS COLON HVAR COLON Falsity_PROP SEMICOLON Zero_TERM
 ## HVAR COLON prop SEMICOLON
 ##
 
-definitions: expected a definition such as '[H] : A ;' or the end of the definitions after ';', must be of form '[H] : A ;'
+definitions: expected a definition such as '[H] : A ;' or the end of the definitions after ';', must be of form '[H] : A ;' ('Imports' can only come first in a file)
 
 file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PROOF QED DOT Zero_TERM
 ##
@@ -3552,4 +3552,54 @@ file_toplevel: THEOREM HVAR COLON STATEMENT COLON Falsity_PROP PROOF COLON TT_PR
 ## syntax_toplevel
 ##
 
-file: expected 'Types', 'Signatures', 'Definitions' or 'Theorem'
+file: expected 'Types', 'Signatures', 'Definitions' or 'Theorem' ('Imports' can only come first in a file)
+
+file_toplevel: IMPORTS Zero_TERM
+##
+## Ends in an error in state: 336.
+##
+## file_toplevel -> IMPORTS . COLON imports toplevels [ # ]
+##
+## The known suffix of the stack is as follows:
+## IMPORTS
+##
+
+imports: expected ':' after 'Imports', e.g. 'Imports: lists ; nat_order ;'
+
+file_toplevel: IMPORTS COLON Zero_TERM
+##
+## Ends in an error in state: 337.
+##
+## file_toplevel -> IMPORTS COLON . imports toplevels [ # ]
+##
+## The known suffix of the stack is as follows:
+## IMPORTS COLON
+##
+
+imports: expected the name of a library after 'Imports:', e.g. 'Imports: lists ;' for the file lists.proof
+
+file_toplevel: IMPORTS COLON VAR Zero_TERM
+##
+## Ends in an error in state: 338.
+##
+## imports -> VAR . SEMICOLON imports [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## imports -> VAR . SEMICOLON [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## VAR
+##
+
+imports: expected ';' after the name of a library, e.g. 'Imports: lists ; nat_order ;'
+
+file_toplevel: IMPORTS COLON VAR SEMICOLON Zero_TERM
+##
+## Ends in an error in state: 339.
+##
+## imports -> VAR SEMICOLON . imports [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+## imports -> VAR SEMICOLON . [ TYPES THEOREM SIGNATURES EOF DEFINITIONS ]
+##
+## The known suffix of the stack is as follows:
+## VAR SEMICOLON
+##
+
+imports: expected the name of the next library, or the end of the imports, e.g. 'Types:', 'Signatures:', 'Definitions:' or 'Theorem'. Each library ends with ';'

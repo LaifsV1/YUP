@@ -1,0 +1,4 @@
+(* fails: tree is already declared by lib_tree *)
+Imports: lib_tree ;
+Types:
+    tree = leaf ;

@@ -1,0 +1,6 @@
+(* imported by diamond.proof, imports lib_nat *)
+Imports: lib_nat ;
+Theorem [left] :
+    Statement: plus zero zero = zero : nat
+    Proof: [plus zero] with (zero)
+QED.

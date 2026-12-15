@@ -1,0 +1,10 @@
+
+    ***Opening file: imports/imports_todo.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for Truth 
+    (file imports/lib_todo.proof , line 4 , col 11) to (line 4 , col 15)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
+
+exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: imports/self_import.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [IMPORT ERROR]: 
+Libraries import each other in a cycle: 
+imports/self_import.proof imports imports/self_import.proof.  
+    (line 2 , col 9) to (line 2 , col 20)  
+
+exit: 1

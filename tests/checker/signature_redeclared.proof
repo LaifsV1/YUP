@@ -1,0 +1,4 @@
+(* fails: a variable declared twice *)
+Signatures:
+    c : nat ;
+    c : bool ;

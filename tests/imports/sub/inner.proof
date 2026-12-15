@@ -1,0 +1,6 @@
+(* imports are looked for next to the importing file, here in a subfolder *)
+Imports: inner_lib ;
+Theorem [uses inner] :
+    Statement: Truth
+    Proof: by [inner fact]
+QED.
