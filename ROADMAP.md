@@ -282,6 +282,77 @@ Assessment:
 
 ---
 
+## Function extensionality
+
+**Status: Open.**
+
+A rule `by extensionality` proving `(forall x : a . f x = g x : c) => f = g : a -> c`: functions that agree on every argument are equal. YUP has no way to prove two functions equal today, except from axioms.
+
+Extensionality is standard: in set theory a function is its set of input/output pairs; HOL is extensional by design; Lean 4 proves it (`funext`, from quotients); Coq/Rocq and Agda cannot prove it but commonly assume it as an axiom, known to be consistent with them. So the question is not whether it is reasonable, but narrowing YUP's models so that the Lean proof covers it.
+
+**Compared with DNE**: both are assumptions in YUP today (written in `Definitions`, or imported from a library: see below), and both hold in YUP's intended meaning. But only DNE is non-constructive: it is the classical principle, which YUP's intuitionistic rules leave as a choice for the student. Extensionality is about what equality of functions means (behaviour rather than definition), and constructive mathematics generally accepts it. So DNE should stay a choice, while extensionality could become a built-in rule once the model allows it.
+
+**Today**: assume it per function type, e.g. `[ext] : forall f : nat -> nat . forall g : nat -> nat . (forall x : nat . f x = g x : nat) => f = g : nat -> nat`, which is consistent (it holds in the standard model) but trusted, like every definition. Without polymorphism it cannot be stated once for all function types.
+
+Assessment:
+- **Difficulties**:
+  - **It is false in the current model**, which is more general than needed. In the Lean model a function value is any value `v`, applied with the model's `app v x`, and two different values can give the same results on every argument. So the rule cannot simply be added: the model must change.
+  - **Requiring models to be extensional does not work as is**, because values are not typed: the same value can be a function of type `nat -> nat` and of `bool -> nat`, so two values could agree on every `nat` but differ on `bool`s, and "agree on the domain, so equal" would force them equal.
+  - **What works**: equality that depends on the type, `f = g : a -> c` meaning "they agree on every argument of type `a`", defined type by type (a logical relation); or values with types (a domain per type). Either way, every result about equality is redone: the soundness of the congruence closure (which assumed plain equality of values), the typing and substitution lemmas, and distinctness and injectivity (already restricted to full applications, which becomes essential: two different constructors can be equal as functions).
+  - **Usefulness**: without anonymous functions it only relates named functions (`f = g` for declared `f` and `g`). Its real use is with them, e.g. `map (fun x -> x) = id`.
+- **Could it fail?** Not in theory: extensional models are standard (HOL's standard model interprets function types as actual functions). The risk is the size of the change to the Lean model.
+- **Size**: 0.0.1 as a rule, but the change to the model makes it 0.1.0 in effort.
+
+---
+
+## Anonymous functions
+
+**Status: Open.**
+
+Terms of the form `fun x -> t`, with the rule `(fun x -> t) u = [x ↦ u] t`. Today every function must be declared in `Signatures` and described by equations, e.g. strong induction must be used with a named function `q` (see `strong_induction.proof`).
+
+Assessment:
+- **Difficulties**: terms have no binders today, so substitution, α-equivalence and freshness for terms are new (they exist for propositions); `equality on` would need β-reduction and congruence under `fun`, so the congruence closure changes; type inference for `fun x -> t` needs the type of `x` (an annotation, `fun x : nat -> t`, or inference); the Lean model needs function values built from terms.
+- **Could it fail?** Not in theory (HOL and every functional language have them). The congruence closure with binders is the hardest part; a fallback is β-reduction only, with no reasoning under `fun`.
+- **Size**: 0.1.0.
+
+---
+
+## YUP in YUP
+
+**Status: Open.** A long-term idea, not a plan.
+
+Proving the notes in YUP: YUP's own syntax as declared types, the truth of its propositions, its derivations, and the theorem that every derivation proves something true. The Lean formalisation (`correctness/`) does this in Lean.
+
+What it needs, beyond YUP today:
+- **Syntax**: possible today, as declared types (`form = top | bot | conj of form * form | ...`, de Bruijn indices as `nat`, contexts as lists).
+- **Evaluation of terms**: environments (`scons`, `ins`) and index arithmetic. With function definitions, checked; today only as trusted axioms. Building environments needs anonymous functions.
+- **Truth of propositions**: the truth of `forall x . A` is itself a `forall`, so it cannot be a function returning `bool`. It would be a predicate given by axioms ("`holds (all a)` if and only if `forall x . holds a`"), or an inductive predicate.
+- **Derivations and induction over them**: inductive predicates, or derivation trees as a declared type with a function checking each step.
+- **Function extensionality**: the Lean proof uses it (e.g. two environments that agree everywhere are equal).
+- **Probably polymorphism**, for lists of different element types, and **nested types**, if derivations contain lists of subderivations.
+- **Size of the proof**: the Lean proof relies on automation (`simp`, `omega`); YUP proofs are explicit, so it would be many times longer.
+
+Limits:
+- **Gödel's second incompleteness theorem**: a consistent system strong enough for arithmetic cannot prove its own consistency. YUP could prove its rules sound for a model it describes, but concluding "YUP cannot prove `Falsity`" needs more than YUP: e.g. axioms for the truth of its own propositions, which make it stronger. Lean proves YUP sound because Lean is the stronger system.
+- **No added trust**: if YUP were unsound, a proof of its soundness checked by YUP would show nothing. The Lean proof is the meaningful one, since a different, more trusted system checks it.
+
+Feasible now, as a sample: soundness of the **propositional fragment**, with formulas as a declared type, truth as `bool` functions (`andb`, `orb`, `impb`; `bool` avoids the problem with quantifiers), derivation trees as a declared type, and induction over them. Its equations would be trusted axioms until function definitions exist.
+
+---
+
+## Libraries of assumptions
+
+**Status: Open.** Being added in 0.11.2.1.
+
+Common assumptions as libraries in `extra/library/`, imported when wanted, instead of copied into each file:
+- `classical`: `[DNE]` for every proposition, and excluded middle proven from it. Importing it is the visible choice to reason classically; leaving it out keeps a proof intuitionistic.
+- `extensionality`: extensionality for a few common function types (`nat -> nat`, `nat -> bool`, `bool -> bool`, `bool -> nat`), since without polymorphism it cannot be stated once for all types.
+
+Both are trusted, not checked, and their headers say so.
+
+---
+
 ## Other possible additions
 
 - **Strong or well-founded induction.** Strong (complete) induction on `nat` proves `P n` assuming `P m` for every `m < n`, not only for `n`'s predecessor. It is needed for functions that do not go down one step at a time: halving (`bits n = bits (n / 2) + 1`, merge sort), Euclid's `gcd`. YUP has no `<` (or arithmetic) on `nat`, so it cannot be stated today.
