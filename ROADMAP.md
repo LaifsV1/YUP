@@ -8,6 +8,8 @@ Ideas for YUP, with the options considered for each. Nothing here is decided unt
 - **Done (version)**: implemented. The entry says which option was taken and why, and the options not taken stay listed with why they were dropped. Details are in `CHANGELOG.md`.
 - **Dropped**: decided against, with the reason.
 
+Each open entry also has an **assessment**: what makes it hard, whether it could fail (and the fallback if so), and the expected version under the version scheme (0.0.0.1 fixes and small adjustments, 0.0.1 a new construct or rule, 0.1.0 a large change). These are estimates, made before the rules are written and proven.
+
 An addition that is taken up follows the same process as the declared datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual.
 
 ---
@@ -110,6 +112,11 @@ Options:
 - **Patterns**: one constructor deep only (`node l x r`), or nested (`node leaf x r`), which needs a more complex coverage check.
 - **Termination**: structural recursion only, or also a measure, for functions like merge sort.
 
+Assessment:
+- **Difficulties**: the coverage check (simple for one-level patterns, harder for nested ones); the termination check (recursive calls only on pattern variables in recursive positions); in Lean, showing the generated equations have a model, by defining the function by recursion on the values of the datatype (they are built from smaller values, so this is well founded). Polymorphic functions need polymorphism first.
+- **Could it fail?** Unlikely: structural recursion over free datatypes is standard. Fallback: one-level patterns and structural recursion only.
+- **Size**: 0.1.0, since it changes how proof files define functions.
+
 ---
 
 ## Built-in types on the same mechanism
@@ -121,6 +128,11 @@ Declare `bool`, `nat`, `list` and pairs as datatypes, keeping their syntax (`[]`
 Options:
 - **Where they are declared**: a prelude file students can read, or built into the checker.
 - **Pairs**: a declared type `('a , 'b) pair` with `(a , b)` as shorthand, or kept primitive.
+
+Assessment:
+- **Difficulties**: keeping the shorthand syntax and every error message unchanged; the Lean model represents numbers as `.n k` and lists as `.cons`, so either the model changes to constructor values (re-proving the lemmas that use them) or the two representations are proven to agree; numbers would otherwise be checked as long `suc` chains.
+- **Could it fail?** Not in principle, but it is a large refactor of the checker and the Lean proof for little visible change. Fallback: unify the checker only, and keep the built-in rules in Lean as instances of the general one.
+- **Size**: 0.0.1 if nothing visible changes; 0.1.0 if the prelude becomes a file students read.
 
 ---
 
@@ -134,6 +146,38 @@ Options:
 - **Implicit** quantification over `'a`, as in HOL and Isabelle: reads naturally, and the spelling already shows what is instantiable.
 - **Explicit** `forall 'a : type .`, to match `forall P : prop`: easier to explain, and consistent with the fix for `we get`.
 
+Assessment:
+- **Difficulties**, as it touches nearly everything:
+  1. **Typing terms**: with polymorphic functions (`mirror : 'a tree -> 'a tree`), the checker must work out `'a` in `mirror t`: type inference with unification (a small version of OCaml's), or type annotations everywhere.
+  2. **Proving for all `'a`**: the proof must not assume anything about `'a`, a freshness condition for types, which must also account for hypotheses that mention `'a` (a local assumption about `'a` fixes it).
+  3. **Using a theorem at a type**: the `we get` question for types. Only statements that hold for every `'a` may be instantiated, and `_a` never.
+  4. **Equality**: `equality on` ignores types. `mirror leaf` at `nat tree` and at `bool tree` are written alike but are different functions applied to different values, so if the congruence closure treats them as one term, an equation about one could be used for the other, which is unsound. (Constructors do not have this problem: `leaf` is the same value at every type.) Terms in `equality on` would need to carry their types.
+  5. **The Lean model**: statements are quantified over all types, and each polymorphic function is a family of values, one per type (standard HOL semantics), which changes every typing and substitution lemma.
+- **Could it fail?** Not in theory: HOL's polymorphism is well understood and has a small, well-studied kernel. The risks are design (implicit or explicit `'a`, how much inference, error messages for students) and surprises like point 4, which the Lean proof would expose. Fallbacks: type annotations instead of inference; explicit `forall 'a : type` if implicit instantiation proves hard to make sound.
+- **Size**: 0.1.0, and the largest change on this list. Keep it separate from nested types: they are independent, and each is hard enough alone.
+
+---
+
+## Nested and mutual datatypes
+
+**Status: Open.**
+
+Allow the declared type inside another type in its own constructors, e.g. a rose tree `tree = leaf of nat | node of tree list * nat`, or a syntax tree with a list of children. Today this is rejected: the type can only appear as a whole argument. Workaround today: the first-child, next-sibling encoding `rtree = empty | node of nat * rtree * rtree`. Mutual datatypes (`tree` and `forest` defined in terms of each other) are also rejected, since a type must be declared before it is used.
+
+The hard part is the induction hypothesis for `node ts n`: "the property holds for every tree in `ts`". YUP cannot say "every element of a list" today. Options:
+1. **A hypothesis about list members**: `forall t : tree . t in ts => P t`. Needs a built-in membership relation for lists.
+2. **Translate to mutual types**: treat `tree list` as a companion type `forest = nil | cons of tree * forest`, with two induction rules proven together. This is how Coq and Lean handle nested types internally, but it means adding mutual types too.
+3. **A generated predicate**, e.g. `all P ts`, with its own rules.
+
+Assessment:
+- **Difficulties**:
+  - **Lifting the hypothesis through other types**: through `tree list` it is "every element"; through `(tree * nat) list`, "every first component of every element"; through a declared `'a box`, whatever "inside a box" means, so it must be generated for declared types too.
+  - **Positivity**: the rule "only as a whole argument" becomes a real check: `tree list`, `tree * nat` and `nat -> tree` are allowed, `tree -> bool` is not.
+  - **The Lean model**: values of `tree` are the least set closed under its constructors, using only earlier types. With nesting, `tree` refers to itself through `list`, so the definition needs a proof that the list predicate is monotone (more trees give more lists of trees). Standard, but new work.
+  - **Students**: a usable induction hypothesis. Coq's generated principle for nested types is notoriously too weak, so the theory being known does not make the student-facing rule easy.
+- **Could it fail?** Unlikely: Isabelle, Coq and Lean all support nested types. Fallback: nesting through the built-in `list` and pairs only.
+- **Size**: 0.1.0 (option 2 would make it "nested and mutual types").
+
 ---
 
 ## Inductive predicates
@@ -142,6 +186,11 @@ Options:
 
 Relations defined by rules, e.g. "sorted", "valid chain" or "well typed", with rule induction. These can only be stated as axioms today, without induction.
 
+Assessment:
+- **Difficulties**: syntax for rules (premises and conclusion); a positivity check (the relation may not appear negatively in its own premises); generating the rule induction principle and a way for students to write its cases; in Lean, the relation is the least fixed point of its rules, which is straightforward since propositions are impredicative.
+- **Could it fail?** Unlikely: inductive predicates are standard in Isabelle (`inductive`), Coq and Lean. Fallback: no mutual predicates, and premises only of simple shapes.
+- **Size**: 0.1.0.
+
 ---
 
 ## Libraries and imports
@@ -149,6 +198,11 @@ Relations defined by rules, e.g. "sorted", "valid chain" or "well typed", with r
 **Status: Open.**
 
 Every proof file stands alone today. Reusing declarations, functions and proven theorems across files (e.g. a library of facts about trees, or the prelude) needs a way to load another file. Name clashes then matter (see below).
+
+Assessment:
+- **Difficulties**: finding files (relative paths), import cycles, what an imported file provides (types, signatures, definitions and checked theorems), name clashes between files, and whether imported files are checked again each time.
+- **Could it fail?** No: it is engineering, with no new rules (imported theorems were checked in their own file, and their soundness is that file's). Fallback: one import at the top of a file, no cycles.
+- **Size**: 0.0.1.
 
 ---
 
@@ -159,6 +213,11 @@ Every proof file stands alone today. Reusing declarations, functions and proven 
 A hypothesis with the same name as an earlier one silently replaces it: after `[A] : Truth ; [A] : Falsity ;`, `by [A]` refers to the second. This is not unsound (both are axioms), but it is confusing, and it matters for generated facts and libraries.
 
 Options: reject a definition or theorem that reuses a name; or warn; or keep the current behaviour.
+
+Assessment:
+- **Difficulties**: deciding the scope. Inside proofs, reusing a name in different branches is normal (`[IH]` in each case), so the check is probably for top-level definitions and theorems only, or for names in scope at the same time. Rejecting would break existing files that reuse names.
+- **Could it fail?** No.
+- **Size**: 0.0.0.1 as a warning; 0.0.1 if it rejects files that were accepted before.
 
 ---
 
@@ -183,10 +242,20 @@ Use each editor's standard faces so the colours follow the user's theme: in Emac
 
 Multi-word keywords (`we know`, `equality on`, `by absurdity of`, ...) are matched by the lexer with exactly one space between the words, so with two spaces or a line break between them (`equality  on`), the words are read as names and the proof fails to parse. They could allow any whitespace.
 
+Assessment:
+- **Difficulties**: only the lexer patterns, plus line numbers in error messages when a keyword spans lines. Comments between the words would still not be allowed.
+- **Could it fail?** No.
+- **Size**: 0.0.0.1.
+
 ---
 
 ## Other possible additions
 
-- **Nested and mutual datatypes** (`rose = node of nat * rose list`).
-- **Strong or well-founded induction.**
-- **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity` without injectivity.
+- **Strong or well-founded induction.** Strong (complete) induction on `nat` proves `P n` assuming `P m` for every `m < n`, not only for `n`'s predecessor. It is needed for functions that do not go down one step at a time: halving (`bits n = bits (n / 2) + 1`, merge sort), Euclid's `gcd`. YUP has no `<` (or arithmetic) on `nat`, so it cannot be stated today.
+  - **It need not be a new rule.** Once `<` exists, strong induction can be proven from ordinary induction (prove "for every `m < n`, `P m`" by induction on `n`), so it can be a theorem in a library rather than a trusted rule. `<` can be a function `lt` (with function definitions) or an inductive predicate (`m < suc m`, and `m < n => m < suc n`).
+  - **Other types have no built-in `<` either, and do not need one.** Two usual orders, both derivable:
+    1. **A measure**: compare by a number, e.g. `size : tree -> nat`, with `t` smaller than `u` when `size t < size u`. Induction on the measure follows from strong induction on `nat`, so only `<` on `nat` and a measure function per type are needed. This is how merge sort's termination is usually argued.
+    2. **The subtree order**: `t` is smaller than `u` when it is a proper subtree (a child, a child's child, ...). It can be an inductive predicate, or generated for each declared type like its induction rule; "induction on all subtrees" follows from ordinary structural induction.
+  - Order: `<` on `nat` first, then measure functions as needed (function definitions make them easy), then strong and measure induction as library theorems; the subtree order is optional.
+  - Could it fail? No: the theory is standard. Size: 0.0.1 if added as rules; nothing if provided as library theorems.
+- **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity`. With `by injectivity` (0.11.1), a Cantor-style argument might now go through, but it also needs a function on `bad` defined by cases, which YUP cannot define without function definitions. Could it fail? Yes: it may not be derivable with YUP's rules, in which case the README should keep saying so. Size: none (it changes no behaviour), or 0.0.0.1 with the README.
