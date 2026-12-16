@@ -17,6 +17,8 @@ Each open entry also has an **assessment**: what makes it hard, whether it could
 
 The other open entries have workable substitutes, or are not visible to students.
 
+Towards general-purpose use (see that entry), after these: evaluation, then anonymous functions, then types from properties.
+
 An addition that is taken up follows the same process as the declared datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual.
 
 ---
@@ -410,6 +412,124 @@ Both are trusted, not checked, and their headers say so.
 
 ---
 
+## General-purpose use
+
+**Status: Open.** A summary, not a plan; the items below have their own entries.
+
+YUP is already close to higher-order logic: quantifiers over values, functions and propositions, declared datatypes with induction, equality with congruence closure, and constructor facts. That is enough for results that look advanced, e.g. Cantor's theorem (no `f : nat -> (nat -> bool)` hits every function; the diagonal is a declared `d : (nat -> nat -> bool) -> nat -> bool` with the one-equation definition `[d] : forall f . forall n . d f n = not (f n n)`), strong induction, correctness of small algorithms, and soundness of propositional logic.
+
+What stands in the way of larger proofs:
+1. **What can be said**: polymorphism, checked function definitions, inductive predicates and anonymous functions (their own entries above); types defined from a property, and quotients (so no integers, rationals or reals); choice or definite description (defining something by a property rather than by equations); recursion that is not structural (`gcd`, merge sort; see Function definitions).
+2. **Effort**, the larger obstacle: every step is explicit, so complex proofs become long. YUP's own Lean proof relies on `simp` and `omega`; in YUP it would be many times longer. Helped by evaluation, rewriting inside predicates, arithmetic, and libraries.
+3. **Scale**: imports are checked again on every run; namespaces are needed once there are many libraries; the checker's speed on large files is untested.
+
+**The tension with teaching**: YUP's purpose is that every step is visible. So anything automatic should be opted into, and limited to what students already understand: applying definitions (evaluation) and deciding arithmetic fit; a general simplifier would hide too much.
+
+Suggested order, after the priorities at the top: evaluation, then anonymous functions, then types from properties; integers, rationals and reals then become libraries.
+
+---
+
+## Evaluation
+
+**Status: Open.** Depends on checking function definitions.
+
+A justification `by evaluation` proving `t = u : τ` when applying the checked definitions (left to right) turns `t` and `u` into the same term. Today `half (suc (suc zero)) = suc zero : nat` takes a chain of `we know` steps, each citing one equation.
+
+**Workaround today**: cite the equations one by one, joined by `equality on`.
+
+Options:
+- **What it applies**: only checked definitions (rewriting then always stops, since each step goes down structurally), or also unchecked equations with a step limit (`zeroes` would loop otherwise).
+- **Where**: whole goals only, or also `evaluation on ([h])`, combining it with hypotheses like `equality on`.
+- **Showing the steps**: optionally print the chain of equations used, so the student can see what was applied.
+
+Assessment:
+- **Difficulties**: rewriting terms with variables stops when no equation applies (e.g. `half n`), which students must understand; keeping it predictable (innermost-first order, and the same result as citing the equations by hand).
+- **Could it fail?** No: each step is an instance of a hypothesis, so soundness follows from the soundness of `equality on`; in Lean, a short lemma.
+- **Size**: 0.0.1.
+
+---
+
+## Arithmetic
+
+**Status: Open.**
+
+Numerals (`3` for `suc (suc (suc zero))`), and a decision procedure for linear arithmetic on `nat` (equalities and inequalities with `+` and multiplication by constants, like Lean's `omega`), e.g. `by arithmetic`.
+
+**Workaround today**: `suc` chains, and `plus`, `times` and `lt` from libraries, with every step by hand (`nat_arith`, `nat_order`).
+
+Options:
+- **Numerals only** (shorthand for `suc` chains, printed back as numbers): small, and a large gain in readability.
+- **A decision procedure**: needs `plus` and `lt` built in (or fixed library names); either trusted code, a procedure proven correct in Lean, or a certificate the checker verifies.
+
+Assessment:
+- **Difficulties**: numerals are simple, but large ones must not become long `suc` chains internally; a decision procedure is a lot of trusted code unless it is proven or produces checkable certificates, and it hides steps, against YUP's purpose (see General-purpose use).
+- **Could it fail?** Numerals, no. The decision procedure could be too large to prove in Lean; fallback: certificates, or leaving it out.
+- **Size**: numerals 0.0.1; a decision procedure 0.1.0.
+
+---
+
+## Types from properties, and quotients
+
+**Status: Open.**
+
+Defining a new type as the values of an existing type with a property, e.g. `even_nat = { n : nat | even n }` (HOL's `typedef`), and as an existing type up to an equivalence, e.g. integers as pairs of `nat` with `(a , b)` equivalent to `(c , d)` when `a + d = c + b`, and rationals similarly. This is how HOL and Lean build integers, rationals and reals.
+
+**Workaround today**: none that keeps the type: work in the larger type and carry the property as a hypothesis everywhere.
+
+Assessment:
+- **Difficulties**:
+  - **Types from properties**: the property must be shown to hold for some value (HOL requires a proof that the type is not empty), and the new type comes with functions to and from the old one and their equations. In the Lean model the values of a type are given by a predicate, so the new type's values are the old type's values with the property: a natural fit.
+  - **Quotients**: functions on the new type must respect the equivalence, which needs a proof per function; in the model, values must be classes or chosen representatives, and equality on the type becomes the equivalence, which is harder with untyped values (the same issue as extensionality).
+- **Could it fail?** Types from properties, unlikely. Quotients are harder in the current model; fallback: types from properties only, with integers defined by a datatype instead (`pos of nat | negsuc of nat`), as Lean does.
+- **Size**: 0.1.0.
+
+---
+
+## Choice and definite description
+
+**Status: Open.**
+
+A term for "the `x` such that `P x`" (definite description, when there is exactly one) or "some `x` such that `P x`" (Hilbert's choice, when there is at least one), to define things by a property rather than by equations, e.g. the inverse of a bijection, or the limit of a sequence.
+
+**Workaround today**: declare the function and assume its property, e.g. `[inv] : forall y : nat . f (inv y) = y : nat`, which is trusted.
+
+Assessment:
+- **Difficulties**: terms that bind a variable inside a proposition (as anonymous functions do for terms), so it needs the same binder machinery; choice with extensionality implies excluded middle (Diaconescu's theorem), so choice belongs with `classical`, while definite description does not.
+- **Could it fail?** No: both are standard in HOL. The work is in the binders and the model (the model chooses a value, so every type must have one: `data_inhabited` in `Counterexamples.lean` shows this for declared types).
+- **Size**: 0.1.0, after anonymous functions.
+
+---
+
+## Caching libraries and checker speed
+
+**Status: Open.**
+
+Imports are spliced in and checked again on every run. Checked libraries could be cached (keyed by the contents of the file and of the checker version), so only the student's file is checked. The checker's speed on large files has not been measured.
+
+**Workaround today**: none needed while libraries are small.
+
+Assessment:
+- **Difficulties**: the cache must be invalidated whenever a library, one of its imports, or the checker changes; a stale cache would accept a library that no longer checks, so the key must cover all of them. Measuring speed needs a large generated file.
+- **Could it fail?** No.
+- **Size**: 0.0.0.1 for measuring; 0.0.1 for the cache.
+
+---
+
+## Growing the standard library
+
+**Status: Open.** Ongoing work rather than a feature.
+
+The standard library (`extra/library/`, 0.11.2) is small: `nat_arith` (`plus`), `nat_order` (`lt`, strong induction), `lists` (`append` and `length` on `nat list`), and the assumption libraries `classical` and `extensionality`, 13 theorems in all. Larger proofs need much more, e.g. multiplication, associativity, divisibility and primes, `reverse`, `map`, membership and sorting.
+
+**Order**: after polymorphism. Without it, every list theorem must be copied for each element type, and the copies would later be replaced. Checking function definitions would also cover the libraries' `Definitions`, which are assumptions today.
+
+Assessment:
+- **Difficulties**: none new; it is proof writing. Without namespaces, names must be chosen so that libraries do not clash (a redeclared signature or type is an error).
+- **Could it fail?** No.
+- **Size**: 0.0.0.1 per addition.
+
+---
+
 ## Other possible additions
 
 - **Strong or well-founded induction.** Strong (complete) induction on `nat` proves `P n` assuming `P m` for every `m < n`, not only for `n`'s predecessor. It is needed for functions that do not go down one step at a time: halving (`bits n = bits (n / 2) + 1`, merge sort), Euclid's `gcd`. YUP has no `<` (or arithmetic) on `nat`, so it cannot be stated today.
@@ -422,4 +542,6 @@ Both are trusted, not checked, and their headers say so.
   - Could it fail? No: the theory is standard. Size: 0.0.1 if added as rules; nothing if provided as library theorems.
 - **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity`. With `by injectivity` (0.11.1), a Cantor-style argument might now go through, but it also needs a function on `bad` defined by cases, which YUP cannot define without function definitions. Could it fail? Yes: it may not be derivable with YUP's rules, in which case the README should keep saying so. Size: none (it changes no behaviour), or 0.0.0.1 with the README.
 - **Rewriting inside predicates.** `equality on` can rewrite `p m = true : bool` but not a predicate application `{p m}`, so properties used with equations must be `bool` functions (as in `strong_induction.proof`). Workaround today: use `bool` functions. Size: 0.0.1, after checking the congruence closure and its Lean proof extend to predicate arguments.
+- **Library names with subfolders.** A library name is a single word (`Imports: lists ;`), so libraries cannot be grouped in folders (`Imports: trees/binary ;` is a parse error). Allowing a path, relative to the importing file or to `extra/library/`, would let the standard library be organised as it grows. Related: a library next to the importing file hides a standard library of the same name, which may surprise; a note in the manual, or a warning when it happens. Workaround today: one folder, and distinct names. Size: 0.0.0.1.
 - **A library folder option.** Libraries are found next to the importing file or in `extra/library/` next to the executable. A command-line option (or environment variable) for another folder would let students keep their own libraries elsewhere. Workaround today: copy the library files next to the proof, or run `yup.exe` from the repository. Size: 0.0.0.1.
+- **Cantor's theorem as a sample.** No `f : nat -> (nat -> bool)` hits every function, using a declared diagonal `d` with the one-equation definition `forall f . forall n . d f n = not (f n n)`. Possible today; it would show that YUP can already prove results that look advanced. Size: 0.0.0.1.
