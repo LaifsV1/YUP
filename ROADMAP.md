@@ -10,6 +10,13 @@ Ideas for YUP, with the options considered for each. Nothing here is decided unt
 
 Each open entry also has an **assessment**: what makes it hard, whether it could fail (and the fallback if so), and the expected version under the version scheme (0.0.0.1 fixes and small adjustments, 0.0.1 a new construct or rule, 0.1.0 a large change). These are estimates, made before the rules are written and proven.
 
+**Priorities** (as of 0.11.2.1), by how poor the workaround is (each open entry has a **Workaround today** line):
+1. **Polymorphism** (0.12.0, implicit `'a`): the only workaround is duplicating libraries per type, and generic theorems cannot be reused.
+2. **Checking function definitions**: the workaround is trusting hand-written equations, where a mistake silently makes a file inconsistent. Smaller than polymorphism (no new syntax), and mostly independent of it.
+3. **Inductive predicates**: the workaround covers only properties that can be computed by a `bool` function.
+
+The other open entries have workable substitutes, or are not visible to students.
+
 An addition that is taken up follows the same process as the declared datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual.
 
 ---
@@ -94,28 +101,64 @@ As rules: `c t1...tn = d u1...um : T => Falsity` for different constructors `c` 
 
 ## Function definitions
 
-**Status: Open.**
+**Status: Open. Direction agreed:** check the function definitions already written in `Definitions`, with no new syntax.
 
-Define functions by cases on constructors, instead of stating their equations as axioms in `Definitions`. The checker checks that the clauses cover every constructor exactly once and that recursive calls are only on subterms (so the function terminates and the equations have a model), then adds the equations as hypotheses. Today a wrong or contradictory equation silently makes the file inconsistent.
+Today every entry in `Definitions` is an axiom, so a wrong or contradictory equation silently makes the file inconsistent. For example, `[f] : forall n : nat . f n = suc (f n) : nat` lets you prove `Falsity` (with `[no number is its own successor]`), and so does `f zero = zero` next to `f zero = suc zero`.
 
-Proposed syntax, with a label per clause:
+**Workaround today**: write the equations as axioms, and trust them.
 
-    Functions:
-        mirror : tree -> tree
-        [mirror leaf] mirror leaf         = leaf
-        [mirror node] mirror (node l x r) = node (mirror r) x (mirror l) ;
+**Chosen direction**: `Definitions` keeps holding both definitions and assumptions, and the checker checks only the entries that are function definitions. `Signatures` already declares which names are functions (`half : nat -> nat`), so the checker knows which equations are about a function; the shape of the entry then says whether it defines that function or states a property of it. No keyword is needed:
+- **A defining equation** is, after its `forall`s, an equation `f p1 ... pn = t : τ` where `f` is declared in `Signatures` (not a constructor) and each `pi` is a pattern: a constructor applied to patterns, or a variable bound by the `forall`s. Examples: `[lt suc suc]`, `[half suc suc]`, `[zeroes suc]`. The exact conditions are below.
+- **A declared name with no arguments**, e.g. `two : nat` with `[two] : two = suc (suc zero) : nat`, is a definition with no patterns.
+- **An equation about a declared function that is not of this shape** states a property, not a definition, e.g. `forall n : nat . f (g n) = n : nat` (the argument `g n` is not a pattern). It is an assumption.
+- **Anything else is an assumption** and is accepted as now, unchecked: `[DNE]`, extensionality, `forall x . forall y . hash x = hash y : nat => x = y : nat`, and functions with no equations (e.g. `hash`).
+- **The equations for one function are checked together** (conditions 1 to 4 below).
+- **Exhaustiveness is checked too, but separately**: missing cases leave the function unspecified there, which cannot cause a contradiction, so they do not make a definition fail. They are still worth reporting, as OCaml does, with an example of an argument no equation covers, e.g. "the equations for `half` do not cover `suc zero`". A function with a missing case cannot be reasoned about there, which a student would otherwise find out only when a proof gets stuck. The check is the standard one for ML patterns (decidable for constructor patterns; arguments of types without constructors, such as abstract types, `'a`, functions and `prop`, can only be covered by a variable). It is not part of the consistency theorem; with it, a checked definition also determines the function completely, which the notes can state as a remark (an optional second theorem in Lean).
+- **A failed check gives a warning**, not an error, e.g. "the equations for `zeroes` are not a structural definition: `zeroes (half (suc n))` is not on a smaller argument, so they are treated as an assumption". Existing files keep checking; the warning says what is trusted. `zeroes` in `strong_induction.proof` gets this warning, which is accurate: it terminates, but not structurally.
 
-`[mirror node]` becomes `forall l : tree . forall x : nat . forall r : tree . mirror (node l x r) = node (mirror r) x (mirror l) : tree`, with the pattern variables quantified in order, so proofs that cite it do not change. `Signatures` and `Definitions` stay for what is assumed rather than defined: unknown functions (e.g. a hash function), axioms (e.g. `[DNE]`), and functions the termination check rejects (e.g. merge sort).
+**What a checked definition is.** This is what the notes must define and the Lean proof must justify. Take a function declared as `f : τ1 -> ... -> τn -> τ` (n = 0 for a constant such as `two`). An entry defines `f` when, after its `forall`s, its left side is `f` applied to n patterns (constructors and variables). The entries defining `f` form a checked definition when:
+1. **Typing**: each pattern has the type of its argument, the right side has type `τ`, and each `forall` variable occurs exactly once in the patterns. In particular, every variable on the right comes from the patterns: `forall m : nat . two = m : nat` says `two` equals every number, which is contradictory.
+2. **No overlap**: no arguments match the patterns of two different entries, so each argument has at most one result.
+3. **Smaller arguments**: there is one argument position k, of a datatype, such that every occurrence of `f` on a right side is applied to at least k arguments, and its k-th argument is a variable strictly inside the k-th pattern of that entry (not the pattern itself). So `f` is never used unapplied, e.g. passed to `map`, where the check could not follow it.
+4. **Order**: the right sides use only `f`, constructors, variables, and functions whose definitions come earlier in the file (or that have no defining entries). Without this, two definitions that each pass alone can contradict each other: `f n = g n` and `g n = suc (f n)` give `f n = suc (f n)`. Mutual recursion would need its own check (a smaller argument across the whole cycle).
 
-Options:
-- **Labels**: required on every clause (every cited hypothesis is named by the student), or a default name such as `[mirror 2]`.
-- **Patterns**: one constructor deep only (`node l x r`), or nested (`node leaf x r`), which needs a more complex coverage check.
-- **Termination**: structural recursion only, or also a measure, for functions like merge sort.
+**The theorem behind it**: if every entry of `Definitions` is part of a checked definition, then the definitions can all be true, so by `consistent` the file cannot prove `Falsity`. Proof idea: build a model in which each function is a value whose application is defined by recursion on the k-th argument (well founded by 3), in the order of 4, with arbitrary results where no pattern matches; 1 and 2 make each entry true.
+
+**What it does not guarantee**: assumptions can still contradict a checked definition, and the check cannot catch it. For example, the assumption `forall g : nat -> nat . g zero = zero : nat` contradicts the checked definition `f zero = suc zero : nat` (take `g` to be `f`). So with assumptions present, the guarantee is that the definitions do not cause a contradiction on their own; that the assumptions agree with them is trusted, as in Isabelle, where an axiom can contradict a definition too.
+
+Proofs cite the equations exactly as now (`[half suc suc] with (n)`), since nothing about them changes. What the student trusts moves from "these equations are consistent" to "this is the function I meant". The guarantee covers the equations alone: an assumption elsewhere that also constrains `f` is trusted like any assumption.
+
+Options considered:
+1. **Detect definitions by shape inside `Definitions`, warn on failure** (chosen): no new syntax, and the existing section name becomes accurate for the entries that pass. An entry that is not shaped like a definition is not a definition, so it is not checked.
+2. **Make `Definitions` always checked, plus a new `Assumptions:` section** for trusted entries: clearer intent, and a failed check can be an error, but every existing file with an assumption in `Definitions` (the `classical` and `extensionality` libraries, `zeroes`, course material) must move entries. Not taken: the shape already tells definitions and assumptions apart.
+3. **A new `Functions:` section**, a signature followed by its named equations:
+
+        Functions:
+            half : nat -> nat ;
+            [half zero]    : half zero = zero : nat ;
+            [half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;
+
+   Not taken: it is `Signatures` and `Definitions` merged, so it duplicates their structure. Its only addition, stating the intent to be checked, is given by the shape.
+4. **ML-style matching**, `half : nat -> nat = | zero -> zero | suc (suc n) -> suc (half n) ;`: familiar and shows coverage clearly, but the equations students cite would be generated rather than written (the same problem as generated `[tree distinct]` facts), and it needs tuples of patterns for several arguments. Not taken.
+5. **Equations with implicit variables**, `[half suc suc] : half (suc (suc n)) = suc (half n) ;`: shorter and close to textbooks, but YUP has no implicit variables elsewhere, and the order of arguments in `with (...)` would be hidden. Not taken.
+
+Still open:
+- **Patterns**: one constructor deep only (`node l x r`), or nested (`suc (suc n)`, as `half` needs), which needs a slightly more complex overlap and smaller-argument check. Nested is preferred, since `half` and `lt` use it.
+- **Recursion**: which arguments may decrease (any argument, as long as each call has one that does, or the same argument in every call); mutual recursion between functions.
+- **Competing equations**: overlapping equations make the group fail the check, so they are reported and treated as assumptions. Open: whether overlaps whose results agree (`f zero = zero` next to `forall n : nat . f n = zero : nat`) are accepted, as Isabelle's `function` does after a compatibility proof (YUP could compare the results syntactically); and whether overlap should be an error rather than a warning, since it is almost always a mistake. First-match order (as in ML, Lean and Isabelle's `fun`) is not possible: each equation is a fact cited on its own, so an equation that only holds where earlier ones do not apply would be false as stated.
+- **Equations in several files**: a function declared in a library and given more equations in the importing file. The group is checked as a whole either way; open whether to allow it (non-overlapping additions are consistent) or require all equations of a function to come from the file that declares it.
+- **Termination beyond structural**: a measure (for `zeroes`, merge sort, `gcd`), probably later, with strong induction.
+- **Later, optionally**: turning the warning into an error when asked for.
+
+What it needs:
+- **Checker**: group the entries of `Definitions` by the function they define (using `Signatures`), then the shape, overlap and smaller-argument checks, and the warning messages. A few hundred lines, all outside the proof rules: no rule changes, so everything derivable today stays derivable and nothing new becomes derivable.
+- **Notes**: no new proof rule, but a new section with the definition of a checked definition (conditions 1 to 4) and the theorem above, extending the existing statement that a file whose definitions can all be true cannot prove `Falsity`.
+- **Lean**: the soundness theorem does not change. The new theorem is the one above, proven by building the model; `consistent` in `Soundness.lean` then gives that `Falsity` cannot be proven. In the model, application is any function the model chooses, so each function can be a fresh value whose application is defined by recursion. As the example above shows, this cannot be done on top of an arbitrary model of the assumptions, which is why the theorem is about files whose definitions are all checked.
 
 Assessment:
-- **Difficulties**: the coverage check (simple for one-level patterns, harder for nested ones); the termination check (recursive calls only on pattern variables in recursive positions); in Lean, showing the generated equations have a model, by defining the function by recursion on the values of the datatype (they are built from smaller values, so this is well founded). Polymorphic functions need polymorphism first.
-- **Could it fail?** Unlikely: structural recursion over free datatypes is standard. Fallback: one-level patterns and structural recursion only.
-- **Size**: 0.1.0, since it changes how proof files define functions.
+- **Difficulties**: recognising the shape (straightforward); the overlap check for nested patterns (a standard pattern-matching check); the smaller-argument check (calls only on variables strictly inside a constructor pattern); in Lean, showing the checked equations have a model, by defining the function by recursion on the values of the datatype (they are built from smaller values, so this is well founded) and showing missing cases can be filled arbitrarily. Polymorphic functions need polymorphism first.
+- **Could it fail?** Unlikely: structural recursion over free datatypes is standard (Isabelle's `primrec`, Coq's `Fixpoint`). Fallback: one-level patterns and one decreasing argument.
+- **Size**: 0.0.1, since it only adds warnings and no syntax.
 
 ---
 
@@ -124,6 +167,8 @@ Assessment:
 **Status: Open.**
 
 Declare `bool`, `nat`, `list` and pairs as datatypes, keeping their syntax (`[]`, `x :: xs`, `(a , b)`, `suc`) as shorthand for their constructors. This removes the special induction rules and special cases from the checker and the Lean proof. Existing proofs and error messages must not change.
+
+**Workaround today**: none needed; students see no difference.
 
 Options:
 - **Where they are declared**: a prelude file students can read, or built into the checker.
@@ -138,13 +183,15 @@ Assessment:
 
 ## Polymorphic theorems
 
-**Status: Open.**
+**Status: Open. Direction agreed:** implicit `'a`. Planned next, as 0.12.0.
 
 Allow type parameters in signatures and statements, so one theorem about `'a tree` can be used at `nat tree` and `bool tree`, e.g. `mirror : 'a tree -> 'a tree`. This is the fixed-or-instantiable question of `we get`, for types: `'a` is instantiable and `_a` is fixed, so the two are spelled differently.
 
+**Workaround today**: copy definitions and theorems for each type under different names (`append_nat`, `append_bool`), or prove them about a fixed type `_a`, which cannot then be used at `nat`. This is the poorest workaround on this list: libraries are duplicated, and generic theorems cannot be reused.
+
 Options:
-- **Implicit** quantification over `'a`, as in HOL and Isabelle: reads naturally, and the spelling already shows what is instantiable.
-- **Explicit** `forall 'a : type .`, to match `forall P : prop`: easier to explain, and consistent with the fix for `we get`.
+- **Implicit** quantification over `'a`, as in HOL and Isabelle: reads naturally, and the spelling already shows what is instantiable. **Chosen.**
+- **Explicit** `forall 'a : type .`, to match `forall P : prop`: easier to explain, and consistent with the fix for `we get`. Kept as the fallback if implicit instantiation proves hard to make sound.
 
 Assessment:
 - **Difficulties**, as it touches nearly everything:
@@ -184,7 +231,13 @@ Assessment:
 
 **Status: Open.**
 
-Relations defined by rules, e.g. "sorted", "valid chain" or "well typed", with rule induction. These can only be stated as axioms today, without induction.
+Relations defined by rules, e.g. "sorted", "valid chain" or "well typed", with rule induction: the `prop` counterpart of declared datatypes. For example, `even` given by the rules `even zero` and `even n => even (suc (suc n))` holds exactly when the rules derive it, which gives:
+- **rule induction**: to prove `even n => P n`, prove `P zero` and `P n => P (suc (suc n))` (structural induction over derivations, with the rules as constructors);
+- **inversion**: `even (suc zero)` is false, since no rule concludes it (like distinctness).
+
+Most useful for relations that are not naturally `bool` functions: `<=`, permutation, reachability, typing judgements, evaluation of a language that can loop, derivability (see YUP in YUP).
+
+**Workaround today**: a `bool` function defined by equations, when the property can be computed by recursion (good); otherwise the rules as axioms on a declared predicate (consistent, but nothing negative can be proven and there is no induction), plus a hand-written induction axiom, which is trusted and easy to get wrong in a way that proves `Falsity`.
 
 Assessment:
 - **Difficulties**: syntax for rules (premises and conclusion); a positivity check (the relation may not appear negatively in its own premises); generating the rule induction principle and a way for students to write its cases; in Lean, the relation is the least fixed point of its rules, which is straightforward since propositions are impredicative.
@@ -244,6 +297,8 @@ Assessment:
 Names in `Signatures` are global symbols, and statements refer to them by name, so two libraries cannot both declare `plus`: imported together, they would be one `plus` with both sets of equations, which can be inconsistent though each library is consistent alone. With imports (0.11.2), redeclaring a signature name is an error; the fix is a shared library that both import.
 
 OCaml avoids the clash with namespaces: each file is a module, `Lists.plus` and `Trees.plus` are different functions, `open Lists` allows writing `plus` (a later `open` hides an earlier one), and redefining a value makes a new one that hides the old, without changing what earlier code meant.
+
+**Workaround today**: prefix names (`lists_plus`), and put functions used by several libraries in a shared library.
 
 Assessment:
 - **Difficulties**: qualified names (`lists.plus`, which gives `.` yet another meaning, or another separator); a rule for which unqualified name wins (`open`); and the checker and the Lean model keeping symbols apart internally rather than by name, so a hidden name never changes what earlier statements mean.
@@ -311,6 +366,8 @@ Assessment:
 
 Terms of the form `fun x -> t`, with the rule `(fun x -> t) u = [x ↦ u] t`. Today every function must be declared in `Signatures` and described by equations, e.g. strong induction must be used with a named function `q` (see `strong_induction.proof`).
 
+**Workaround today**: declare a named function with one defining equation (`[q] : forall n : nat . q n = ... : bool`). This is always consistent, just clumsy.
+
 Assessment:
 - **Difficulties**: terms have no binders today, so substitution, α-equivalence and freshness for terms are new (they exist for propositions); `equality on` would need β-reduction and congruence under `fun`, so the congruence closure changes; type inference for `fun x -> t` needs the type of `x` (an annotation, `fun x : nat -> t`, or inference); the Lean model needs function values built from terms.
 - **Could it fail?** Not in theory (HOL and every functional language have them). The congruence closure with binders is the hardest part; a fallback is β-reduction only, with no reasoning under `fun`.
@@ -364,3 +421,5 @@ Both are trusted, not checked, and their headers say so.
   - Done as a sample, without new features: `strong_induction.proof` defines `lt` by its equations, proves strong induction from ordinary induction, and uses it on a function that halves. The property must be a `bool` function (`p n = true`), since YUP cannot rewrite inside a predicate `{p m}`.
   - Could it fail? No: the theory is standard. Size: 0.0.1 if added as rules; nothing if provided as library theorems.
 - **A Lean counterexample for recursion under `->`** (`bad = mk of (bad -> bool)`). Today the restriction is only needed to define the model; it is not shown to derive `Falsity`. With `by injectivity` (0.11.1), a Cantor-style argument might now go through, but it also needs a function on `bad` defined by cases, which YUP cannot define without function definitions. Could it fail? Yes: it may not be derivable with YUP's rules, in which case the README should keep saying so. Size: none (it changes no behaviour), or 0.0.0.1 with the README.
+- **Rewriting inside predicates.** `equality on` can rewrite `p m = true : bool` but not a predicate application `{p m}`, so properties used with equations must be `bool` functions (as in `strong_induction.proof`). Workaround today: use `bool` functions. Size: 0.0.1, after checking the congruence closure and its Lean proof extend to predicate arguments.
+- **A library folder option.** Libraries are found next to the importing file or in `extra/library/` next to the executable. A command-line option (or environment variable) for another folder would let students keep their own libraries elsewhere. Workaround today: copy the library files next to the proof, or run `yup.exe` from the repository. Size: 0.0.0.1.
