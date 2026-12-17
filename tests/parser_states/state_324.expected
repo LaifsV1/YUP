@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_324.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, and elim must be of form 'we know ([A] , [B]) because [A and B] . p' 
-    (line 2 , col 89) to (line 2 , col 94)  
+    (last token matched): "case" 
+error parsing theorem: expected 'QED', 'on the left', 'on the right' or 'therefore', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 57) to (line 2 , col 62)  
 
 exit: 1

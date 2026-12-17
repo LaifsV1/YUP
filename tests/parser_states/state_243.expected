@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_243.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing proof: expected ',' and the next induction hypothesis, or '.' after the induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
+    (line 2 , col 80) to (line 2 , col 85)  
+
+exit: 1

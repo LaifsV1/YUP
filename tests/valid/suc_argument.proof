@@ -1,0 +1,13 @@
+(* suc takes one argument, as a constructor in OCaml: suc zero :: [] is (suc zero) :: [] *)
+Signatures:
+    f : nat -> nat ;
+
+Theorem [suc before cons] :
+    Statement: suc zero :: suc (suc zero) :: [] = (suc zero) :: (suc (suc zero)) :: [] : nat list
+    Proof: by evaluation
+QED.
+
+Theorem [suc of application] :
+    Statement: forall n : nat . suc (f n) = suc (f n) : nat
+    Proof: assume n : nat . by evaluation
+QED.

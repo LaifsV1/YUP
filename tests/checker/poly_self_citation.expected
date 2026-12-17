@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/poly_self_citation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Hypothesis '[rev rev]' is not in scope (missing hypothesis). 
+Encountered while evaluating 'by' clause.  
+    (line 6 , col 11) to (line 6 , col 23)  
+
+exit: 1

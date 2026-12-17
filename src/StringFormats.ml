@@ -61,9 +61,12 @@ let rec to_string_tp (tau : tp) :(string) =
   | Data (n,ps)    -> sprintf "((%s) %s)" (String.concat " , " (List.map to_string_tp ps)) n
   | TyParam x      -> x
 
+(* an instance of a polymorphic name is printed as the name *)
+let strip (x : var) :(var) = try String.sub x 0 (String.index x '@') with Not_found -> x
+
 let rec to_string_term ((_,t) : term) :(string) =
   match t with
-  | Var x     -> x
+  | Var x     -> strip x
   | App (f,x) -> sprintf "(%s %s)" (to_string_term f) (to_string_term x)
   | Boolean true -> "true"
   | Boolean false -> "false"
@@ -75,7 +78,7 @@ let rec to_string_term ((_,t) : term) :(string) =
 
 let rec to_string_npterm (t : npTerm) :(string) =
   match t with
-  | Var x     -> x
+  | Var x     -> strip x
   | App (f,x) -> sprintf "(%s %s)" (to_string_npterm f) (to_string_npterm x)
   | Boolean true -> "true"
   | Boolean false -> "false"
@@ -188,7 +191,9 @@ let rec to_string_pf ((_,p) : pf) :(string) =
 (**********************)
 
 let alpha_equiv_error (a : prop) (b : prop) :(string) =
-  sprintf "@['%s' @, is not an equivalent proposition to @,'%s'.@]" (to_string_prop a) (to_string_prop b)
+  if to_string_prop a = to_string_prop b
+  then sprintf "@['%s' @, is not an equivalent proposition to @,'%s': @,they are written alike, @,but use a polymorphic name at different types.@]" (to_string_prop a) (to_string_prop b)
+  else sprintf "@['%s' @, is not an equivalent proposition to @,'%s'.@]" (to_string_prop a) (to_string_prop b)
 
 let var_not_fresh (x : var) :(string) =
   sprintf "@[Variable @,'%s' @,is already used in the goal or a hypothesis (variable not fresh), use a new name.@]" x
@@ -277,7 +282,7 @@ let type_wrong_arity (n : var) (expected : int) (got : int) :(string) =
   sprintf "@[Type @,'%s' @,takes %d type parameter(s), but is given %d.@]" n expected got
 
 let type_param_not_allowed (a : var) :(string) =
-  sprintf "@[Type parameter @,'%s' @,is not a parameter of the type being declared; @,type parameters can only be used in the 'Types' declaration they belong to.@]" a
+  sprintf "@[Type parameter @,'%s' @,is not a parameter of the type being declared; @,add it to its parameters, e.g. ('a , 'b) t.@]" a
 
 let type_already_declared (n : var) :(string) =
   sprintf "@[Type @,'%s' @,is already declared.@]" n

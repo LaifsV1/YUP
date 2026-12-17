@@ -2,12 +2,15 @@
 (* date: 13/07/2016 *)
 (* classical proof, only if you allow excluded middle *)
 
+Types:
+    person ;
+
 Signatures:
-    anne       : _person ;
-    george     : _person ;
-    jack       : _person ;
-    married    : _person -> prop ;
-    looking_at : _person -> _person -> prop ;
+    anne       : person ;
+    george     : person ;
+    jack       : person ;
+    married    : person -> prop ;
+    looking_at : person -> person -> prop ;
 
 Definitions:
     [jack looking at anne]   : {looking_at jack anne} ;
@@ -17,7 +20,7 @@ Definitions:
     [excluded anne]          : {married anne} or ({married anne} => Falsity) ;
 
 Theorem [a married person is looking at an unmarried person]:
-    Statement: exists x : _person . exists y : _person . {married x} and {looking_at x y} and ({married y} => Falsity)
+    Statement: exists x : person . exists y : person . {married x} and {looking_at x y} and ({married y} => Falsity)
     Proof:
         since [excluded anne] : {married anne} or ({married anne} => Falsity) then either :
         case on the left :

@@ -13,7 +13,6 @@ syn match cons '\:\:'
 syn match equals '='
 syn match implication '=>'
 syn match hLabel '\[[a-zA-Z0-9_ ()\']\+\]'
-syn match fixedType ' _[a-z][a-zA-Z0-9_\']*'
 syn match typeParam "'[a-z][a-zA-Z0-9_']*"
 syn match typeBar '|'
 
@@ -51,6 +50,5 @@ hi def link cons Operator
 hi def link implication Operator
 hi def link equals Operator
 hi def link hLabel Special
-hi def link fixedType Type
 hi def link typeParam Type
 hi def link typeBar Type

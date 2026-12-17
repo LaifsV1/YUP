@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected ':' after ')', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 2 , col 106) to (line 2 , col 111)  
+error parsing proof: expected a hypothesis such as '[H]' after ':', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
+    (line 2 , col 108) to (line 2 , col 113)  
 
 exit: 1

@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/poly_instances_merged.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove term '(lenb c)' entails term 
+'(lenb nil)' in proof by equality. 
+Encountered while evaluating 'by equality' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 8 , col 44) to (line 8 , col 61)  
+
+exit: 1

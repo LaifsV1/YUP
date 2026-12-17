@@ -7,7 +7,7 @@ open Checker
 
 type pat = PVar of var | PCon of var * pat list
 
-type entry = { name : var ; pos : pos_range ; pats : pat list ; rhs : term ; bound : var list }
+type entry = { name : var ; pos : pos_range ; head : var ; pats : pat list ; rhs : term ; bound : var list }
 
 (* the constructors of a type with their argument types, None for a type without constructors *)
 let constructors_of (tau : tp) :((var * tp list) list option) =
@@ -73,13 +73,22 @@ let defining (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
   | None -> None
   | Some (bound,l,r) ->
      (match spine l [] with
-      | ((_,Var f),args) when not (List.mem f bound) && List.mem_assoc f psi ->
+      | ((_,Var g),args) when not (List.mem (Types.base g) bound) && List.mem_assoc (Types.base g) psi ->
+         let f = Types.base g in
          let tys = arg_types (List.assoc f psi) in
-         if List.length args <> List.length tys then None
+         let own = (match Types.tag_of g with                     (* a polymorphic f: at its own type *)
+                    | Some (_,tau) ->
+                       (match match_type (List.assoc f psi) (Types.resolve tau) [] with
+                        | Some sub -> let ys = List.map snd sub in
+                                      List.for_all (function TyParam _ -> true | _ -> false) ys
+                                      && List.length (List.sort_uniq compare ys) = List.length ys
+                        | None -> false)
+                    | None -> true) in
+         if List.length args <> List.length tys || not own then None
          else
            let ps = List.map2 (to_pattern bound) args tys in
            if List.mem None ps then None
-           else Some (f,{ name = h ; pos = fst a ; rhs = r ; bound = bound ;
+           else Some (f,{ name = h ; pos = fst a ; head = g ; rhs = r ; bound = bound ;
                           pats = List.map (function Some p -> p | None -> PVar "_") ps })
       | _ -> None)
 
@@ -87,7 +96,7 @@ let defining (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
 let rec about ((_,a) : prop) :(var option) =
   match a with
   | Forall (_,_,b) | Implies (_,b) -> about b
-  | Eq (l,_,_) -> (match spine l [] with ((_,Var f),_) -> Some f | _ -> None)
+  | Eq (l,_,_) -> (match spine l [] with ((_,Var f),_) -> Some (Types.base f) | _ -> None)
   | _ -> None
 
 (* the arguments of every occurrence of f in t, None when f is not applied to all of its n arguments *)
@@ -98,7 +107,7 @@ let rec calls (f : var) (n : int) (t : term) :(term list list option) =
   let (h,args) = spine t [] in
   let inner = all (List.map (calls f n) args) in
   match snd h with
-  | Var g when g = f -> if List.length args >= n
+  | Var g when Types.base g = f -> if List.length args >= n
                         then (match inner with Some xs -> Some (args :: xs) | None -> None)
                         else None
   | Suc a -> all [inner; calls f n a]
@@ -107,7 +116,7 @@ let rec calls (f : var) (n : int) (t : term) :(term list list option) =
 
 let rec mentions (g : var) ((_,t) : term) :(bool) =
   match t with
-  | Var x -> x = g
+  | Var x -> Types.base x = g
   | App (a,b) | Cons (a,b) | Pair (a,b) -> mentions g a || mentions g b
   | Suc a -> mentions g a
   | Boolean _ | Zero | Nil -> false
@@ -222,9 +231,7 @@ let analyse (psi : ctx) (hs : hyps) =
   (defs,cycles deps,partly)
 
 (* the definitions of a file that cannot be checked, and the cases they do not cover *)
-let check_definitions (strict : bool) (file : proof_file) :((string * pos_range) list * (string * pos_range) list) =
-  let psi = List.concat (List.map (function Sig xs -> List.map (fun (_,v,y) -> (v,y)) xs | _ -> []) file) in
-  let hs = List.concat (List.map (function Def ys -> ys | _ -> []) file) in
+let check_definitions (strict : bool) (psi : ctx) (hs : hyps) :((string * pos_range) list * (string * pos_range) list) =
   let (defs,cs,partly) = analyse psi hs in
   let cyclic = List.concat cs in
   let cycle_warnings = List.map (fun c -> let e = List.hd (List.assoc (List.hd c) defs) in
@@ -247,5 +254,5 @@ let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
   List.concat (List.map (fun (f,es) ->
                  if List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) es <> None then []
                  else List.map (fun e -> (e.bound,
-                                          List.fold_left (fun g p -> App (g,pattern_term p)) (Var f) e.pats,
-                                          Helper.depos_term e.rhs)) es) defs)
+                                          List.fold_left (fun g p -> App (g,pattern_term p)) (Var (canon_name e.head)) e.pats,
+                                          canon e.rhs)) es) defs)

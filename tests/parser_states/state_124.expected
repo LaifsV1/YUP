@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_124.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing hypothesis: expected ':' or the end of the hypothesis 
-    (line 2 , col 47) to (line 2 , col 52)  
+    (last token matched): "with" 
+error parsing hypothesis: expected a proposition after ':' 
+    (line 2 , col 49) to (line 2 , col 54)  
 
 exit: 1

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_305.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' after ':', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 126) to (line 2 , col 131)  
+    (last token matched): "with" 
+error parsing proof: expected '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 130) to (line 2 , col 135)  
 
 exit: 1

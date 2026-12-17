@@ -1,11 +1,9 @@
 
     ***Opening file: parse_errors/nonassoc_suc.proof.....[done]***
-    ***Lexing and Parsing file..........[done]*** 
-    ***Checking file....................[error]***
-    [VALIDATION FAILURE]: 
-'tt' is not of type '((suc (suc zero)) = zero : nat)', 
-proofs must match the proposition being proven. 
-Encountered while evaluating 'Truth' introduction.  
-    (line 3 , col 11) to (line 3 , col 13)  
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "suc" 
+error parsing term: expected a term after 'suc'; a term that is not a name or a constant needs brackets, e.g. 'suc (suc n)' or 'suc (f x)' 
+    (line 2 , col 18) to (line 2 , col 22)  
 
 exit: 1

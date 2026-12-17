@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_067.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing term: expected a term after 'suc'; a term that is not a name or a constant needs brackets, e.g. 'suc (suc n)' or 'suc (f x)' 
+    (line 2 , col 23) to (line 2 , col 28)  
+
+exit: 1

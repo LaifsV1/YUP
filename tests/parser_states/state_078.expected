@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_078.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing term: expected a function argument, '::' or the end of the term. ',' is not associative, so repeated pairs need brackets, e.g. '(a , b) , c' 
-    (line 2 , col 33) to (line 2 , col 38)  
-
-exit: 1

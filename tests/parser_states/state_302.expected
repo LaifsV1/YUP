@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_302.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "QED" 
-error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 106) to (line 2 , col 110)  
+    (last token matched): "zero" 
+error parsing proof: expected 'on the right' after 'case', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 111) to (line 2 , col 116)  
 
 exit: 1

@@ -1,0 +1,8 @@
+
+    ***Opening file: parse_errors/underscore_type.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ error lexing '_person' is not a type: declare it with 'Types: person ;' for one fixed type, or use a type parameter such as 'a for any type  
+    (line 3 , col 11) to (line 3 , col 18)  
+
+exit: 1

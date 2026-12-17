@@ -4,7 +4,7 @@
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Type parameter ''b' is not a parameter of the type being declared; 
-type parameters can only be used in the 'Types' declaration they belong to.  
+add it to its parameters, e.g. ('a , 'b) t.  
     (line 3 , col 4) to (line 3 , col 21)  
 
 exit: 1

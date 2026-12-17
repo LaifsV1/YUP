@@ -1,0 +1,43 @@
+(* polymorphic definitions and theorems: proven for every 'a, used at nat and bool *)
+Signatures:
+    append : 'a list -> 'a list -> 'a list ;
+    rev    : 'a list -> 'a list ;
+    xs : nat list ; bs : bool list ;
+
+Definitions:
+    [append nil]  : forall ys : 'a list . append [] ys = ys : 'a list ;
+    [append cons] : forall x : 'a . forall xs : 'a list . forall ys : 'a list .
+                    append (x :: xs) ys = x :: append xs ys : 'a list ;
+    [rev nil]     : rev [] = [] : 'a list ;
+    [rev cons]    : forall x : 'a . forall xs : 'a list . rev (x :: xs) = append (rev xs) (x :: []) : 'a list ;
+
+Theorem [append nil right] :
+    Statement: forall xs : 'a list . append xs [] = xs : 'a list
+    Proof:
+        by induction on list :
+        case [] : by evaluation
+        case (x :: xs) : [IH] .
+            evaluation on ([IH])
+QED.
+
+Theorem [at nat] :
+    Statement: append xs [] = xs : nat list
+    Proof: [append nil right] with (xs)
+QED.
+
+Theorem [at bool by] :
+    Statement: forall ys : bool list . append ys [] = ys : bool list
+    Proof: by [append nil right]
+QED.
+
+Theorem [eval at bool] :
+    Statement: rev (true :: false :: []) = false :: true :: [] : bool list
+    Proof: by evaluation
+QED.
+
+Theorem [eq instance] :
+    Statement: append bs [] = bs : bool list
+    Proof:
+        we know [a] : append bs [] = bs : bool list because [append nil right] with (bs) .
+        equality on ([a])
+QED.

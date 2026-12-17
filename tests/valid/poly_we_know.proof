@@ -1,0 +1,14 @@
+(* a type that a 'we know' claim does not fix (the [] in length []) is fixed by its justification *)
+Signatures:
+    length : 'a list -> nat ;
+    append : 'a list -> 'a list -> 'a list ;
+    plus : nat -> nat -> nat ;
+Definitions:
+    [l] : forall xs : 'a list . forall ys : 'a list . length (append xs ys) = plus (length xs) (length ys) : nat ;
+Theorem [t] :
+    Statement: forall xs : nat list . Truth
+    Proof:
+        assume xs : nat list .
+        we know [a] : length (append xs []) = plus (length xs) (length []) : nat because [l] with (xs ; []) .
+        tt
+QED.

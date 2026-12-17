@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "=" 
-error parsing term: expected a term after 'suc' 
+error parsing term: expected a term after 'suc'; a term that is not a name or a constant needs brackets, e.g. 'suc (suc n)' or 'suc (f x)' 
     (line 6 , col 18) to (line 6 , col 20)  
 
 exit: 1

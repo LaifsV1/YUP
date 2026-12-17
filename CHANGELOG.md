@@ -1,6 +1,18 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.0] - 2026-12-17
+### Features
+- **Polymorphism.** A type parameter `'a` in `Signatures`, `Definitions` and theorem statements means "for every type", as in OCaml: `rev : 'a list -> 'a list`, and a theorem about `'a list` is proven once and used at `nat list`, `bool list` or `nat tree`. Each use of a polymorphic name gets its own type by inference; inside a proof `'a` is one fixed type; theorems and definitions are used at the type each use needs, worked out from `with` arguments, the goal of `by`, written annotations, and the other equations of `equality on` / `evaluation on`. A type that nothing fixes stays a type variable, as in OCaml. A polymorphic name has one value per type (`rev` at `nat list` and at `bool list` are different functions), so equality and evaluation only identify uses at the same type. Checked definitions and evaluation work on polymorphic functions. The rules are in the notes (section 17), and Lean proves that using a theorem at a type is sound, also across a whole file (`sound_inst`, `file_sound`, `file_consistent`); that checked polymorphic definitions can be true at all their instances is not yet proven.
+- Standard library: `lists` is polymorphic and has `map`, `rev`, `concat`, `fold_right`, `fold_left` and `filter`, with lemmas such as `[append assoc]`, `[rev rev]` and `[map of append]`; and `extensionality` is one polymorphic `[ext]`. New sample `polymorphism.proof`.
+- Inside a proof, a `we know` claim whose types it does not fix itself (e.g. a bare `[]`) gets them from its justification.
+### Changes
+- A type parameter `'a` in a signature is no longer an error.
+- **Removed the fixed unknown types `_a`**: they are replaced by declared types, and are redundant now. One fixed type that nothing is known about is a declared abstract type (`Types: person ;`), and a proof for any type is a polymorphic theorem about `'a`. Writing `_person` gives an error saying which to use. The samples `married_puzzle`, `irrational_root_two` and `predicate_logic_1` declare their types; `rev_involution_unknown_type` uses `'a`. The Vim and Emacs modes no longer highlight `_a`.
+- A theorem's statement is checked before its proof, so a `TODO` in the proof of an ill-typed statement is no longer reported before the error.
+- When two propositions are written alike but use a polymorphic name at different types, the error message says so.
+- `suc` takes one argument, as a constructor in OCaml: `suc zero :: []` is `(suc zero) :: []` (it was `suc (zero :: [])`), and `suc (f x)` and `suc (suc n)` need their brackets.
+
 ## [0.11.4] - 2026-12-17
 ### Features
 - **Evaluation.** Two new simple proofs: `by evaluation` proves `t = u : T` when applying the checked function definitions to both sides, from left to right, gives the same term, e.g. `half (suc (suc (suc (suc zero)))) = suc (suc zero) : nat`, or a partial evaluation such as `= suc (half (suc (suc zero)))`. `evaluation on ([H] ; ...)` also evaluates the cited equations and then uses them as `equality on` does, e.g. with induction hypotheses. Only definitions that pass the checks of 0.11.3 are used, so that evaluation stops; in any case it stops with an error after 100000 steps. The rule is in the notes (section 16) and proven sound in Lean (`byEval`).

@@ -1,0 +1,7 @@
+(* inside a proof, 'a is one fixed type: a local hypothesis about it cannot be used at nat *)
+Signatures:
+    f : 'a -> nat ;
+Theorem [t] :
+    Statement: (forall x : 'a . f x = zero : nat) => f zero = zero : nat
+    Proof: assume [h] : forall x : 'a . f x = zero : nat . [h] with (zero)
+QED.

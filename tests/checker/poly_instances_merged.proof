@@ -1,0 +1,9 @@
+(* c at nat list and c at bool list are different values: equality on cannot merge them *)
+Signatures:
+    c : 'a list ;
+    lenn : nat list -> nat ;
+    lenb : bool list -> nat ;
+Theorem [t] :
+    Statement: c = [] : nat list => lenb c = lenb [] : nat
+    Proof: assume [h] : c = [] : nat list . equality on ([h])
+QED.

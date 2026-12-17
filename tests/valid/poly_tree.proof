@@ -1,0 +1,26 @@
+(* a polymorphic declared type: induction, evaluation, use at nat tree, distinctness at bool tree *)
+Types:
+    'a tree = leaf | node of 'a tree * 'a * 'a tree ;
+Signatures:
+    mirror : 'a tree -> 'a tree ;
+    size   : 'a tree -> nat ;
+    plus   : nat -> nat -> nat ;
+Definitions:
+    [mirror leaf] : mirror leaf = leaf : 'a tree ;
+    [mirror node] : forall l : 'a tree . forall x : 'a . forall r : 'a tree .
+                    mirror (node l x r) = node (mirror r) x (mirror l) : 'a tree ;
+Theorem [mirror twice] :
+    Statement: forall t : 'a tree . mirror (mirror t) = t : 'a tree
+    Proof:
+        by induction on tree :
+        case leaf : by evaluation
+        case (node l x r) : [IH l] , [IH r] . evaluation on ([IH l] ; [IH r])
+QED.
+Theorem [at nat] :
+    Statement: forall t : nat tree . mirror (mirror t) = t : nat tree
+    Proof: by [mirror twice]
+QED.
+Theorem [leaf not node] :
+    Statement: forall x : bool . leaf = node leaf x leaf : bool tree => Falsity
+    Proof: assume x : bool . by distinctness
+QED.

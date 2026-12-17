@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_043.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing Types: expected a constructor after '=', e.g. 'leaf' or 'node of 'a tree * 'a * 'a tree', constructors start with a lower case letter 
-    (line 2 , col 14) to (line 2 , col 19)  
-
-exit: 1

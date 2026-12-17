@@ -1,0 +1,8 @@
+(* the two occurrences of length c have unrelated types, so the hypothesis does not prove the goal *)
+Signatures:
+    c : 'a list ;
+    length : 'a list -> nat ;
+Theorem [t] :
+    Statement: length c = zero : nat => length c = zero : nat
+    Proof: assume [h] : length c = zero : nat . by [h]
+QED.

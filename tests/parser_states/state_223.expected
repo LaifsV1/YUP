@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_223.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing with clause: expected ';' or the end of the with clause 
+    (line 2 , col 56) to (line 2 , col 61)  
+
+exit: 1

@@ -1,0 +1,11 @@
+(* a declared abstract type is one fixed type, not a type parameter *)
+Types:
+    a ;
+Signatures:
+    g : a -> nat ;
+Definitions:
+    [t] : forall x : a . g x = zero : nat ;
+Theorem [u] :
+    Statement: g zero = zero : nat
+    Proof: [t] with (zero)
+QED.

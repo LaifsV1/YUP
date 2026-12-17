@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/poly_fixed_at_nat.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'a' but got term 'zero' of type 'nat'.  
+    (line 9 , col 17) to (line 9 , col 21)  
+
+exit: 1

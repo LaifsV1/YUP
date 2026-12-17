@@ -165,7 +165,10 @@ let subs_propvar (x : var) (b : prop) (a : prop) :(prop) = subs_propvar' x b a (
 (* [notes: section 6.1] *)
 let rec alpha_equiv_term ((_,t) : term) ((_,e) : term) :(unit option) =
   match t , e with
-  | Var x , Var y -> if x = y then Some () else None                                     (*Var-equiv*)
+  | Var x , Var y -> if x = y then Some () else                                          (*Var-equiv*)
+                     (match Types.tag_of x , Types.tag_of y with                        (*instances of one name*)
+                      | Some (b,tau) , Some (b',tau') when b = b' && Types.unify tau tau' -> Some ()
+                      | _ -> None)
   | Var _ , _     -> None
   | App (f,u) , App (f',u') -> and_also (alpha_equiv_term f f')                          (*App-equiv*)
                                         (alpha_equiv_term u u')
@@ -202,16 +205,16 @@ let rec alpha_equiv_prop ((_,a_prop) : prop) ((_,b_prop) : prop) :(unit option) 
   | Implies (a,b) , Implies (a',b') -> and_also (alpha_equiv_prop a a')                       (*Implies-equiv*)
                                            (alpha_equiv_prop b b')
   | Implies _     , _          -> None
-  | Eq (t1,t2,tau) , Eq (t1',t2',tau') -> if tau <> tau' then None                       (*Eq-equiv*)
+  | Eq (t1,t2,tau) , Eq (t1',t2',tau') -> if not (Types.unify tau tau') then None                       (*Eq-equiv*)
                                           else and_also (alpha_equiv_term t1 t1')
                                                         (alpha_equiv_term t2 t2')
   | Eq _           , _                 -> None
-  | Forall (x,tau,a) , Forall (y,tau',a') -> if tau <> tau' then None                    (*Forall-equiv*)
+  | Forall (x,tau,a) , Forall (y,tau',a') -> if not (Types.unify tau tau') then None                    (*Forall-equiv*)
                                              else let z = fresh () in
                                                   alpha_equiv_prop (swap_prop x z a)
                                                                    (swap_prop y z a')
   | Forall _         , _                  -> None
-  | Exists (x,tau,a) , Exists (y,tau',a') -> if tau <> tau' then None                    (*Exists-equiv*)
+  | Exists (x,tau,a) , Exists (y,tau',a') -> if not (Types.unify tau tau') then None                    (*Exists-equiv*)
                                              else let z = fresh () in
                                                   alpha_equiv_prop (swap_prop x z a)
                                                                    (swap_prop y z a')

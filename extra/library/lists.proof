@@ -1,46 +1,83 @@
-(* library: append and length on lists of natural numbers                               *)
-(* uses the library nat_arith, for plus                                                  *)
-(* provides append and length, defined by their equations, and:                         *)
-(*     [append nil right]  : append xs [] = xs                                            *)
-(*     [length of append]  : length (append xs ys) = plus (length xs) (length ys)        *)
+(* library: functions on lists of any type                                               *)
+(* polymorphic: 'a and 'b are any types. Uses the library nat_arith, for plus             *)
+(* provides append, length, map, rev, concat, fold_right, fold_left and filter, defined   *)
+(* by their equations (filter uses keep, which keeps x when its first argument is true),  *)
+(* and:                                                                                   *)
+(*     [append nil right]     : append xs [] = xs                                         *)
+(*     [length of append]     : length (append xs ys) = plus (length xs) (length ys)      *)
+(*     [append assoc]         : append (append xs ys) zs = append xs (append ys zs)       *)
+(*     [length of map]        : length (map f xs) = length xs                             *)
+(*     [map of append]        : map f (append xs ys) = append (map f xs) (map f ys)       *)
+(*     [rev of append]        : rev (append xs ys) = append (rev ys) (rev xs)             *)
+(*     [rev rev]              : rev (rev xs) = xs                                         *)
+(*     [fold_right of append] : fold_right f (append xs ys) a                             *)
+(*                                = fold_right f xs (fold_right f ys a)                   *)
+(*     [fold_left of append]  : fold_left f a (append xs ys)                              *)
+(*                                = fold_left f (fold_left f a xs) ys                     *)
 (* import it with 'Imports: lists ;'                                                      *)
 
 Imports: nat_arith ;
 
 Signatures:
-    append : nat list -> nat list -> nat list ;
-    length : nat list -> nat ;
+    append : 'a list -> 'a list -> 'a list ;
+    length : 'a list -> nat ;
+    map        : ('a -> 'b) -> 'a list -> 'b list ;
+    rev        : 'a list -> 'a list ;
+    concat     : 'a list list -> 'a list ;
+    fold_right : ('a -> 'b -> 'b) -> 'a list -> 'b -> 'b ;
+    fold_left  : ('b -> 'a -> 'b) -> 'b -> 'a list -> 'b ;
+    keep       : bool -> 'a -> 'a list -> 'a list ;
+    filter     : ('a -> bool) -> 'a list -> 'a list ;
 
 Definitions:
-    [append nil]  : forall ys : nat list . append [] ys = ys : nat list ;
-    [append cons] : forall x : nat . forall xs : nat list . forall ys : nat list .
-                      append (x :: xs) ys = x :: append xs ys : nat list ;
+    [append nil]  : forall ys : 'a list . append [] ys = ys : 'a list ;
+    [append cons] : forall x : 'a . forall xs : 'a list . forall ys : 'a list .
+                      append (x :: xs) ys = x :: append xs ys : 'a list ;
     [length nil]  : length [] = zero : nat ;
-    [length cons] : forall x : nat . forall xs : nat list . length (x :: xs) = suc (length xs) : nat ;
+    [length cons] : forall x : 'a . forall xs : 'a list . length (x :: xs) = suc (length xs) : nat ;
+    [map nil]     : forall f : 'a -> 'b . map f [] = [] : 'b list ;
+    [map cons]    : forall f : 'a -> 'b . forall x : 'a . forall xs : 'a list .
+                      map f (x :: xs) = f x :: map f xs : 'b list ;
+    [rev nil]     : rev [] = [] : 'a list ;
+    [rev cons]    : forall x : 'a . forall xs : 'a list . rev (x :: xs) = append (rev xs) (x :: []) : 'a list ;
+    [concat nil]  : concat [] = [] : 'a list ;
+    [concat cons] : forall xs : 'a list . forall xss : 'a list list .
+                      concat (xs :: xss) = append xs (concat xss) : 'a list ;
+    [fold_right nil]  : forall f : 'a -> 'b -> 'b . forall a : 'b . fold_right f [] a = a : 'b ;
+    [fold_right cons] : forall f : 'a -> 'b -> 'b . forall x : 'a . forall xs : 'a list . forall a : 'b .
+                          fold_right f (x :: xs) a = f x (fold_right f xs a) : 'b ;
+    [fold_left nil]   : forall f : 'b -> 'a -> 'b . forall a : 'b . fold_left f a [] = a : 'b ;
+    [fold_left cons]  : forall f : 'b -> 'a -> 'b . forall a : 'b . forall x : 'a . forall xs : 'a list .
+                          fold_left f a (x :: xs) = fold_left f (f a x) xs : 'b ;
+    [keep true]   : forall x : 'a . forall ys : 'a list . keep true x ys = x :: ys : 'a list ;
+    [keep false]  : forall x : 'a . forall ys : 'a list . keep false x ys = ys : 'a list ;
+    [filter nil]  : forall p : 'a -> bool . filter p [] = [] : 'a list ;
+    [filter cons] : forall p : 'a -> bool . forall x : 'a . forall xs : 'a list .
+                      filter p (x :: xs) = keep (p x) x (filter p xs) : 'a list ;
 
 Theorem [append nil right] :
-    Statement: forall xs : nat list . append xs [] = xs : nat list
+    Statement: forall xs : 'a list . append xs [] = xs : 'a list
     Proof:
         by induction on list :
         case [] :
             [append nil] with ([])
         case (x :: xs) : [IH] .
-            we know [a] : append (x :: xs) [] = x :: append xs [] : nat list because [append cons] with (x ; xs ; []) .
+            we know [a] : append (x :: xs) [] = x :: append xs [] : 'a list because [append cons] with (x ; xs ; []) .
             equality on ([a] ; [IH])
 QED.
 
 Theorem [length of append] :
-    Statement: forall xs : nat list . forall ys : nat list . length (append xs ys) = plus (length xs) (length ys) : nat
+    Statement: forall xs : 'a list . forall ys : 'a list . length (append xs ys) = plus (length xs) (length ys) : nat
     Proof:
         by induction on list :
         case [] :
-            assume ys : nat list .
-            we know [a] : append [] ys = ys : nat list because [append nil] with (ys) .
+            assume ys : 'a list .
+            we know [a] : append [] ys = ys : 'a list because [append nil] with (ys) .
             we know [b] : plus zero (length ys) = length ys : nat because [plus zero] with (length ys) .
             equality on ([a] ; [b] ; [length nil])
         case (x :: xs) : [IH] .
-            assume ys : nat list .
-            we know [a] : append (x :: xs) ys = x :: append xs ys : nat list because [append cons] with (x ; xs ; ys) .
+            assume ys : 'a list .
+            we know [a] : append (x :: xs) ys = x :: append xs ys : 'a list because [append cons] with (x ; xs ; ys) .
             we know [b] : length (x :: append xs ys) = suc (length (append xs ys)) : nat
                 because [length cons] with (x ; append xs ys) .
             we know [c] : length (append xs ys) = plus (length xs) (length ys) : nat because [IH] with (ys) .
@@ -48,4 +85,92 @@ Theorem [length of append] :
             we know [e] : plus (suc (length xs)) (length ys) = suc (plus (length xs) (length ys)) : nat
                 because [plus suc] with (length xs ; length ys) .
             equality on ([a] ; [b] ; [c] ; [d] ; [e])
+QED.
+
+Theorem [append assoc] :
+    Statement: forall xs : 'a list . forall ys : 'a list . forall zs : 'a list .
+                 append (append xs ys) zs = append xs (append ys zs) : 'a list
+    Proof:
+        by induction on list :
+        case [] : assume ys : 'a list . assume zs : 'a list . by evaluation
+        case (x :: xs) : [IH] .
+            assume ys : 'a list . assume zs : 'a list .
+            we know [ih] : append (append xs ys) zs = append xs (append ys zs) : 'a list because [IH] with (ys ; zs) .
+            evaluation on ([ih])
+QED.
+
+Theorem [length of map] :
+    Statement: forall f : 'a -> 'b . forall xs : 'a list . length (map f xs) = length xs : nat
+    Proof:
+        assume f : 'a -> 'b .
+        by induction on list :
+        case [] : by evaluation
+        case (x :: xs) : [IH] . evaluation on ([IH])
+QED.
+
+Theorem [map of append] :
+    Statement: forall f : 'a -> 'b . forall xs : 'a list . forall ys : 'a list .
+                 map f (append xs ys) = append (map f xs) (map f ys) : 'b list
+    Proof:
+        assume f : 'a -> 'b .
+        by induction on list :
+        case [] : assume ys : 'a list . by evaluation
+        case (x :: xs) : [IH] .
+            assume ys : 'a list .
+            we know [ih] : map f (append xs ys) = append (map f xs) (map f ys) : 'b list because [IH] with (ys) .
+            evaluation on ([ih])
+QED.
+
+Theorem [rev of append] :
+    Statement: forall xs : 'a list . forall ys : 'a list . rev (append xs ys) = append (rev ys) (rev xs) : 'a list
+    Proof:
+        by induction on list :
+        case [] :
+            assume ys : 'a list .
+            we know [a] : append (rev ys) [] = rev ys : 'a list because [append nil right] with (rev ys) .
+            evaluation on ([a])
+        case (x :: xs) : [IH] .
+            assume ys : 'a list .
+            we know [ih] : rev (append xs ys) = append (rev ys) (rev xs) : 'a list because [IH] with (ys) .
+            we know [a] : append (append (rev ys) (rev xs)) (x :: []) = append (rev ys) (append (rev xs) (x :: [])) : 'a list
+                because [append assoc] with (rev ys ; rev xs ; x :: []) .
+            evaluation on ([ih] ; [a])
+QED.
+
+Theorem [rev rev] :
+    Statement: forall xs : 'a list . rev (rev xs) = xs : 'a list
+    Proof:
+        by induction on list :
+        case [] : by evaluation
+        case (x :: xs) : [IH] .
+            we know [a] : rev (append (rev xs) (x :: [])) = append (rev (x :: [])) (rev (rev xs)) : 'a list
+                because [rev of append] with (rev xs ; x :: []) .
+            evaluation on ([a] ; [IH])
+QED.
+
+Theorem [fold_right of append] :
+    Statement: forall f : 'a -> 'b -> 'b . forall xs : 'a list . forall ys : 'a list . forall a : 'b .
+                 fold_right f (append xs ys) a = fold_right f xs (fold_right f ys a) : 'b
+    Proof:
+        assume f : 'a -> 'b -> 'b .
+        by induction on list :
+        case [] : assume ys : 'a list . assume a : 'b . by evaluation
+        case (x :: xs) : [IH] .
+            assume ys : 'a list . assume a : 'b .
+            we know [ih] : fold_right f (append xs ys) a = fold_right f xs (fold_right f ys a) : 'b because [IH] with (ys ; a) .
+            evaluation on ([ih])
+QED.
+
+Theorem [fold_left of append] :
+    Statement: forall f : 'b -> 'a -> 'b . forall xs : 'a list . forall ys : 'a list . forall a : 'b .
+                 fold_left f a (append xs ys) = fold_left f (fold_left f a xs) ys : 'b
+    Proof:
+        assume f : 'b -> 'a -> 'b .
+        by induction on list :
+        case [] : assume ys : 'a list . assume a : 'b . by evaluation
+        case (x :: xs) : [IH] .
+            assume ys : 'a list . assume a : 'b .
+            we know [ih] : fold_left f (f a x) (append xs ys) = fold_left f (fold_left f (f a x) xs) ys : 'b
+                because [IH] with (ys ; f a x) .
+            evaluation on ([ih])
 QED.

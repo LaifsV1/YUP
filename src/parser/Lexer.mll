@@ -107,7 +107,11 @@ rule read = parse
   | "QED"           { QED }
   | "Qed"           { QED }
   | hvar as x       { HVAR x }
-  | tpvar as x      { TPVAR x }
+  | tpvar as x      { let n = String.sub x 1 (String.length x - 1) in
+                      let n = if n <> "" && n.[0] >= 'a' && n.[0] <= 'z' then n else "t" in
+                      raise (lex_failure ("'"^x^"' is not a type: declare it with 'Types: "^n^" ;' for one fixed type, "
+                                          ^"or use a type parameter such as 'a for any type")
+                               (lexeme_start_p lexbuf) (lexeme_end_p lexbuf)) }
   | typaram as x    { TYPARAM x }
   | pvar as x       { PVAR x }
   | var as x        { VAR x }

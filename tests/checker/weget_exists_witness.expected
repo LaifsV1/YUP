@@ -8,6 +8,6 @@ to instantiate 'Q' but got '({(p c)} => Q)'.
 Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
 Encountered while evaluating 'we get [g] instantiating [h]' clause. 
 Encountered while evaluating 'exists' elimination.  
-    (line 10 , col 8) to (line 11 , col 25)  
+    (line 12 , col 8) to (line 13 , col 25)  
 
 exit: 1

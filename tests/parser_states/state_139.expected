@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_139.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proof: expected ':' or the end of the hypothesis, hypothesis labelling must be of form 'we know [H] : A because p . q' 
+    (line 2 , col 53) to (line 2 , col 58)  
+
+exit: 1

@@ -1,0 +1,3 @@
+(* types starting with '_' were replaced by declared types and type parameters *)
+Signatures:
+    anne : _person ;

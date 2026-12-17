@@ -11,7 +11,7 @@ Ideas for YUP, with the options considered for each. Nothing here is decided unt
 Each open entry also has an **assessment**: what makes it hard, whether it could fail (and the fallback if so), and the expected version under the version scheme (0.0.0.1 fixes and small adjustments, 0.0.1 a new construct or rule, 0.1.0 a large change). These are estimates, made before the rules are written and proven.
 
 **Priorities** (as of 0.11.2.1), by how poor the workaround is (each open entry has a **Workaround today** line):
-1. **Polymorphism** (0.12.0, implicit `'a`): the only workaround is duplicating libraries per type, and generic theorems cannot be reused.
+1. **Polymorphism**: done in 0.12.0.
 2. **Checking function definitions**: done in 0.11.3.
 3. **Inductive predicates**: the workaround covers only properties that can be computed by a `bool` function.
 
@@ -158,25 +158,52 @@ Assessment:
 
 ## Polymorphic theorems
 
-**Status: Open. Direction agreed:** implicit `'a`. Planned next, as 0.12.0.
+**Status: Done (0.12.0)**, with implicit `'a`, following OCaml. Taken:
+- **Syntax**: `'a` in `Signatures`, `Definitions` and theorem statements means "for every type"; no explicit quantifier over types. `_a` was removed (see the next entry).
+- **Meaning**: one value per type instance, as in HOL: `rev` at `nat list` and at `bool list` are different functions. One value for every type has no model (a constant `c : 'a` would be both a number and a boolean; Lean: `no_constant_of_every_type`).
+- **Typing**: each use of a polymorphic name gets its own type, by unification (ML-style inference). A type nothing fixes (e.g. `[]` in `length [] = zero : nat`) stays a type, as in OCaml: a type parameter in a top-level entry, one unknown type inside a proof.
+- **Proofs**: inside a proof, `'a` is rigid. Top-level entries (definitions, and theorems after QED) are instantiated at each use: from `with` arguments, from the goal for `by`, from written annotations, and for `equality on` / `evaluation on` from the instances of the same names in the goal and the other cited equations (one round, not repeated). Local hypotheses are never instantiated.
+- **Equality and evaluation** work on instances: each use of a polymorphic name is tagged with its type, and two uses are the same term only at the same type. Evaluation applies a polymorphic definition at every instance.
+- **Checked definitions** (0.11.3) of polymorphic functions: only entries at the function's own type (up to renaming type parameters); an equation at one instance is an assumption.
+- **Lean**: `sound_inst` (substituting a type for a rigid type parameter in a derivation, with instances renamed, also when two instances merge).
 
-Allow type parameters in signatures and statements, so one theorem about `'a tree` can be used at `nat tree` and `bool tree`, e.g. `mirror : 'a tree -> 'a tree`. This is the fixed-or-instantiable question of `we get`, for types: `'a` is instantiable and `_a` is fixed, so the two are spelled differently.
+Options not taken:
+- **Explicit `forall 'a : type .`**: more to write and to teach; implicit `'a` reads as in ML and HOL, and the spelling already shows what is instantiable.
+- **One value for every instance**: no model for ordinary signatures, see above.
+- **An error for types nothing fixes**: OCaml leaves them as type variables; so does YUP.
+- **Type annotations on terms** (`([] : nat list)`): not needed so far, since statements can fix types with quantifiers and equation types.
+- **Requiring `we know ... with (...)` before any use of a polymorphic hypothesis**: the instance is worked out from the context instead.
 
-**Workaround today**: copy definitions and theorems for each type under different names (`append_nat`, `append_bool`), or prove them about a fixed type `_a`, which cannot then be used at `nat`. This is the poorest workaround on this list: libraries are duplicated, and generic theorems cannot be reused.
+Still open:
+- **Consistency of checked polymorphic definitions** in Lean: that their instances, renamed, are checked again (the file-level statements `file_sound` and `file_consistent` are proven): see `correctness/README.md`.
+- **Repeated instantiation** in `equality on` (instances found from instances): would not stop in general; one round is used.
 
-Options:
-- **Implicit** quantification over `'a`, as in HOL and Isabelle: reads naturally, and the spelling already shows what is instantiable. **Chosen.**
-- **Explicit** `forall 'a : type .`, to match `forall P : prop`: easier to explain, and consistent with the fix for `we get`. Kept as the fallback if implicit instantiation proves hard to make sound.
+---
 
-Assessment:
-- **Difficulties**, as it touches nearly everything:
-  1. **Typing terms**: with polymorphic functions (`mirror : 'a tree -> 'a tree`), the checker must work out `'a` in `mirror t`: type inference with unification (a small version of OCaml's), or type annotations everywhere.
-  2. **Proving for all `'a`**: the proof must not assume anything about `'a`, a freshness condition for types, which must also account for hypotheses that mention `'a` (a local assumption about `'a` fixes it).
-  3. **Using a theorem at a type**: the `we get` question for types. Only statements that hold for every `'a` may be instantiated, and `_a` never.
-  4. **Equality**: `equality on` ignores types. `mirror leaf` at `nat tree` and at `bool tree` are written alike but are different functions applied to different values, so if the congruence closure treats them as one term, an equation about one could be used for the other, which is unsound. (Constructors do not have this problem: `leaf` is the same value at every type.) Terms in `equality on` would need to carry their types.
-  5. **The Lean model**: statements are quantified over all types, and each polymorphic function is a family of values, one per type (standard HOL semantics), which changes every typing and substitution lemma.
-- **Could it fail?** Not in theory: HOL's polymorphism is well understood and has a small, well-studied kernel. The risks are design (implicit or explicit `'a`, how much inference, error messages for students) and surprises like point 4, which the Lean proof would expose. Fallbacks: type annotations instead of inference; explicit `forall 'a : type` if implicit instantiation proves hard to make sound.
-- **Size**: 0.1.0, and the largest change on this list. Keep it separate from nested types: they are independent, and each is hard enough alone.
+## The unknown types `_a`
+
+**Status: Done (0.12.0)**: `_a` removed, replaced by declared types and `'a`. Since `_a` adds nothing, it was removed with polymorphism; writing `_person` gives an error that says to declare `Types: person ;` or use `'a`. The samples were moved over.
+
+`_a`, `_b`, ... were built-in types that nothing is known about, usable without a declaration. They were a cheap way to get proofs that work for any type before polymorphism. Since 0.12.0 they add no expressive power:
+- **One fixed unknown type**: a declared abstract type, `Types: a ;`, is the same thing.
+- **A proof for any type**: a theorem about `'a` is proven the same way (inside the proof `'a` is one fixed type, like `_a`), and can then be used at every type; a theorem about `_a` stayed about `_a`.
+
+So `_a` was more syntax to learn for nothing new, and two spellings (`_a`, `'a`) that look alike and mean different things.
+
+Elsewhere:
+- **OCaml**: no undeclared unknown types. An unknown type is declared abstract (`type t`, or `type t` in a module signature); `'_weak1` appears in inferred types but cannot be written.
+- **Isabelle/HOL**: `typedecl a` declares a type with no properties, the same as `Types: a ;`. Type variables `'a` are for polymorphism.
+- **Coq**: `Parameter A : Type.`, or `Variable A : Type.` in a section, which becomes a parameter of everything in the section when it closes (polymorphism).
+- **Lean**: `axiom α : Type` or `opaque` for a fixed unknown type; `variable {α : Type}`, which becomes an implicit parameter (polymorphism).
+- **HOL4**: `new_type ("a", 0)`.
+
+All of them either declare the type or use polymorphism; none has a special spelling for an undeclared unknown type.
+
+Options not taken:
+- **Keep `_a`**: nothing would break, but students learn two spellings that look alike and mean different things.
+- **Deprecate first** (a warning, removal at 1.0): no reason to wait before 1.0; the error for `_person` tells old files what to write.
+
+Still open: an abstract type with parameters, `'a handle ;` (OCaml's `type 'a handle`), is a parse error; only `hash ;` without parameters is accepted.
 
 ---
 
@@ -322,7 +349,7 @@ Extensionality is standard: in set theory a function is its set of input/output 
 
 **Compared with DNE**: both are assumptions in YUP today (written in `Definitions`, or imported from a library: see below), and both hold in YUP's intended meaning. But only DNE is non-constructive: it is the classical principle, which YUP's intuitionistic rules leave as a choice for the student. Extensionality is about what equality of functions means (behaviour rather than definition), and constructive mathematics generally accepts it. So DNE should stay a choice, while extensionality could become a built-in rule once the model allows it.
 
-**Today**: assume it per function type, e.g. `[ext] : forall f : nat -> nat . forall g : nat -> nat . (forall x : nat . f x = g x : nat) => f = g : nat -> nat`, which is consistent (it holds in the standard model) but trusted, like every definition. Without polymorphism it cannot be stated once for all function types.
+**Today**: assume it per function type, e.g. `[ext] : forall f : nat -> nat . forall g : nat -> nat . (forall x : nat . f x = g x : nat) => f = g : nat -> nat`, which is consistent (it holds in the standard model) but trusted, like every definition. Since 0.12.0 it is stated once for all function types, as `[ext]` in the `extensionality` library.
 
 Assessment:
 - **Difficulties**:
@@ -379,7 +406,7 @@ Feasible now, as a sample: soundness of the **propositional fragment**, with for
 
 Common assumptions as libraries in `extra/library/`, imported when wanted, instead of copied into each file:
 - `classical`: `[DNE]` for every proposition, and excluded middle proven from it. Importing it is the visible choice to reason classically; leaving it out keeps a proof intuitionistic.
-- `extensionality`: extensionality for a few common function types (`nat -> nat`, `nat -> bool`, `bool -> bool`, `bool -> nat`), since without polymorphism it cannot be stated once for all types.
+- `extensionality`: extensionality for a few common function types (`nat -> nat`, `nat -> bool`, `bool -> bool`, `bool -> nat`), since without polymorphism it could not be stated once for all types. Since 0.12.0, one polymorphic `[ext]`.
 
 Both are trusted, not checked, and their headers say so.
 
@@ -493,7 +520,7 @@ Assessment:
 
 The standard library (`extra/library/`, 0.11.2) is small: `nat_arith` (`plus`), `nat_order` (`lt`, strong induction), `lists` (`append` and `length` on `nat list`), and the assumption libraries `classical` and `extensionality`, 13 theorems in all. Larger proofs need much more, e.g. multiplication, associativity, divisibility and primes, `reverse`, `map`, membership and sorting.
 
-**Order**: after polymorphism. Without it, every list theorem must be copied for each element type, and the copies would later be replaced. Checking function definitions would also cover the libraries' `Definitions`, which are assumptions today.
+**Order**: after polymorphism (done in 0.12.0; `lists` is now polymorphic). Checked function definitions (0.11.3) already cover the libraries' definitions.
 
 Assessment:
 - **Difficulties**: none new; it is proof writing. Without namespaces, names must be chosen so that libraries do not clash (a redeclared signature or type is an error).

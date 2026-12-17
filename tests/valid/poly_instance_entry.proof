@@ -1,0 +1,6 @@
+(* an equation for one instance of a polymorphic function (here f at nat) is an assumption, not a
+   definition of f, so it is not checked *)
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f nat] : forall x : nat . f x = suc (f x) : nat ;

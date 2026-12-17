@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_200.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): ":" 
-error parsing proof: expected ')' after the variables of the constructor, e.g. 'case (node l x r) :' 
-    (line 2 , col 72) to (line 2 , col 74)  
-
-exit: 1

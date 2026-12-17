@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing theorem: expected ':' after 'Proof', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
-    (line 2 , col 39) to (line 2 , col 44)  
+error parsing theorem: expected a proof after ':', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
+    (line 2 , col 41) to (line 2 , col 46)  
 
 exit: 1

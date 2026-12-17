@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_239.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected the proof of the case after its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
-    (line 2 , col 76) to (line 2 , col 81)  
+    (last token matched): "with" 
+error parsing proof: expected 'case' and the next constructor, 'therefore', 'on the left', 'on the right', or the end of the proof 
+    (line 2 , col 92) to (line 2 , col 97)  
 
 exit: 1

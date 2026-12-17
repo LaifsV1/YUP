@@ -4,8 +4,8 @@
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Variable 'z' 
-is assumed of type '_b' but the proposition quantifies over type '_a'. 
+is assumed of type 'b' but the proposition quantifies over type 'a'. 
 Encountered while evaluating 'forall' introduction.  
-    (line 9 , col 8) to (line 11 , col 10)  
+    (line 12 , col 8) to (line 14 , col 10)  
 
 exit: 1

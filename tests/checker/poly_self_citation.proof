@@ -1,0 +1,7 @@
+(* a theorem cannot cite itself *)
+Signatures:
+    rev : 'a list -> 'a list ;
+Theorem [rev rev] :
+    Statement: forall xs : 'a list . rev (rev xs) = xs : 'a list
+    Proof: by [rev rev]
+QED.

@@ -6,3 +6,4 @@ import YUP.Soundness
 import YUP.Congruence
 import YUP.Counterexamples
 import YUP.Definitions
+import YUP.Polymorphism

@@ -4,6 +4,6 @@
     [PARSE ERROR]: 
     (last token matched): "zero" 
 error parsing proof: expected the variables of the constructor and ':', e.g. 'case node l x r :' 
-    (line 2 , col 68) to (line 2 , col 73)  
+    (line 2 , col 70) to (line 2 , col 75)  
 
 exit: 1

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_298.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a proof after ',', and intro must be of form '(p , q)' 
-    (line 2 , col 61) to (line 2 , col 66)  
+    (last token matched): "case" 
+error parsing proof: expected ')', 'on the left', 'on the right' or 'therefore', and intro must be of form '(p , q)' 
+    (line 2 , col 77) to (line 2 , col 82)  
 
 exit: 1

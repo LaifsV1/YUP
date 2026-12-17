@@ -1,6 +1,6 @@
 Signatures:
     f : (nat * bool) list list -> nat ;
-    g : _a -> nat * (bool * nat) ;
+    g : 'a -> nat * (bool * nat) ;
     p : nat -> prop ;
     Q : prop ;
 Definitions:

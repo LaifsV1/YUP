@@ -4,7 +4,7 @@
   A model gives values to terms and truth to propositions:
   - values are booleans, natural numbers, lists, pairs and atoms;
   - function application is any function `app` the model chooses (Henkin style),
-    and fixed types `_a` are any sets of values the model chooses;
+    and abstract types (Types: hash ;) are any sets of values the model chooses;
   - `∀ x : τ` ranges over the values of type τ, `∀P : prop` over all propositions,
     and a term of type prop is true when its value is `true`.
 -/

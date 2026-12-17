@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing term: expected a term after 'suc' 
-    (line 2 , col 23) to (line 2 , col 28)  
+error parsing term: expected a term after '(' 
+    (line 2 , col 25) to (line 2 , col 30)  
 
 exit: 1

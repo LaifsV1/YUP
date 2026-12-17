@@ -1,0 +1,9 @@
+(* an equation at nat cannot be used at bool *)
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f] : forall x : nat . f x = zero : nat ;
+Theorem [t] :
+    Statement: f true = zero : nat
+    Proof: [f] with (true)
+QED.

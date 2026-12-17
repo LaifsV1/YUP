@@ -63,7 +63,6 @@
 %token <AbstractSyntax.var> VAR
 %token <AbstractSyntax.var> HVAR
 %token <AbstractSyntax.var> PVAR
-%token <AbstractSyntax.var> TPVAR
 %token <AbstractSyntax.var> TYPARAM
 /*%token OPEN_BRACKET CLOSE_BRACKET*/
 %token OPEN_PAREN CLOSE_PAREN
@@ -79,17 +78,16 @@
 	/* lowest precedence */
 	/*~~~~~~~~~~~~~~~~~~~*/
 (*** TYPES ***)
-%right Arrow_TYPE_OP       (* e.g. _a -> _b *)
-%nonassoc Pair_TYPE_OP     (* e.g. _a * _b  *)
+%right Arrow_TYPE_OP       (* e.g. 'a -> 'b *)
+%nonassoc Pair_TYPE_OP     (* e.g. 'a * 'b  *)
                            (* postfix types bind tightest, as in ML, e.g. nat * nat list = nat * (nat list) *)
 
 (*** TERMS ***)
-%nonassoc COMMA            (* pairs, 	 e.g. a , b : _a * _b    *)
-%nonassoc Suc_TERM_OP      (* nat-suc, 	 e.g. suc(zero) : nat    *)
-%right Cons_TERM_OP        (* list-cons, e.g. a :: nil : _a list *)
+%nonassoc COMMA            (* pairs, 	 e.g. a , b : 'a * 'b    *)
+%right Cons_TERM_OP        (* list-cons, e.g. a :: nil : 'a list *)
 %left VAR True_TERM False_TERM Nil_TERM Zero_TERM OPEN_PAREN
                            (* tokens that start a function argument, so application
-                              binds tighter than 'suc', '::' and ',', e.g. x :: f y = x :: (f y) *)
+                              binds tighter than '::' and ',', e.g. x :: f y = x :: (f y) *)
 
 (*** PROOFS ***)
 %nonassoc below_Case_PROOF
@@ -184,7 +182,6 @@ definitions:
 
 (*** TYPES ***)
 simple_type:
-| TPVAR                               { TypeVar $1 }
 | TYPARAM                             { TyParam $1 }
 | VAR                                 { Data ($1,[]) }
 | Bool_TYPE                           { Bool }
@@ -221,7 +218,7 @@ term:
 | term COMMA term        { ($startpos , $endpos) , Pair ($1,$3) }
 | term simple_term       { ($startpos , $endpos) , App ($1,$2) }
 | term Cons_TERM_OP term { ($startpos , $endpos) , Cons ($1,$3) }
-| Suc_TERM_OP term       { ($startpos , $endpos) , Suc $2 }
+| Suc_TERM_OP simple_term { ($startpos , $endpos) , (Suc $2 : term') }
 
 (*** PROPOSITIONS ***)
 simple_prop:

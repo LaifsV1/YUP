@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_113.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proposition: expected '.' after 'prop', a forall over propositions must be of form 'forall P : prop . A' 
-    (line 2 , col 35) to (line 2 , col 40)  
+    (last token matched): "with" 
+error parsing proposition: expected a proposition after '.', a forall over propositions must be of form 'forall P : prop . A' 
+    (line 2 , col 37) to (line 2 , col 42)  
 
 exit: 1

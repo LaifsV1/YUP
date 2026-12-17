@@ -1,0 +1,50 @@
+(* this is a proof using polymorphism                                                   *)
+(* a type parameter like 'a means "for every type". Signatures, definitions and         *)
+(* theorems that mention 'a are proven once and can be used at any type; YUP works out  *)
+(* the type each time. Inside a proof, 'a is one fixed (but arbitrary) type.            *)
+
+Signatures:
+    length : 'a list -> nat ;
+    append : 'a list -> 'a list -> 'a list ;
+    map    : ('a -> 'b) -> 'a list -> 'b list ;
+    plus   : nat -> nat -> nat ;
+    not    : bool -> bool ;
+    double : nat -> nat ;
+
+Definitions:
+    [plus zero]   : forall n : nat . plus zero n = n : nat ;
+    [plus suc]    : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+    [length nil]  : length [] = zero : nat ;
+    [length cons] : forall x : 'a . forall xs : 'a list . length (x :: xs) = suc (length xs) : nat ;
+    [append nil]  : forall ys : 'a list . append [] ys = ys : 'a list ;
+    [append cons] : forall x : 'a . forall xs : 'a list . forall ys : 'a list .
+                    append (x :: xs) ys = x :: append xs ys : 'a list ;
+    [map nil]     : forall g : 'a -> 'b . map g [] = [] : 'b list ;
+    [map cons]    : forall g : 'a -> 'b . forall x : 'a . forall xs : 'a list .
+                    map g (x :: xs) = g x :: map g xs : 'b list ;
+
+(****************************************************************************************)
+(* map keeps the length, for every element type 'a and result type 'b, by induction     *)
+(* on the list. The two lists in [IH] and the goal have the same types, so evaluation   *)
+(* needs no help from us.                                                               *)
+(****************************************************************************************)
+Theorem [length of map] :
+    Statement: forall g : 'a -> 'b . forall xs : 'a list . length (map g xs) = length xs : nat
+    Proof:
+        assume g : 'a -> 'b .
+        by induction on list :
+        case [] : by evaluation
+        case (x :: xs) : [IH] . evaluation on ([IH])
+QED.
+
+(****************************************************************************************)
+(* the same theorem used at two different types: nat list (with double) and bool list   *)
+(* (with not). YUP picks 'a and 'b from the arguments, no type needs to be written.     *)
+(****************************************************************************************)
+Theorem [two types] :
+    Statement: forall ns : nat list . forall bs : bool list .
+                 length (map double ns) = length ns : nat and length (map not bs) = length bs : nat
+    Proof:
+        assume ns : nat list . assume bs : bool list .
+        ([length of map] with (double ; ns) , [length of map] with (not ; bs))
+QED.

@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_019.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing type: expected ')', '->', '*', or ',' and the next parameter of a type with several parameters, e.g. '(nat , bool) either' 
+    (last token matched): "zero" 
+error parsing type: expected a type such as 'nat' or 'bool' after '*' 
     (line 2 , col 23) to (line 2 , col 28)  
 
 exit: 1

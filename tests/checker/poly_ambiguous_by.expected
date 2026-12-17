@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/poly_ambiguous_by.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'((length c) = zero : nat)'  is not an equivalent proposition to 
+'((length c) = zero : nat)': they are written alike, 
+but use a polymorphic name at different types. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 6 , col 40) to (line 6 , col 61)  
+
+exit: 1

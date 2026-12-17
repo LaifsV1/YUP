@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_125.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing hypothesis: expected a proposition after ':' 
-    (line 2 , col 49) to (line 2 , col 54)  
+    (last token matched): "therefore" 
+error parsing hypothesis: expected ')', '=>', 'or', 'and' or the end of the hypothesis 
+    (line 2 , col 57) to (line 2 , col 67)  
 
 exit: 1

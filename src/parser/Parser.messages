@@ -476,7 +476,7 @@ file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP With_PROOF
 ## Suc_TERM_OP
 ##
 
-term: expected a term after 'suc'
+term: expected a term after 'suc'; a term that is not a name or a constant needs brackets, e.g. 'suc (suc n)' or 'suc (f x)'
 
 file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP OPEN_PAREN With_PROOF
 ##
@@ -558,21 +558,6 @@ file_toplevel: DEFINITIONS COLON HVAR COLON False_TERM COMMA False_TERM With_PRO
 ##
 
 term: expected a function argument, '::' or the end of the term. ',' is not associative, so repeated pairs need brackets, e.g. '(a , b) , c'
-
-file_toplevel: DEFINITIONS COLON HVAR COLON Suc_TERM_OP False_TERM With_PROOF
-##
-## Ends in an error in state: 80.
-##
-## term -> term . COMMA term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
-## term -> term . simple_term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
-## term -> term . Cons_TERM_OP term [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
-## term -> Suc_TERM_OP term . [ Zero_TERM VAR True_TERM SEMICOLON OPEN_PAREN Nil_TERM False_TERM Eq_OP DOT Cons_TERM_OP COMMA COLON CLOSE_PAREN CLOSE_CURLY ]
-##
-## The known suffix of the stack is as follows:
-## Suc_TERM_OP term
-##
-
-term: expected ',', a function argument, '::' or the end of the term
 
 file_toplevel: DEFINITIONS COLON HVAR COLON OPEN_PAREN With_PROOF
 ##

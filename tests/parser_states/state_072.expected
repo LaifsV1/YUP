@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing term: expected ')', ',', a function argument or '::' 
-    (line 2 , col 31) to (line 2 , col 36)  
+error parsing term: expected a term after '::' 
+    (line 2 , col 28) to (line 2 , col 33)  
 
 exit: 1

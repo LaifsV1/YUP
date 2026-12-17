@@ -14,7 +14,7 @@ inductive Ty where
   | list (t : Ty)
   | arrow (a b : Ty)
   | prop
-  | tvar (i : Nat)          -- fixed type variable  _a, and abstract named types (Types: hash ;)
+  | tvar (i : Nat)          -- abstract types (Types: hash ;), and rigid type parameters inside a proof
   | pair (a b : Ty)
   | data (d : Nat) (ps : Ty)  -- declared datatype d applied to the parameters ps (a tcons chain)
   | param (i : Nat)         -- the i-th parameter 'a of a declaration; only inside Types declarations

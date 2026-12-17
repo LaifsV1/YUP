@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proposition: expected ':', forall must be of form 'forall x : type . A' 
-    (line 2 , col 28) to (line 2 , col 33)  
+error parsing proposition: expected a type such as 'nat' or 'bool' after ':', forall must be of form 'forall x : type . A' 
+    (line 2 , col 30) to (line 2 , col 35)  
 
 exit: 1

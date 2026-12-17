@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing Types: expected '=' and the constructors, e.g. ''a tree = leaf | node of 'a tree * 'a * 'a tree ;' 
-    (line 2 , col 12) to (line 2 , col 17)  
+error parsing Types: expected a constructor after '=', e.g. 'leaf' or 'node of 'a tree * 'a * 'a tree', constructors start with a lower case letter 
+    (line 2 , col 14) to (line 2 , col 19)  
 
 exit: 1

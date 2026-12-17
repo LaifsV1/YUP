@@ -34,7 +34,7 @@ let warn_definition ((msg,(p1,p2)) : string * pos_range) :(unit) =
 
 (* [notes: section 15] after the file checks, the function definitions in it *)
 let check_definitions_of (file : proof_file) :(unit result) =
-  match Definitions.check_definitions !strict file with
+  match Definitions.check_definitions !strict !signature !definitions with
   | ((msg,p) :: _ , _) when !strict -> Wrong (msg,p)
   | (ws , ms) -> List.iter warn_definition (ws @ ms); return ()
 
@@ -51,19 +51,21 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                   | Types (d::ds) -> (declare_type types d) >>=
                                        (fun () -> check_file ((types,axioms),(Types ds :: xs)))
                   | Imports _ -> check_file ((types,axioms),xs)          (* already spliced in by load *)
-                  | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type [] y p) >>
+                  | Sig ((p,v,y)::ys) -> ((not_constructor_result v p) >> (check_type (Types.params y) y p) >>
                                           (match (try Some (List.assoc v types) with Not_found -> None) with
                                            | Some old -> Wrong (signature_redeclared v old y,p)
                                            | None     -> return ())) >>=
-                                           (fun () -> check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
-                  | Def ((h,y)::ys) -> (check_prop types y) >>=
-                                         (fun () -> warn_redefined axioms h y;
+                                           (fun () -> signature := (v,y)::types;
+                                                      check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
+                  | Def ((h,y)::ys) -> (elab_prop true types y) >>=                       (* [notes: section 17] *)
+                                         (fun y -> warn_redefined axioms h y;
                                                     definitions := !definitions @ [(h,y)];
                                                     rewrite_rules := Definitions.rules types !definitions;
                                                     check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
-                  | Theorem (h,p,c) -> ((check_prop types c) >> (check_pf types axioms p c)) >>=
-                                         (fun () -> warn_redefined axioms h c;
-                                                    check_file ((types,((h,c)::axioms)),xs)))
+                  | Theorem (h,p,c) -> (elab_prop true types c) >>=
+                                         (fun c -> (check_pf types axioms (Types.map_pf Types.rigid p) (Types.rigid_prop c)) >>=
+                                                     (fun () -> warn_redefined axioms h c;
+                                                                check_file ((types,((h,c)::axioms)),xs))))
 
 (******************** IMPORTS ********************)
 (* Imports are spliced into the file before checking: each imported file's items come first, so checking

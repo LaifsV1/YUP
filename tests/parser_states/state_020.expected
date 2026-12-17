@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_020.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing type: expected a type such as 'nat' or 'bool' after '*' 
-    (line 2 , col 23) to (line 2 , col 28)  
+    (last token matched): "*" 
+error parsing type: '*' is not associative, so repeated pair types need brackets, e.g. '(nat * nat) * nat' 
+    (line 2 , col 28) to (line 2 , col 30)  
 
 exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_085.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proposition: expected a variable after 'forall', forall must be of form 'forall x : type . A' 
+    (line 2 , col 26) to (line 2 , col 31)  
+
+exit: 1

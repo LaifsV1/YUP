@@ -29,7 +29,7 @@ BEGIN {
   t["SIGNATURES"]="Signatures"; t["DEFINITIONS"]="Definitions"; t["THEOREM"]="Theorem"
   t["STATEMENT"]="Statement";  t["PROOF"]="Proof";             t["QED"]="QED"
   t["VAR"]="x";                t["HVAR"]="[H]";                t["PVAR"]="A"
-  t["TPVAR"]="_a";             t["OPEN_PAREN"]="(";            t["CLOSE_PAREN"]=")"
+  t["OPEN_PAREN"]="(";            t["CLOSE_PAREN"]=")"
   t["OPEN_CURLY"]="{";         t["CLOSE_CURLY"]="}";           t["COLON"]=":"
   t["COMMA"]=",";              t["SEMICOLON"]=";";             t["DOT"]="."
   t["Eq_OP"]="=";              t["EOF"]=""

@@ -1,0 +1,47 @@
+(* polymorphic length, append and map, by evaluation, used at two types in one theorem; [f at nat] is an assumption *)
+Signatures:
+    plus   : nat -> nat -> nat ;
+    length : 'a list -> nat ;
+    append : 'a list -> 'a list -> 'a list ;
+    map    : ('a -> 'b) -> 'a list -> 'b list ;
+    f      : 'a -> nat ;
+
+Definitions:
+    [plus zero]   : forall n : nat . plus zero n = n : nat ;
+    [plus suc]    : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+    [length nil]  : length [] = zero : nat ;
+    [length cons] : forall x : 'a . forall xs : 'a list . length (x :: xs) = suc (length xs) : nat ;
+    [append nil]  : forall ys : 'a list . append [] ys = ys : 'a list ;
+    [append cons] : forall x : 'a . forall xs : 'a list . forall ys : 'a list .
+                    append (x :: xs) ys = x :: append xs ys : 'a list ;
+    [map nil]     : forall g : 'a -> 'b . map g [] = [] : 'b list ;
+    [map cons]    : forall g : 'a -> 'b . forall x : 'a . forall xs : 'a list .
+                    map g (x :: xs) = g x :: map g xs : 'b list ;
+    [f at nat]    : forall x : nat . f x = zero : nat ;
+
+Theorem [length append] :
+    Statement: forall xs : 'a list . forall ys : 'a list . length (append xs ys) = plus (length xs) (length ys) : nat
+    Proof:
+        by induction on list :
+        case [] : assume ys : 'a list . by evaluation
+        case (x :: xs) : [IH] .
+            assume ys : 'a list .
+            we know [ih] : length (append xs ys) = plus (length xs) (length ys) : nat because [IH] with (ys) .
+            evaluation on ([ih])
+QED.
+
+Theorem [length map] :
+    Statement: forall g : 'a -> 'b . forall xs : 'a list . length (map g xs) = length xs : nat
+    Proof:
+        assume g : 'a -> 'b .
+        by induction on list :
+        case [] : by evaluation
+        case (x :: xs) : [IH] . evaluation on ([IH])
+QED.
+
+Theorem [use at two types] :
+    Statement: forall bs : bool list . forall ns : nat list . length (append bs bs) = plus (length bs) (length bs) : nat and length (map f ns) = length ns : nat
+    Proof:
+        assume bs : bool list . assume ns : nat list .
+        ([length append] with (bs ; bs) , [length map] with (f ; ns))
+QED.

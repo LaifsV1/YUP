@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proposition: expected a variable after 'exists', exists must be of form 'exists x : type . A' 
-    (line 2 , col 26) to (line 2 , col 31)  
+error parsing proposition: expected ':', exists must be of form 'exists x : type . A' 
+    (line 2 , col 28) to (line 2 , col 33)  
 
 exit: 1

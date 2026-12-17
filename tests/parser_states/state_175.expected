@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_175.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected hypotheses such as '[A];[B]' after '(', evaluation must be of form 'evaluation on ([A];[B];[C])' 
-    (line 2 , col 57) to (line 2 , col 62)  
+    (last token matched): "with" 
+error parsing equality: expected ';' or the end of the equality 
+    (line 2 , col 59) to (line 2 , col 64)  
 
 exit: 1

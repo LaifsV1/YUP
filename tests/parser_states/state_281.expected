@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_281.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a hypothesis such as '[H]' after ':', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
-    (line 2 , col 108) to (line 2 , col 113)  
+    (last token matched): "with" 
+error parsing proof: expected '.', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 112) to (line 2 , col 117)  
 
 exit: 1

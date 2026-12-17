@@ -1,10 +1,12 @@
 (* we get on the hypothesis opened by exists elimination: the witness was chosen for one Q *)
+Types:
+    a ;
 Signatures:
-    Q : prop ; p : _a -> prop ;
+    Q : prop ; p : a -> prop ;
 Definitions:
-    [ax] : exists x : _a . {p x} => Q ;
+    [ax] : exists x : a . {p x} => Q ;
 Theorem [px]:
-    Statement: exists x : _a . {p x} => Falsity
+    Statement: exists x : a . {p x} => Falsity
     Proof:
         we know [h] : {p x} => Q with c because [ax] .
         we get [g] : {p c} => Falsity instantiating [h] with (Q is Falsity) .

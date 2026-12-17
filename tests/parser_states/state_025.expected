@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_025.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing type: expected ',' and the next parameter, or ')', e.g. '(nat , bool) either' 
+    (line 2 , col 30) to (line 2 , col 35)  
+
+exit: 1

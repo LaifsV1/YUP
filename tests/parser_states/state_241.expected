@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_241.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "therefore" 
-error parsing proof: expected ',' and the next induction hypothesis, '.' after the induction hypotheses, or 'with' to use the hypothesis, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
-    (line 2 , col 74) to (line 2 , col 84)  
+    (last token matched): "zero" 
+error parsing proof: expected the next induction hypothesis after ',', e.g. '[IH r]' 
+    (line 2 , col 76) to (line 2 , col 81)  
 
 exit: 1

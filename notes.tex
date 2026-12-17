@@ -1265,7 +1265,7 @@ right. Each one removes the outermost $\forall$P : prop.
 
 \subsection{Syntax grammar}
 
-A \texttt{Types} section declares types by their constructors, as in ML. A type can have parameters $'a$, and can be abstract (no constructors, like a fixed type \_a).
+A \texttt{Types} section declares types by their constructors, as in ML. A type can have parameters $'a$, and can be abstract (no constructors): one fixed type that nothing is known about.
 
 \begin{center}
 \begin{tabular}{rll}
@@ -1435,6 +1435,45 @@ where $\models$ is entailment by congruence closure, as in the rule (eq) of sect
 The rule is sound for any equations in $\Gamma$, not only checked definitions: each step replaces $\sigma(l)$ by $\sigma(r)$, an instance of a hypothesis, so $t$ and $t \Downarrow$ have the same value in every model of $\Gamma$, and the rest is (eq). Using only checked definitions is what makes evaluation stop. The variables are replaced by subterms of the goal and of the hypotheses, which are typed, so the instances are those of ($\forall$L). Lean: \texttt{byEval}.
 
 Hypotheses are not used to replace variables before evaluating: from [H] : $n = suc\ zero$, \texttt{evaluation on ([H])} does not prove $half\ n = zero$, since $half\ n$ does not evaluate. Prove $half\ (suc\ zero) = zero$ by evaluation, and combine the two with \texttt{equality on}.
+
+
+
+\section{Polymorphism}
+
+\subsection{Syntax and meaning}
+
+A type parameter $'a$ can be used in \texttt{Signatures}, in \texttt{Definitions} and in the statements of theorems, e.g.
+\begin{center}
+\texttt{rev : 'a list -> 'a list} \qquad \texttt{[rev rev] : forall xs : 'a list . rev (rev xs) = xs : 'a list}
+\end{center}
+Such an entry holds for every type in place of $'a$. A polymorphic name has one value for each type it is used at, as in HOL: \texttt{rev} at \texttt{nat list} and \texttt{rev} at \texttt{bool list} are different functions. (One value for every type is not possible: a constant $c : 'a$ would need a value that is both a number and a boolean. Lean: \texttt{no\_constant\_of\_every\_type}.) So each occurrence of a polymorphic name stands for its \emph{instance}, the name at the type it is used at, and two instances are the same symbol only when their types are equal.
+
+\subsection{Type checking}
+
+Each occurrence of a polymorphic name of the signature gets a fresh copy of its type, with unknowns for its type parameters, and the unknowns are found by unification, as in ML: in $rev\ (x :: xs)$ with $xs : nat\ list$, this $rev$ is at $nat\ list \rightarrow nat\ list$. Local variables (bound by quantifiers, \texttt{assume} or induction cases) are never instantiated.
+
+An unknown that nothing fixes, such as the element type of [] in $length\ [] = zero : nat$, is left as a type, as OCaml does: in a top-level entry it becomes a type parameter of its own (the entry holds for every type), and inside a proof one fixed, unknown type.
+
+\subsection{Proofs}
+
+In the proof of a theorem, its type parameters are \emph{rigid}: $'a$ is one fixed type, which the proof cannot assume anything about, like an abstract type. So the proof holds for every type.
+
+A top-level entry with type parameters ($\bar{a}$) is used at an instance: for types $\bar{\sigma}$,
+\[
+\AxiomC{[H] : A $\in \Gamma$ \quad a \texttt{Definitions} entry or a theorem, with type parameters $\bar{a}$}
+\RightLabel{\quad (instance)}
+\UnaryInfC{[H] can be used as $[\bar{a} \mapsto \bar{\sigma}]$ A}
+\DisplayProof
+\]
+where $[\bar{a} \mapsto \bar{\sigma}]$ replaces the type parameters in the types of A and in the instances of its names. The instance is found from the use: from the arguments in \texttt{with}, from the goal in \texttt{by [H]}, from a written annotation \texttt{[H] : B}, and in \texttt{equality on} and \texttt{evaluation on} from the instances of the same names in the goal and in the other cited equations (each instance of a cited equation that some name there fixes is used). A hypothesis of the proof itself (from \texttt{assume}, \texttt{we know}, an induction hypothesis) is never instantiated, since a proof only shows its conclusion from its hypotheses at the types it uses; and a theorem is only instantiated after its proof is complete.
+
+\texttt{equality on} and \texttt{evaluation on} work on instances: two occurrences of a name are the same term only at the same type. A \texttt{Definitions} entry defines a polymorphic $f$ (section 15) only if it is about $f$ at its own type, up to renaming type parameters; an equation about one instance, such as $\forall x : nat . \ f\ x = zero$ for $f : 'a \rightarrow nat$, is an assumption. The rules of evaluation (section 16) apply at every instance.
+
+\subsection{Soundness}
+
+Substituting a type for a rigid type parameter in a derivation gives a derivation: if $\psi ; \Gamma \vdash$ A, then the instance of A holds in every model in which the instances of $\Gamma$ hold, with the instances of names renamed accordingly, also when two instances become the same (e.g. $rev$ at $'a$ and at $nat$, with $'a := nat$). Lean: \texttt{sound\_inst}, and \texttt{sound\_instL} for several type parameters. So a theorem proven with rigid $'a$ holds at every type, and using it at an instance is sound.
+
+For a whole file, checked in order with each theorem proven from instances of earlier entries: every instance of every theorem holds wherever every instance of the definitions holds, so if the definitions can be true at all their instances, no theorem is Falsity (Lean: \texttt{file\_sound}, \texttt{file\_consistent}). That checked polymorphic definitions (section 15) can be true at all their instances is not yet proven in Lean: it needs the instances of a checked definition, with their names renamed, to be checked again, which the monomorphic proof (\texttt{checked\_consistent}) would then cover.
 
 
 \bibliography{notes}

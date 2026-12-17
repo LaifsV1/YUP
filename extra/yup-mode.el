@@ -37,7 +37,6 @@
         ("\\[[[:alnum:]_ ()']*?\\]"        . font-lock-function-name-face)
         ("=>"                              . font-lock-function-name-face)
         ("="                               . font-lock-function-name-face)
-        (" _[a-z][[:alnum:]_']*"           . font-lock-type-face)
         ("'[a-z][[:alnum:]_']*"            . font-lock-type-face)
         ;; adding auto-generated regexp categories.
         (,proof-toplevel-regexp . font-lock-keyword-face)

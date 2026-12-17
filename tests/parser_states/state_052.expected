@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing Types: expected '=' and the constructors, e.g. '('a , 'b) either = left of 'a | right of 'b ;' 
-    (line 2 , col 16) to (line 2 , col 21)  
+error parsing Types: expected a constructor after '=', e.g. 'left of 'a', constructors start with a lower case letter 
+    (line 2 , col 18) to (line 2 , col 23)  
 
 exit: 1

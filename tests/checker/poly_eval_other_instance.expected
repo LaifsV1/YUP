@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/poly_eval_other_instance.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(f true)' and 'zero', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 8 , col 11) to (line 8 , col 24)  
+
+exit: 1

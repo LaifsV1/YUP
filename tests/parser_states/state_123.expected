@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing hypotheses: expected a pair of hypotheses such as '([A] , [B])' or a hypothesis such as '[H]' after '(' 
-    (line 2 , col 51) to (line 2 , col 56)  
+error parsing hypothesis: expected ':' or the end of the hypothesis 
+    (line 2 , col 47) to (line 2 , col 52)  
 
 exit: 1

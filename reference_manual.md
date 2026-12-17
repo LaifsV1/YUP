@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.4` #####
+##### `version: 0.12.0` #####
 
 ## Table of Contents ##
 
@@ -34,6 +34,7 @@ Author: Yu-Yang Lin
 		- [Top-Level](#section3.1.5)
 			- [Libraries (`Imports`)](#section3.1.5.2)
 			- [Declared types (`Types`)](#section3.1.5.1)
+			- [Polymorphism (`'a`)](#section3.1.5.3)
 		- [Identifiers](#section3.1.6)
 	- [Organisation of Proof Files](#section3.2)
 	- [Precedence and Associativity](#section3.3)
@@ -137,15 +138,14 @@ Proofs contain several data type categories which separate the proof files into 
 
 This data type contains the type of terms.
 
-- **Fixed Type Variables**: see `Identifiers` section.
 - **Booleans**: `bool`
 - **Natural Numbers**: `nat` 
 - **Lists**: `a list` where `a ` is a type. e.g. `nat list`
 - **Functions**: `a -> b` where `a` and `b` are types. e.g. `nat -> nat`
 - **Proposition Type**: `prop`
 - **Pair Types**: `a * b` where `a` and `b` are types. Since `*` is non-associative binary operation, you need to provide brackets to specify the association. 
-- **Declared Types**: types declared in a `Types` section (see [Declared types](#section3.1.5.1)), e.g. `tree`. A declared type with parameters is written after its parameters, like `list`: `nat btree`, `(nat , bool) either`.
-- **Type Parameters**: `'a`, only inside the `Types` declaration they belong to, e.g. `'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;`.
+- **Declared Types**: types declared in a `Types` section (see [Declared types](#section3.1.5.1)), e.g. `tree`, or `person ;` for one fixed type that nothing is known about. A declared type with parameters is written after its parameters, like `list`: `nat btree`, `(nat , bool) either`.
+- **Type Parameters**: `'a`, in the parameters of a `Types` declaration, e.g. `'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;`, and in `Signatures`, `Definitions` and theorem statements, where they make them polymorphic (see [Polymorphism](#section3.1.5.3)).
 
 <a name="section3.1.2"></a>
 #### Terms ####
@@ -155,7 +155,7 @@ This data type category contains terms, which are instances of (provide values f
 - **Term Variables**: see `Identifiers` section.
 - **Function Application**: a term applied to another term. e.g. `reverse xs`, where `reverse` is a term variable of type `nat list-> nat list` and `xs` is a term variable of type `nat list`.
 - **Boolean Terms**: `true` and `false` of type `bool`
-- **Natural Numbers**: `zero` and `suc n` where `n` is a term of type `nat`. e.g. `suc (suc zero)`.
+- **Natural Numbers**: `zero` and `suc n` where `n` is a term of type `nat`. e.g. `suc (suc zero)`. As a constructor in OCaml, `suc` takes one argument, so anything other than a name or a constant needs brackets: `suc zero :: []` is `(suc zero) :: []`, and `suc (f x)` needs its brackets.
 - **Lists**: `nil` or `[]` and `x :: xs` where `x` is a term of some type `a`, and `xs` is a list of the same type (`a list`).
 - **Pairs**: `a,b` where `a` and `b` are terms. Since `,` is a non-associative binary operator, you need to provide brackets to specify the association.
 - **Constructors**: the constructors of a declared type, applied like functions, one argument at a time. e.g. with `tree = leaf | node of tree * nat * tree`, `node leaf zero leaf` is of type `tree`. A constructor can also be applied to fewer arguments, e.g. `node leaf zero` is of type `tree -> tree`. Like `[]`, a constructor of a type with parameters must be used where its type is known, e.g. as the argument of a function or in an equality `t = u : nat btree`.
@@ -436,11 +436,11 @@ The top-level data type category contains the outermost hierarchical layer of th
 	The standard library in [extra/library](/extra/library) has:
 	- `nat_arith`: addition (`plus`), and that it is commutative;
 	- `nat_order`: `lt` (less than) and strong induction;
-	- `lists`: `append` and `length` (imports `nat_arith`);
+	- `lists`: `append`, `length`, `map`, `rev`, `concat`, `fold_right`, `fold_left` and `filter`, on lists of any type, with lemmas such as `[append assoc]`, `[rev rev]` and `[map of append]` (imports `nat_arith`);
 	- `classical`: **assumes** double negation elimination, `[DNE]`, for every proposition, and proves excluded middle from it. YUP's rules are intuitionistic, so importing it is the choice to reason classically;
-	- `extensionality`: **assumes** that functions agreeing on every argument are equal, for a few function types (`nat -> nat`, `nat -> bool`, `bool -> bool`, `bool -> nat`).
+	- `extensionality`: **assumes** that functions agreeing on every argument are equal (`[ext]`, for every function type `'a -> 'b`).
 
-	The assumptions in `classical` and `extensionality` are trusted, not checked, like any definition.
+	The assumptions in `classical` and `extensionality` are trusted, not checked.
 
 	Names declared in `Signatures` are shared by everything imported, so a variable cannot be declared twice, in one file or across libraries: two libraries that both declared `plus` would give one `plus` with both of their definitions. If two libraries need the same function, declare it in a library that both import.
 
@@ -454,7 +454,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 			triple = triple of nat * bool * nat list ;
 			chain  = genesis of hash | add of hash * chain ;
 
-	where the word `Types:` is followed by type declarations, each ending with a semi-colon (`;`), written as in ML. A declaration gives the name of the type, its parameters if any (`'a btree`, `('a , 'b) either`), and its constructors separated by `|`. A constructor with arguments lists their types after `of`, separated by `*`; an argument that is a pair or a function needs brackets, e.g. `mk of (nat * nat) * (nat -> nat)`. A declaration without constructors, such as `hash ;`, declares an abstract type, about which nothing is known (like `_a`).
+	where the word `Types:` is followed by type declarations, each ending with a semi-colon (`;`), written as in ML. A declaration gives the name of the type, its parameters if any (`'a btree`, `('a , 'b) either`), and its constructors separated by `|`. A constructor with arguments lists their types after `of`, separated by `*`; an argument that is a pair or a function needs brackets, e.g. `mk of (nat * nat) * (nat -> nat)`. A declaration without constructors, such as `hash ;`, declares an abstract type: one fixed type about which nothing is known.
 
 	Constructors are terms (see [Terms](#section3.1.2)), and each declared type gets an induction rule (see [Induction on declared types](#section3.1.4.13)). A declaration is checked before it is added:
 	- the type must not be declared already, and its parameters must be different;
@@ -477,6 +477,30 @@ The top-level data type category contains the outermost hierarchical layer of th
 	Signatures are what contain the initial term and proposition variables to feed into the rest of the file's context. Every variable that appears in a `Signature` will be globally available (in scope) of every top-level construct underneath it. 
 
 	This is because adding a variable into a `Signature` is the same as adding that variable into the context of the proof file at that point. Another way to think of `Signatures` is to think of them as appending to the `variables context` for the proof file at a given point.
+
+- **Polymorphism**:<a name="section3.1.5.3"></a>
+
+		Signatures:
+			append : 'a list -> 'a list -> 'a list ;
+			length : 'a list -> nat ;
+		Definitions:
+			[append nil]  : forall ys : 'a list . append [] ys = ys : 'a list ;
+			[append cons] : forall x : 'a . forall xs : 'a list . forall ys : 'a list .
+			                  append (x :: xs) ys = x :: append xs ys : 'a list ;
+		Theorem [append nil right] :
+			Statement: forall xs : 'a list . append xs [] = xs : 'a list
+			Proof: ...
+		QED.
+
+	A type parameter `'a` in `Signatures`, `Definitions` or a theorem's statement means "for every type": `append` works on lists of any type, and `[append nil right]` holds for every type of list. They work as in OCaml:
+	- **Using a polymorphic name**: each use gets its own type, worked out from what it is applied to: in `append xs []` with `xs : nat list`, `append` is used at `nat list`. Different uses can be at different types, even in the same statement.
+	- **Proving a polymorphic theorem**: inside the proof, `'a` is one fixed type that nothing is known about, like an abstract type, so the proof works for every type.
+	- **Using a polymorphic theorem or definition**: it is used at the type the use needs, worked out automatically: from the arguments in `[append nil right] with (xs)` (here `nat list` if `xs : nat list`), from the goal in `by [append nil right]`, from a written annotation `[H] : A`, and, in `equality on` and `evaluation on`, from the types at which its names are used in the goal and the other cited equations. Hypotheses of the proof itself (from `assume`, `we know` and induction) are never instantiated: they are about the types they were stated at.
+	- **A type that nothing fixes**, such as the element type of `[]` in `length [] = zero : nat`, stays unknown, as in OCaml: in a definition or theorem statement, it holds for every type; inside a proof, it is one unknown type.
+
+	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
+
+	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. The rules are in the [notes](notes.pdf), section 17.
 
 	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
 - **Definitions**:
@@ -533,13 +557,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 <a name="section3.1.6"></a>
 #### Identifiers ####
-There are four kinds of identifiers in the proof language:
-
-- **Fixed Type Variables** : 
-
-	underscore (`_`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `_a`
-
-	These represent some unknown fixed type, not polymorphic types. i.e. `'a` in OCaml is not the same as `_a` in the YUP. This means that a function signature `_a -> _b` can only take a variable of type `_a`, and will only return a variable of type `_b`.
+These are the kinds of identifiers in the proof language:
 
 - **Term Variables** : 
 
@@ -644,7 +662,7 @@ For all non-associative binary operators, you must provide brackets to specify a
 	3. `=>` (implication) - right associative binary op
 	4. `forall` and `exists` (quantifiers) - non-associative unary prefix op
 
-	e.g. `forall a : _a . exists b : _b . a or b and a => a` is equivalent to `forall a : _a . (exists b : _b . ((a or (b and a)) => a))`  
+	e.g. `forall a : 'a . exists b : 'b . a or b and a => a` is equivalent to `forall a : 'a . (exists b : 'b . ((a or (b and a)) => a))`  
 
 <a name="section4"></a>
 ## Examples ##
@@ -663,14 +681,13 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 		/* lowest precedence */
 		/*~~~~~~~~~~~~~~~~~~~*/
 	(*** TYPES ***)
-	%right Arrow_TYPE_OP       (* binary  e.g. _a -> _b *)
-	%nonassoc Pair_TYPE_OP     (* binary  e.g. _a * _b  *)
-	                           (* postfix types bind tighter than these, e.g. _a list, nat tree *)
+	%right Arrow_TYPE_OP       (* binary  e.g. 'a -> 'b *)
+	%nonassoc Pair_TYPE_OP     (* binary  e.g. 'a * 'b  *)
+	                           (* postfix types bind tighter than these, e.g. 'a list, nat tree *)
 	
 	(*** TERMS ***)
-	%nonassoc COMMA            (* binary pairs, 	e.g. a , b : _a * _b    *)
-	%nonassoc Suc_TERM_OP      (* prefix nat-suc, 	e.g. suc(zero) : nat    *)
-	%right Cons_TERM_OP        (* binary list-cons, e.g. a :: nil : _a list *)
+	%nonassoc COMMA            (* binary pairs, 	e.g. a , b : 'a * 'b    *)
+	%right Cons_TERM_OP        (* binary list-cons, e.g. a :: nil : 'a list *)
 	                           (* function application binds tighter than all of these,
 	                              and is left-associative, e.g. f x y = (f x) y *)
 	
@@ -702,8 +719,7 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 	postfix_type ::= postfix_type list  		(*list*)
            | postfix_type type_name    		(*declared type with one parameter: nat tree*)
            | simple_type
-	simple_type ::= type_var    		(*fixed unknown type: _a*)
-           | 'a                 		(*type parameter, only in declarations*)
+	simple_type ::= 'a                 		(*type parameter: in declarations, signatures, definitions and statements*)
            | type_name          		(*declared type: tree*)
            | bool | nat | prop  		(*primitives, note that*)
            | ( type )           		(*parentheses*)
@@ -712,7 +728,7 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 	(*** TERMS ***)
 	term ::= term term          		(*application*) 
            | term :: term       		(*list cons*)
-           | suc term          			(*nat suc*)
+           | suc simple_term   			(*nat suc, e.g. suc zero :: [] = (suc zero) :: []*)
 		   | term , term        		(*pairs*)
            | simple_term
 	simple_term ::= term_var    		(*term variable: a*)

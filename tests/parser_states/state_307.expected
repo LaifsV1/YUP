@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_307.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected a proof after '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 132) to (line 2 , col 137)  
+    (last token matched): "with" 
+error parsing proof: expected 'on the left', 'on the right', 'therefore' or the end of the proof, or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 148) to (line 2 , col 153)  
 
 exit: 1

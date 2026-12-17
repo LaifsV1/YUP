@@ -1,0 +1,28 @@
+(* the lists library at concrete types: filter, folds and concat by evaluation, lemmas at nat and bool *)
+Imports: lists ;
+Signatures:
+    even : nat -> bool ;
+Definitions:
+    [even zero] : even zero = true : bool ;
+    [even suc zero] : even (suc zero) = false : bool ;
+    [even suc suc] : forall n : nat . even (suc (suc n)) = even n : bool ;
+Theorem [filter even] :
+    Statement: filter even (zero :: (suc zero) :: (suc (suc zero)) :: []) = zero :: (suc (suc zero)) :: [] : nat list
+    Proof: by evaluation
+QED.
+Theorem [sum] :
+    Statement: fold_right plus ((suc zero) :: (suc zero) :: []) zero = fold_left plus zero ((suc zero) :: (suc zero) :: []) : nat
+    Proof: by evaluation
+QED.
+Theorem [concat] :
+    Statement: concat ((true :: []) :: [] :: (false :: []) :: []) = rev (false :: true :: []) : bool list
+    Proof: by evaluation
+QED.
+Theorem [rev rev bool] :
+    Statement: forall bs : bool list . rev (rev bs) = bs : bool list
+    Proof: by [rev rev]
+QED.
+Theorem [map append nat] :
+    Statement: forall xs : nat list . map even (append xs xs) = append (map even xs) (map even xs) : bool list
+    Proof: assume xs : nat list . [map of append] with (even ; xs ; xs)
+QED.

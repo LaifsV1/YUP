@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_063.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing theorem: expected a proposition after ':', must be of form 'Theorem [name] : Statement: A Proof: p QED.' 
-    (line 2 , col 25) to (line 2 , col 30)  
-
-exit: 1

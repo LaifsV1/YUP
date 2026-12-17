@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing imports: expected ';' after the name of a library, e.g. 'Imports: lists ; nat_order ;' 
-    (line 2 , col 11) to (line 2 , col 16)  
+error parsing imports: expected the name of the next library, or the end of the imports, e.g. 'Types:', 'Signatures:', 'Definitions:' or 'Theorem'. Each library ends with ';' 
+    (line 2 , col 13) to (line 2 , col 18)  
 
 exit: 1

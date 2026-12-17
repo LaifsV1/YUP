@@ -1,9 +1,0 @@
-
-    ***Opening file: parser_states/state_039.proof.....[done]***
-    ***Lexing and Parsing file..........[error]***
-    [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing Types: expected a constructor after '|', e.g. 'leaf' or 'node of tree * nat * tree' 
-    (line 2 , col 15) to (line 2 , col 20)  
-
-exit: 1

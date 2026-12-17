@@ -1,0 +1,9 @@
+(* a variable named like a polymorphic function is not fresh *)
+Signatures:
+    id : 'a -> 'a ;
+Definitions:
+    [id] : forall x : 'a . id x = x : 'a ;
+Theorem [capture] :
+    Statement: forall g : nat -> nat . g zero = zero : nat
+    Proof: assume id : nat -> nat . by evaluation
+QED.

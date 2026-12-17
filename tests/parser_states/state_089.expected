@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proposition: expected '.', '->' or '*', forall must be of form 'forall x : type . A' 
-    (line 2 , col 35) to (line 2 , col 40)  
+error parsing proposition: expected a proposition after '.', forall must be of form 'forall x : type . A' 
+    (line 2 , col 37) to (line 2 , col 42)  
 
 exit: 1

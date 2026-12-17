@@ -1,10 +1,7 @@
 
     ***Opening file: checker/nil_as_function.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
-    ***Checking file...............
-[warning]: incomplete proof for ((nil zero) = zero : nat) 
-    (line 5 , col 11) to (line 5 , col 15)  
-.....[error]***
+    ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Couldn't infer the type, did you try using a list as a function?  
     (line 4 , col 15) to (line 4 , col 17)  

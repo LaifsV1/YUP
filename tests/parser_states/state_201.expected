@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_201.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): ")" 
+error parsing proof: expected ':' after the case, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
+    (line 2 , col 70) to (line 2 , col 72)  
+
+exit: 1
