@@ -20,6 +20,21 @@ let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
      printf "    @[%s @] @." (line_sprintf p1 p2)
   | _ -> ()
 
+(* whether definitions that cannot be checked are rejected rather than warned about *)
+let strict = ref false
+
+let warn_definition ((msg,(p1,p2)) : string * pos_range) :(unit) =
+  warned := true;
+  print_newline ();
+  printf "[warning]: %s @." msg;
+  printf "    @[%s @] @." (line_sprintf p1 p2)
+
+(* [notes: section 15] after the file checks, the function definitions in it *)
+let check_definitions_of (file : proof_file) :(unit result) =
+  match Definitions.check_definitions !strict file with
+  | ((msg,p) :: _ , _) when !strict -> Wrong (msg,p)
+  | (ws , ms) -> List.iter warn_definition (ws @ ms); return ()
+
 (* TopLevel Functions *)
 (* each item is checked before the rest of the file, with >>= so that the rest is only checked afterwards:
    declared types must only be visible after their declaration *)
@@ -123,20 +138,25 @@ let print_usage () =
   Printf.eprintf "    Usage: \n";
   Printf.eprintf "    Windows: .\\yup.exe <file path> \n";
   Printf.eprintf "    Unix:    ./yup.exe <file path> \n";
+  Printf.eprintf "    to reject function definitions that cannot be checked: ./yup.exe --strict-definitions <file path> \n";
   Printf.eprintf "    for version number: ./yup.exe --version \n"
 let _ =
   try
     (*exactly one param: a file path or --version*)
-    if Array.length Sys.argv <> 2
-    then (Printf.eprintf "    [ARGUMENT ERROR]: expected one file path, got %d arguments \n" (Array.length Sys.argv - 1);
+    let args = Array.to_list Sys.argv in
+    let args = if List.length args = 3 && List.nth args 1 = "--strict-definitions"
+               then (strict := true; [List.hd args; List.nth args 2]) else args in
+    let argv = Array.of_list args in
+    if Array.length argv <> 2
+    then (Printf.eprintf "    [ARGUMENT ERROR]: expected one file path, got %d arguments \n" (Array.length argv - 1);
           print_usage ();
           exit 1)
     (*check for params other than file paths first*)
-    else if Sys.argv.(1) = "--version" then (printf "    YUP version: %s \n" Version.version;exit 0)
+    else if argv.(1) = "--version" then (printf "    YUP version: %s \n" Version.version;exit 0)
     else (
       (*assume param is a file path*)
       print_newline ();
-      let file = Sys.argv.(1) in
+      let file = argv.(1) in
       printf "    @[***Opening file: %s" file;
       let _ = open_in file in                                   (* a missing file is reported here *)
       printf ".....[done]***";
@@ -148,7 +168,7 @@ let _ =
         printf ".....[done]*** @]";
         print_newline ();
         printf "    @[***Checking file...............";
-        (match check_file (([],[]),new_proof) with
+        (match (check_file (([],[]),new_proof)) >>= (fun () -> check_definitions_of new_proof) with
          | Ok () -> let i = !success in
                     if i=0 && not !warned
                     then printf ".....[done]***@]"

@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_unapplied.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [f cons], f is used without all its arguments, 
+so the checker cannot tell that f terminates; 
+the equations for f are accepted unchecked. 
+    (line 7 , col 15) to (line 7 , col 81)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

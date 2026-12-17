@@ -1,0 +1,5 @@
+(* a variable used twice in the arguments *)
+Signatures:
+    eq : nat -> nat -> bool ;
+Definitions:
+    [eq] : forall n : nat . eq n n = true : bool ;

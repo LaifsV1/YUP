@@ -1,0 +1,6 @@
+(* a missing case *)
+Signatures:
+    half : nat -> nat ;
+Definitions:
+    [half zero] : half zero = zero : nat ;
+    [half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;

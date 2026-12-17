@@ -1,0 +1,10 @@
+
+    ***Opening file: imports/def_lib.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for f do not cover (f (suc _)). 
+    (line 5 , col 12) to (line 5 , col 31)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

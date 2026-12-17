@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_unused_variable.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [two], m is not in the arguments of two; 
+the equations for two are accepted unchecked. 
+    (line 5 , col 12) to (line 5 , col 42)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

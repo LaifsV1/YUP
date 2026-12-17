@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.2.1` #####
+##### `version: 0.11.3` #####
 
 ## Table of Contents ##
 
@@ -117,6 +117,8 @@ While a failed proof might output:
 In addition to printing to the console, the Proof Checker does actually return a value. This value should be `0` or `1` following Unix conventions for success and failure respectively. This is especially helpful for writing scripts that check a batch of proof files. 
 
 You can also supply YUP with "--version", which outputs the version of YUP (and returns `0`).
+
+With `--strict-definitions` before the file, e.g. `./yup.exe --strict-definitions proof.proof`, function definitions that cannot be checked (see `Definitions` below) are errors instead of warnings.
 
 Syntax for proof files can be seen in the sample proofs provided, you can find the proofs under [extra/sample_proofs](/extra/sample_proofs).
 
@@ -477,6 +479,14 @@ The top-level data type category contains the outermost hierarchical layer of th
 	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic. To use it for any proposition, state it with `forall A : prop`, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`, and instantiate it with `we get`, or import it from the standard library with `Imports: classical ;`.
 
 	All given `Definitions` will be fed into the rest of the file's `hypothesis context`, and thus be globally available (in scope) of any top-level construct underneath it.
+
+	**Checked function definitions.** An entry that defines a function, i.e. has the form `forall x1 : t1 . ... f p1 ... pn = r : t` where `f` is declared in `Signatures` with `n` arguments and `p1 ... pn` are patterns (variables of the `forall`s and constructors applied to patterns, such as `zero`, `suc (suc n)`, `x :: xs` or `node l x r`), is checked to have a solution: otherwise it could make `Falsity` provable, e.g. `forall n : nat . f n = suc (f n) : nat`. The entries that define `f` are checked together, wherever they are in the file and its libraries:
+	- each variable of the `forall`s occurs exactly once in the arguments;
+	- no two entries apply to the same arguments;
+	- every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call: it is a variable taken from inside that argument's pattern, as `n` in `half (suc (suc n)) = suc (half n)`;
+	- `f` is not defined in terms of itself through other defined functions.
+
+	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. Entries of any other form, such as `[DNE]` or `forall x . forall y . h x = h y : nat => x = y : nat`, are assumptions and are not checked. The rules are in the notes (section 15).
 
 	`Definitions` get their name from the analogy to `program definitions` in functional programs. For instance, in `Haskell`, after writing a `function signature`, we provide a `function definition` that states what the program of the function is, i.e. what the function does.
 - **Theorems**:

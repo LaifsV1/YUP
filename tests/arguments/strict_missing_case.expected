@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/def_not_exhaustive.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for half do not cover (half (suc zero)). 
+    (line 5 , col 18) to (line 5 , col 40)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

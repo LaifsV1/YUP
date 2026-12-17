@@ -1,0 +1,35 @@
+(* function definitions that pass the checks: no warnings *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+
+Signatures:
+    two : nat ;
+    half : nat -> nat ;
+    plus : nat -> nat -> nat ;
+    mirror : tree -> tree ;
+    double : nat -> nat ;
+    h : nat -> nat ;
+    map : (nat -> nat) -> nat list -> nat list ;
+
+Definitions:
+    [two] : two = suc (suc zero) : nat ;
+    [half zero] : half zero = zero : nat ;
+    [half one] : half (suc zero) = zero : nat ;
+    [half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;
+    [plus zero] : forall n : nat . plus zero n = n : nat ;
+    [plus suc] : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+    [mirror leaf] : mirror leaf = leaf : tree ;
+    [mirror node] : forall l : tree . forall x : nat . forall r : tree .
+                    mirror (node l x r) = node (mirror r) x (mirror l) : tree ;
+    [double] : forall n : nat . double n = plus n n : nat ;
+    [map nil] : forall g : nat -> nat . map g [] = [] : nat list ;
+    [map cons] : forall g : nat -> nat . forall x : nat . forall xs : nat list .
+                 map g (x :: xs) = g x :: map g xs : nat list ;
+    [h injective] : forall x : nat . forall y : nat . h x = h y : nat => x = y : nat ;
+
+Theorem [half of two] :
+    Statement: half two = suc zero : nat
+    Proof:
+        we know [a] : half (suc (suc zero)) = suc (half zero) : nat because [half suc suc] with (zero) .
+        equality on ([two] ; [a] ; [half zero])
+QED.

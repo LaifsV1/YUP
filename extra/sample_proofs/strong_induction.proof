@@ -3,6 +3,8 @@
 (* YUP has no built-in <, so lt is defined here by its equations; strong induction is then *)
 (* proven from ordinary induction. The property p is a bool function (p n = true), since   *)
 (* equality on can rewrite inside p m = true but not inside a predicate {p m}.              *)
+(* YUP warns that zeroes is not checked: it recurses on half its argument, which terminates *)
+(* (as proven below) but is not structural, so its equations are an assumption.            *)
 
 Signatures:
     lt     : nat -> nat -> bool ;

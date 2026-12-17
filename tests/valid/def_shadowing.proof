@@ -1,0 +1,7 @@
+(* a variable named like a defined function is not a use of it *)
+Signatures:
+    f : nat -> nat ;
+    k : nat -> nat ;
+Definitions:
+    [f] : forall n : nat . f n = k n : nat ;
+    [k] : forall f : nat . k f = f : nat ;

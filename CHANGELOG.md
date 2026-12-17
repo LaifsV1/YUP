@@ -1,6 +1,14 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.3] - 2026-12-17
+### Features
+- **Checked function definitions.** An entry of `Definitions` that defines a function, `forall ... . f p_1 ... p_n = r` with `f` declared in `Signatures` and patterns as arguments, is checked to have a solution, since an equation no function satisfies (e.g. `f n = suc (f n)`) makes `Falsity` provable. All the entries for `f`, in the file and its libraries, are checked together: each variable occurs once in the arguments, no two entries apply to the same arguments, every recursive call has all its arguments and is on a smaller argument, and no functions are defined in terms of each other. If a check fails, YUP warns and accepts the entries unchecked, as before. It also warns when the entries do not cover every argument. Other entries, such as `[DNE]` or conditional equations, are assumptions and are not checked. The rules are in the notes (section 15), and Lean proves that definitions passing the checks cannot prove `Falsity`, including higher-order ones such as `map` (`correctness/YUP/Definitions.lean`).
+- **`--strict-definitions`**: `./yup.exe --strict-definitions <file>` rejects definitions that cannot be checked, instead of warning. Missing cases stay warnings.
+### Changes
+- Sample `correctness_insert_sort.proof`: `[eq m m]` is now a theorem proven by induction, instead of an assumption (it follows from the other equations for `eq`).
+- Sample `strong_induction.proof` is warned about: `zeroes` recurses on half its argument, which terminates but is not structural. Its header says so.
+
 ## [0.11.2.1] - 2026-12-15
 ### Extras
 - Standard library: `classical` **assumes** double negation elimination for every proposition (`[DNE]`) and proves excluded middle from it; importing it is the choice to reason classically. `extensionality` **assumes** function extensionality for `nat -> nat`, `nat -> bool`, `bool -> bool` and `bool -> nat` (per type, since there is no polymorphism yet). Both are trusted, not checked, and say so.

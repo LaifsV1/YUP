@@ -1,0 +1,4 @@
+(* the equations of f in a library and in the importing file are checked together *)
+Imports: def_lib ;
+Definitions:
+    [f b] : forall n : nat . f n = suc zero : nat ;

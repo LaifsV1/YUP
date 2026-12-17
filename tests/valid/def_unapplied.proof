@@ -1,0 +1,7 @@
+(* a function used without all its arguments *)
+Signatures:
+    f : nat list -> nat ;
+    g : (nat list -> nat) -> nat list -> nat ;
+Definitions:
+    [f nil] : f [] = zero : nat ;
+    [f cons] : forall x : nat . forall xs : nat list . f (x :: xs) = g f xs : nat ;

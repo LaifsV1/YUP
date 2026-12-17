@@ -2,7 +2,7 @@
 Signatures:
     a : nat ;
 Definitions:
-    [A] : a = a : nat ;
+    [A] : a = zero : nat ;
     [B] : Truth or Truth ;
 Theorem [spaces] :
     Statement: a = a : nat

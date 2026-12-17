@@ -26,7 +26,6 @@ Definitions:
     [eq m 0] : forall m : nat . eq (suc m) zero = false : bool ;
     [eq 0 n] : forall n : nat . eq zero (suc n) = false : bool ;
     [eq m n] : forall m : nat . forall n : nat . eq (suc m) (suc n) = eq m n : bool ;
-    [eq m m] : forall m : nat . eq m m = true : bool ;
 
     (*list functions*)
     [append nil] : forall xs : nat list . append [] xs = xs : nat list ;
@@ -67,6 +66,16 @@ Definitions:
     [permutation xs ys]   : forall x : nat . forall xs : nat list . forall ys : nat list .
                             (mem x ys = true : bool) =>
                             (permutation (x::xs) ys = permutation xs (remove x ys) : bool) ;
+
+Theorem [eq m m] :
+    Statement: forall m : nat . eq m m = true : bool
+    Proof:
+        by induction on nat :
+        case zero : by [eq 0 0]
+        case suc m : [IH] .
+            we know [a] : eq (suc m) (suc m) = eq m m : bool because [eq m n] with (m ; m) .
+            equality on ([a] ; [IH])
+QED.
 
 (*********************)
 (* SORTEDNESS PROOFS *)

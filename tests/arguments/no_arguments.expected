@@ -2,5 +2,6 @@
     Usage: 
     Windows: .\yup.exe <file path> 
     Unix:    ./yup.exe <file path> 
+    to reject function definitions that cannot be checked: ./yup.exe --strict-definitions <file path> 
     for version number: ./yup.exe --version 
 exit: 1

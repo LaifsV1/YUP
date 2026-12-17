@@ -1,0 +1,9 @@
+(* entries about a function that are not of the form f p_1 ... p_n = r are assumptions, and are not checked *)
+Signatures:
+    f : nat -> nat ;
+    g : nat -> nat -> nat ;
+    h : nat -> nat -> nat ;
+Definitions:
+    [f zero] : f zero = zero : nat ;
+    [f flipped] : forall n : nat . suc (f n) = f n : nat ;
+    [g partly] : g zero = h zero : nat -> nat ;

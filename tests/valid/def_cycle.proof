@@ -1,0 +1,7 @@
+(* functions defined in terms of each other *)
+Signatures:
+    f : nat -> nat ;
+    g : nat -> nat ;
+Definitions:
+    [f] : forall n : nat . f n = g n : nat ;
+    [g] : forall n : nat . g n = suc (f n) : nat ;

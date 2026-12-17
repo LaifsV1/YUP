@@ -23,6 +23,8 @@ The theorem assumes the datatype declarations are well formed (`Sig.WF`): an arg
 
 **Consistency.** `YUP.consistent`: if the definitions can all be true together, `Falsity` cannot be proven from them.
 
+**Checked function definitions** (`YUP/Definitions.lean`, notes Section 15): `checked_consistent`: if every definition is a checked definition of a function (`Checked`), `Falsity` cannot be proven from them. `checked_satisfiable` builds the model: each function is a value whose application runs the equation whose patterns match (`Run`), giving any value of the result type where none matches. `Checked` assumes the conditions the checker checks: full arity, typed linear patterns that use every variable, no two entries of a function matching the same values, every call of the function fully applied with a variable strictly inside the pattern at one fixed position, and no cycles (`rank`). Right sides may apply variables of function type (e.g. `map`). Assumptions mixed with checked definitions are not covered.
+
 **Datatypes** (`YUP/Datatypes.lean`): constructors have their declared types (`has_ctorTy`), and every value of a datatype is built by its constructors (`has_data_elim`), which is what makes `by induction on <type>` sound (the `indData` case of `sound`).
 
 **Constructors are distinct and injective** (`YUP/Soundness.lean`): the rules `distinct` and `inject` of `D` are the cases of `sound` that make `by distinctness` and `by injectivity` sound. `CtorApp sg τ t k ts` says that `t` is constructor `k` of `τ` applied to all its arguments `ts`, for declared types and for `zero`/`suc`, `[]`/`::`, `true`/`false` and pairs. Different constructors give different values (`valOf_distinct`), and the same constructor gives the same value only from the same arguments (`valOf_inj`). The conclusion of `inject` is any conjunction of equations between arguments in the same position (`EqConj`); the checker accepts the two cases of it that students write, one equation or all of them in order. `YUP/Counterexamples.lean` has an example of each.
@@ -45,6 +47,7 @@ It also checks that the samples' use of `[DNE]` still works.
 This is a proof about the **rules**, not about the program. Lean's own trust works the same way: a small trusted kernel, plus a soundness argument for the logic.
 
 - **The OCaml checker.** That `src/Checker.ml` implements these rules was checked by reading it rule by rule (see the table below), and is tested by `make test`. Each side condition has a test that must fail, and each guard was mutation-checked.
+- **The definition checks.** `Checked` states non-overlap for values (no two entries match the same values); the checker tests it on the patterns (linear patterns that do not unify), which implies it, but that step is not formalised. The checks themselves are tested (`tests/valid/def_*`), each mutation-checked.
 - **Imports.** A file with `Imports:` is checked as one file: the libraries' items are spliced in front, each file at most once, and redeclaring a signature name is an error, so libraries cannot merge two different symbols into one. The rules are the same as for a single file, so there is nothing new to prove, but the splicing itself is tested (`tests/imports`), not proved.
 - **Names and α-equivalence.** The formalisation uses locally nameless syntax: bound variables are de Bruijn indices, so substitution cannot capture and α-equivalent propositions are equal. The checker uses names, with renaming (`subs_prop`, `subs_propvar`) and `alpha_equiv_prop`. That the two agree is standard, but here it is tested, not proved: by `make test`, and by comparing substitution, free variables and α-equivalence with a de Bruijn version on random propositions.
 - **The congruence closure implementation.** The transitions are proved sound, but not that `CongruenceClosure.ml` performs only those transitions. It is also not proved that the closure terminates: a non-terminating run hangs, it never accepts. On random equations, it agrees with a naive congruence closure, and has always terminated.
@@ -75,6 +78,7 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 | constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
 | datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
 | distinctness (`by distinctness`) | `distinct`, `CtorApp` | `Distinctness` |
+| checked definitions (warnings, `--strict-definitions`) | `Checked`, `checked_consistent` | `Definitions.ml` |
 | injectivity (`by injectivity`) | `inject`, `CtorApp`, `EqConj` | `Injectivity` |
 
 ## Problems this found

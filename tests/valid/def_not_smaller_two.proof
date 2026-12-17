@@ -1,0 +1,7 @@
+(* no argument gets smaller in every call *)
+Signatures:
+    ack : nat -> nat -> nat ;
+Definitions:
+    [ack zero] : forall n : nat . ack zero n = suc n : nat ;
+    [ack suc zero] : forall m : nat . ack (suc m) zero = ack m (suc zero) : nat ;
+    [ack suc suc] : forall m : nat . forall n : nat . ack (suc m) (suc n) = ack m (ack (suc m) n) : nat ;

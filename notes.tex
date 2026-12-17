@@ -1363,6 +1363,46 @@ The equation can be either way round in both rules. Both are simple proofs, so t
 Partial applications are not constructor applications: at a function type, two different constructors can be equal as functions (e.g.\ on an empty type), so the rules only apply at the type the constructors build.
 
 
+
+\section{Checked function definitions}
+
+Every entry of \texttt{Definitions} is a hypothesis in $\Gamma$, so it is assumed, not proven. An equation that no function satisfies, such as $\forall n : nat . f\ n = suc\ (f\ n)$, makes Falsity provable. The rules are sound: if $\psi ; \Gamma \vdash$ A, then A is true in every model in which $\Gamma$ is true (Lean: \texttt{sound}). So if some model makes the definitions true, Falsity cannot be proven (Lean: \texttt{consistent}). A model gives every function of the signature an actual function, defined on every argument of its type. The checker checks that the entries that define a function have such a model.
+
+\subsection{Patterns}
+
+\begin{center}
+\begin{tabular}{rll}
+(patterns)& p ::= x | zero | suc p | [] | p :: p | true | false | (p , p) | $c\ p_1 ... p_n$
+\end{tabular}
+\end{center}
+where $c$ is a constructor of a declared type with $n$ arguments. A pattern is \emph{linear} when each variable occurs in it once. Two lists of patterns \emph{overlap} when some list of values matches both: a variable overlaps anything, and $c\ \bar{p}$ and $d\ \bar{q}$ overlap when $c = d$ and $\bar{p}$ and $\bar{q}$ overlap.
+
+\subsection{Definitions}
+
+If $f : \tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau$ is in the signature, with $\tau$ not a function type, an entry of \texttt{Definitions} \emph{defines} $f$ when it is
+\[
+\forall x_1 : \sigma_1 . ... \forall x_m : \sigma_m . \ f\ p_1 ... p_n = r : \tau
+\]
+where $p_1 , ... , p_n$ are patterns of types $\tau_1 , ... , \tau_n$ over $x_1 , ... , x_m$, and $f$ is not one of the $x_i$. Any other entry, such as $\forall x . \forall y . h\ x = h\ y \supset x = y$, is an assumption and is not checked. The entries that define $f$ are \emph{checked} when:
+\begin{enumerate}
+\item each $x_i$ occurs exactly once in $p_1 , ... , p_n$;
+\item no two of them overlap;
+\item there is a $k$ such that in every right side $r$, every occurrence of $f$ is applied to $n$ arguments, and its $k$-th argument is a variable that occurs in $p_k$ and is not $p_k$;
+\item $f$ is not defined in terms of itself through other defined functions: no cycle $f , g_1 , ... , g_j , f$ in which each defined function occurs in a right side of the one before.
+\end{enumerate}
+Otherwise the checker warns, and the entries are accepted unchecked (with \texttt{--strict-definitions}, the file is rejected).
+
+The entries \emph{cover} $f$ when every list of values of $\tau_1 , ... , \tau_n$ matches one of them. Missing cases do not make a definition unchecked, since $f$ is then only unknown there; the checker warns with an example of a missing case, unless $f$ also has entries that are assumptions (e.g. $\forall n . p\ n = true \supset f\ n = zero$).
+
+\subsection{Theorem}
+
+If every entry of $\Gamma$ that defines a function is checked, and $\Gamma$ has no other entries, then some model makes $\Gamma$ true, so $\psi ; \Gamma \nvdash$ Falsity.
+
+In the model, applying $f$ to its arguments runs the entry whose patterns match them; by 2, at most one does, and where none does, $f$ gives any value of $\tau$. Running always gives a value of the right type, by induction on the functions in an order given by 4 and on the size of the $k$-th argument, which gets smaller by 3 (the values of a type are built from smaller values). This includes right sides that apply a variable of function type, as in $map\ g\ (x :: xs) = g\ x :: map\ g\ xs$: the variable's value has a function type, so applying it gives a value. By 1, each entry then holds for every value of its variables. The proof is in Lean (\texttt{checked\_consistent}).
+
+Assumptions are not covered: $\forall g : nat \rightarrow nat . \ g\ zero = zero$ contradicts the checked $f\ zero = suc\ zero$. The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ has a model, but fails 3.
+
+
 \bibliography{notes}
 \bibliographystyle{plain}
 

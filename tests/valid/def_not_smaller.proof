@@ -1,0 +1,5 @@
+(* a recursive call that is not on a smaller argument *)
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [f] : forall n : nat . f n = suc (f n) : nat ;

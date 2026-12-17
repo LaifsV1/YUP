@@ -1,0 +1,11 @@
+
+    ***Opening file: imports/def_import_overlap.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: [f a] and [f b] both apply to (f zero); 
+the equations for f are accepted unchecked. 
+    (line 4 , col 12) to (line 4 , col 49)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

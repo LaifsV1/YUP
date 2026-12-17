@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_not_smaller.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+in [f], the call (f n) is not on a smaller argument, 
+so the checker cannot tell that f terminates; 
+the equations for f are rejected.  
+    (line 5 , col 10) to (line 5 , col 48)  
+
+exit: 1

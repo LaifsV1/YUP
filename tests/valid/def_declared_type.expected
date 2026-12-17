@@ -1,0 +1,14 @@
+
+    ***Opening file: valid/def_declared_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: [width any] and [width rect] both apply to (width ((rect w) h)); 
+the equations for width are accepted unchecked. 
+    (line 11 , col 19) to (line 11 , col 79)  
+
+[warning]: the equations for area do not cover (area (circle _)). 
+    (line 8 , col 19) to (line 8 , col 42)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

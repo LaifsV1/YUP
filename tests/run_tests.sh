@@ -14,7 +14,7 @@
 #   parse_errors/*.proof             hand-written parse errors
 #   parser_states/*.proof            one parse error per parser error state, made by generate_state_tests.sh
 #   imports/*.proof, imports/*/*.proof  files importing libraries, and the libraries they import
-#   arguments/*.expected             command-line arguments other than one proof file
+#   arguments/*.expected             command-line arguments other than one proof file, and --strict-definitions
 
 cd "$(dirname "$0")" || exit 1
 YUP=../src/yup.exe
@@ -63,6 +63,9 @@ run_one "no arguments"       arguments/no_arguments.expected
 run_one "two proof files"    arguments/two_files.expected valid/constructs.proof checker/nil_as_function.proof
 run_one "--version"          arguments/version.expected --version
 run_one "missing proof file" arguments/missing_file.expected arguments/does_not_exist.proof
+run_one "--strict-definitions, checked"   arguments/strict_checked.expected --strict-definitions valid/def_checked.proof
+run_one "--strict-definitions, unchecked" arguments/strict_unchecked.expected --strict-definitions valid/def_not_smaller.proof
+run_one "--strict-definitions, missing case" arguments/strict_missing_case.expected --strict-definitions valid/def_not_exhaustive.proof
 
 if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
 echo "$pass passed, $fail failed"

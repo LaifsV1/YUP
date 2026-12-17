@@ -1,0 +1,11 @@
+(* missing cases and overlap on a declared type *)
+Types:
+    shape = point | circle of nat | rect of nat * nat ;
+Signatures:
+    area : shape -> nat ;
+    width : shape -> nat ;
+Definitions:
+    [area point] : area point = zero : nat ;
+    [area rect] : forall w : nat . forall h : nat . area (rect w h) = w : nat ;
+    [width any] : forall s : shape . width s = zero : nat ;
+    [width rect] : forall w : nat . forall h : nat . width (rect w h) = w : nat ;

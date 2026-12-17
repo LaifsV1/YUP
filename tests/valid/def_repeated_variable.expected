@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_repeated_variable.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [eq], n appears twice in the arguments of eq; 
+the equations for eq are accepted unchecked. 
+    (line 5 , col 11) to (line 5 , col 48)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_cycle.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: f and g are defined in terms of each other; 
+their equations are accepted unchecked. 
+    (line 6 , col 10) to (line 6 , col 42)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -1,0 +1,10 @@
+(* a function given partly by conditional equations: those are assumptions, and no case is reported missing *)
+Signatures:
+    lt : nat -> nat -> bool ;
+    insert : nat -> nat list -> nat list ;
+Definitions:
+    [insert nil] : forall n : nat . insert n [] = n :: [] : nat list ;
+    [insert le] : forall n : nat . forall x : nat . forall xs : nat list .
+                  lt n x = true : bool => insert n (x :: xs) = n :: x :: xs : nat list ;
+    [insert gt] : forall n : nat . forall x : nat . forall xs : nat list .
+                  lt n x = false : bool => insert n (x :: xs) = x :: insert n xs : nat list ;

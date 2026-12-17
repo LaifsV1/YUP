@@ -1,0 +1,5 @@
+(* a variable that is not in the arguments *)
+Signatures:
+    two : nat ;
+Definitions:
+    [two] : forall m : nat . two = m : nat ;

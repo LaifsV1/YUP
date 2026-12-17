@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_not_smaller_two.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [ack suc suc], the call ((ack (suc m)) n) is not on a smaller argument, 
+so the checker cannot tell that ack terminates; 
+the equations for ack are accepted unchecked. 
+    (line 7 , col 20) to (line 7 , col 103)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -8,7 +8,7 @@ OCAMLC = ocamlc -c
 TARGET = yup.exe
 ROOTS_CMO = AbstractSyntax.cmo StringFormats.cmo
 PARSER_CMO = parser/Parser.cmo parser/Lexer.cmo parser/ParserMessages.cmo parser/ParserDriver.cmo
-OTHERS_ML = Version.ml Helper.ml AlphaEquivalence.ml CongruenceClosure.ml Checker.ml TopLevel.ml
+OTHERS_ML = Version.ml Helper.ml AlphaEquivalence.ml CongruenceClosure.ml Checker.ml Definitions.ml TopLevel.ml
 
 all : $(TARGET)
 

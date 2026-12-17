@@ -1,0 +1,5 @@
+(* a library with part of the definition of f *)
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [f a] : f zero = zero : nat ;

@@ -1,7 +1,13 @@
 
     ***Opening file: ../extra/sample_proofs/strong_induction.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
-    ***Checking file....................[done]***
+    ***Checking file...............
+[warning]: in [zeroes suc], 
+the call (zeroes (half (suc n))) is not on a smaller argument, 
+so the checker cannot tell that zeroes terminates; 
+the equations for zeroes are accepted unchecked. 
+    (line 24 , col 22) to (line 24 , col 83)  
+    ***[done]***
     ***VALIDATION SUCCESSFUL****
 
 exit: 0

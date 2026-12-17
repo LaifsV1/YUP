@@ -348,3 +348,27 @@ let hypothesis_redefined (h : var) (old : prop) (a : prop) :(string) =
 
 let incomplete_proof (c : prop) :(string) =
   sprintf "@[[warning]: incomplete proof for @,%s@]" (to_string_prop c)
+
+let definition_ending (strict : bool) (eqs : string) :(string) =
+  if strict then sprintf "%s are rejected" eqs else sprintf "%s are accepted unchecked" eqs
+
+let definition_unused_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
+  sprintf "@[in %s, @,%s is not in the arguments of %s; @,%s.@]" h x f ending
+
+let definition_repeated_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
+  sprintf "@[in %s, @,%s appears twice in the arguments of %s; @,%s.@]" h x f ending
+
+let definition_overlap (h : var) (h' : var) (call : string) (ending : string) :(string) =
+  sprintf "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
+
+let definition_unapplied (h : var) (f : var) (ending : string) :(string) =
+  sprintf "@[in %s, @,%s is used without all its arguments, @,so the checker cannot tell that %s terminates; @,%s.@]" h f f ending
+
+let definition_not_smaller (h : var) (f : var) (call : string) (ending : string) :(string) =
+  sprintf "@[in %s, @,the call %s is not on a smaller argument, @,so the checker cannot tell that %s terminates; @,%s.@]" h call f ending
+
+let definition_cycle (fs : var list) (ending : string) :(string) =
+  sprintf "@[%s are defined in terms of each other; @,%s.@]" (String.concat " and " fs) ending
+
+let definition_not_exhaustive (f : var) (call : string) :(string) =
+  sprintf "@[the equations for %s do not cover %s.@]" f call

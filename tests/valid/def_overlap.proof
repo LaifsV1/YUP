@@ -1,0 +1,6 @@
+(* two equations for the same arguments *)
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [f a] : f zero = zero : nat ;
+    [f b] : forall n : nat . f n = suc zero : nat ;
