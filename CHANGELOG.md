@@ -1,6 +1,12 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.11.4] - 2026-12-17
+### Features
+- **Evaluation.** Two new simple proofs: `by evaluation` proves `t = u : T` when applying the checked function definitions to both sides, from left to right, gives the same term, e.g. `half (suc (suc (suc (suc zero)))) = suc (suc zero) : nat`, or a partial evaluation such as `= suc (half (suc (suc zero)))`. `evaluation on ([H] ; ...)` also evaluates the cited equations and then uses them as `equality on` does, e.g. with induction hypotheses. Only definitions that pass the checks of 0.11.3 are used, so that evaluation stops; in any case it stops with an error after 100000 steps. The rule is in the notes (section 16) and proven sound in Lean (`byEval`).
+- New sample `evaluation.proof`: `mirror (mirror t) = t` and associativity of `plus`, with evaluation.
+- Syntax highlighting for `by evaluation` and `evaluation on`, as justifications.
+
 ## [0.11.3] - 2026-12-17
 ### Features
 - **Checked function definitions.** An entry of `Definitions` that defines a function, `forall ... . f p_1 ... p_n = r` with `f` declared in `Signatures` and patterns as arguments, is checked to have a solution, since an equation no function satisfies (e.g. `f n = suc (f n)`) makes `Falsity` provable. All the entries for `f`, in the file and its libraries, are checked together: each variable occurs once in the arguments, no two entries apply to the same arguments, every recursive call has all its arguments and is on a smaller argument, and no functions are defined in terms of each other. If a check fails, YUP warns and accepts the entries unchecked, as before. It also warns when the entries do not cover every argument. Other entries, such as `[DNE]` or conditional equations, are assumptions and are not checked. The rules are in the notes (section 15), and Lean proves that definitions passing the checks cannot prove `Falsity`, including higher-order ones such as `map` (`correctness/YUP/Definitions.lean`).

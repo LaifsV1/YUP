@@ -36,6 +36,7 @@ BEGIN {
   t["IMPORTS"]="Imports";      t["TYPES"]="Types";          t["Of_TYPE"]="of";              t["BAR"]="|"
   t["TYPARAM"]="\047a"
   t["Distinct_PROOF"]="by distinctness"; t["Inject_PROOF"]="by injectivity"
+  t["Eval_PROOF"]="by evaluation"; t["EvalOn_PROOF"]="evaluation on"
 }
 /^file_toplevel: / {
   n = split(substr($0, length("file_toplevel: ") + 1), toks, " ")

@@ -36,6 +36,7 @@ let proof_sf_ByIndNat    = sprintf "@[by induction on nat : @,case zero : %s @,c
 let proof_sf_ByIndList   = sprintf "@[by induction on list : @,case [] : %s @,case (%s :: %s) : %s .@, %s @]"
 let proof_sf_ByIndBool   = sprintf "@[by induction on bool : @,case true : %s @,case false : %s @]"
 let proof_sf_ByEq        = sprintf "@[equality on ( %s ) @]"
+let proof_sf_ByEval      = sprintf "@[evaluation on ( %s ) @]"
 let proof_sf_HypLabel    = sprintf "@[we know %s : %s @,because %s .@, %s@]"
 let proof_sf_SpineApp    = sprintf "@[%s with ( %s )@]"
 let proof_sf_Instantiate = sprintf "@[we get %s : %s @,instantiating %s with ( %s ) .@, %s @]"
@@ -167,6 +168,8 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                      else String.concat " , " (List.map to_string_hvar hs) ^ " . ")
                                                     (to_string_pf p)) cases))
   | ByEq hs                    -> proof_sf_ByEq (to_string_hs hs)
+  | ByEval []                  -> "by evaluation"
+  | ByEval hs                  -> proof_sf_ByEval (to_string_hs hs)
   | HypLabel (h,a,p,q)         -> proof_sf_HypLabel h (to_string_prop a)
                                                     (to_string_pf p)
                                                     (to_string_pf q)
@@ -199,6 +202,12 @@ let hyp_not_found (h : hvar) :(string) =
 let etails_error ((t,t') : (npTerm * npTerm)) :(string) =
   sprintf "@[Could not prove term @,'%s' entails term @,'%s' in proof by equality.@]" (to_string_npterm t) (to_string_npterm t')
 
+let evaluation_not_equal ((t,t') : (npTerm * npTerm)) :(string) =
+  sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t')
+
+let evaluation_limit (t : npTerm) (n : int) :(string) =
+  sprintf "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
+
 let term_not_function (e : term) (v : term) :(string) =
   let e_s = (to_string_term e) in
   sprintf "@[Term @,'%s' is not of type 'a->b' in @,'%s %s', @,you can only apply to functions.@]" e_s e_s (to_string_term v)
@@ -226,7 +235,7 @@ let apply_spine_error (sarg : spine_arg) (a : prop) :(string) =
 
 
 let not_simple_proof (p : pf) :(string) =
-  sprintf "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
+  sprintf "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
 
 let proof_not_of_type (p : pf) (a : prop) =
   sprintf "@['%s' is not of type @,'%s', @,proofs must match the proposition being proven.@]" (to_string_pf p) (to_string_prop a)

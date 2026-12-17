@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_290.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "QED" 
+error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
+    (line 2 , col 92) to (line 2 , col 96)  
+
+exit: 1

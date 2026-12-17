@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_328.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing signatures: expected ':' after 'Signatures', must be of form 'Signatures: f : type ;' 
+    (line 2 , col 10) to (line 2 , col 15)  
+
+exit: 1

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected the variables of the constructor and ':', e.g. 'case node l x r :' 
-    (line 2 , col 70) to (line 2 , col 75)  
+error parsing proof: expected 'nat', 'list' or 'bool' after 'induction on', e.g. 'by induction on nat' 
+    (line 2 , col 57) to (line 2 , col 62)  
 
 exit: 1

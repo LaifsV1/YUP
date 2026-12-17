@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing imports: expected the name of the next library, or the end of the imports, e.g. 'Types:', 'Signatures:', 'Definitions:' or 'Theorem'. Each library ends with ';' 
-    (line 2 , col 13) to (line 2 , col 18)  
+error parsing signatures: expected a signature such as 'f : nat -> nat ;' or the end of the signatures after ';', must be of form 'f : type ;' ('Imports' can only come first in a file) 
+    (line 2 , col 23) to (line 2 , col 28)  
 
 exit: 1

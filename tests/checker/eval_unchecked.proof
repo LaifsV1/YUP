@@ -1,0 +1,10 @@
+(* definitions that cannot be checked are not used by evaluation *)
+Signatures:
+    f : nat -> nat ;
+Definitions:
+    [f] : forall n : nat . f n = f n : nat ;
+    [f zero] : f zero = zero : nat ;
+Theorem [not evaluated] :
+    Statement: f zero = zero : nat
+    Proof: by evaluation
+QED.

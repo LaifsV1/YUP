@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.11.3` #####
+##### `version: 0.11.4` #####
 
 ## Table of Contents ##
 
@@ -24,6 +24,7 @@ Author: Yu-Yang Lin
 			- [Induction on declared types](#section3.1.4.13)
 			- [`by distinctness` and `by injectivity`](#section3.1.4.14)
 			- [`equality on` clause](#section3.1.4.6)
+			- [`by evaluation` and `evaluation on`](#section3.1.4.15)
 			- [`we know` clause](#section3.1.4.7)
 			- [`with` clause](#section3.1.4.8)
 			- [`by` clause](#section3.1.4.9)
@@ -331,6 +332,28 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 	Given equality is done through a congruence closure, equalities that are used in other equalities can be eliminated by providing their premises to the enclosing equality.
 	
 	e.g. Given `we know [A] : A because equality on ([X];[Y])` and `we know [B] : B because equality on ([A])`, then we can say `we know [B] : B because equality on ([X];[Y])` and eliminate `[A]`.
+- **`by evaluation` and `evaluation on` - Proving Equality by Evaluation**:<a name="section3.1.4.15"></a>
+
+		by evaluation
+		evaluation on ([H_1] ; [H_2] ; ... ; [H_n])
+
+	`by evaluation` proves `t = u : T` by applying the checked function definitions (see `Definitions`) to both sides, from left to right, until none applies: it succeeds when both sides give the same term. e.g. with the definitions of `half`:
+
+		[half zero]    : half zero = zero : nat ;
+		[half one]     : half (suc zero) = zero : nat ;
+		[half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;
+
+	these are proven by evaluation:
+
+		half (suc (suc (suc (suc zero)))) = suc (suc zero) : nat
+		half (suc (suc (suc (suc zero)))) = suc (half (suc (suc zero))) : nat
+		half (suc (suc n)) = suc (half n) : nat
+
+	The second is a partial evaluation: both sides evaluate to the same term. In the third, evaluation stops at `half n`, since no equation applies to a variable.
+
+	`evaluation on ([H_1] ; ... ; [H_n])` also evaluates both sides of the equations `[H_1]` to `[H_n]`, and then uses them as `equality on` does. e.g. from `[h] : half m = zero : nat`, `evaluation on ([h])` proves `half (suc (suc m)) = suc zero : nat`. Hypotheses are not used to replace variables before evaluating: from `[h] : n = suc zero : nat`, it does not prove `half n = zero : nat`; prove `half (suc zero) = zero : nat` by evaluation first, and combine the two with `equality on`.
+
+	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used). In any case, evaluation stops after 100000 steps, with an error, for terms that would take too long. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
 - **`we know` - Hypothesis Labelling Clause**:<a name="section3.1.4.7"></a>
 
 		we know [A] : A because p . rest
@@ -339,7 +362,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	Given this rule is useful to keep moving forward in a proof, and use proven propositions later in the same proof, it's commonly paired with almost every rule in the proof data type.
 
-	Note that you cannot give any proof after a `because` keyword. You can only give what is called a `simple proof`, `tt`, `(p , q)`, `p on the left`, `q on the right`, `equality on ([A];[B];[C])`, `by [H]`, `[H] with (a;[A])`, `by distinctness`, `by injectivity`, `TODO`, and `p therefore A`. i.e. no case elimination rules such as induction or disjunction elimination.
+	Note that you cannot give any proof after a `because` keyword. You can only give what is called a `simple proof`, `tt`, `(p , q)`, `p on the left`, `q on the right`, `equality on ([A];[B];[C])`, `by evaluation`, `evaluation on ([A];[B])`, `by [H]`, `[H] with (a;[A])`, `by distinctness`, `by injectivity`, `TODO`, and `p therefore A`. i.e. no case elimination rules such as induction or disjunction elimination.
 - **`with` Clause**:<a name="section3.1.4.8"></a>
 
 		[H] with (a;b;c;[A];[B];C])
@@ -523,7 +546,7 @@ There are four kinds of identifiers in the proof language:
 	lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `append_list`
 - **Keywords** : 
 
-	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Imports`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
+	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Imports`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `evaluation on`, `by evaluation`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
 - **Type Names and Constructors** : 
 
 	like term variables, lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `tree` and `node`. They are declared in a `Types` section.

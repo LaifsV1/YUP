@@ -1,0 +1,58 @@
+(* by evaluation and evaluation on: the checked definitions are applied from left to right *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+
+Signatures:
+    half : nat -> nat ;
+    mirror : tree -> tree ;
+    map : (nat -> nat) -> nat list -> nat list ;
+    m : nat ;
+    t : tree ;
+
+Definitions:
+    [half zero] : half zero = zero : nat ;
+    [half one] : half (suc zero) = zero : nat ;
+    [half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;
+    [mirror leaf] : mirror leaf = leaf : tree ;
+    [mirror node] : forall l : tree . forall x : nat . forall r : tree .
+                    mirror (node l x r) = node (mirror r) x (mirror l) : tree ;
+    [map nil] : forall g : nat -> nat . map g [] = [] : nat list ;
+    [map cons] : forall g : nat -> nat . forall x : nat . forall xs : nat list .
+                 map g (x :: xs) = g x :: map g xs : nat list ;
+
+Theorem [full] :
+    Statement: half (suc (suc (suc (suc zero)))) = suc (suc zero) : nat
+    Proof: by evaluation
+QED.
+
+Theorem [partial] :
+    Statement: half (suc (suc (suc (suc zero)))) = suc (half (suc (suc zero))) : nat
+    Proof: by evaluation
+QED.
+
+Theorem [stops at a variable] :
+    Statement: half (suc (suc m)) = suc (half m) : nat
+    Proof: by evaluation
+QED.
+
+Theorem [declared type] :
+    Statement: mirror (node leaf zero (node t (suc zero) leaf)) = node (node leaf (suc zero) (mirror t)) zero leaf : tree
+    Proof: by evaluation
+QED.
+
+Theorem [higher order] :
+    Statement: map half ((suc (suc zero)) :: zero :: []) = (suc zero) :: zero :: [] : nat list
+    Proof: by evaluation
+QED.
+
+Theorem [with a hypothesis] :
+    Statement: half m = zero : nat => half (suc (suc m)) = suc zero : nat
+    Proof: assume [h] : half m = zero : nat . evaluation on ([h])
+QED.
+
+Theorem [after because] :
+    Statement: half (suc (suc zero)) = suc zero : nat
+    Proof:
+        we know [a] : half (suc (suc zero)) = suc zero : nat because by evaluation .
+        by [a]
+QED.

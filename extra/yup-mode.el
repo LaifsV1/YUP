@@ -14,7 +14,7 @@
                        "because" "assume" "therefore" "choose" "by induction on" "induction on" "case"
                        "we know" "we get" "instantiating" "is"))
 ;; justifications: they close a goal, so each branch of a proof ends in one (or in TODO)
-(setq proof-justify  '("tt" "by absurdity of" "by distinctness" "by injectivity" "equality on" "by"))
+(setq proof-justify  '("tt" "by absurdity of" "by distinctness" "by injectivity" "by evaluation" "evaluation on" "equality on" "by"))
 
 ;; generate regex string for each category of keywords
 (setq proof-toplevel-regexp (regexp-opt proof-toplevel 'words))

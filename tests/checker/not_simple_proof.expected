@@ -4,8 +4,9 @@
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Expected a simple proof: 'tt', '(p , q)', 'p on the left', 'p on the right', 
-'equality on ([A] ; [B])', 'by [H]', '[H] with (s)', 'by distinctness', 
-'by injectivity', 'p therefore A' or 'TODO'; 
+'equality on ([A] ; [B])', 'by evaluation', 'evaluation on ([A] ; [B])', 
+'by [H]', '[H] with (s)', 'by distinctness', 'by injectivity', 
+'p therefore A' or 'TODO'; 
 but got 'since [C] then either :  case on the left : [D] . tt  
  case on the right :  [E] . tt  '. 
 Encountered while evaluating 'we know [B] because' clause.  

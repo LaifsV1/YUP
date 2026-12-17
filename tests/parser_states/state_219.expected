@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing with clause: expected ';' or the end of the with clause 
-    (line 2 , col 56) to (line 2 , col 61)  
+error parsing proof: expected arguments such as 'a;[H]' after '(', with clause must be of form '[H] with (a;b;c)' 
+    (line 2 , col 52) to (line 2 , col 57)  
 
 exit: 1

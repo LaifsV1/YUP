@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/eval_hyp_not_equation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 't=t:nat' but '[T]' points to proposition 'Truth'. 
+Encountered while evaluating 'evaluation on' clause.  
+    (line 8 , col 11) to (line 8 , col 30)  
+
+exit: 1

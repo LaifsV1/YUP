@@ -1,0 +1,9 @@
+(* the hypotheses of evaluation on must be equations *)
+Signatures:
+    a : nat ;
+Definitions:
+    [T] : Truth ;
+Theorem [not an equation] :
+    Statement: a = a : nat
+    Proof: evaluation on ([T])
+QED.

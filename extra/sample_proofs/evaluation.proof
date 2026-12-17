@@ -1,0 +1,45 @@
+(* proofs using evaluation: by evaluation and evaluation on apply the checked definitions *)
+(* from left to right, so the steps that only unfold definitions need not be written      *)
+
+Types:
+    tree = leaf | node of tree * nat * tree ;
+
+Signatures:
+    mirror : tree -> tree ;
+    plus   : nat -> nat -> nat ;
+
+Definitions:
+    [mirror leaf] : mirror leaf = leaf : tree ;
+    [mirror node] : forall l : tree . forall x : nat . forall r : tree .
+                    mirror (node l x r) = node (mirror r) x (mirror l) : tree ;
+    [plus zero]   : forall n : nat . plus zero n = n : nat ;
+    [plus suc]    : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+
+Theorem [two plus two] :
+    Statement: plus (suc (suc zero)) (suc (suc zero)) = suc (suc (suc (suc zero))) : nat
+    Proof: by evaluation
+QED.
+
+(* mirror (mirror (node l x r)) evaluates to node (mirror (mirror l)) x (mirror (mirror r)), *)
+(* which is node l x r by the induction hypotheses                                           *)
+Theorem [mirror twice] :
+    Statement: forall t : tree . mirror (mirror t) = t : tree
+    Proof:
+        by induction on tree :
+        case leaf : by evaluation
+        case (node l x r) : [IH l] , [IH r] .
+            evaluation on ([IH l] ; [IH r])
+QED.
+
+Theorem [plus assoc] :
+    Statement: forall m : nat . forall n : nat . forall k : nat . plus (plus m n) k = plus m (plus n k) : nat
+    Proof:
+        by induction on nat :
+        case zero :
+            assume n : nat . assume k : nat .
+            by evaluation
+        case suc m : [IH] .
+            assume n : nat . assume k : nat .
+            we know [ih] : plus (plus m n) k = plus m (plus n k) : nat because [IH] with (n ; k) .
+            evaluation on ([ih])
+QED.

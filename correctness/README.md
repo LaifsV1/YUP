@@ -23,6 +23,8 @@ The theorem assumes the datatype declarations are well formed (`Sig.WF`): an arg
 
 **Consistency.** `YUP.consistent`: if the definitions can all be true together, `Falsity` cannot be proven from them.
 
+**Evaluation** (`byEval`, the `byEval` case of `sound`): `evaluation on` rewrites the goal and the cited equations with instances of hypotheses (`Ev`: replacing subterms `l` by `r`, where each `l = r` is obtained from a hypothesis by `Spine`, i.e. instantiating its `forall`s with typed terms), then uses the congruence closure as `equality on` does. It is sound for any hypotheses, since each instance holds and replacing a subterm by an equal one keeps the value (`ev_sound`); using only checked definitions is what makes the checker's rewriting stop, which soundness does not need.
+
 **Checked function definitions** (`YUP/Definitions.lean`, notes Section 15): `checked_consistent`: if every definition is a checked definition of a function (`Checked`), `Falsity` cannot be proven from them. `checked_satisfiable` builds the model: each function is a value whose application runs the equation whose patterns match (`Run`), giving any value of the result type where none matches. `Checked` assumes the conditions the checker checks: full arity, typed linear patterns that use every variable, no two entries of a function matching the same values, every call of the function fully applied with a variable strictly inside the pattern at one fixed position, and no cycles (`rank`). Right sides may apply variables of function type (e.g. `map`). Assumptions mixed with checked definitions are not covered.
 
 **Datatypes** (`YUP/Datatypes.lean`): constructors have their declared types (`has_ctorTy`), and every value of a datatype is built by its constructors (`has_data_elim`), which is what makes `by induction on <type>` sound (the `indData` case of `sound`).
@@ -78,6 +80,7 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 | constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
 | datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
 | distinctness (`by distinctness`) | `distinct`, `CtorApp` | `Distinctness` |
+| evaluation (`by evaluation`, `evaluation on`) | `byEval`, `Ev` | `ByEval` |
 | checked definitions (warnings, `--strict-definitions`) | `Checked`, `checked_consistent` | `Definitions.ml` |
 | injectivity (`by injectivity`) | `inject`, `CtorApp`, `EqConj` | `Injectivity` |
 

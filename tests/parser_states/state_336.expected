@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_336.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing imports: expected ':' after 'Imports', e.g. 'Imports: lists ; nat_order ;' 
-    (line 2 , col 7) to (line 2 , col 12)  
+    (last token matched): "with" 
+error parsing signatures: expected ';', '->' or '*', must be of form 'f : type ;' 
+    (line 2 , col 21) to (line 2 , col 26)  
 
 exit: 1

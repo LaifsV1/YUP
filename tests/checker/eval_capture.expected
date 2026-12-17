@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/eval_capture.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'half' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'forall' introduction.  
+    (line 8 , col 11) to (line 8 , col 51)  
+
+exit: 1

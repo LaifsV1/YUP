@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proof: expected arguments such as 'a;[H]' after '(', with clause must be of form '[H] with (a;b;c)' 
-    (line 2 , col 52) to (line 2 , col 57)  
+error parsing proof: expected '=>', 'or', 'and' or the end of the proof, therefore proof must be of form 'p therefore A' 
+    (line 2 , col 75) to (line 2 , col 80)  
 
 exit: 1

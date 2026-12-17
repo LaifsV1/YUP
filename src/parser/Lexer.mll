@@ -83,6 +83,7 @@ rule read = parse
   | "because"       { Because_PROOF }
   | "assume"        { Assume_PROOF }
   | "by" gap "distinctness" { keyword_lines lexbuf; Distinct_PROOF }
+  | "by" gap "evaluation" { keyword_lines lexbuf; Eval_PROOF }
   | "by" gap "injectivity" { keyword_lines lexbuf; Inject_PROOF }
   | "by"            { By_PROOF }
   | "therefore"     { Therefore_PROOF }
@@ -90,6 +91,7 @@ rule read = parse
   | "induction" gap "on" { keyword_lines lexbuf; Induction_PROOF }
   | "case"          { Case_PROOF }
   | "equality" gap "on" { keyword_lines lexbuf; Equality_PROOF }
+  | "evaluation" gap "on" { keyword_lines lexbuf; EvalOn_PROOF }
   | "we" gap "know" { keyword_lines lexbuf; WeKnow_PROOF }
   | "we" gap "get" { keyword_lines lexbuf; WeGet_PROOF }
   | "instantiating" { Instan_PROOF }

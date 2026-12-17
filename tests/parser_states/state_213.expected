@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_213.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "zero" 
-error parsing proof: expected '(' after 'with', with clause must be of form '[H] with (a;b;c)' 
-    (line 2 , col 50) to (line 2 , col 55)  
+    (last token matched): "with" 
+error parsing proof: expected a proposition after 'therefore', therefore proof must be of form 'p therefore A' 
+    (line 2 , col 67) to (line 2 , col 72)  
 
 exit: 1

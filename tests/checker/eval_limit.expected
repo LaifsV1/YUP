@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/eval_limit.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Stopping because this term took more than 100000 steps: 
+'(pow2 (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))))))))))))))'. 
+The equation may still be true: prove smaller parts with 
+'we know [A] : ... because by evaluation .' 
+and combine them with 'equality on'. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 12 , col 11) to (line 12 , col 24)  
+
+exit: 1

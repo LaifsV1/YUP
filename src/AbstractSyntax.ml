@@ -85,6 +85,7 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
          | ByIndBool of pf * pf                    (*ByInduction:case true p;case false q*)
          | ByIndData of var * ind_case list        (*ByInduction on a declared type: one case per constructor*)
          | ByEq of hvar list                       (*By Equality [H_i]*)
+         | ByEval of hvar list                     (*By Evaluation [H_i], by evaluation if empty*) (***SPF***)
          | HypLabel of var * prop * pf * pf        (*We know [H] : A because spf , p*)
          | SpineApp of hvar * spine                (*[H] with s*) (***SPF***)
          | Instantiate of var * prop * hvar

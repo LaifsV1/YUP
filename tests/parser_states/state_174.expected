@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected hypotheses such as '[A];[B]' after '(', equality must be of form 'equality on ([A];[B];[C])' 
+error parsing proof: expected '(' after 'evaluation on', evaluation must be of form 'evaluation on ([A];[B];[C])' or 'by evaluation' 
     (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

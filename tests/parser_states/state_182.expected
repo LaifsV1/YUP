@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_182.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected '.', ',', a function argument or '::', exists intro must be of form 'choose t . p' 
-    (line 2 , col 54) to (line 2 , col 59)  
+    (last token matched): "zero" 
+error parsing proof: expected hypotheses such as '[A];[B]' after '(', equality must be of form 'equality on ([A];[B];[C])' 
+    (line 2 , col 55) to (line 2 , col 60)  
 
 exit: 1

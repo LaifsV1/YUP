@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_342.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing imports: expected the name of a library after 'Imports:', e.g. 'Imports: lists ;' for the file lists.proof 
+    (line 2 , col 9) to (line 2 , col 14)  
+
+exit: 1

@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected 'on the right' after 'case', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
-    (line 2 , col 111) to (line 2 , col 116)  
+error parsing proof: expected a proof after ',', and intro must be of form '(p , q)' 
+    (line 2 , col 61) to (line 2 , col 66)  
 
 exit: 1

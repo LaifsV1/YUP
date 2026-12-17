@@ -20,6 +20,9 @@ let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
      printf "    @[%s @] @." (line_sprintf p1 p2)
   | _ -> ()
 
+(* the entries of Definitions so far, whose checked definitions are used by evaluation *)
+let definitions : hyps ref = ref []
+
 (* whether definitions that cannot be checked are rejected rather than warned about *)
 let strict = ref false
 
@@ -55,6 +58,8 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                                            (fun () -> check_file ((((v,y)::types),axioms),(Sig ys :: xs)))
                   | Def ((h,y)::ys) -> (check_prop types y) >>=
                                          (fun () -> warn_redefined axioms h y;
+                                                    definitions := !definitions @ [(h,y)];
+                                                    rewrite_rules := Definitions.rules types !definitions;
                                                     check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
                   | Theorem (h,p,c) -> ((check_prop types c) >> (check_pf types axioms p c)) >>=
                                          (fun () -> warn_redefined axioms h c;

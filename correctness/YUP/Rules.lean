@@ -31,6 +31,16 @@ def Entails (E : List (Tm × Tm)) (t u : Tm) : Prop :=
   ∀ (M : Model) (ρ e : Nat → V), (∀ p ∈ E, p.1.eval M ρ e = p.2.eval M ρ e) →
     t.eval M ρ e = u.eval M ρ e
 
+/-- evaluation (notes: Section 16): rewriting subterms with the instances I, l to r -/
+inductive Ev (I : List (Tm × Tm)) : Tm → Tm → Prop where
+  | refl (t : Tm) : Ev I t t
+  | step {l r : Tm} : (l, r) ∈ I → Ev I l r
+  | trans {t u w : Tm} : Ev I t u → Ev I u w → Ev I t w
+  | app {f f' a a' : Tm} : Ev I f f' → Ev I a a' → Ev I (.app f a) (.app f' a')
+  | suc {a a' : Tm} : Ev I a a' → Ev I (.suc a) (.suc a')
+  | cons {a a' b b' : Tm} : Ev I a a' → Ev I b b' → Ev I (.cons a b) (.cons a' b')
+  | pair {a a' b b' : Tm} : Ev I a a' → Ev I b b' → Ev I (.pair a b) (.pair a' b')
+
 /-- spine application  ψ;Γ ⊢ s : A ≫ C  (notes: Section 9.2) -/
 inductive Spine (sg : Sig) (ψ : Ctx) (Γ : List F) : F → F → Prop where
   | id  {a : F} : Spine sg ψ Γ a a                                                          -- (id-spine-app)
@@ -131,6 +141,11 @@ inductive D (sg : Sig) : Ctx → List F → F → Prop where
       D sg ψ Γ (.all (.data d ps) a)                                                     -- (induction on a datatype)
   | byEq {ψ : Ctx} {Γ : List F} {t u : Tm} {τ : Ty} (E : List (Tm × Tm)) :
       (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ) → Entails E t u → D sg ψ Γ (.eq t u τ)           -- (eq)
+  | byEval {ψ : Ctx} {Γ : List F} {t u t' u' : Tm} {τ : Ty} (I E E' : List (Tm × Tm)) :
+      (∀ p ∈ I, ∃ a ∈ Γ, ∃ τ', Spine sg ψ Γ a (.eq p.1 p.2 τ')) →
+      (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ) →
+      Forall2 (fun p q => Ev I p.1 q.1 ∧ Ev I p.2 q.2) E E' →
+      Ev I t t' → Ev I u u' → Entails E' t' u' → D sg ψ Γ (.eq t u τ)                         -- (evaluation)
   | label {ψ : Ctx} {Γ : List F} {a c : F} :
       D sg ψ Γ a → D sg ψ (a :: Γ) c → D sg ψ Γ c                                                 -- (hyp-label)
   | spine {ψ : Ctx} {Γ : List F} {a c : F} :

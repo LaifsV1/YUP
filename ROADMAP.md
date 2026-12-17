@@ -17,7 +17,7 @@ Each open entry also has an **assessment**: what makes it hard, whether it could
 
 The other open entries have workable substitutes, or are not visible to students.
 
-Towards general-purpose use (see that entry), after these: evaluation, then anonymous functions, then types from properties.
+Towards general-purpose use (see that entry), after these: anonymous functions, then types from properties (evaluation is done, 0.11.4).
 
 An addition that is taken up follows the same process as the declared datatypes: write the rules in the notes, prove them sound in Lean (`correctness/`), implement them in the checker, add a failing test for every check (mutation-checked), and update the manual.
 
@@ -404,21 +404,20 @@ Suggested order, after the priorities at the top: evaluation, then anonymous fun
 
 ## Evaluation
 
-**Status: Open.** Needs checked function definitions (done in 0.11.3).
+**Status: Done (0.11.4).** Taken:
+- **Syntax**: `by evaluation` and `evaluation on ([H] ; ...)`, simple proofs like `equality on`; `evaluation` alone is not reserved.
+- **What it applies**: only checked definitions (0.11.3), left to right, innermost first, so evaluation stops (argued for well-typed terms, not proven in Lean) and its result is unique; equations accepted unchecked (e.g. `zeroes`) are never used.
+- **Hypotheses**: `evaluation on` evaluates both sides of the cited equations, then uses them as `equality on` does. They are not used to replace variables first (from `n = suc zero`, `half n` is not evaluated); students prove the instance by evaluation and combine with `equality on`.
+- **Partial evaluation** needs nothing extra: `t = u` holds by evaluation when `u` is `t` after some steps, since both evaluate to the same term.
+- **A fixed limit** of 100000 steps per term, with an error, for terms that would take too long (e.g. `pow2` of 18), and as the backstop for termination. Not needed for soundness.
+- **Lean**: rule `byEval` with the rewriting relation `Ev`; sound for any equations in Γ (each step is an instance of a hypothesis), so using only checked definitions is only for termination.
 
-A justification `by evaluation` proving `t = u : τ` when applying the checked definitions (left to right) turns `t` and `u` into the same term. Today `half (suc (suc zero)) = suc zero : nat` takes a chain of `we know` steps, each citing one equation.
-
-**Workaround today**: cite the equations one by one, joined by `equality on`.
-
-Options:
-- **What it applies**: only checked definitions (rewriting then always stops, since each step goes down structurally), or also unchecked equations with a step limit (`zeroes` would loop otherwise).
-- **Where**: whole goals only, or also `evaluation on ([h])`, combining it with hypotheses like `equality on`.
-- **Showing the steps**: optionally print the chain of equations used, so the student can see what was applied.
-
-Assessment:
-- **Difficulties**: rewriting terms with variables stops when no equation applies (e.g. `half n`), which students must understand; keeping it predictable (innermost-first order, and the same result as citing the equations by hand).
-- **Could it fail?** No: each step is an instance of a hypothesis, so soundness follows from the soundness of `equality on`; in Lean, a short lemma.
-- **Size**: 0.0.1.
+Options not taken:
+- **Replacing variables using hypotheses first** (`n = suc zero` then evaluating `half n`): possible later, with an occurs check and one pass in order so it cannot loop.
+- **Repeating evaluation and congruence closure until nothing changes**: most powerful, hardest to explain and to bound.
+- **Unchecked equations with a step limit**: would loop on `zeroes`-like equations until the limit.
+- **A step count** (`by 5 evaluation steps`): partial evaluation already works without one.
+- **Printing the chain of equations used**: possible later, if students need to see the steps.
 
 ---
 

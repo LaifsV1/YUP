@@ -1,0 +1,7 @@
+(* evaluation proves equations only *)
+Signatures:
+    p : prop ;
+Theorem [not an equation] :
+    Statement: Truth
+    Proof: by evaluation
+QED.

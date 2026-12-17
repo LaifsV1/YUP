@@ -1,0 +1,13 @@
+(* evaluation that takes too many steps *)
+Signatures:
+    plus : nat -> nat -> nat ;
+    pow2 : nat -> nat ;
+Definitions:
+    [plus zero] : forall n : nat . plus zero n = n : nat ;
+    [plus suc] : forall m : nat . forall n : nat . plus (suc m) n = suc (plus m n) : nat ;
+    [pow2 zero] : pow2 zero = suc zero : nat ;
+    [pow2 suc] : forall n : nat . pow2 (suc n) = plus (pow2 n) (pow2 n) : nat ;
+Theorem [big] :
+    Statement: pow2 (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero)))))))))))))))))) = zero : nat
+    Proof: by evaluation
+QED.

@@ -208,10 +208,8 @@ let cycles (deps : (var * var list) list) :(var list list) =
                   else groups @ [List.filter (fun g -> List.mem g (reach [] f) && List.mem f (reach [] g)) fs])
                  [] fs
 
-(* the definitions of a file that cannot be checked, and the cases they do not cover *)
-let check_definitions (strict : bool) (file : proof_file) :((string * pos_range) list * (string * pos_range) list) =
-  let psi = List.concat (List.map (function Sig xs -> List.map (fun (_,v,y) -> (v,y)) xs | _ -> []) file) in
-  let hs = List.concat (List.map (function Def ys -> ys | _ -> []) file) in
+(* the entries that define each function, the functions in cycles, and those also given by other entries *)
+let analyse (psi : ctx) (hs : hyps) =
   let defs = List.fold_left (fun ds h -> match defining psi h with
                                          | None -> ds
                                          | Some (f,e) -> if List.mem_assoc f ds
@@ -221,7 +219,13 @@ let check_definitions (strict : bool) (file : proof_file) :((string * pos_range)
                                                   (List.map fst defs))) defs in
   let partly = List.filter (fun f -> List.exists (fun h -> defining psi h = None && about (snd h) = Some f) hs)
                            (List.map fst defs) in
-  let cs = cycles deps in
+  (defs,cycles deps,partly)
+
+(* the definitions of a file that cannot be checked, and the cases they do not cover *)
+let check_definitions (strict : bool) (file : proof_file) :((string * pos_range) list * (string * pos_range) list) =
+  let psi = List.concat (List.map (function Sig xs -> List.map (fun (_,v,y) -> (v,y)) xs | _ -> []) file) in
+  let hs = List.concat (List.map (function Def ys -> ys | _ -> []) file) in
+  let (defs,cs,partly) = analyse psi hs in
   let cyclic = List.concat cs in
   let cycle_warnings = List.map (fun c -> let e = List.hd (List.assoc (List.hd c) defs) in
                                           (definition_cycle c (definition_ending strict "their equations"),e.pos)) cs in
@@ -236,3 +240,12 @@ let check_definitions (strict : bool) (file : proof_file) :((string * pos_range)
                              | Some w -> [(definition_not_exhaustive f (call_string f w),(List.hd es).pos)]
                              | None -> []) checked) in
   (cycle_warnings @ failures , missing_cases)
+
+(* [notes: section 16] the equations of the checked definitions so far, for evaluation *)
+let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
+  let (defs,cs,_) = analyse psi hs in
+  List.concat (List.map (fun (f,es) ->
+                 if List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) es <> None then []
+                 else List.map (fun e -> (e.bound,
+                                          List.fold_left (fun g p -> App (g,pattern_term p)) (Var f) e.pats,
+                                          Helper.depos_term e.rhs)) es) defs)

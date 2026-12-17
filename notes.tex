@@ -1403,6 +1403,40 @@ In the model, applying $f$ to its arguments runs the entry whose patterns match 
 Assumptions are not covered: $\forall g : nat \rightarrow nat . \ g\ zero = zero$ contradicts the checked $f\ zero = suc\ zero$. The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ has a model, but fails 3.
 
 
+
+\section{Evaluation}
+
+\subsection{Syntax grammar}
+
+\begin{center}
+\begin{tabular}{rll}
+(proofs)& p ::= ... | by evaluation | evaluation on ([$H_1$] ; ... ; [$H_n$])
+\end{tabular}
+\end{center}
+Both are simple proofs; \texttt{by evaluation} is \texttt{evaluation on} with no hypotheses.
+
+\subsection{Evaluating terms}
+
+Let R be the entries of the checked definitions in $\Gamma$ (section 15), each $\forall \bar{x} . \ l = r : \tau$. A \emph{step} $t \rightarrow_R t'$ replaces a subterm $\sigma(l)$ of $t$ by $\sigma(r)$, where $\sigma$ replaces the variables $\bar{x}$ by terms. $t \Downarrow$ is the result of taking steps until none applies, innermost first. For well-typed terms this stops: by conditions 3 and 4 of section 15, every step goes down in the order of the functions and the size of their $k$-th argument (with right sides that apply a variable of function type, such as $map$, this also relies on typing). This is argued here, not proven in Lean; soundness does not depend on it, and the checker also stops after a fixed number of steps. The result is unique, since by condition 2 at most one entry applies to each subterm.
+
+For example, $half\ (suc\ (suc\ n)) \Downarrow = suc\ (half\ n)$: evaluation stops at $half\ n$, where no entry applies.
+
+\subsection{Rule}
+
+\[
+\AxiomC{[$H_i$] : $a_i = b_i : \tau_i \in \Gamma$ \quad for $i = 1 , ... , n$}
+\AxiomC{$a_1 \Downarrow = b_1 \Downarrow , ... , a_n \Downarrow = b_n \Downarrow \models t \Downarrow = u \Downarrow$}
+\RightLabel{\quad (evaluation)}
+\BinaryInfC{$\psi ; \Gamma \vdash$ evaluation on ([$H_1$] ; ... ; [$H_n$]) : $t = u : \tau$}
+\DisplayProof
+\]
+where $\models$ is entailment by congruence closure, as in the rule (eq) of section 8. With no hypotheses, $t \Downarrow$ and $u \Downarrow$ must be equal. So $t = u$ holds by evaluation when $t$ evaluates to $u$, or $u$ to $t$, or both to the same term.
+
+The rule is sound for any equations in $\Gamma$, not only checked definitions: each step replaces $\sigma(l)$ by $\sigma(r)$, an instance of a hypothesis, so $t$ and $t \Downarrow$ have the same value in every model of $\Gamma$, and the rest is (eq). Using only checked definitions is what makes evaluation stop. The variables are replaced by subterms of the goal and of the hypotheses, which are typed, so the instances are those of ($\forall$L). Lean: \texttt{byEval}.
+
+Hypotheses are not used to replace variables before evaluating: from [H] : $n = suc\ zero$, \texttt{evaluation on ([H])} does not prove $half\ n = zero$, since $half\ n$ does not evaluate. Prove $half\ (suc\ zero) = zero$ by evaluation, and combine the two with \texttt{equality on}.
+
+
 \bibliography{notes}
 \bibliographystyle{plain}
 

@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_222.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "with" 
+error parsing with clause: expected arguments such as 'a;[H]' after ';' 
+    (line 2 , col 60) to (line 2 , col 65)  
+
+exit: 1

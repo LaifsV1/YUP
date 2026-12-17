@@ -230,6 +230,7 @@ let rec check_spf ((pos,p) : pf) :(unit result) =
   | OrR1 p         -> check_spf p
   | OrR2 q         -> check_spf q
   | ByEq hs        -> return ()
+  | ByEval hs      -> return ()
   | Therefore (p,a)-> (check_spf p)
   | By h           -> return ()
   | SpineApp (h,s) -> return ()
@@ -299,6 +300,52 @@ let rec conjuncts ((p,a) : prop) :(prop list) =
   match a with
   | And (b,c) -> conjuncts b @ conjuncts c
   | _         -> [(p,a)]
+
+
+(******************** EVALUATION ********************)
+(* [notes: section 16] the equations of the checked definitions, forall vars . l = r, used from left to right *)
+let rewrite_rules : (var list * npTerm * npTerm) list ref = ref []
+let eval_limit = 100000
+exception EvalLimit
+exception EvalTooLong of npTerm
+
+let rec match_term (vars : var list) (p : npTerm) (t : npTerm) (sub : (var * npTerm) list) :((var * npTerm) list option) =
+  match p , t with
+  | Var x , _ when List.mem x vars -> Some ((x,t)::sub)
+  | Var x , Var y -> if x = y then Some sub else None
+  | App (a,b) , App (c,d) | Cons (a,b) , Cons (c,d) | Pair (a,b) , Pair (c,d) ->
+     (match match_term vars a c sub with
+      | Some sub' -> match_term vars b d sub'
+      | None -> None)
+  | Suc a , Suc b -> match_term vars a b sub
+  | Boolean a , Boolean b -> if a = b then Some sub else None
+  | Zero , Zero | Nil , Nil -> Some sub
+  | _ -> None
+
+(* innermost first; raises EvalTooLong t after eval_limit steps *)
+let evaluate (t : npTerm) :(npTerm) =
+  let steps = ref 0 in
+  (* sub binds variables to evaluated terms, which are not evaluated again *)
+  let rec ev sub t =
+    let t' = match t with
+      | Var x when List.mem_assoc x sub -> List.assoc x sub
+      | App (a,b) -> top (App (ev sub a,ev sub b))
+      | Suc a -> Suc (ev sub a)
+      | Cons (a,b) -> Cons (ev sub a,ev sub b)
+      | Pair (a,b) -> Pair (ev sub a,ev sub b)
+      | _ -> top t in
+    t'
+  and top t =
+    let rec apply rs =
+      match rs with
+      | [] -> t
+      | (vars,l,r) :: rs' -> (match match_term vars l t [] with
+                              | Some sub -> incr steps;
+                                            if !steps > eval_limit then raise EvalLimit
+                                            else ev sub r
+                              | None -> apply rs') in
+    apply !rewrite_rules in
+  try ev [] t with EvalLimit -> raise (EvalTooLong t)
 
 
 (******************** CHECK PROOF FUNCTION ********************)
@@ -484,6 +531,27 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                           | d -> Wrong (hyp_not_eq h d tau,pf_pos))) hs
                                      (return [])) >>=
                                     (fun e -> cong_entails_result e (depos_term t,depos_term t') pf_pos))
+  | ByEval hs , Eq (t,t',tau) -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
+                                                     else "evaluating 'evaluation on' clause"))   (*ByEvaluation*)
+                                   ((List.fold_right
+                                       (fun h hs ->
+                                        (lookup_hyps_result gamma h pf_pos) >>=
+                                          (function
+                                            | (pos,Eq (x,y,tau')) ->
+                                               hs >>= (fun hs -> return ((depos_term x,depos_term y)::hs))
+                                            | d -> Wrong (hyp_not_eq h d tau,pf_pos))) hs
+                                       (return [])) >>=
+                                      (fun e ->
+                                       try
+                                         let e' = List.map (fun (x,y) -> (evaluate x,evaluate y)) e in
+                                         let g = (evaluate (depos_term t),evaluate (depos_term t')) in
+                                         (match CongruenceClosure.cong_entails e' g with
+                                          | Some () -> return ()
+                                          | None -> Wrong (evaluation_not_equal g,pf_pos))
+                                       with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)))
+  | ByEval hs , _ -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
+                                        else "evaluating 'evaluation on' clause"))
+                       (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ByEq hs , _ -> (encountered_while "evaluating 'by equality' clause")
                      (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | HypLabel (h,a,spf,p) , c -> (encountered_while ("evaluating 'we know "^h^" because' clause"))

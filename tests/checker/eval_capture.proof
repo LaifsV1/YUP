@@ -1,0 +1,9 @@
+(* a variable named like a defined function is not fresh, so evaluation never applies the definition to it *)
+Signatures:
+    half : nat -> nat ;
+Definitions:
+    [half zero] : half zero = zero : nat ;
+Theorem [capture forall] :
+    Statement: forall g : nat -> nat . g zero = zero : nat
+    Proof: assume half : nat -> nat . by evaluation
+QED.

@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/eval_not_equal.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(suc zero)' and 'zero', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 10 , col 11) to (line 10 , col 24)  
+
+exit: 1

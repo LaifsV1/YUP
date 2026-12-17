@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/eval_not_equation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'by evaluation' is not of type 'Truth', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 6 , col 11) to (line 6 , col 24)  
+
+exit: 1

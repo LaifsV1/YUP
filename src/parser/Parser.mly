@@ -50,6 +50,7 @@
 %token WeGet_PROOF Instan_PROOF Is_PROOF
 %token TODO_PROOF
 %token Distinct_PROOF Inject_PROOF
+%token Eval_PROOF EvalOn_PROOF
 
 (*** TOPLEVEL-TOKENS ***)
 %token SIGNATURES
@@ -249,6 +250,8 @@ simple_proof:
 | By_PROOF h_var                                    { ($startpos , $endpos) , By $2 }
 | h_var With_PROOF OPEN_PAREN spine CLOSE_PAREN     { ($startpos , $endpos) , SpineApp ($1,$4) }
 | Equality_PROOF OPEN_PAREN eq_tuple CLOSE_PAREN    { ($startpos , $endpos) , ByEq $3 }                               (*changed syntax*)
+| Eval_PROOF                                        { ($startpos , $endpos) , ByEval [] }
+| EvalOn_PROOF OPEN_PAREN eq_tuple CLOSE_PAREN      { ($startpos , $endpos) , ByEval $3 }
 | OPEN_PAREN proof CLOSE_PAREN                      { $2 }
 proof:
 | simple_proof                                                { $1 }

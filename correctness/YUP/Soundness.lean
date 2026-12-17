@@ -213,6 +213,27 @@ theorem spine_sound {sg : Sig} {M : Model} {ψ : Ctx} {Γ : List F} {ρ e : Nat 
     rw [open_tm M ρ e v ep _ _ (typ_lc ht)]
     exact h _ (typ_sound (e := e) ht hM hwf hρ)
 
+theorem ev_sound {M : Model} {ρ e : Nat → V} {I : List (Tm × Tm)}
+    (hI : ∀ p ∈ I, p.1.eval M ρ e = p.2.eval M ρ e) {t u : Tm} (h : Ev I t u) :
+    t.eval M ρ e = u.eval M ρ e := by
+  induction h with
+  | refl => rfl
+  | step hp => exact hI _ hp
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+  | app _ _ ih1 ih2 | cons _ _ ih1 ih2 | pair _ _ ih1 ih2 => simp only [Tm.eval, ih1, ih2]
+  | suc _ ih => simp only [Tm.eval, ih]
+
+theorem forall2_mem_right {α β : Type} {R : α → β → Prop} {as : List α} {bs : List β}
+    (h : Forall2 R as bs) : ∀ b ∈ bs, ∃ a ∈ as, R a b := by
+  induction h with
+  | nil => intro b hb; nomatch hb
+  | cons hr _ ih =>
+    intro b hb
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact ⟨_, List.mem_cons_self .., hr⟩
+    · obtain ⟨a, ha, hab⟩ := ih b hb
+      exact ⟨a, List.mem_cons_of_mem _ ha, hab⟩
+
 theorem inst_sound {M : Model} {ρ e : Nat → V} {v ep : Nat → Prop} {a c : F}
     (i : Inst a c) : a.eval M ρ e v ep → c.eval M ρ e v ep := by
   induction i generalizing ep with
@@ -455,6 +476,20 @@ theorem sound {sg : Sig} (hwf : sg.WF) {ψ : Ctx} {Γ : List F} {a : F} (d : D s
     apply hent M ρ e
     intro p hp
     obtain ⟨τ', h⟩ := hE p hp
+    exact hG _ h
+  | byEval I E E' hI hE hE' ht hu hent =>
+    intro M hM ρ e v ep hρ hG
+    have hIv : ∀ p ∈ I, p.1.eval M ρ e = p.2.eval M ρ e := by
+      intro p hp
+      obtain ⟨a, ha, τ', s⟩ := hI p hp
+      exact spine_sound s hM hwf hρ hG (hG _ ha)
+    show _ = _
+    rw [ev_sound hIv ht, ev_sound hIv hu]
+    apply hent M ρ e
+    intro q hq
+    obtain ⟨p, hp, h1, h2⟩ := forall2_mem_right hE' q hq
+    obtain ⟨τ', h⟩ := hE p hp
+    rw [← ev_sound hIv h1, ← ev_sound hIv h2]
     exact hG _ h
   | label _ _ iha ihc =>
     intro M hM ρ e v ep hρ hG

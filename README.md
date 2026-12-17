@@ -1,5 +1,5 @@
 # YUP Proof Checker
-##### `version: 0.11.3` #####
+##### `version: 0.11.4` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
 **To learn how to write proofs in YUP, read the [reference manual](/reference_manual.md).** It is the guide to the proof language. The [sample proofs](/extra/sample_proofs) show it in use.
