@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_open_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+in [c def], p is used at a type that the type of c does not fix, 
+so c could have a different value at each type; 
+the equations for c are rejected.  
+    (line 8 , col 14) to (line 8 , col 28)  
+
+exit: 1

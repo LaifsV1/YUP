@@ -372,6 +372,9 @@ let definition_unused_variable (h : var) (x : var) (f : var) (ending : string) :
 let definition_repeated_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
   sprintf "@[in %s, @,%s appears twice in the arguments of %s; @,%s.@]" h x f ending
 
+let definition_open_type (h : var) (g : var) (f : var) (ending : string) :(string) =
+  sprintf "@[in %s, @,%s is used at a type that the type of %s does not fix, @,so %s could have a different value at each type; @,%s.@]" h g f f ending
+
 let definition_overlap (h : var) (h' : var) (call : string) (ending : string) :(string) =
   sprintf "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
 

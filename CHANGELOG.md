@@ -1,6 +1,12 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.0.1] - 2026-12-18
+### Fixes
+- **Soundness: a checked polymorphic definition could lead to `Falsity`.** In 0.12.0, an entry such as `c = p [] : nat`, whose right side uses `p` at a type that the type of `c` does not fix, was accepted as a checked definition, also with `--strict-definitions`. It then holds at every type, so together with assumptions that are consistent on their own (`p` at `nat list` is `zero`, at `bool list` is `suc zero`) it proves `zero = suc zero`. Such an entry is now not checked: YUP warns, and rejects it with `--strict-definitions`. See `ISSUES.md`.
+### Changes
+- New `ISSUES.md`, listing problems found in released versions; linked from the README. That checked polymorphic definitions are consistent is still not fully proven in Lean, and is listed there.
+
 ## [0.12.0] - 2026-12-17
 ### Features
 - **Polymorphism.** A type parameter `'a` in `Signatures`, `Definitions` and theorem statements means "for every type", as in OCaml: `rev : 'a list -> 'a list`, and a theorem about `'a list` is proven once and used at `nat list`, `bool list` or `nat tree`. Each use of a polymorphic name gets its own type by inference; inside a proof `'a` is one fixed type; theorems and definitions are used at the type each use needs, worked out from `with` arguments, the goal of `by`, written annotations, and the other equations of `equality on` / `evaluation on`. A type that nothing fixes stays a type variable, as in OCaml. A polymorphic name has one value per type (`rev` at `nat list` and at `bool list` are different functions), so equality and evaluation only identify uses at the same type. Checked definitions and evaluation work on polymorphic functions. The rules are in the notes (section 17), and Lean proves that using a theorem at a type is sound, also across a whole file (`sound_inst`, `file_sound`, `file_consistent`); that checked polymorphic definitions can be true at all their instances is not yet proven.

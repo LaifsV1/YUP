@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.0` #####
+##### `version: 0.12.0.1` #####
 
 ## Table of Contents ##
 
@@ -500,7 +500,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
 
-	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. The rules are in the [notes](notes.pdf), section 17.
+	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. Its right side may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
 
 	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
 - **Definitions**:

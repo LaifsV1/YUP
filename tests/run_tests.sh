@@ -66,6 +66,8 @@ run_one "missing proof file" arguments/missing_file.expected arguments/does_not_
 run_one "--strict-definitions, checked"   arguments/strict_checked.expected --strict-definitions valid/def_checked.proof
 run_one "--strict-definitions, unchecked" arguments/strict_unchecked.expected --strict-definitions valid/def_not_smaller.proof
 run_one "--strict-definitions, missing case" arguments/strict_missing_case.expected --strict-definitions valid/def_not_exhaustive.proof
+run_one "--strict-definitions, open type" arguments/strict_open_type.expected --strict-definitions valid/def_open_type.proof
+run_one "--strict-definitions, polymorphic recursion" arguments/strict_poly_recursion.expected --strict-definitions valid/def_poly_recursion.proof
 
 if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
 echo "$pass passed, $fail failed"

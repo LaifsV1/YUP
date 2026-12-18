@@ -1,0 +1,21 @@
+(* c is one name of type nat, but [c def] uses p at a type that nat does not fix, so it would give c one value per type *)
+Signatures:
+    p : 'a list -> nat ;
+    c : nat ;
+Definitions:
+    [p nat] : forall xs : nat list . p xs = zero : nat ;
+    [p bool] : forall xs : bool list . p xs = suc zero : nat ;
+    [c def] : c = p [] : nat ;
+Theorem [bad] :
+    Statement: forall xs : nat list . forall ys : bool list . xs = [] : nat list => ys = [] : bool list => zero = suc zero : nat
+    Proof:
+        assume xs : nat list .
+        assume ys : bool list .
+        assume [hx] : xs = [] : nat list .
+        assume [hy] : ys = [] : bool list .
+        we know [a] : c = p xs : nat because equality on ([c def] ; [hx]) .
+        we know [b] : c = p ys : nat because equality on ([c def] ; [hy]) .
+        we know [x] : p xs = zero : nat because [p nat] with (xs) .
+        we know [y] : p ys = suc zero : nat because [p bool] with (ys) .
+        equality on ([a] ; [b] ; [x] ; [y])
+QED.

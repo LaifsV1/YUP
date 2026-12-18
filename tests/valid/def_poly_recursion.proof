@@ -1,0 +1,10 @@
+(* f calls itself at another type, 'b * 'b, on a smaller list *)
+Signatures:
+    f : 'a list -> 'b -> nat ;
+Definitions:
+    [f nil] : forall y : 'b . f [] y = zero : nat ;
+    [f cons] : forall x : 'a . forall xs : 'a list . forall y : 'b . f (x :: xs) y = suc (f xs (y , y)) : nat ;
+Theorem [f one] :
+    Statement: f (true :: []) zero = suc zero : nat
+    Proof: by evaluation
+QED.

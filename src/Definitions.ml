@@ -121,6 +121,16 @@ let rec mentions (g : var) ((_,t) : term) :(bool) =
   | Suc a -> mentions g a
   | Boolean _ | Zero | Nil -> false
 
+(* a polymorphic name in t used at a type parameter that is not in ps, if there is one *)
+let rec open_use (ps : var list) ((_,t) : term) :(var option) =
+  match t with
+  | Var x -> (match Types.tag_of x with
+              | Some (b,tau) when List.exists (fun a -> not (List.mem a ps)) (Types.params (Types.resolve tau)) -> Some b
+              | _ -> None)
+  | App (a,b) | Cons (a,b) | Pair (a,b) -> (match open_use ps a with Some g -> Some g | None -> open_use ps b)
+  | Suc a -> open_use ps a
+  | Boolean _ | Zero | Nil -> None
+
 let rec overlap (p : pat) (q : pat) :(bool) =
   match p , q with
   | PVar _ , _ | _ , PVar _ -> true
@@ -183,7 +193,15 @@ let check_function (strict : bool) (f : var) (tys : tp list) (es : entry list) :
     | PCon _ as p , Var x -> List.mem x (pattern_vars p)
     | _ -> false in
   let first r f = List.fold_left (fun r x -> match r with Some _ -> r | None -> f x) r in
+  let opened e =
+    let ps = match Types.tag_of e.head with Some (_,tau) -> Types.params (Types.resolve tau) | None -> [] in
+    match open_use ps e.rhs with
+    | Some g -> Some (definition_open_type e.name g f ending,e.pos)
+    | None -> None in
   match first None variables es with
+  | Some w -> Some w
+  | None ->
+  match first None opened es with
   | Some w -> Some w
   | None ->
   match overlaps es with
