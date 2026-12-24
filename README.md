@@ -1,5 +1,5 @@
 # YUP Proof Checker
-##### `version: 0.12.0.1` #####
+##### `version: 0.12.0.2` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
 **To learn how to write proofs in YUP, read the [reference manual](/reference_manual.md).** It is the guide to the proof language. The [sample proofs](/extra/sample_proofs) show it in use.
@@ -77,7 +77,7 @@ To check that nothing is broken, run `make test` from the `src` directory. This 
 
 After an intended change in output, run `tests/run_tests.sh --update` to save the new outputs, and review them with `git diff`.
 
-`tests/random/run.sh` runs random tests of substitution, α-equivalence and `equality on`, comparing them with simpler reference versions. They are not part of `make test`.
+`tests/random/run.sh` runs random tests, which are not part of `make test`. Substitution, α-equivalence, `equality on`, unification and the checks of patterns are compared with simpler reference versions. `soundness.ml` checks random polymorphic definitions and theorems, and tests that what is accepted is true in a model.
 
 ### Changing the Grammar
 

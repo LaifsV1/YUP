@@ -1,0 +1,5 @@
+(* two forall with the same name: the first x is hidden, so its type 'b is not fixed by the arguments of f *)
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f def] : forall x : 'b . forall x : 'a . f x = zero : nat ;

@@ -39,9 +39,70 @@ the equations for c are rejected.
 
 ---
 
+## A rigid type and a type parameter with the same name were mixed up
+
+**Status: Fixed (0.12.0.2).** Found in 0.12.0.1.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** `'a` is a type parameter (any type) in a stored entry, and one fixed type inside a proof. `equality on` and evaluation name each instance of a polymorphic name by its type as printed, and the two are printed alike, so `g` at the parameter `'a` and `g` at the fixed `'a` got the same name. Whichever came first in the file was used for both. This had two effects:
+- A definition could be used at the wrong type. With `g` at `nat list` equal to `zero` and at `bool list` equal to `suc zero` (consistent assumptions), and the checked `[f def] : forall xs : 'a list . f xs = g xs`, evaluation proved `f ns = g xs` for `ns : nat list` and `xs : 'a list`, and so `Falsity`, also with `--strict-definitions` (`tests/checker/poly_rigid_and_parameter.proof`).
+- Valid proofs were rejected: an earlier theorem that evaluates a term with `h` at `'a` stopped a later definition of `h` from evaluating at `nat`, unless its type parameter was renamed (`tests/valid/poly_same_parameter_name.proof`).
+
+**Cause.** The rules (notes, Section 17) say that two occurrences of a name are the same only at the same type, and the checker did not follow them. The proof in Lean is about the rules, so it did not show this; it was found by trying to break the checker with the cases the proof depends on (`merge_unsound`).
+
+**Fix (0.12.0.2).** A type parameter is marked in the name of an instance (`instance_name` in `Checker.ml`).
+
+---
+
+## A hidden variable passed the definition checks
+
+**Status: Fixed (0.12.0.2).** Found in 0.12.0.1.
+
+**Since:** 0.11.3 (checked definitions).
+
+**The problem.** In `forall x : 'b . forall x : 'a . f x = zero : nat`, the second `x` hides the first, which is then not in the arguments of `f`. The entry should not be checked (notes, Section 15, condition 1), but was accepted, also with `--strict-definitions`. No false proof is known to follow from this: the first `forall` says nothing, and every type has values.
+
+**Cause.** The checker looked for each variable by name, and found the other `x`.
+
+**Fix (0.12.0.2).** Two `forall`s with the same name in an entry give a warning, and an error with `--strict-definitions` (`tests/valid/def_shadowed_binder.proof`).
+
+---
+
+## An equation at one type could contradict a definition without a warning
+
+**Status: Fixed (0.12.0.2).** Found in 0.12.0.1.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** An equation about one instance of a polymorphic function is an assumption, and was accepted without a warning, also with `--strict-definitions`, when the function also has a definition at every type:
+
+```
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f def] : forall x : 'a . f x = zero : nat ;
+    [f nat] : forall x : nat . f x = suc zero : nat ;
+```
+
+From these, `zero = suc zero : nat` is proven. Two such equations for a function without type parameters have been reported since 0.11.3.
+
+**Fix (0.12.0.2).** An equation at one type gives a warning, and an error with `--strict-definitions`, when its arguments overlap those of a definition of the function (`tests/valid/def_instance_overlap.proof`). The definition stays checked. Equations at one type that overlap no definition are accepted as before: they can never apply to the same arguments (Lean: `apart`).
+
+---
+
 ## Checked polymorphic definitions are not fully proven
 
-**Status: Open.**
+**Status: Fixed (0.12.0.2).** Found in 0.12.0.
+
+**Fix (0.12.0.2).** Proven in Lean, following the plan below (`correctness/README.md` describes the theorems):
+- The rules are sound in every standard model, at every choice of types (`YUP.Ext.sound`), and so are whole files (`file_sound`).
+- Checked definitions can be made true in every standard model, at every type at once, without changing any other name (`checked_extends`).
+- So if a file proves `Falsity`, one of its assumptions is false (`falsity_from_assumptions`). A file without assumptions does not prove `Falsity` (`checked_file_consistent`), nor does one whose assumptions are true in some standard model and do not mention the defined names (`conservative`). The assumptions of `classical` and `extensionality` are true in every standard model.
+
+One choice in the table below changed: `equality on` and evaluation compare `[]` and constructors without their types, as the checker already did, since this is proven to be sound for typed equations (`erase_eq`).
+
+What is still not proven is that the OCaml code follows these rules: it is matched by reading and by tests, as for the rest of YUP. The rest of this entry is as it was written while it was open.
 
 **Since:** 0.12.0 (polymorphism); the part about assumptions since 0.11.3.
 

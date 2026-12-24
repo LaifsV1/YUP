@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.0.1` #####
+##### `version: 0.12.0.2` #####
 
 ## Table of Contents ##
 
@@ -500,7 +500,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
 
-	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. Its right side may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
+	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. If a definition of `f` at every type also applies to some of its arguments, the two could contradict each other, so YUP warns about the equation at one type, and rejects it with `--strict-definitions`. Its right side may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
 
 	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
 - **Definitions**:
@@ -528,7 +528,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	All given `Definitions` will be fed into the rest of the file's `hypothesis context`, and thus be globally available (in scope) of any top-level construct underneath it.
 
 	**Checked function definitions.** An entry that defines a function, i.e. has the form `forall x1 : t1 . ... f p1 ... pn = r : t` where `f` is declared in `Signatures` with `n` arguments and `p1 ... pn` are patterns (variables of the `forall`s and constructors applied to patterns, such as `zero`, `suc (suc n)`, `x :: xs` or `node l x r`), is checked to have a solution: otherwise it could make `Falsity` provable, e.g. `forall n : nat . f n = suc (f n) : nat`. The entries that define `f` are checked together, wherever they are in the file and its libraries:
-	- each variable of the `forall`s occurs exactly once in the arguments;
+	- each variable of the `forall`s occurs exactly once in the arguments, and no two `forall`s of an entry use the same name;
 	- no two entries apply to the same arguments;
 	- every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call: it is a variable taken from inside that argument's pattern, as `n` in `half (suc (suc n)) = suc (half n)`;
 	- `f` is not defined in terms of itself through other defined functions.

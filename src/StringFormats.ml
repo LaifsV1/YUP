@@ -366,6 +366,15 @@ let incomplete_proof (c : prop) :(string) =
 let definition_ending (strict : bool) (eqs : string) :(string) =
   if strict then sprintf "%s are rejected" eqs else sprintf "%s are accepted unchecked" eqs
 
+let definition_ending_one (strict : bool) (h : var) :(string) =
+  if strict then sprintf "%s is rejected" h else sprintf "%s is accepted unchecked" h
+
+let definition_repeated_binder (h : var) (x : var) (ending : string) :(string) =
+  sprintf "@[in %s, @,two forall use the name %s; @,%s.@]" h x ending
+
+let definition_instance (h : var) (h' : var) (call : string) (f : var) (ending : string) :(string) =
+  sprintf "@[%s defines %s at every type, @,and %s is also about %s, at one type, @,so it could contradict %s; @,%s.@]" h f h' call h ending
+
 let definition_unused_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
   sprintf "@[in %s, @,%s is not in the arguments of %s; @,%s.@]" h x f ending
 

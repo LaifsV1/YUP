@@ -1,0 +1,9 @@
+
+    ***Opening file: valid/def_shadowed_binder.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+in [f def], two forall use the name x; the equations for f are rejected.  
+    (line 5 , col 14) to (line 5 , col 62)  
+
+exit: 1

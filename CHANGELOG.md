@@ -1,6 +1,17 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.0.2] - 2026-12-24
+### Fixes
+- **Soundness: evaluation could use a polymorphic definition at the wrong type, and prove `Falsity`.** A type parameter `'a` of a stored entry (any type) and the `'a` of a proof (one fixed type) gave instances of a polymorphic name the same internal name, so the first one in the file was used for both. The same mistake rejected some valid evaluations, depending on what came earlier in the file and on how the type parameter was named. They now have different names. See `ISSUES.md`.
+- **Definition checks: a hidden variable was not noticed.** `forall x : 'b . forall x : 'a . f x = zero : nat` was accepted as a checked definition, although the first `x` is not in the arguments of `f`. Two `forall`s with the same name in a definition now give a warning, and an error with `--strict-definitions`.
+### Changes
+- **New warning: an equation at one type that overlaps a definition at every type**, e.g. `forall x : nat . f x = suc zero : nat` when `f x = zero` is defined for `x : 'a`. The two can contradict each other. It is an error with `--strict-definitions`. Equations at one type that overlap no definition are accepted as before.
+### Extras
+- **Lean: checked polymorphic definitions are proven consistent**, in standard models (as in HOL: a function type has every function). Every rule is sound in these models at every choice of types; checked definitions, including polymorphic recursion, can be made true in every one of them; so `Falsity` can only come from the assumptions of a file. The assumptions of the libraries `classical` and `extensionality` hold in all of them. See `correctness/README.md`.
+- `ISSUES.md`: the open entry about this proof is closed, and the three problems above are added.
+- New random tests (`tests/random`). `soundness.ml` checks random polymorphic definitions and theorems, and tests that what is accepted is true in a model, and that accepting a theorem does not depend on earlier theorems or on the names of type parameters; it finds the first and third problems above in 0.12.0.1. `patterns.ml` tests overlapping patterns, missing cases, unification and the names of instances.
+
 ## [0.12.0.1] - 2026-12-18
 ### Fixes
 - **Soundness: a checked polymorphic definition could lead to `Falsity`.** In 0.12.0, an entry such as `c = p [] : nat`, whose right side uses `p` at a type that the type of `c` does not fix, was accepted as a checked definition, also with `--strict-definitions`. It then holds at every type, so together with assumptions that are consistent on their own (`p` at `nat list` is `zero`, at `bool list` is `suc zero`) it proves `zero = suc zero`. Such an entry is now not checked: YUP warns, and rejects it with `--strict-definitions`. See `ISSUES.md`.

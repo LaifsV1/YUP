@@ -9,3 +9,8 @@ import YUP.Definitions
 import YUP.Polymorphism
 import YUP.Extends
 import YUP.Standard
+import YUP.Proofs
+import YUP.SoundPoly
+import YUP.Files
+import YUP.CongruencePoly
+import YUP.ChecksPoly

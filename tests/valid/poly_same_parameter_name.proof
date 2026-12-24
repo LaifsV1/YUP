@@ -1,0 +1,15 @@
+(* an earlier theorem about 'a does not stop a later definition with the same 'a from evaluating at nat *)
+Signatures:
+    h : 'a list -> nat ;
+Theorem [first] :
+    Statement: forall xs : 'a list . h xs = h xs : nat
+    Proof:
+        assume xs : 'a list .
+        by evaluation
+QED.
+Definitions:
+    [h def] : forall xs : 'a list . h xs = zero : nat ;
+Theorem [t] :
+    Statement: h (zero :: []) = zero : nat
+    Proof: by evaluation
+QED.

@@ -52,6 +52,9 @@ let rec pattern_vars (p : pat) :(var list) =
   | PVar x -> [x]
   | PCon (_,ps) -> List.concat (List.map pattern_vars ps)
 
+let rec take n xs = if n = 0 then [] else match xs with [] -> [] | x :: xs' -> x :: take (n-1) xs'
+let rec drop n xs = if n = 0 then xs else match xs with [] -> [] | _ :: xs' -> drop (n-1) xs'
+
 let rec arg_types (tau : tp) :(tp list) =
   match tau with
   | Arrow (a,b) -> a :: arg_types b
@@ -91,6 +94,30 @@ let defining (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
            else Some (f,{ name = h ; pos = fst a ; head = g ; rhs = r ; bound = bound ;
                           pats = List.map (function Some p -> p | None -> PVar "_") ps })
       | _ -> None)
+
+(* an equation about one instance of a polymorphic f, e.g. forall x : nat . f x = r for f : 'a -> nat, with f
+   applied to patterns: it is an assumption, not a definition of f; only its first n arguments are kept *)
+let at_instance (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
+  let rec strip bound (_,a) =
+    match a with
+    | Forall (x,_,b) -> strip (x::bound) b
+    | Eq (l,r,_) -> Some (List.rev bound,l,r)
+    | _ -> None in
+  match defining psi (h,a) , strip [] a with
+  | None , Some (bound,l,r) ->
+     (match spine l [] with
+      | ((_,Var g),args) when not (List.mem (Types.base g) bound) && List.mem_assoc (Types.base g) psi ->
+         let f = Types.base g in
+         let n = List.length (arg_types (List.assoc f psi)) in
+         (match Types.tag_of g with
+          | Some (_,tau) when List.length args >= n ->
+             let ps = List.map2 (to_pattern bound) (take n args) (take n (arg_types (Types.resolve tau))) in
+             if List.mem None ps then None
+             else Some (f,{ name = h ; pos = fst a ; head = g ; rhs = r ; bound = bound ;
+                            pats = List.map (function Some p -> p | None -> PVar "_") ps })
+          | _ -> None)
+      | _ -> None)
+  | _ -> None
 
 (* the function an equation is about, also under implications, e.g. forall n . p n => f n = r *)
 let rec about ((_,a) : prop) :(var option) =
@@ -142,9 +169,6 @@ let rec meet (p : pat) (q : pat) :(pat) =
   | _ , PVar _ -> p
   | PCon (c,ps) , PCon (_,qs) -> PCon (c,List.map2 meet ps qs)
 
-let rec take n xs = if n = 0 then [] else match xs with [] -> [] | x :: xs' -> x :: take (n-1) xs'
-let rec drop n xs = if n = 0 then xs else match xs with [] -> [] | _ :: xs' -> drop (n-1) xs'
-
 (* arguments matched by none of the rows, if there are any *)
 let rec missing (rows : pat list list) (tys : tp list) :(pat list option) =
   match tys with
@@ -175,7 +199,14 @@ let rec missing (rows : pat list list) (tys : tp list) :(pat list option) =
 let check_function (strict : bool) (f : var) (tys : tp list) (es : entry list) :((string * pos_range) option) =
   let n = List.length tys in
   let ending = definition_ending strict ("the equations for " ^ f) in
+  let rec twice xs =
+    match xs with
+    | [] -> None
+    | x :: xs' -> if List.mem x xs' then Some x else twice xs' in
   let variables e =
+    match twice e.bound with                                      (* forall x . forall x : the first x is hidden *)
+    | Some x -> Some (definition_repeated_binder e.name x ending,e.pos)
+    | None ->
     List.fold_left (fun r x -> match r with
                                | Some _ -> r
                                | None -> let k = List.length (List.filter ((=) x) (List.concat (List.map pattern_vars e.pats))) in
@@ -264,7 +295,15 @@ let check_definitions (strict : bool) (psi : ctx) (hs : hyps) :((string * pos_ra
                         else match missing (List.map (fun e -> e.pats) es) (arg_types (List.assoc f psi)) with
                              | Some w -> [(definition_not_exhaustive f (call_string f w),(List.hd es).pos)]
                              | None -> []) checked) in
-  (cycle_warnings @ failures , missing_cases)
+  let clashes = List.concat (List.map (fun h ->
+                  match at_instance psi h with
+                  | None -> []
+                  | Some (f,i) ->
+                     (match List.filter (fun e -> List.for_all2 overlap e.pats i.pats) (try List.assoc f defs with Not_found -> []) with
+                      | e :: _ -> [(definition_instance e.name i.name (call_string f (List.map2 meet e.pats i.pats)) f
+                                      (definition_ending_one strict i.name),i.pos)]
+                      | [] -> [])) hs) in
+  (cycle_warnings @ failures @ clashes , missing_cases)
 
 (* [notes: section 16] the equations of the checked definitions so far, for evaluation *)
 let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =

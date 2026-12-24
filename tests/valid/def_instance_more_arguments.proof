@@ -1,0 +1,6 @@
+(* at nat -> nat, k takes one more argument than its own type shows; [k def] still applies to k zero g *)
+Signatures:
+    k : nat -> 'a -> 'a ;
+Definitions:
+    [k def] : forall n : nat . forall x : 'a . k n x = x : 'a ;
+    [k fun] : forall g : nat -> nat . forall m : nat . k zero g m = zero : nat ;

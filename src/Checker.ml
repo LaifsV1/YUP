@@ -441,13 +441,25 @@ let rec match_term (th : (var * tp) list ref) (vars : var list) (p : npTerm) (t 
   | Zero , Zero | Nil , Nil -> Some sub
   | _ -> None
 
+(* the name of an instance: a type parameter ('a, any type) and a rigid type variable ('a, one fixed type)
+   are printed alike, but must give different names *)
+let instance_name (b : var) (tau : tp) :(var) =
+  let rec mark tau = match tau with
+    | TyParam a -> TyParam ("!" ^ a)
+    | List t -> List (mark t)
+    | Arrow (a,b) -> Arrow (mark a,mark b)
+    | PairType (a,b) -> PairType (mark a,mark b)
+    | Data (n,ps) -> Data (n,List.map mark ps)
+    | Bool | Nat | Prop | TypeVar _ -> tau in
+  b ^ "@" ^ to_string_tp (mark tau)
+
 (* the right side of a rule at the instance th *)
 let rec instance_of (th : (var * tp) list) (t : npTerm) :(npTerm) =
   match t with
   | Var x -> (match Types.tag_of x with
               | Some (b,tau) when th <> [] && Types.params tau <> [] ->
                  let tau' = subst_type th tau in
-                 let n = b ^ "@" ^ to_string_tp tau' in
+                 let n = instance_name b tau' in
                  if Types.tag_of n = None then Types.tags := (n,(b,tau')) :: !Types.tags;
                  Var n
               | _ -> t)
@@ -489,7 +501,7 @@ let evaluate (t : npTerm) :(npTerm) =
 let canon_name (x : var) :(var) =
   match Types.tag_of x with
   | Some (b,tau) -> let tau' = Types.resolve tau in
-                    let n = b ^ "@" ^ to_string_tp tau' in
+                    let n = instance_name b tau' in
                     if Types.tag_of n = None then Types.tags := (n,(b,tau')) :: !Types.tags;
                     n
   | None -> x

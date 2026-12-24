@@ -68,6 +68,9 @@ run_one "--strict-definitions, unchecked" arguments/strict_unchecked.expected --
 run_one "--strict-definitions, missing case" arguments/strict_missing_case.expected --strict-definitions valid/def_not_exhaustive.proof
 run_one "--strict-definitions, open type" arguments/strict_open_type.expected --strict-definitions valid/def_open_type.proof
 run_one "--strict-definitions, polymorphic recursion" arguments/strict_poly_recursion.expected --strict-definitions valid/def_poly_recursion.proof
+run_one "--strict-definitions, shadowed binder" arguments/strict_shadowed_binder.expected --strict-definitions valid/def_shadowed_binder.proof
+run_one "--strict-definitions, instance overlap" arguments/strict_instance_overlap.expected --strict-definitions valid/def_instance_overlap.proof
+run_one "--strict-definitions, instance without overlap" arguments/strict_instance_no_overlap.expected --strict-definitions valid/def_instance_no_overlap.proof
 
 if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
 echo "$pass passed, $fail failed"

@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/poly_rigid_and_parameter.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(g ns)' and '(g xs)', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'evaluation on' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 25 , col 8) to (line 25 , col 33)  
+
+exit: 1

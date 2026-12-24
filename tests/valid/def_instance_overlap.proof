@@ -1,0 +1,7 @@
+(* an equation about one instance of f, where a definition of f at every type also applies: together they
+   say that zero = suc zero *)
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f def] : forall x : 'a . f x = zero : nat ;
+    [f nat] : forall x : nat . f x = suc zero : nat ;

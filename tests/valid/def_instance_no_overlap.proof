@@ -1,0 +1,10 @@
+(* equations about one instance of a function are fine where no definition at every type applies:
+   g has none, and h has one only for [] *)
+Signatures:
+    g : 'a -> nat ;
+    h : 'a list -> nat ;
+Definitions:
+    [g nat]  : forall x : nat . g x = zero : nat ;
+    [g bool] : forall x : bool . g x = suc zero : nat ;
+    [h nil]  : h ([]) = zero : nat ;
+    [h nat]  : forall n : nat . forall ns : nat list . h (n :: ns) = n : nat ;

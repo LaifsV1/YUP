@@ -1,0 +1,51 @@
+(* a rigid 'a (one fixed type) and a type parameter 'a (every type) are printed alike, but are different
+   instances: naming them alike let [step] use [f def] at the wrong type, and proved Falsity *)
+Signatures:
+    g : 'a list -> nat ;
+Definitions:
+    [g nat]  : forall xs : nat list . g xs = zero : nat ;
+    [g bool] : forall xs : bool list . g xs = suc zero : nat ;
+Theorem [first] :
+    Statement: forall xs : 'a list . g xs = g xs : nat
+    Proof:
+        assume xs : 'a list .
+        by evaluation
+QED.
+Signatures:
+    f : 'a list -> nat ;
+Definitions:
+    [f def] : forall xs : 'a list . f xs = g xs : nat ;
+Theorem [step] :
+    Statement: forall ns : nat list . forall xs : 'a list . ns = [] : nat list => xs = [] : 'a list => f ns = g xs : nat
+    Proof:
+        assume ns : nat list .
+        assume xs : 'a list .
+        assume [n] : ns = [] : nat list .
+        assume [x] : xs = [] : 'a list .
+        evaluation on ([n] ; [x])
+QED.
+Theorem [bad] :
+    Statement: forall ns : nat list . forall bs : bool list . ns = [] : nat list => bs = [] : bool list => zero = suc zero : nat
+    Proof:
+        assume ns : nat list .
+        assume bs : bool list .
+        assume [n] : ns = [] : nat list .
+        assume [b] : bs = [] : bool list .
+        we know [s] : f ns = g bs : nat because [step] with (ns ; bs ; [n] ; [b]) .
+        we know [d] : f ns = g ns : nat because [f def] with (ns) .
+        we know [y] : g ns = zero : nat because [g nat] with (ns) .
+        we know [z] : g bs = suc zero : nat because [g bool] with (bs) .
+        equality on ([s] ; [d] ; [y] ; [z])
+QED.
+Theorem [no] :
+    Statement: zero = suc zero : nat => Falsity
+    Proof: by distinctness
+QED.
+Signatures: ns : nat list ; bs : bool list ;
+Definitions: [ns def] : ns = [] : nat list ; [bs def] : bs = [] : bool list ;
+Theorem [contradiction] :
+    Statement: Falsity
+    Proof:
+        we know [e] : zero = suc zero : nat because [bad] with (ns ; bs ; [ns def] ; [bs def]) .
+        [no] with ([e])
+QED.

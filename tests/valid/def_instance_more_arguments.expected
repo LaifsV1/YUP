@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_instance_more_arguments.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: [k def] defines k at every type, 
+and [k fun] is also about ((k zero) g), at one type, 
+so it could contradict [k def]; [k fun] is accepted unchecked. 
+    (line 6 , col 14) to (line 6 , col 78)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

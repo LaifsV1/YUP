@@ -87,7 +87,7 @@ abbrev Sem (τ : Ty) : STy := (sem A (DS sg A) (fun _ => .unit) τ).1
 def Ty.nth : Ty → Nat → Ty
   | .tcons p _, 0 => p
   | .tcons _ q, i + 1 => q.nth i
-  | _, _ => .tv 0
+  | _, _ => .tnil
 
 theorem sem_nth (DS) : ∀ (p : Ty) (i : Nat), (sem A DS (fun _ => .unit) p).2 i = (sem A DS (fun _ => .unit) (p.nth i)).1
   | .tcons _ _, 0 => rfl

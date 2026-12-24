@@ -175,7 +175,7 @@ Options not taken:
 - **Requiring `we know ... with (...)` before any use of a polymorphic hypothesis**: the instance is worked out from the context instead.
 
 Still open:
-- **Consistency of checked polymorphic definitions** in Lean: that their instances, renamed, are checked again (the file-level statements `file_sound` and `file_consistent` are proven): see `correctness/README.md`.
+- ~~Consistency of checked polymorphic definitions in Lean~~: done in 0.12.0.2, in standard models rather than by renaming instances: see `correctness/README.md`.
 - **Repeated instantiation** in `equality on` (instances found from instances): would not stop in general; one round is used.
 
 ---
