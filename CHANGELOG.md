@@ -11,6 +11,7 @@ This file will document changes of YUP.
 - **Lean: checked polymorphic definitions are proven consistent**, in standard models (as in HOL: a function type has every function). Every rule is sound in these models at every choice of types; checked definitions, including polymorphic recursion, can be made true in every one of them; so `Falsity` can only come from the assumptions of a file. The assumptions of the libraries `classical` and `extensionality` hold in all of them. See `correctness/README.md`.
 - `ISSUES.md`: the open entry about this proof is closed, and the three problems above are added.
 - New random tests (`tests/random`). `soundness.ml` checks random polymorphic definitions and theorems, and tests that what is accepted is true in a model, and that accepting a theorem does not depend on earlier theorems or on the names of type parameters; it finds the first and third problems above in 0.12.0.1. `patterns.ml` tests overlapping patterns, missing cases, unification and the names of instances.
+- **One test**: `make test` now runs every check (the proofs, the parser messages, the random tests, and the Lean proof if Lean is installed) and ends with one result. `make check-messages` and `tests/random/run.sh` are removed.
 
 ## [0.12.0.1] - 2026-12-18
 ### Fixes

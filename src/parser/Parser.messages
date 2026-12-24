@@ -6,7 +6,7 @@
 # Every error state of the parser has exactly one entry, so every parse error has a message.
 # The message is printed after "error parsing ", and the offending token is printed by TopLevel.
 #
-# After changing Parser.mly, run 'make check-messages' to find error states that are new or
+# After changing Parser.mly, run 'make test' to find error states that are new or
 # no longer exist, then add or remove entries here. Messages are written by hand; the entries
 # were first filled in from the grammar items of each state.
 

@@ -1,12 +1,18 @@
 #!/bin/sh
-# Runs YUP on every test proof and compares its output (and exit status) with the expected output.
+# The test of YUP: everything that is checked automatically, with one result at the end.
 # author: Yu-Yang Lin
 #
-# usage: tests/run_tests.sh [--update]
-#   --update   overwrite the expected outputs with the current outputs,
-#              use this after an intended change and review the changes with 'git diff'
+# usage: make test (in src), which compiles YUP first
+#        tests/run_tests.sh --update   only overwrite the expected outputs of part 1 with the current outputs,
+#                                      use this after an intended change and review the changes with 'git diff'
 #
-# Tests:
+# All parts run, also when an earlier one fails:
+#   1. proofs: runs YUP on every test proof and compares its output (and exit status) with the expected output
+#   2. parser messages: every error state of the parser has a message in ../src/parser/Parser.messages
+#   3. random tests, in random/, always the same ones; 'make test SEED=<number>' runs others
+#   4. the Lean proof of the rules, in ../correctness; if Lean is not installed, the result says it was not checked
+#
+# Proofs:
 #   ../extra/sample_proofs/*.proof   sample proofs, expected outputs in samples/
 #   ../extra/library/*.proof         the standard library, expected outputs in library/
 #   valid/*.proof                    valid proofs using every proof construct
@@ -27,8 +33,10 @@ if [ "$1" = "--update" ]; then update=1; fi
 if command -v timeout >/dev/null 2>&1; then RUN="timeout 10"; else RUN=""; fi
 
 pass=0; fail=0; failed=""
-actual_file=$(mktemp) || exit 1
-trap 'rm -f "$actual_file"' EXIT
+BUILD=$(mktemp -d) || exit 1
+trap 'rm -rf "$BUILD"' EXIT
+actual_file=$BUILD/actual
+bad=""; unchecked=""      # the parts that failed, and those that could not run
 
 # usage: run_one <name> <expected output file> <arguments to yup.exe>...
 run_one () {
@@ -73,6 +81,41 @@ run_one "--strict-definitions, instance overlap" arguments/strict_instance_overl
 run_one "--strict-definitions, instance without overlap" arguments/strict_instance_no_overlap.expected --strict-definitions valid/def_instance_no_overlap.proof
 
 if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
-echo "$pass passed, $fail failed"
-if [ $fail -gt 0 ]; then exit 1; fi
-exit 0
+echo "proofs: $pass passed, $fail failed"
+if [ $fail -gt 0 ]; then bad="$bad, proofs"; fi
+
+# 2. parser messages
+SRC=../src
+if menhir --list-errors $SRC/parser/Parser.mly > "$BUILD/all.messages" 2> "$BUILD/log" &&
+   menhir --compare-errors "$BUILD/all.messages" --compare-errors $SRC/parser/Parser.messages $SRC/parser/Parser.mly >> "$BUILD/log" 2>&1
+then echo "parser messages: passed"
+else cat "$BUILD/log"; echo "parser messages: FAILED"; bad="$bad, parser messages"; fi
+
+# 3. random tests, at the same time
+SEED=${SEED:-2026}
+MENHIRLIB=$(menhir --suggest-menhirLib)
+MODULES="$SRC/AbstractSyntax.cmo $SRC/StringFormats.cmo $SRC/Helper.cmo $SRC/Types.cmo $SRC/AlphaEquivalence.cmo $SRC/CongruenceClosure.cmo $SRC/Checker.cmo $SRC/Definitions.cmo"
+random_test () {
+  cp "random/$1.ml" "$BUILD/" &&
+  ocamlc -I $SRC -I $SRC/parser -I "$BUILD" -c "$BUILD/$1.ml" &&
+  ocamlc -I "$MENHIRLIB" menhirLib.cma $MODULES "$BUILD/$1.cmo" -o "$BUILD/$1.exe" &&
+  "$BUILD/$1.exe" "$SEED" && touch "$BUILD/$1.passed"
+}
+RANDOM_TESTS="alpha_equivalence congruence_closure soundness patterns"
+for t in $RANDOM_TESTS; do random_test $t > "$BUILD/$t.log" 2>&1 & done
+wait
+for t in $RANDOM_TESTS; do
+  if [ -f "$BUILD/$t.passed" ]; then echo "random $t: passed ($(tail -n 1 "$BUILD/$t.log"))"
+  else cat "$BUILD/$t.log"; echo "random $t (seed $SEED): FAILED"; bad="$bad, random $t"; fi
+done
+
+# 4. the Lean proof; a proof with a gap ('sorry') compiles with a warning
+if ! command -v lake >/dev/null 2>&1; then
+  echo "Lean proof: NOT CHECKED, Lean is not installed"; unchecked=" (the Lean proof was not checked)"
+elif (cd ../correctness && lake build) > "$BUILD/lean.log" 2>&1 && ! grep -q "sorry" "$BUILD/lean.log"; then
+  echo "Lean proof: passed"
+else cat "$BUILD/lean.log"; echo "Lean proof: FAILED"; bad="$bad, Lean proof"; fi
+
+echo
+if [ -n "$bad" ]; then echo "FAILED: ${bad#, }$unchecked"; exit 1; fi
+echo "ALL TESTS PASSED$unchecked"

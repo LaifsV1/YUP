@@ -43,16 +43,9 @@ StringFormats.cmo : AbstractSyntax.cmo StringFormats.ml
 AbstractSyntax.cmo : AbstractSyntax.ml
 	$(OCAMLC) AbstractSyntax.ml
 
-# runs every test in ../tests and compares the output with the expected output, see ../tests/run_tests.sh
+# the one test to run to check that YUP works, see ../tests/run_tests.sh for what it does
 test : $(TARGET)
-	sh ../tests/run_tests.sh
-
-# checks that parser/Parser.messages has a message for every error state of the parser,
-# run this after changing parser/Parser.mly
-check-messages : parser/Parser.mly parser/Parser.messages
-	menhir --list-errors parser/Parser.mly > parser/Parser_all.messages
-	menhir --compare-errors parser/Parser_all.messages --compare-errors parser/Parser.messages parser/Parser.mly ; \
-	  status=$$? ; rm -f parser/Parser_all.messages ; exit $$status
+	@SEED=$(SEED) sh ../tests/run_tests.sh
 
 mostlyclean :
 	rm -f *.exe *.cmo *.cmi *~ *#
