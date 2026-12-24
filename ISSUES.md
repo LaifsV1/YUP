@@ -165,6 +165,27 @@ Order: the Lean proof first, then the checker is compared with the notes, with a
 
 ---
 
+## The warning about overlapping equations can be wrong
+
+**Status: Open.** Found in 0.12.0.2 (by Codex).
+
+**Since:** 0.12.0.2, which added the warning for equations at one type.
+
+**The problem.** An equation at one type with the same variable twice in its arguments can be said to overlap a definition when it does not. For `f : bool -> bool -> 'a -> nat`:
+
+```
+[def] : forall x : 'a . f true false x = zero : nat ;
+[diag] : forall b : bool . f b b zero = suc zero : nat ;
+```
+
+YUP warns that `[diag]` is also about `f true false zero`, and rejects it with `--strict-definitions`. But `b` cannot be both `true` and `false`, so the two never apply to the same arguments.
+
+**Cause.** `overlap` in `Definitions.ml` treats each variable as any value, on its own. That is right for checked definitions, where a variable occurs once in the arguments (notes, Section 15, condition 1), but equations at one type are not checked for this.
+
+**Proposed fix.** The rule proposed in the entry above replaces this warning: `[diag]` would still be reported, because it is not a checked definition, and not because of an overlap.
+
+---
+
 ## The test can pass when something is broken
 
 **Status: Open.** Found in 0.12.0.2, in `make test` as one test.
