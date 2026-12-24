@@ -300,3 +300,28 @@ Definitions:
 **Since:** 0.12.0, which changed the precedence.
 
 **The problem.** The list of precedences in the manual puts `suc` below `::`, and says that `suc a :: []` is `suc (a :: [])` and invalid. It is `(suc a) :: []`, as the changelog and the rest of the manual say.
+
+---
+
+## The Lean proof does not state the rules of the notes
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.10.0 (the first Lean proof), for what was in it then.
+
+**The problem.** The Lean proof is meant to be about the rules in `notes.tex`, and the checker is meant to follow them too. But some conditions in the notes were written in English, so the two could not be compared directly, and they differ:
+
+| Rule | Notes and checker | Lean (`YUP.Ext`) |
+|---|---|---|
+| injectivity | one equation between arguments, or all of them in order | any conjunction of them, in any order, at any type |
+| checked definitions, 1 | each variable occurs exactly once in the arguments | at least once |
+| checked definitions, 4 | no cycle of definitions | an order of the functions (`rank`) is given |
+| instances of names | only at instances of the declared type | at any type |
+| well-formed types | a declared type gets its number of parameters | not stated |
+| evaluation | the checked definitions, until no step applies | any equations in the context, any number of steps |
+| entries and hypotheses | entries can be used at every type, hypotheses of the proof cannot | the instances are chosen before the proof |
+| missing cases | a warning | not stated |
+
+Where both state a rule, Lean allows more than the notes, so this is not known to make anything unsound. But that what the notes accept is covered by the Lean theorems is not proven, and has to be believed.
+
+**Proposed fix.** Write the rules in the notes as inference rules and equations, without conditions in English; state the same rules in Lean; and prove the theorems for those.
