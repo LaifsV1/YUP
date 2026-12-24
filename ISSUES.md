@@ -51,4 +51,22 @@ Also not covered, since 0.11.3 and for definitions without type parameters too: 
 
 The checker and the Lean model are matched by reading the code, as for the rest of YUP.
 
-**Plan.** Redo polymorphism bottom up: write its rules in the notes, prove them in Lean, then make the checker match them.
+**Plan.** Redo polymorphism bottom up: write its rules in the notes, prove them in Lean, then make the checker match them. The rules are written (notes, Sections 15 and 17); the Lean proof and the checker changes are not done.
+
+The Lean model so far is Henkin's: a function type need not contain every function. In such models some assumptions that are false in ordinary maths are true, such as `forall g : nat -> nat . g zero = zero`, and with them a checked definition can be false. So the proof moves to HOL's standard models: every type is a non-empty set, a function type contains every function, and functions that agree on every argument are equal. `correctness/YUP/Spike.lean` (not part of the build) checks that this model can be written in Lean.
+
+The theorem to prove (`checked_extends`): take any model of the types and of the names without a checked definition. Give each checked function the function its equations describe, and any value where no equation applies. Then every checked definition is true at every type, and nothing else in the model changes. So if a file proves `Falsity`, its assumptions are false in ordinary maths: either about the names they constrain, or because they contradict the checked definitions.
+
+Where Lean and HOL differ, the choice taken:
+
+| Question | Choice | Why |
+|---|---|---|
+| What types mean | HOL: sets, with every function | Lean reads definitions as abbreviations, which YUP's cannot be (no `fun`, no recursor) |
+| Polymorphic names | HOL: one value per type; an instance is a name with a type | |
+| `[]` and constructors of types with `'a` | HOL: tagged with their type, like polymorphic names | The checker will compare `[]` with its type in `equality on` and in evaluation |
+| Open types in definitions | HOL: every type parameter on the right side is in the type of the function (0.12.0.1) | |
+| Polymorphic recursion | Lean and OCaml: allowed | YUP signatures are annotations, which is how OCaml allows it |
+| Termination | Lean: structural recursion on one argument | What the checker already does |
+| What `'a` ranges over | The types of the language | An entry with `'a` is true when it holds at every type |
+
+Order: the Lean proof first, then the checker is compared with the notes, with a rejecting test for every check, and changed to match.

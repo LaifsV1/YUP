@@ -1366,7 +1366,22 @@ Partial applications are not constructor applications: at a function type, two d
 
 \section{Checked function definitions}
 
-Every entry of \texttt{Definitions} is a hypothesis in $\Gamma$, so it is assumed, not proven. An equation that no function satisfies, such as $\forall n : nat . f\ n = suc\ (f\ n)$, makes Falsity provable. The rules are sound: if $\psi ; \Gamma \vdash$ A, then A is true in every model in which $\Gamma$ is true (Lean: \texttt{sound}). So if some model makes the definitions true, Falsity cannot be proven (Lean: \texttt{consistent}). A model gives every function of the signature an actual function, defined on every argument of its type. The checker checks that the entries that define a function have such a model.
+Every entry of \texttt{Definitions} is a hypothesis in $\Gamma$, so it is assumed, not proven. An equation that no function satisfies, such as $\forall n : nat . f\ n = suc\ (f\ n)$, makes Falsity provable. The checker checks that the entries that define a function can always be satisfied, whatever the other entries say about the other names.
+
+\subsection{Models}
+
+A \emph{model} gives each type a non-empty set of values, as in HOL:
+\begin{itemize}
+\item nat is the natural numbers, bool is \{true , false\}, $\tau$ list the finite lists of values of $\tau$, and $\tau_1 \times \tau_2$ the pairs;
+\item $\tau_1 \rightarrow \tau_2$ is the set of \emph{all} functions from the values of $\tau_1$ to the values of $\tau_2$, so two functions are equal when they give equal values on every argument;
+\item a declared type is the set of values built by its constructors, where different constructors, or the same constructor with different arguments, give different values;
+\item an abstract type is any non-empty set the model chooses.
+\end{itemize}
+Every type has values: declared types by the last condition of section 13, and the others by construction. The model gives each name of the signature a value of its type, and a polymorphic name one value at each type it can be used at (section 17). Then $\forall x : \tau$ ranges over all the values of $\tau$, $\forall P : prop$ over true and false, and the other connectives mean what they say. An entry with type parameters is true in a model when it is true for every choice of types in place of its type parameters (section 17). A model \emph{of} $\Gamma$ is one in which every entry of $\Gamma$ is true.
+
+The rules are sound: if $\psi ; \Gamma \vdash$ A, then A is true in every model of $\Gamma$ (Lean: \texttt{sound}; to be proven again for these models). So if $\Gamma$ has a model, Falsity cannot be proven from it.
+
+Because function types have all functions, $\forall g : nat \rightarrow nat . \ g\ zero = zero$ is false in every model, as it is in ordinary mathematics: $g\ n = suc\ zero$ is a function.
 
 \subsection{Patterns}
 
@@ -1387,7 +1402,7 @@ where $p_1 , ... , p_n$ are patterns of types $\tau_1 , ... , \tau_n$ over $x_1 
 \begin{enumerate}
 \item each $x_i$ occurs exactly once in $p_1 , ... , p_n$;
 \item no two of them overlap;
-\item there is a $k$ such that in every right side $r$, every occurrence of $f$ is applied to $n$ arguments, and its $k$-th argument is a variable that occurs in $p_k$ and is not $p_k$;
+\item there is a $k$ such that in every right side $r$, every occurrence of $f$ is applied to at least $n$ arguments, and its $k$-th argument is a variable that occurs in $p_k$ and is not $p_k$;
 \item $f$ is not defined in terms of itself through other defined functions: no cycle $f , g_1 , ... , g_j , f$ in which each defined function occurs in a right side of the one before.
 \end{enumerate}
 Otherwise the checker warns, and the entries are accepted unchecked (with \texttt{--strict-definitions}, the file is rejected).
@@ -1396,11 +1411,13 @@ The entries \emph{cover} $f$ when every list of values of $\tau_1 , ... , \tau_n
 
 \subsection{Theorem}
 
-If every entry of $\Gamma$ that defines a function is checked, and $\Gamma$ has no other entries, then some model makes $\Gamma$ true, so $\psi ; \Gamma \nvdash$ Falsity.
+Let D be the checked definitions in $\Gamma$, and say that a name is \emph{defined} if D has entries for it. Take any model of the types and of the names that are not defined. Then giving each defined name the function its entries describe, and any value on the arguments no entry matches, makes every entry of D true. Only the values of the defined names are new; the types and the other names keep their values.
 
-In the model, applying $f$ to its arguments runs the entry whose patterns match them; by 2, at most one does, and where none does, $f$ gives any value of $\tau$. Running always gives a value of the right type, by induction on the functions in an order given by 4 and on the size of the $k$-th argument, which gets smaller by 3 (the values of a type are built from smaller values). This includes right sides that apply a variable of function type, as in $map\ g\ (x :: xs) = g\ x :: map\ g\ xs$: the variable's value has a function type, so applying it gives a value. By 1, each entry then holds for every value of its variables. The proof is in Lean (\texttt{checked\_consistent}).
+So if $\psi ; \Gamma \vdash$ Falsity, then in every model of the types and the names that are not defined, extended in this way, some entry of $\Gamma$ that is not in D is false: Falsity always comes from the assumptions, either because they are false about the names that are not defined, or because they contradict the definitions. For example, with the checked $f\ zero = suc\ zero$, the assumption $\forall g : nat \rightarrow nat . \ g\ zero = zero$ is false in every model, and the assumption $f\ zero = zero$ contradicts the definition.
 
-Assumptions are not covered: $\forall g : nat \rightarrow nat . \ g\ zero = zero$ contradicts the checked $f\ zero = suc\ zero$. The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ has a model, but fails 3.
+The function given to $f$ applies the entry whose patterns match its arguments; by 2, at most one does. It is well defined, by induction on the functions in an order given by 4 and on the size of the $k$-th argument, which gets smaller by 3 (the values of a type are built from smaller values). This includes right sides that apply a variable of function type, as in $map\ g\ (x :: xs) = g\ x :: map\ g\ xs$: the variable's value is a function, so applying it gives a value. By 1, each entry then holds for every value of its variables. The proof is to be done in Lean (\texttt{checked\_extends}).
+
+The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ is satisfied by any $f$, but fails 3.
 
 
 
@@ -1446,11 +1463,13 @@ A type parameter $'a$ can be used in \texttt{Signatures}, in \texttt{Definitions
 \begin{center}
 \texttt{rev : 'a list -> 'a list} \qquad \texttt{[rev rev] : forall xs : 'a list . rev (rev xs) = xs : 'a list}
 \end{center}
-Such an entry holds for every type in place of $'a$. A polymorphic name has one value for each type it is used at, as in HOL: \texttt{rev} at \texttt{nat list} and \texttt{rev} at \texttt{bool list} are different functions. (One value for every type is not possible: a constant $c : 'a$ would need a value that is both a number and a boolean. Lean: \texttt{no\_constant\_of\_every\_type}.) So each occurrence of a polymorphic name stands for its \emph{instance}, the name at the type it is used at, and two instances are the same symbol only when their types are equal.
+Such an entry holds for every type in place of $'a$. A polymorphic name has one value for each type it is used at, as in HOL: \texttt{rev} at \texttt{nat list} and \texttt{rev} at \texttt{bool list} are different functions. (One value for every type is not possible: a constant $c : 'a$ would need a value that is both a number and a boolean.) So each occurrence of a polymorphic name stands for an \emph{instance}: the name together with the type it is used at, and two occurrences are the same symbol only when their types are equal. The same holds for [] and for the constructors of declared types with parameters: [] at nat list and [] at bool list are different values.
+
+In a model (section 15), a polymorphic name is given a value at every type its type can be instantiated to: a family of values, one for each instance. A type parameter stands for any type of the language (built from nat, bool, the abstract and declared types, list, $\times$ and $\rightarrow$), and an entry with type parameters is true in a model when it is true at every choice of types for them. (So $\forall x : 'a . \forall y : 'a . x = y : 'a$ is false in every model, since it is false at nat.)
 
 \subsection{Type checking}
 
-Each occurrence of a polymorphic name of the signature gets a fresh copy of its type, with unknowns for its type parameters, and the unknowns are found by unification, as in ML: in $rev\ (x :: xs)$ with $xs : nat\ list$, this $rev$ is at $nat\ list \rightarrow nat\ list$. Local variables (bound by quantifiers, \texttt{assume} or induction cases) are never instantiated.
+Each occurrence of a polymorphic name of the signature, of [] and of a constructor of a declared type with parameters gets a fresh copy of its type, with unknowns for its type parameters, and the unknowns are found by unification, as in ML: in $rev\ (x :: xs)$ with $xs : nat\ list$, this $rev$ is at $nat\ list \rightarrow nat\ list$. Local variables (bound by quantifiers, \texttt{assume} or induction cases) are never instantiated.
 
 An unknown that nothing fixes, such as the element type of [] in $length\ [] = zero : nat$, is left as a type, as OCaml does: in a top-level entry it becomes a type parameter of its own (the entry holds for every type), and inside a proof one fixed, unknown type.
 
@@ -1465,15 +1484,29 @@ A top-level entry with type parameters ($\bar{a}$) is used at an instance: for t
 \UnaryInfC{[H] can be used as $[\bar{a} \mapsto \bar{\sigma}]$ A}
 \DisplayProof
 \]
-where $[\bar{a} \mapsto \bar{\sigma}]$ replaces the type parameters in the types of A and in the instances of its names. The instance is found from the use: from the arguments in \texttt{with}, from the goal in \texttt{by [H]}, from a written annotation \texttt{[H] : B}, and in \texttt{equality on} and \texttt{evaluation on} from the instances of the same names in the goal and in the other cited equations (each instance of a cited equation that some name there fixes is used). A hypothesis of the proof itself (from \texttt{assume}, \texttt{we know}, an induction hypothesis) is never instantiated, since a proof only shows its conclusion from its hypotheses at the types it uses; and a theorem is only instantiated after its proof is complete.
+where $[\bar{a} \mapsto \bar{\sigma}]$ replaces the type parameters, all at once, in the types of A and in the types of its instances. The instance is found from the use: from the arguments in \texttt{with}, from the goal in \texttt{by [H]}, from a written annotation \texttt{[H] : B}, and in \texttt{equality on} and \texttt{evaluation on} from the instances of the same names in the goal and in the other cited equations (each instance of a cited equation that some name there fixes is used). A hypothesis of the proof itself (from \texttt{assume}, \texttt{we know}, an induction hypothesis) is never instantiated, since a proof only shows its conclusion from its hypotheses at the types it uses; and a theorem is only instantiated after its proof is complete.
 
-\texttt{equality on} and \texttt{evaluation on} work on instances: two occurrences of a name are the same term only at the same type. A \texttt{Definitions} entry defines a polymorphic $f$ (section 15) only if it is about $f$ at its own type, up to renaming type parameters; an equation about one instance, such as $\forall x : nat . \ f\ x = zero$ for $f : 'a \rightarrow nat$, is an assumption. The rules of evaluation (section 16) apply at every instance.
+\texttt{equality on} and \texttt{evaluation on} work on instances: two occurrences of a name are the same term only at the same type. The rules of evaluation (section 16) apply at every instance.
+
+\subsection{Checked definitions}
+
+A \texttt{Definitions} entry defines a polymorphic $f$ (section 15) only if it is about $f$ at its own type, up to renaming its type parameters; an equation about one instance, such as $\forall x : nat . \ f\ x = zero$ for $f : 'a \rightarrow nat$, is an assumption. The conditions of section 15 apply to $f$ as one function: a call of $f$ at any instance is a call of $f$, in conditions 3 and 4. There is one more condition:
+\begin{enumerate}
+\setcounter{enumi}{4}
+\item every type parameter in an entry (in the types of its variables, its type, and the instances in its right side) occurs in the type of $f$.
+\end{enumerate}
+The checker checks 5 on the instances in the right side: the types of the variables are those of the patterns by 1, and the type of the entry is the result type of $f$, so both only use the type parameters of $f$.
+
+In condition 3, $n$ is the number of arguments in the type of $f$; at an instance, the result type can be a function type (e.g. $f : nat \rightarrow 'a \rightarrow 'a$ at $'a := nat \rightarrow nat$), so a call can have more arguments.
+Without 5, the entry $c = p\ [] : nat$, for $c : nat$ and $p : 'a\ list \rightarrow nat$, would hold at every type of [], and $c$ is one value: with the assumptions that $p$ at nat list gives zero and at bool list gives suc zero, which have a model, there is no value for $c$. With 5, the type of $f$ at an instance fixes every type in the entry.
+
+A call of $f$ at another instance is allowed, as in $f\ (x :: xs)\ y = suc\ (f\ xs\ (y , y))$ for $f : 'a\ list \rightarrow 'b \rightarrow nat$, which calls $f$ at $'b \times 'b$ (\emph{polymorphic recursion}). OCaml allows it when the type of $f$ is written, as it always is in \texttt{Signatures}.
 
 \subsection{Soundness}
 
-Substituting a type for a rigid type parameter in a derivation gives a derivation: if $\psi ; \Gamma \vdash$ A, then the instance of A holds in every model in which the instances of $\Gamma$ hold, with the instances of names renamed accordingly, also when two instances become the same (e.g. $rev$ at $'a$ and at $nat$, with $'a := nat$). Lean: \texttt{sound\_inst}, and \texttt{sound\_instL} for several type parameters. So a theorem proven with rigid $'a$ holds at every type, and using it at an instance is sound.
+A model gives each type parameter a non-empty set, so an instance with $'a := \sigma$ is the same as the model that gives $'a$ the values of $\sigma$. Inside a proof, the rigid $'a$ is one type; the proof is the same for every type, so the theorem is true at every choice of types for its parameters, which is what it means for it to be true (Lean: \texttt{F.eval\_inst}, to be proven). Using it at an instance is then sound by the rules of section 15.
 
-For a whole file, checked in order with each theorem proven from instances of earlier entries: every instance of every theorem holds wherever every instance of the definitions holds, so if the definitions can be true at all their instances, no theorem is Falsity (Lean: \texttt{file\_sound}, \texttt{file\_consistent}). That checked polymorphic definitions (section 15) can be true at all their instances is not yet proven in Lean: it needs the instances of a checked definition, with their names renamed, to be checked again, which the monomorphic proof (\texttt{checked\_consistent}) would then cover.
+The theorem of section 15 holds with polymorphic definitions: a defined polymorphic $f$ is given its value at every instance at once, as a family, by the same induction on the order of the functions and the size of the $k$-th argument. The induction does not depend on the instance: by 3, the $k$-th argument of a recursive call is a variable of the $k$-th pattern, so it has the type of the $k$-th argument of $f$ at the same instance of its type parameters that occur there, and is a smaller value; only the other type parameters can change, as in $f\ xs\ (y , y)$. So polymorphic recursion is included. By 5, the entries for $f$ at an instance only mention instances whose types that instance fixes, so each instance of each entry is true. The proof is to be done in Lean (\texttt{checked\_extends}).
 
 
 \bibliography{notes}
