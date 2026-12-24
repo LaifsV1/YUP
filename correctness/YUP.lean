@@ -7,3 +7,5 @@ import YUP.Congruence
 import YUP.Counterexamples
 import YUP.Definitions
 import YUP.Polymorphism
+import YUP.Extends
+import YUP.Standard
