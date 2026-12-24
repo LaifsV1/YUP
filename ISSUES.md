@@ -89,6 +89,37 @@ From these, `zero = suc zero : nat` is proven. Two such equations for a function
 
 **Fix (0.12.0.2).** An equation at one type gives a warning, and an error with `--strict-definitions`, when its arguments overlap those of a definition of the function (`tests/valid/def_instance_overlap.proof`). The definition stays checked. Equations at one type that overlap no definition are accepted as before: they can never apply to the same arguments (Lean: `apart`).
 
+**Correction.** This fix is not complete. Two equations that never apply to the same arguments can still contradict each other, when a right side calls the function: see the next entry.
+
+---
+
+## Equations that are not checked definitions are accepted without a warning
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.11.3 (checked definitions) for swapped sides and fewer arguments; 0.12.0 (polymorphism) for equations at one type.
+
+**The problem.** `--strict-definitions` should reject equations about a function that could make `Falsity` provable. These are accepted without a warning, with or without it:
+
+| Declared | Equations | |
+|---|---|---|
+| `f : 'a -> nat` | `forall n : nat . f n = suc (f n) : nat` | for `f : nat -> nat` it is rejected: the call is not on a smaller argument |
+| `f : 'a -> nat` | `forall n : nat . f n = zero : nat` and `forall n : nat . f n = suc zero : nat` | for `f : nat -> nat` they are rejected: they overlap |
+| `f , g : 'a -> nat` | `forall x : 'a . f x = g x : nat` and `forall x : nat . g x = suc (f x) : nat` | a cycle through an equation at one type |
+| `f : 'a list -> 'a -> nat` | `f (x :: l) y = suc (f l y)` at every type, and `f [] y = f (zero :: []) y` at `nat` | no overlap, but `f [] zero` is `suc (f [] zero)` |
+| `f : 'a -> nat` or `nat -> nat` | `f x = zero` and `suc zero = f x` | sides swapped |
+| `f : 'a -> nat` or `nat -> nat` , `k : nat -> nat` | `f x = zero` , `k x = suc zero` and `f = k : nat -> nat` | fewer arguments than the type of `f` |
+
+`zero = suc zero` or `Falsity` follows from each of them.
+
+This is not a gap in the Lean proof: such equations are assumptions, and an assumption can be false. The problem is that YUP does not say that it treats them as assumptions.
+
+**Cause.** The checks only look at entries of the shape `f p1 ... pn = r` at the function's own type. For equations at one type, 0.12.0.2 only compares their arguments with those of the definitions of `f`.
+
+**Also wrong in the text.** The comment at the top of `correctness/YUP/ChecksPoly.lean` says that equations that do not overlap cannot contradict each other. The theorem there (`apart`) is right, and only says that no arguments match both. The manual says that YUP warns if a definition of `f` applies to the arguments of an equation at one type, which is not so with swapped sides or fewer arguments.
+
+**Proposed fix.** Warn about every equation about a declared function that is not a checked definition, and reject it with `--strict-definitions`. Harmless equations, such as `f zero = zero` at one type, would be warned about too.
+
 ---
 
 ## Checked polymorphic definitions are not fully proven
@@ -131,3 +162,120 @@ Where Lean and HOL differ, the choice taken:
 | What `'a` ranges over | The types of the language | An entry with `'a` is true when it holds at every type |
 
 Order: the Lean proof first, then the checker is compared with the notes, with a rejecting test for every check, and changed to match.
+
+---
+
+## The test can pass when something is broken
+
+**Status: Open.** Found in 0.12.0.2, in `make test` as one test.
+
+**The problem.** `make test` ends with `ALL TESTS PASSED` in these cases:
+- **An added `axiom` in the Lean proof**, e.g. `axiom cheat : False`. It only checks that the proof builds and has no `sorry`. A file that no other file imports is not checked at all.
+- **A deleted test**: an `.expected` file without its proof is not noticed.
+
+Also:
+- **`tests/run_tests.sh` run directly** tests the last build, so it passes when the source no longer compiles. `make test` compiles first.
+- **`run_tests.sh --update`** saves the output of a proof that was stopped for taking too long as the expected one.
+- **The random tests have no time limit**, so a checker that does not stop makes the test hang.
+- **`tests/random/soundness.ml` misses some mistakes.** If evaluation ignores the type of an instance (a mistake in `match_term`), it finds nothing; the test proofs do. It does not make equations at one type that call the function, or on their own, so it cannot find the problem above.
+
+**Proposed fix.** Compare the axioms of the main theorems (`#print axioms`) with an expected output; fail on an `.expected` file without a proof; let the script compile first; do not save a stopped proof; a time limit for the random tests; and more kinds of definitions and goals in `soundness.ml`.
+
+---
+
+## Annotations in exists elimination use the wrong variable name
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.9.4 or earlier; accepting wrong ones since 0.10.0.
+
+**The problem.** In `we know [h] : A with y because [e]`, where `[e]` is `exists x : nat . x = zero : nat`, the hypothesis `[h]` is `y = zero`, but the annotation `A` is compared with `x = zero`. So:
+- the right annotation is rejected: `'(x = zero : nat)' is not an equivalent proposition to '(y = zero : nat)'`;
+- `x = zero : nat` is accepted, also when `x` is another variable in the proof. The hypothesis added is still `y = zero`, so nothing false is known to follow;
+- since 0.12.0, an annotation with a polymorphic name is rejected even when both variables are called `x`.
+
+**Cause.** `ExistsL` in `Checker.ml` compares the annotation with the proposition before `x` is replaced by `y`, and checks it without `y` in the context.
+
+**Proposed fix.** Compare with the proposition after the replacement, as in the notes (rule ∃L). `tests/valid/constructs.proof` uses the wrong name, and has to change.
+
+---
+
+## Evaluation can hang on a large result
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.11.4 (evaluation).
+
+**The problem.** `by evaluation` should stop with an error for terms that take too long, but the limit counts steps and not the size of the term. With these checked definitions, `full` of 40 takes about 80 steps, gives a tree with 2^40 leaves, and does not stop in practice:
+
+```
+Types: t = l | nd of t * t ;
+Signatures: dup : t -> t ; full : nat -> t ;
+Definitions:
+    [d] : forall x : t . dup x = nd x x : t ;
+    [f0] : full zero = l : t ;
+    [fs] : forall n : nat . full (suc n) = dup (full n) : t ;
+```
+
+**Proposed fix.** Also limit the size of the result.
+
+---
+
+## Checking is slow with many definitions
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.11.4 (evaluation); slower for polymorphic functions, since 0.12.0.
+
+**The problem.** With two equations for each function, 80 functions on `nat list` take about 3 seconds. Polymorphic ones, on `'a list`, take 0.2 seconds for 20 functions, 3 for 40, and about 40 for 80.
+
+**Cause.** The rules for evaluation are computed again from all the definitions after every entry (`check_file` in `TopLevel.ml`).
+
+**Proposed fix.** Compute them when a proof first needs them.
+
+---
+
+## A polymorphic theorem as an argument of `with` is rejected
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** If `[use]` is `(forall xs : nat list . len xs = len xs : nat) => {q}` and `[refl]` is the theorem `forall xs : 'a list . len xs = len xs : nat`, then `[use] with ([refl])` is rejected. The manual says that the type a use needs is worked out. The error message also points at `[refl]` instead of the `with`. Writing the annotation on `[refl]` works.
+
+**Cause.** The types of the argument are fixed before it is compared with the premise (`lookup_closed` in `Checker.ml`).
+
+---
+
+## An undeclared type is accepted in an annotation
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** An annotation on a use of a polymorphic theorem can name a type that is not declared, e.g. `[r] : (forall x : foo . x = x : foo) and Truth` for a theorem about `'a`. Nothing false is known to follow from this.
+
+**Cause.** An annotation that is not well formed is used as it is written, without its error (`elab_or_raw` in `Checker.ml`).
+
+---
+
+## Errors without a position, or with the wrong one
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.10.0 or earlier, except where noted.
+
+- **A comment that is not closed** gives `[UNEXPECTED EXCEPTION] : Failure("lexing: empty token")`, without a position. The manual does not say that comments cannot be nested.
+- **A wrong `by [H]`** is reported at the goal, which can be in the statement of the theorem, and not at the `by [H]`. It can also be said to be in a `we know ... because` that is before it and is correct.
+- **Terms that only differ in the type of an instance** (0.12.0): `Evaluation gives '(f nil)' and '(f nil)', which are not equal`, without saying that the types differ.
+- **A term with about 100000 nested `suc`s** gives `[UNEXPECTED EXCEPTION] : Stack overflow`.
+
+---
+
+## The manual has the wrong precedence for `suc`
+
+**Status: Open.** Found in 0.12.0.2.
+
+**Since:** 0.12.0, which changed the precedence.
+
+**The problem.** The list of precedences in the manual puts `suc` below `::`, and says that `suc a :: []` is `suc (a :: [])` and invalid. It is `(suc a) :: []`, as the changelog and the rest of the manual say.
