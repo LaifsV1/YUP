@@ -339,3 +339,23 @@ Where both state a rule, Lean allows more than the notes, so this is not known t
 **Proposed fix.** Write the rules in the notes as inference rules and equations, without conditions in English; state the same rules in Lean; and prove the theorems for those.
 
 **Fix (0.12.0.3).** As proposed, for sections 13 to 17 of the notes (`correctness/YUP/Notes.lean`). The differences that are left are listed at the top of that file.
+
+---
+
+## Warnings about definitions are not shown when a proof fails
+
+**Status: Open.** Found in 0.12.0.3.
+
+**Since:** 0.11.3 (checked definitions).
+
+**The problem.** The definitions are checked after all the proofs. If a proof fails, YUP stops at that error, and says nothing about the definitions. So a student who is working on a proof does not see that a definition is wrong until the whole file is correct. It can also be why the proof fails: evaluation does not use unchecked definitions.
+
+```
+Signatures: f : nat -> nat ;
+Definitions: [f loop] : forall n : nat . f n = suc (f n) : nat ;
+Theorem [t] : Statement: Falsity Proof: tt QED.
+```
+
+Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop]`.
+
+**Proposed fix.** Show the warnings also when a proof fails, before the error.
