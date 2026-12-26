@@ -1,0 +1,11 @@
+(* fails in [t], and still warns about the definition of f and the case of g that is missing *)
+Signatures:
+    f : nat -> nat ;
+    g : nat -> nat ;
+Definitions:
+    [f loop] : forall n : nat . f n = suc (f n) : nat ;
+    [g zero] : g zero = zero : nat ;
+Theorem [t] :
+    Statement: Falsity
+    Proof: tt
+QED.

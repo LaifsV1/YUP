@@ -10,6 +10,8 @@ import YUP.Polymorphism
 import YUP.Extends
 import YUP.Standard
 import YUP.Proofs
+import YUP.Erase
+import YUP.Built
 import YUP.Notes
 import YUP.Typing
 import YUP.Checks

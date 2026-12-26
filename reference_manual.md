@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.0.3` #####
+##### `version: 0.12.0.4` #####
 
 ## Table of Contents ##
 
@@ -108,13 +108,16 @@ While a failed proof might output:
       ***Lexing and Parsing file..........[done]***
       ***Checking file....................[error]***
       [VALIDATION FAILURE]:
-    Expected hypothesis for 't=t:(nat) list' but
+    Expected hypothesis for 't=t:(nat list)' but
     '[rev xs]' points to proposition
-    '(forall xs : (nat) list . (forall x : nat . ((rev x :: xs) = 
-	 ((append (rev xs)) x :: nil) : (nat) list)))'.
+    '(forall xs : (nat list) . (forall x : nat . ((rev (x :: xs)) = ((append (rev xs)) (x :: nil)) : (nat list))))'.
     Encountered while evaluating 'by equality' clause.
+    Encountered while evaluating 'we know [prop c] because' clause.
+    Encountered while evaluating 'forall' introduction.
     Encountered while evaluating 'by induction on list'.
-      (line 106 , col 12) to (line 106 , col 34)
+      (line 47 , col 98) to (line 47 , col 120)
+
+The position is that of the mistake, here the `equality on`, and the lines above it say which parts of the proof it is in, from the inside out.
 
 In addition to printing to the console, the Proof Checker does actually return a value. This value should be `0` or `1` following Unix conventions for success and failure respectively. This is especially helpful for writing scripts that check a batch of proof files. 
 
@@ -353,7 +356,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	`evaluation on ([H_1] ; ... ; [H_n])` also evaluates both sides of the equations `[H_1]` to `[H_n]`, and then uses them as `equality on` does. e.g. from `[h] : half m = zero : nat`, `evaluation on ([h])` proves `half (suc (suc m)) = suc zero : nat`. Hypotheses are not used to replace variables before evaluating: from `[h] : n = suc zero : nat`, it does not prove `half n = zero : nat`; prove `half (suc zero) = zero : nat` by evaluation first, and combine the two with `equality on`.
 
-	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used). In any case, evaluation stops after 100000 steps, with an error, for terms that would take too long. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
+	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used). In any case, evaluation stops with an error after 100000 steps, or if the result has more than 100000 symbols. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
 - **`we know` - Hypothesis Labelling Clause**:<a name="section3.1.4.7"></a>
 
 		we know [A] : A because p . rest
@@ -533,7 +536,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	- every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call: it is a variable taken from inside that argument's pattern, as `n` in `half (suc (suc n)) = suc (half n)`;
 	- `f` is not defined in terms of itself through other defined functions.
 
-	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. It does not warn if an assumption mentions `f`, since that may be what covers them. Entries of any other form, such as `[DNE]`, `forall x : nat . forall y : nat . h x = h y : nat => x = y : nat`, or an equation about one type of a polymorphic function, are assumptions and are not checked: it is up to you that they are true, also together with the definitions. The rules are in the notes (section 15).
+	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The warnings are also shown when a proof fails, before the error: `by evaluation` does not use definitions that are not checked, so this can be the reason. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. It does not warn if an assumption mentions `f`, since that may be what covers them. Entries of any other form, such as `[DNE]`, `forall x : nat . forall y : nat . h x = h y : nat => x = y : nat`, or an equation about one type of a polymorphic function, are assumptions and are not checked: it is up to you that they are true, also together with the definitions. The rules are in the notes (section 15).
 
 	`Definitions` get their name from the analogy to `program definitions` in functional programs. For instance, in `Haskell`, after writing a `function signature`, we provide a `function definition` that states what the program of the function is, i.e. what the function does.
 - **Theorems**:
@@ -634,7 +637,7 @@ The `top-level` constructs simply feed into these if they pass their correspondi
 
 		will only be added to the hypothesis context if the `Statement`, `(P and (P => Falsity)) => Falsity` is valid and the `Proof` is indeed a proof for `(P and (P => Falsity)) => Falsity`.
 
-- **Comments**: comments are in `ML` style. Everything inside `(*` and `*)` is a comment.
+- **Comments**: comments are in `ML` style. Everything inside `(*` and `*)` is a comment. Comments cannot be nested: the first `*)` ends the comment.
 
 <a name="section3.3"></a>
 ### Precedence and Associativity ###

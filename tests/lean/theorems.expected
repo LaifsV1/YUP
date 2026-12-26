@@ -1,0 +1,78 @@
+../tests/lean/theorems.lean:5:0: error: Unknown option `pp.width`
+@sound : ∀ {S : File} {D : Dom} {tr : D.U → Prop},
+  WF S.dt →
+    Std S.dt D →
+      ∀ {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F},
+        Dv S ψ φ Γ a →
+          ∀ (π : Names D),
+            Good' π →
+              ∀ (θ : Nat → Ty) (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop),
+                EntsOK S tr π v → Hyps tr π θ v e ep Γ → F.eval D π θ tr v e ep a
+@checked_extends : ∀ {D : Dom} {args : Nat → List Ty} {res : Nat → Ty} {defs : List Entry} {rank kf : Nat → Nat},
+  Ranked D args res defs rank kf →
+    ∀ (π₀ : Names D),
+      (∀ (x : Nat) (τ : Ty), D.ty (π₀ x τ) = τ) →
+        ∃ π,
+          (∀ (x : Nat) (τ : Ty), D.ty (π x τ) = τ) ∧
+            (∀ (x : Nat), (¬∃ en, en ∈ defs ∧ en.f = x) → π x = π₀ x) ∧
+              ∀ (en : Entry), en ∈ defs → Entry.Holds args res π en
+@ranked : ∀ {S : File} {D : Dom}, WF S.dt → Std S.dt D → Ranked D S.args S.res S.dlist S.rank S.kf
+@file_sound : ∀ {S : File} {D : Dom},
+  S.OK →
+    Std S.dt D →
+      ∀ {π : Names D},
+        Good' π →
+          ∀ {tr : D.U → Prop} {v : Nat → Prop},
+            (∀ (a : F), a ∈ S.defs → Valid D π tr v a) → ∀ (it : Item), it ∈ S.ents → Valid D π tr v it.a
+@falsity_from_assumptions : ∀ {S : File} {D : Dom},
+  S.OK →
+    Std S.dt D →
+      ∀ (π₀ : Names D),
+        Good' π₀ →
+          ∀ (tr : D.U → Prop) (v : Nat → Prop),
+            ∃ π,
+              Good' π ∧
+                (∀ (x : Nat), ¬S.Checked x → π x = π₀ x) ∧
+                  (∀ (j : Nat) (a : F), S.InD j → S.defs[j]? = some a → Valid D π tr v a) ∧
+                    (S.ProvesFalsity → ∃ j a, S.Assm j a ∧ ¬Valid D π tr v a)
+@conservative : ∀ {S : File} {D : Dom},
+  S.OK →
+    Std S.dt D →
+      ∀ (π₀ : Names D),
+        Good' π₀ →
+          ∀ (tr : D.U → Prop) (v : Nat → Prop),
+            (∀ (j : Nat) (a : F), S.Assm j a → Valid D π₀ tr v a ∧ ∀ (x : Nat), F.occ x a → ¬S.Checked x) →
+              ¬S.ProvesFalsity
+@checked_file_consistent : ∀ {S : File}, S.OK → (∀ (j : Nat), j < S.defs.length → S.InD j) → ¬S.ProvesFalsity
+@classical_true : ∀ {D : Dom} (π : Names D) (tr : D.U → Prop) (v : Nat → Prop),
+  Valid D π tr v ((((F.pb 0).imp F.bot).imp F.bot).imp (F.pb 0)).allP
+@ext_true : ∀ {sg : Nat → Decl} {A : Nat → STy} (π : Names (std sg A)) (tr : (std sg A).U → Prop) (v : Nat → Prop),
+  Valid (std sg A) π tr v
+    (F.all ((Ty.tv 0).arrow (Ty.tv 1))
+      (F.all ((Ty.tv 0).arrow (Ty.tv 1))
+        ((F.all (Ty.tv 0) (F.eq ((Tm.bv 2).app (Tm.bv 0)) ((Tm.bv 1).app (Tm.bv 0)) (Ty.tv 1))).imp
+          (F.eq (Tm.bv 1) (Tm.bv 0) ((Ty.tv 0).arrow (Ty.tv 1))))))
+@erase_eq : ∀ {sg : Nat → Decl} {D : Dom} (hwf : WF sg) (hD : Std sg D) {π : Names D},
+  Good' π →
+    ∀ {θ : Nat → Ty} (e : Nat → D.U) {t u : Tm} {τ : Ty},
+      Has sg t τ →
+        Has sg u τ →
+          UTm.eval (alg hwf hD π θ) t.erase = UTm.eval (alg hwf hD π θ) u.erase → Tm.eval D π θ e t = Tm.eval D π θ e u
+@acc_sound : ∀ {G : Nat → Prop} {E₀ E R : EqSet} {t u n : UTm},
+  Steps G (E₀, []) (E, R) →
+    Rw R t n → Rw R u n → (∀ (x : Nat), UTm.occ x t → G x) → (∀ (x : Nat), UTm.occ x u → G x) → Entails E₀ t u
+'YUP.Ext.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.checked_extends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.ranked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.file_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.falsity_from_assumptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.conservative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.checked_file_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.classical_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.ext_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.std_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.erase_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.acc_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.pr_checked_file' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.acc_sound' depends on axioms: [propext, Quot.sound]

@@ -437,7 +437,7 @@ Suggested order, after the priorities at the top: evaluation, then anonymous fun
 - **What it applies**: only checked definitions (0.11.3), left to right, innermost first, so evaluation stops (argued for well-typed terms, not proven in Lean) and its result is unique; equations accepted unchecked (e.g. `zeroes`) are never used.
 - **Hypotheses**: `evaluation on` evaluates both sides of the cited equations, then uses them as `equality on` does. They are not used to replace variables first (from `n = suc zero`, `half n` is not evaluated); students prove the instance by evaluation and combine with `equality on`.
 - **Partial evaluation** needs nothing extra: `t = u` holds by evaluation when `u` is `t` after some steps, since both evaluate to the same term.
-- **A fixed limit** of 100000 steps per term, with an error, for terms that would take too long (e.g. `pow2` of 18), and as the backstop for termination. Not needed for soundness.
+- **A fixed limit** of 100000 steps per term, with an error, for terms that would take too long (e.g. `pow2` of 18), and of 100000 symbols for the result (0.12.0.4), and as the backstop for termination. Not needed for soundness.
 - **Lean**: rule `byEval`; sound since each step is an instance of a hypothesis, so using only checked definitions is only for termination. Since 0.12.0.3 it is stated with the checked definitions, as in the notes (`EvStep`, `Nf`).
 
 Options not taken:
@@ -504,14 +504,14 @@ Assessment:
 
 **Status: Open.**
 
-Imports are spliced in and checked again on every run. Checked libraries could be cached (keyed by the contents of the file and of the checker version), so only the student's file is checked. The checker's speed on large files has not been measured.
+Imports are spliced in and checked again on every run. Checked libraries could be cached (keyed by the contents of the file and of the checker version), so only the student's file is checked. Speed (0.12.0.4): 80 polymorphic functions with two equations each take 0.1 seconds; large proofs have not been measured.
 
 **Workaround today**: none needed while libraries are small.
 
 Assessment:
-- **Difficulties**: the cache must be invalidated whenever a library, one of its imports, or the checker changes; a stale cache would accept a library that no longer checks, so the key must cover all of them. Measuring speed needs a large generated file.
+- **Difficulties**: the cache must be invalidated whenever a library, one of its imports, or the checker changes; a stale cache would accept a library that no longer checks, so the key must cover all of them. Measuring the speed of proofs needs a large generated file.
 - **Could it fail?** No.
-- **Size**: 0.0.0.1 for measuring; 0.0.1 for the cache.
+- **Size**: 0.0.1 for the cache.
 
 ---
 

@@ -6,6 +6,6 @@
 '(forall B : prop . (B => B))'  is not an equivalent proposition to 
 '(forall _var_1_ : prop . (B => _var_1_))'. 
 Encountered while evaluating 'we get [x] instantiating [K]' clause.  
-    (line 5 , col 28) to (line 5 , col 52)  
+    (line 9 , col 21) to (line 9 , col 45)  
 
 exit: 1

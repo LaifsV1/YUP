@@ -1660,7 +1660,7 @@ $D$ is that of the \texttt{Definitions} entries so far.
 \[
 t \Downarrow \ = t' \quad \mathrm{when} \quad t \rightarrow_D^* t' \ \mathrm{and} \ \not\exists t'' . \ t' \rightarrow_D t''
 \]
-$t \Downarrow$ is unique by (2) and exists by (3) and (4) of section 15. (That it exists is not proven in Lean. The checker stops after a fixed number of steps.)
+$t \Downarrow$ is unique by (2) and exists by (3) and (4) of section 15. (That it exists is not proven in Lean. The checker stops after a fixed number of steps, or if the result is too large.)
 
 \subsection{Rule}
 

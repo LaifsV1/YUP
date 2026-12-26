@@ -208,10 +208,17 @@ let etails_error ((t,t') : (npTerm * npTerm)) :(string) =
   sprintf "@[Could not prove term @,'%s' entails term @,'%s' in proof by equality.@]" (to_string_npterm t) (to_string_npterm t')
 
 let evaluation_not_equal ((t,t') : (npTerm * npTerm)) :(string) =
-  sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t')
+  if to_string_npterm t = to_string_npterm t'
+  then sprintf "@[Evaluation gives @,'%s' on both sides, @,but the two use a polymorphic name at different types, @,so they are not equal in proof by evaluation.@]" (to_string_npterm t)
+  else sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t')
 
 let evaluation_limit (t : npTerm) (n : int) :(string) =
   sprintf "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
+
+let evaluation_size (t : npTerm) (n : int) :(string) =
+  sprintf "@[Stopping because the result of evaluating this term has more than %d symbols: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
+
+let too_deep = "The file has terms, propositions or proofs that are nested too deeply for YUP to check."
 
 let term_not_function (e : term) (v : term) :(string) =
   let e_s = (to_string_term e) in

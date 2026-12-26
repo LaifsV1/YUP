@@ -6,8 +6,7 @@
 Expected a proposition of the form 'forall Q : prop . ...' 
 to instantiate 'Q' but got '({(p c)} => Q)'. 
 Only propositions that hold for every proposition (forall P : prop) can be instantiated. 
-Encountered while evaluating 'we get [g] instantiating [h]' clause. 
-Encountered while evaluating 'exists' elimination.  
+Encountered while evaluating 'we get [g] instantiating [h]' clause.  
     (line 12 , col 8) to (line 13 , col 25)  
 
 exit: 1

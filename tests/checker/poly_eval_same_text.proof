@@ -1,0 +1,3 @@
+(* fails: the error is about the types, since both sides are written alike *)
+Signatures: f : 'a -> nat ;
+Theorem [a] : Statement: f [] = f [] : nat Proof: by evaluation QED.

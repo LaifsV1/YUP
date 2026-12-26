@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/poly_eval_same_text.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(f nil)' on both sides, 
+but the two use a polymorphic name at different types, 
+so they are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 3 , col 50) to (line 3 , col 63)  
+
+exit: 1

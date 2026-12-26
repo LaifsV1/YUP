@@ -116,11 +116,13 @@ rule read = parse
   | pvar as x       { PVAR x }
   | var as x        { VAR x }
   | eof             { EOF }
-  | open_comment    { comment lexbuf }
+  | open_comment    { comment (lexeme_start_p lexbuf) (lexeme_end_p lexbuf) lexbuf }
   | _               { raise (lex_failure ("unknown symbol '"^(lexeme lexbuf)^"'") (lexeme_start_p lexbuf) (lexeme_end_p lexbuf)) }
-and comment = parse
+(* p1 and p2 are where the comment starts *)
+and comment p1 p2 = parse
   | close_comment   { read lexbuf }
-  | newline         { next_line lexbuf; comment lexbuf }
-  | _               { comment lexbuf }
+  | newline         { next_line lexbuf; comment p1 p2 lexbuf }
+  | eof             { raise (lex_failure "this comment is not closed, '*)' is missing" p1 p2) }
+  | _               { comment p1 p2 lexbuf }
 {
 }

@@ -1,0 +1,4 @@
+Theorem [a] : Statement: Truth
+    Proof: tt
+QED.
+(* this comment has no end

@@ -1,6 +1,18 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.0.4] - 2026-12-26
+### Fixes
+- **Warnings about definitions are also shown when a proof fails**, before the error. Before, they were only shown when the whole file was correct. Missing cases are only reported if all the definitions were read.
+- **Errors point at the mistake.** A wrong `by [H]`, `[H] with (...)`, `therefore` or annotation is reported where it is written, and not at the proposition it is compared with. An error after a finished step, such as `we know [H] : ... because ... .`, is no longer said to be in that step.
+- A comment that is not closed is an error with its position, and terms nested too deeply are an error: both ended in an exception.
+- **Evaluation also stops with an error if the result has more than 100000 symbols.** A few steps can give a result so large that YUP hung.
+- When evaluation gives terms that are written alike but use a polymorphic name at different types, the message says so.
+### Changes
+- **Checking many definitions is much faster**: 80 polymorphic functions take 0.1 seconds instead of 40. The rules for evaluation are computed when a proof first uses them, and not after every definition.
+### Extras
+- **`make test` fails in cases where it passed**: an axiom added to the Lean proof, a main theorem that is changed or removed, a Lean file that is not part of the proof, and a deleted test. The main theorems and their axioms are in `tests/lean/theorems.expected`. `tests/run_tests.sh` compiles YUP first, does not save the output of a proof that was stopped, and the random tests have a time limit.
+
 ## [0.12.0.3] - 2026-12-26
 ### Fixes
 - **Annotations in exists elimination** are compared with the hypothesis they name: in `we know [h] : A with y because [e]`, `A` is about `y`. It was compared with the proposition before the variable was renamed, so right annotations were rejected and some wrong ones accepted, and with polymorphic names all were rejected.

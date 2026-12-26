@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/with_wrong_argument.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'P'  is not an equivalent proposition to 'Q'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall P : prop' introduction. 
+Encountered while evaluating 'forall P : prop' introduction.  
+    (line 8 , col 8) to (line 8 , col 22)  
+
+exit: 1

@@ -38,6 +38,13 @@ let check_definitions_of (file : proof_file) :(unit result) =
   | ((msg,p) :: _ , _) when !strict -> Wrong (msg,p)
   | (ws , ms) -> List.iter warn_definition (ws @ ms); return ()
 
+(* when the file does not check, the warnings about the definitions before the error; a case that is missing
+   may be further on, so missing cases are only reported when all the definitions were read *)
+let warn_definitions_before_error (file : proof_file) :(unit) =
+  let all = List.length (List.concat (List.map (function Def ds -> ds | _ -> []) file)) in
+  let (ws,ms) = Definitions.check_definitions !strict !signature !definitions in
+  List.iter warn_definition (if List.length !definitions = all then ws @ ms else ws)
+
 (* TopLevel Functions *)
 (* each item is checked before the rest of the file, with >>= so that the rest is only checked afterwards:
    declared types must only be visible after their declaration *)
@@ -60,7 +67,8 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                   | Def ((h,y)::ys) -> (elab_prop true types y) >>=                       (* [notes: section 17] *)
                                          (fun y -> warn_redefined axioms h y;
                                                     definitions := !definitions @ [(h,y)];
-                                                    rewrite_rules := Definitions.rules types !definitions;
+                                                    let hs = !definitions in
+                                                    rewrite_rules := lazy (Definitions.rules types hs);   (*only computed if used*)
                                                     check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
                   | Theorem (h,p,c) -> (elab_prop true types c) >>=
                                          (fun c -> (check_pf types axioms (Types.map_pf Types.rigid p) (Types.rigid_prop c)) >>=
@@ -175,7 +183,9 @@ let _ =
         printf ".....[done]*** @]";
         print_newline ();
         printf "    @[***Checking file...............";
-        (match (check_file (([],[]),new_proof)) >>= (fun () -> check_definitions_of new_proof) with
+        let result = check_file (([],[]),new_proof) in
+        (match result with Ok () -> () | Wrong _ -> warn_definitions_before_error new_proof);
+        (match result >>= (fun () -> check_definitions_of new_proof) with
          | Ok () -> let i = !success in
                     if i=0 && not !warned
                     then printf ".....[done]***@]"
@@ -187,7 +197,7 @@ let _ =
                     print_newline ();
                     print_newline ();
                     exit i
-         | Wrong (msg,(p1,p2)) -> printf ".....[error]***@]";
+         | Wrong (msg,(p1,p2)) -> if !warned then printf "    ***[error]***" else printf ".....[error]***@]";
                                   print_newline ();
                                   printf "    @[[VALIDATION FAILURE]:@] @.";
                                   printf "@[%s @] @." msg;
@@ -225,6 +235,12 @@ let _ =
                      printf "    @[%s @] @." msg;
                      print_newline ();
                      exit 1
+  | Stack_overflow -> printf ".....[error]!***@]";
+                      print_newline ();
+                      printf "    @[[SYSTEM ERROR]:@] @.";
+                      printf "    @[%s @] @." too_deep;
+                      print_newline ();
+                      exit 1
   | e -> Printf.eprintf "    [UNEXPECTED EXCEPTION] : %s \n" (Printexc.to_string e);
          print_usage ();
          Printexc.print_backtrace stderr;

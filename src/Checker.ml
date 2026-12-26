@@ -10,7 +10,11 @@ open Format
 
 (******** MODULE-SPECIFIC HELPER FUNCTIONS ********)
 (* entails function for By rule, can become more powerful this way *)
-let prop_entails a b = alpha_equiv_prop_result a b
+(* an error at another position than that of the proposition it is about *)
+let error_at (p : pos_range) (r : 'a result) :('a result) =
+  match r with
+  | Ok x -> Ok x
+  | Wrong (msg,_) -> Wrong (msg,p)
 
 
 (******************** DECLARED TYPES ********************)
@@ -306,7 +310,7 @@ let lookup_hyp (psi : ctx) (gamma : hyps) ((h,a) : hvar) (p : pos_range) :(prop 
      (match a with
       | None -> return b
       | Some a -> (elab_open psi a) >>=
-                    (fun a' -> (alpha_equiv_prop_result a' b) >> (return a')))
+                    (fun a' -> (error_at (Helper.getpos a) (alpha_equiv_prop_result a' b)) >> (return a')))
 
 (* the same, with the types it does not fix made fresh: for hypotheses added to gamma *)
 let lookup_closed (psi : ctx) (gamma : hyps) (h : hvar) (p : pos_range) :(prop result) =
@@ -325,7 +329,8 @@ let rec apply_spine (psi : ctx) (gamma : hyps) (s : spine) ((p,a) : prop) (spine
   match s , a with
   | []             , a                -> return (p,a)                                    (*id-spine-app*)
   | SpineH h :: s' , Implies (a,b)    -> (lookup_hyp psi gamma h p) >>=                 (*implies-spine-app*)
-                                           (fun a' -> (alpha_equiv_prop_result a a') >>
+                                           (fun a' -> (error_at (match h with (_,Some b) -> Helper.getpos b | _ -> spine_pos)
+                                                          (alpha_equiv_prop_result a a')) >>
                                                         (apply_spine psi gamma s' b spine_pos))
   | SpineT t :: s' , Forall (x,tau,a) -> (elab_term_open psi t tau) >>=                   (*forall-spine-app*)
                                            (fun t' -> apply_spine psi gamma s' (subs_prop x t' a) spine_pos)
@@ -416,10 +421,11 @@ let rec conjuncts ((p,a) : prop) :(prop list) =
 
 (******************** EVALUATION ********************)
 (* [notes: section 16] the equations of the checked definitions, forall vars . l = r, used from left to right *)
-let rewrite_rules : (var list * npTerm * npTerm) list ref = ref []
+let rewrite_rules : (var list * npTerm * npTerm) list Lazy.t ref = ref (lazy [])
 let eval_limit = 100000
 exception EvalLimit
 exception EvalTooLong of npTerm
+exception EvalTooLarge of npTerm
 
 (* th: the type parameters of the rule's instances, matched with the term's instances *)
 let rec match_term (th : (var * tp) list ref) (vars : var list) (p : npTerm) (t : npTerm) (sub : (var * npTerm) list) :((var * npTerm) list option) =
@@ -460,7 +466,7 @@ let rec instance_of (th : (var * tp) list) (t : npTerm) :(npTerm) =
               | Some (b,tau) when th <> [] && Types.params tau <> [] ->
                  let tau' = subst_type th tau in
                  let n = instance_name b tau' in
-                 if Types.tag_of n = None then Types.tags := (n,(b,tau')) :: !Types.tags;
+                 if Types.tag_of n = None then Hashtbl.replace Types.tags n (b,tau');
                  Var n
               | _ -> t)
   | App (a,b) -> App (instance_of th a,instance_of th b)
@@ -469,7 +475,16 @@ let rec instance_of (th : (var * tp) list) (t : npTerm) :(npTerm) =
   | Pair (a,b) -> Pair (instance_of th a,instance_of th b)
   | Boolean _ | Zero | Nil -> t
 
-(* innermost first; raises EvalTooLong t after eval_limit steps *)
+(* whether t has at most n symbols; stops counting after n, since parts of a result are shared, and a few steps
+   can give a term that is too large to go through *)
+let size_within (n : int) (t : npTerm) :(bool) =
+  let rec count n t = if n <= 0 then 0 else match t with
+    | App (a,b) | Cons (a,b) | Pair (a,b) -> count (count (n-1) a) b
+    | Suc a -> count (n-1) a
+    | Var _ | Boolean _ | Zero | Nil -> n-1 in
+  count (n+1) t > 0
+
+(* innermost first; raises EvalTooLong t after eval_limit steps, and EvalTooLarge t if the result has more symbols *)
 let evaluate (t : npTerm) :(npTerm) =
   let steps = ref 0 in
   (* sub binds variables to evaluated terms, which are not evaluated again *)
@@ -492,8 +507,9 @@ let evaluate (t : npTerm) :(npTerm) =
                                             if !steps > eval_limit then raise EvalLimit
                                             else ev sub (instance_of !th r)
                               | None -> apply rs') in
-    apply !rewrite_rules in
-  try ev [] t with EvalLimit -> raise (EvalTooLong t)
+    apply (Lazy.force !rewrite_rules) in
+  let result = (try ev [] t with EvalLimit -> raise (EvalTooLong t)) in
+  if size_within eval_limit result then result else raise (EvalTooLarge t)
 
 
 (******************** CITED EQUATIONS ********************)
@@ -502,7 +518,7 @@ let canon_name (x : var) :(var) =
   match Types.tag_of x with
   | Some (b,tau) -> let tau' = Types.resolve tau in
                     let n = instance_name b tau' in
-                    if Types.tag_of n = None then Types.tags := (n,(b,tau')) :: !Types.tags;
+                    if Types.tag_of n = None then Hashtbl.replace Types.tags n (b,tau');
                     n
   | None -> x
 
@@ -543,6 +559,10 @@ let cited_equations (psi : ctx) (gamma : hyps) (hs : hvar list) ((t,t') : term *
 
 
 (******************** CHECK PROOF FUNCTION ********************)
+(* a rule followed by the rest of the proof: an error in the rest did not happen while evaluating the rule *)
+let step (caller : string) (rule : 'a result) (rest : 'a -> unit result) :(unit result) =
+  (encountered_while caller rule) >>= rest
+
 (* proof type checking [notes: section 4, 5.1, 7, 8, 9] *)
 let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,prop) : prop) :(unit result) =
   match proof , prop with
@@ -559,13 +579,14 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                     (check_pf psi gamma q b))
   | AndR (p,q) , _          -> (encountered_while "evaluating 'and' introduction")
                                  (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | AndL (((h',a'),(h'',b')),h,p) , c -> (encountered_while "evaluating 'and' elimination")
+  | AndL (((h',a'),(h'',b')),h,p) , c -> step "evaluating 'and' elimination"
                                            ((lookup_hyp psi gamma h pf_pos) >>=          (*AndL*)
                                               (function
                                                 | (pos,And (a,b)) ->
                                                    ((some_alpha_elab psi a' a) >> (some_alpha_elab psi b' b)) >>=
-                                                     (fun () -> check_pf psi ((h',Types.close false a)::(h'',Types.close false b)::gamma) p (prop_pos,c))
+                                                     (fun () -> return ((h',Types.close false a)::(h'',Types.close false b)::gamma))
                                                 | d -> Wrong (hyp_of_type h d "'and' elimination",pf_pos)))
+                                           (fun gamma -> check_pf psi gamma p (prop_pos,c))
   | OrR1 p  , Or (a,b)         -> (encountered_while "evaluating 'or-left' introduction")(*OrR_1*)
                                     (check_pf psi gamma p a)
   | OrR1 p  , _                -> (encountered_while "evaluating 'or-left' introduction")
@@ -589,34 +610,33 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                                   (check_pf psi ((h,a)::gamma) p b))
   | ImpliesR (h,p)        , _             -> (encountered_while "evaluating '=>' introduction")
                                                (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | ImpliesL (p,((h',b'),h),q) , c        -> (encountered_while "evaluating '=>' elimination")
+  | ImpliesL (p,((h',b'),h),q) , c        -> step "evaluating '=>' elimination"
                                                ((lookup_closed psi gamma h pf_pos) >>=   (*ImpliesL*)
                                                   (function
                                                     | (pos,Implies (a,b)) ->
-                                                       (some_alpha_elab psi b' b) >>
-                                                         ((check_pf psi gamma p a) >>
-                                                            (check_pf psi ((h',b)::gamma) q (prop_pos,c)))
+                                                       (some_alpha_elab psi b' b) >> (check_pf psi gamma p a) >> (return b)
                                                     | d -> Wrong (hyp_of_type h d "'=>' elimination",pf_pos)))
+                                               (fun b -> check_pf psi ((h',b)::gamma) q (prop_pos,c))
   | By h , b -> (encountered_while "evaluating 'by' clause")                             (*By*)
                   ((lookup_hyp psi gamma h pf_pos) >>=
-                     (fun a -> prop_entails a (prop_pos,b)))
+                     (fun a -> error_at pf_pos (alpha_equiv_prop_result a (prop_pos,b))))
   | Therefore (p,a) , b -> (encountered_while "evaluating 'therefore' clause")           (*Therefore*)
-                             (((elab_open psi a) >>= (fun a' -> alpha_equiv_prop_result a' (prop_pos,b))) >>
+                             (((elab_open psi a) >>= (fun a' -> error_at (Helper.getpos a) (alpha_equiv_prop_result a' (prop_pos,b)))) >>
                                 (check_pf psi gamma p (prop_pos,b)))
   | ExistsR (t,p) , Exists (x,tau,a) -> (encountered_while "evaluating 'exists' introduction")
                                           ((elab_term psi t tau) >>=                     (*ExistsR*)
                                              (fun t' -> check_pf psi gamma p (subs_prop x t' a)))
   | ExistsR _     , _                -> (encountered_while "evaluating 'exists' introduction")
                                           (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | ExistsL ((y,(h',a')),h,p) , c    -> (encountered_while "evaluating 'exists' elimination")
+  | ExistsL ((y,(h',a')),h,p) , c    -> step "evaluating 'exists' elimination"
                                           ((lookup_closed psi gamma h pf_pos) >>=        (*ExistsL*)
                                              (function
                                                | (pos,Exists (x,tau,a)) ->
                                                   let a_y = subs_prop x (prop_pos,Var y) a in
                                                   (fresh_var_result gamma (prop_pos,c) y pf_pos) >>
-                                                    (some_alpha_elab ((y,tau)::psi) a' a_y) >>
-                                                    (check_pf ((y,tau)::psi) ((h',a_y)::gamma) p (prop_pos,c))
+                                                    (some_alpha_elab ((y,tau)::psi) a' a_y) >> (return (tau,a_y))
                                                | d -> Wrong (hyp_of_type h d "exists elim",pf_pos)))
+                                          (fun (tau,a_y) -> check_pf ((y,tau)::psi) ((h',a_y)::gamma) p (prop_pos,c))
   | ForallR ((y,tau),p) , Forall (x,tau',a) -> (encountered_while "evaluating 'forall' introduction")
                                                  ((if tau <> tau' then Wrong (forall_type_mismatch y tau tau',pf_pos)
                                                    else return ()) >>
@@ -631,15 +651,15 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                                            (subs_propvar x (prop_pos,PropVar y) a)))
   | ForallPropR _     , _                -> (encountered_while "evaluating 'forall P : prop' introduction")
                                               (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | ForallL ((h',a'),h,t,p)  , c -> (encountered_while "evaluating 'forall' elimination")
+  | ForallL ((h',a'),h,t,p)  , c -> step "evaluating 'forall' elimination"
                                       ((lookup_hyp psi gamma h pf_pos) >>=
                                          (function
                                            | (pos,Forall (x,tau,a)) ->
                                               (some_alpha_elab psi a' a) >>= (fun () ->
                                                 (elab_term_open psi t tau) >>=
-                                                   (fun t' -> check_pf psi ((h',Types.close false (subs_prop x t' a))::gamma)
-                                                                       p (prop_pos,c)))
+                                                   (fun t' -> return (Types.close false (subs_prop x t' a))))
                                            | d -> Wrong (hyp_of_type h d "forall elim",pf_pos)))
+                                      (fun a -> check_pf psi ((h',a)::gamma) p (prop_pos,c))
   | ByIndNat  (p,(n,(h,a'),q)) , Forall (m,Nat,pred) ->                                  (*ByInd-Nat*)
      let pred_0     = subs_prop m (prop_pos,Zero)                 pred in
      let pred_n     = subs_prop m (prop_pos,Var n)                pred in
@@ -728,31 +748,34 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                          (match CongruenceClosure.cong_entails e' g with
                                           | Some () -> return ()
                                           | None -> Wrong (evaluation_not_equal g,pf_pos))
-                                       with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)))
+                                       with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)
+                                          | EvalTooLarge x -> Wrong (evaluation_size x eval_limit,pf_pos)))
   | ByEval hs , _ -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
                                         else "evaluating 'evaluation on' clause"))
                        (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ByEq hs , _ -> (encountered_while "evaluating 'by equality' clause")
                      (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | HypLabel (h,a,spf,p) , c -> (encountered_while ("evaluating 'we know "^h^" because' clause"))
+  | HypLabel (h,a,spf,p) , c -> step ("evaluating 'we know "^h^" because' clause")
                                   ((pending := []; check_prop psi a) >>=                 (*HypLabel*)
                                      (fun () ->
                                       let a = retag_prop a in               (*types it does not fix are fixed by spf*)
                                       ((check_pf psi gamma spf a) >> (check_spf spf)) >>=
-                                        (fun () -> check_pf psi ((h,Types.close false a)::gamma) p (prop_pos,c))))
+                                        (fun () -> return (Types.close false a))))
+                                  (fun a -> check_pf psi ((h,a)::gamma) p (prop_pos,c))
   | SpineApp (h,s)       , c -> (encountered_while "evaluating 'with' clause")           (*SpineApp*)
                                   ((lookup_hyp psi gamma h pf_pos) >>=
                                      (fun a ->
                                       (apply_spine psi gamma s a pf_pos) >>=
-                                        (fun b -> alpha_equiv_prop_result b (prop_pos,c))))
-  | Instantiate (h',a,(h,d),xs,p) , c -> (encountered_while ("evaluating 'we get "^h'^" instantiating "^h^"' clause"))
+                                        (fun b -> error_at pf_pos (alpha_equiv_prop_result b (prop_pos,c)))))
+  | Instantiate (h',a,(h,d),xs,p) , c -> step ("evaluating 'we get "^h'^" instantiating "^h^"' clause")
                                            ((lookup_hyp psi gamma (h,d) pf_pos) >>=      (*Instantiate*)
                                               (fun a' ->
                                                (check_instance_names xs a' pf_pos) >>
                                                (instantiate psi xs a' pf_pos) >>=
                                                  (fun new_prop ->
-                                                  ((elab_open psi a) >>= (fun a'' -> alpha_equiv_prop_result a'' new_prop)) >>=
-                                                    (fun () -> check_pf psi ((h',Types.close false new_prop)::gamma) p (prop_pos,c)))))
+                                                  ((elab_open psi a) >>= (fun a'' -> error_at (Helper.getpos a) (alpha_equiv_prop_result a'' new_prop))) >>=
+                                                    (fun () -> return (Types.close false new_prop)))))
+                                           (fun a -> check_pf psi ((h',a)::gamma) p (prop_pos,c))
   | Distinctness , Implies ((_,Eq (t,u,tau)),(_,Falsity)) ->                              (*Distinctness*)
      (encountered_while "evaluating 'by distinctness'")
        (((check_term psi t tau) >> (check_term psi u tau)) >>=

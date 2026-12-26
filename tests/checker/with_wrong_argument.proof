@@ -1,0 +1,9 @@
+(* fails at the last with, not where [q] is written, and not in the step before it *)
+Theorem [t] :
+    Statement: forall P : prop . forall Q : prop . (P => Q) => Q => P => Q
+    Proof:
+        assume P : prop . assume Q : prop .
+        assume [f] : P => Q . assume [q] : Q . assume [p] : P .
+        we know [q2] : Q because [f] with ([p]) .
+        [f] with ([q])
+QED.

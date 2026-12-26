@@ -92,8 +92,8 @@ let definitions f =
 
 (******************** CHECKING ********************)
 let reset () =
-  Types.metas := []; Types.tags := []; Checker.pending := []; Checker.datatypes := [];
-  Checker.signature := psi; Checker.rewrite_rules := []
+  Types.metas := []; Hashtbl.reset Types.tags; Checker.pending := []; Checker.datatypes := [];
+  Checker.signature := psi; Checker.rewrite_rules := lazy []
 
 let ok r = match r with Ok _ -> true | Wrong _ -> false
 let hyps_of es = List.map (fun (h,a) -> match Checker.elab_prop true psi a with Ok a -> (h,a) | _ -> raise Not_found) es
@@ -103,7 +103,7 @@ let prove gamma (q,a) =
   try (match Checker.elab_prop true psi a with
        | Wrong _ -> None
        | Ok a -> if ok (Checker.check_pf psi gamma (Types.map_pf Types.rigid q) (Types.rigid_prop a)) then Some a else None)
-  with Checker.EvalTooLong _ -> None
+  with Checker.EvalTooLong _ | Checker.EvalTooLarge _ -> None
 
 (* only the equations that --strict-definitions accepts *)
 let accepted es =
@@ -115,7 +115,7 @@ let verdict first defs thm =
   reset ();
   (match first with Some t -> ignore (prove [] t) | None -> ());
   let gamma = hyps_of defs in
-  Checker.rewrite_rules := Definitions.rules psi gamma;
+  Checker.rewrite_rules := lazy (Definitions.rules psi gamma);
   (gamma,prove (List.rev gamma) thm)
 
 (******************** THE MODEL ********************)

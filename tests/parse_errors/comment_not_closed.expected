@@ -1,0 +1,8 @@
+
+    ***Opening file: parse_errors/comment_not_closed.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ error lexing this comment is not closed, '*)' is missing  
+    (line 4 , col 0) to (line 4 , col 2)  
+
+exit: 1

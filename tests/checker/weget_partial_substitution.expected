@@ -6,6 +6,6 @@
 '(Truth => (exists x : nat . Falsity))'  is not an equivalent proposition to 
 '(Truth => (exists x : nat . Truth))'. 
 Encountered while evaluating 'we get [x] instantiating [T]' clause.  
-    (line 3 , col 28) to (line 3 , col 51)  
+    (line 7 , col 21) to (line 7 , col 54)  
 
 exit: 1

@@ -114,15 +114,15 @@ let rigid (tau : tp) :(tp) = map_params (fun a -> TypeVar a) tau
 (******************** INSTANCES OF POLYMORPHIC NAMES ********************)
 (* each occurrence of a polymorphic name f is a variable f@n, with its type at that occurrence;
    different instances are different symbols, as in the semantics *)
-let tags : (var * (var * tp)) list ref = ref []
+let tags : (var , var * tp) Hashtbl.t = Hashtbl.create 64
 let tag_count = ref 0
 
 let new_tag (base : var) (tau : tp) :(var) =
   incr tag_count;
   let x = base ^ "@" ^ string_of_int !tag_count in
-  tags := (x,(base,tau)) :: !tags; x
+  Hashtbl.replace tags x (base,tau); x
 
-let tag_of (x : var) :((var * tp) option) = try Some (List.assoc x !tags) with Not_found -> None
+let tag_of (x : var) :((var * tp) option) = try Some (Hashtbl.find tags x) with Not_found -> None
 
 let base (x : var) :(var) = match tag_of x with Some (b,_) -> b | None -> x
 

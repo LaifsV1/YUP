@@ -25,13 +25,14 @@
 
 cd "$(dirname "$0")" || exit 1
 YUP=../src/yup.exe
-if [ ! -x "$YUP" ]; then echo "cannot find $YUP, run make in src first"; exit 1; fi
+# compiles first, so that the current source is tested
+if ! make -s -C ../src > /dev/null; then echo "FAILED: YUP does not compile"; exit 1; fi
 
 update=0
 if [ "$1" = "--update" ]; then update=1; fi
 
 # stop proofs that make the tool hang, if 'timeout' is available
-if command -v timeout >/dev/null 2>&1; then RUN="timeout 10"; else RUN=""; fi
+if command -v timeout >/dev/null 2>&1; then RUN="timeout 10"; RUN_RANDOM="timeout 300"; else RUN=""; RUN_RANDOM=""; fi
 
 pass=0; fail=0; failed=""
 BUILD=$(mktemp -d) || exit 1
@@ -42,8 +43,13 @@ bad=""; unchecked=""      # the parts that failed, and those that could not run
 # usage: run_one <name> <expected output file> <arguments to yup.exe>...
 run_one () {
   proof=$1; expected=$2; shift 2
-  { $RUN "$YUP" "$@" 2>&1; echo "exit: $?"; } > "$actual_file"
-  if [ $update = 1 ]; then
+  $RUN "$YUP" "$@" > "$actual_file" 2>&1; status=$?
+  echo "exit: $status" >> "$actual_file"
+  echo "$expected" >> "$BUILD/used"
+  if [ $status -ge 124 ]; then
+    fail=$((fail+1))
+    echo "[FAIL] $proof : stopped, it took too long or crashed (exit $status)"
+  elif [ $update = 1 ]; then
     cp "$actual_file" "$expected"
   elif [ ! -f "$expected" ]; then
     fail=$((fail+1)); failed="$failed $proof"
@@ -84,7 +90,17 @@ run_one "--strict-definitions, shadowed binder" arguments/strict_shadowed_binder
 run_one "--strict-definitions, instance overlap" arguments/strict_instance_overlap.expected --strict-definitions valid/def_instance_overlap.proof
 run_one "--strict-definitions, instance without overlap" arguments/strict_instance_no_overlap.expected --strict-definitions valid/def_instance_no_overlap.proof
 
-if [ $update = 1 ]; then echo "expected outputs updated, review them with 'git diff'"; exit 0; fi
+# an expected output that no test uses: its proof was deleted or renamed
+for expected in */*.expected imports/*/*.expected; do
+  if [ "$expected" != lean/theorems.expected ] && ! grep -qxF "$expected" "$BUILD/used"; then
+    fail=$((fail+1)); echo "[FAIL] $expected : its test is missing"
+  fi
+done
+
+if [ $update = 1 ]; then
+  if [ $fail -gt 0 ]; then echo "$fail expected outputs were not updated, see above"; exit 1; fi
+  echo "expected outputs updated, review them with 'git diff'"; exit 0
+fi
 echo "proofs: $pass passed, $fail failed"
 if [ $fail -gt 0 ]; then bad="$bad, proofs"; fi
 
@@ -103,7 +119,7 @@ random_test () {
   cp "random/$1.ml" "$BUILD/" &&
   ocamlc -I $SRC -I $SRC/parser -I "$BUILD" -c "$BUILD/$1.ml" &&
   ocamlc -I "$MENHIRLIB" menhirLib.cma $MODULES "$BUILD/$1.cmo" -o "$BUILD/$1.exe" &&
-  "$BUILD/$1.exe" "$SEED" && touch "$BUILD/$1.passed"
+  $RUN_RANDOM "$BUILD/$1.exe" "$SEED" && touch "$BUILD/$1.passed"
 }
 RANDOM_TESTS="alpha_equivalence congruence_closure soundness patterns"
 for t in $RANDOM_TESTS; do random_test $t > "$BUILD/$t.log" 2>&1 & done
@@ -113,10 +129,22 @@ for t in $RANDOM_TESTS; do
   else cat "$BUILD/$t.log"; echo "random $t (seed $SEED): FAILED"; bad="$bad, random $t"; fi
 done
 
-# 4. the Lean proof; a proof with a gap ('sorry') compiles with a warning
+# 4. the Lean proof: it compiles, without a gap ('sorry', a warning), every file is part of it, and the main
+#    theorems are those in lean/theorems.expected and use only the axioms listed there
+lean_proof () {
+  cd ../correctness || return 1
+  for f in YUP/*.lean; do
+    name=$(basename "$f" .lean)
+    if [ "$name" != Spike ] && ! grep -qx "import YUP.$name" YUP.lean; then echo "$f is not imported in YUP.lean"; return 1; fi
+  done
+  lake build && lake env lean ../tests/lean/theorems.lean > "$BUILD/theorems" 2>&1
+  if ! cmp -s "$BUILD/theorems" ../tests/lean/theorems.expected; then
+    echo "the main theorems or their axioms changed:"; diff ../tests/lean/theorems.expected "$BUILD/theorems"; return 1
+  fi
+}
 if ! command -v lake >/dev/null 2>&1; then
   echo "Lean proof: NOT CHECKED, Lean is not installed"; unchecked=" (the Lean proof was not checked)"
-elif (cd ../correctness && lake build) > "$BUILD/lean.log" 2>&1 && ! grep -q "sorry" "$BUILD/lean.log"; then
+elif (lean_proof) > "$BUILD/lean.log" 2>&1 && ! grep -q "sorry" "$BUILD/lean.log"; then
   echo "Lean proof: passed"
 else cat "$BUILD/lean.log"; echo "Lean proof: FAILED"; bad="$bad, Lean proof"; fi
 

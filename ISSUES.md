@@ -192,7 +192,7 @@ YUP warns that `[diag]` is also about `f true false zero`, and rejects it with `
 
 ## The test can pass when something is broken
 
-**Status: Open.** Found in 0.12.0.2, in `make test` as one test.
+**Status: Fixed (0.12.0.4).** Found in 0.12.0.2, in `make test` as one test.
 
 **The problem.** `make test` ends with `ALL TESTS PASSED` in these cases:
 - **An added `axiom` in the Lean proof**, e.g. `axiom cheat : False`. It only checks that the proof builds and has no `sorry`. A file that no other file imports is not checked at all.
@@ -205,6 +205,8 @@ Also:
 - **`tests/random/soundness.ml` misses some mistakes.** If evaluation ignores the type of an instance (a mistake in `match_term`), it finds nothing; the test proofs do. (Fixed in 0.12.0.3.)
 
 **Proposed fix.** Compare the axioms of the main theorems (`#print axioms`) with an expected output; fail on an `.expected` file without a proof; let the script compile first; do not save a stopped proof; a time limit for the random tests; and more kinds of definitions and goals in `soundness.ml`.
+
+**Fix (0.12.0.4).** As proposed. The main theorems are also compared, and every Lean file must be imported in `YUP.lean`. Each case above was tried, and `make test` fails.
 
 ---
 
@@ -229,7 +231,7 @@ Also:
 
 ## Evaluation can hang on a large result
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.4).** Found in 0.12.0.2.
 
 **Since:** 0.11.4 (evaluation).
 
@@ -246,11 +248,13 @@ Definitions:
 
 **Proposed fix.** Also limit the size of the result.
 
+**Fix (0.12.0.4).** As proposed: at most 100000 symbols (`tests/checker/eval_large_result.proof`).
+
 ---
 
 ## Checking is slow with many definitions
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.4).** Found in 0.12.0.2.
 
 **Since:** 0.11.4 (evaluation); slower for polymorphic functions, since 0.12.0.
 
@@ -259,6 +263,8 @@ Definitions:
 **Cause.** The rules for evaluation are computed again from all the definitions after every entry (`check_file` in `TopLevel.ml`).
 
 **Proposed fix.** Compute them when a proof first needs them.
+
+**Fix (0.12.0.4).** As proposed, and the types of instances are kept in a hash table. The 80 polymorphic functions take 0.1 seconds.
 
 ---
 
@@ -292,7 +298,7 @@ Definitions:
 
 ## Errors without a position, or with the wrong one
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.4).** Found in 0.12.0.2.
 
 **Since:** 0.10.0 or earlier, except where noted.
 
@@ -300,6 +306,8 @@ Definitions:
 - **A wrong `by [H]`** is reported at the goal, which can be in the statement of the theorem, and not at the `by [H]`. It can also be said to be in a `we know ... because` that is before it and is correct.
 - **Terms that only differ in the type of an instance** (0.12.0): `Evaluation gives '(f nil)' and '(f nil)', which are not equal`, without saying that the types differ.
 - **A term with about 100000 nested `suc`s** gives `[UNEXPECTED EXCEPTION] : Stack overflow`.
+
+**Fix (0.12.0.4).** All four (`tests/parse_errors/comment_not_closed.proof`, `tests/checker/with_wrong_argument.proof`, `by_not_equivalent.proof`, `poly_eval_same_text.proof`). Terms that are nested too deeply give an error without a position. The manual says that comments cannot be nested.
 
 ---
 
@@ -344,7 +352,7 @@ Where both state a rule, Lean allows more than the notes, so this is not known t
 
 ## Warnings about definitions are not shown when a proof fails
 
-**Status: Open.** Found in 0.12.0.3.
+**Status: Fixed (0.12.0.4).** Found in 0.12.0.3.
 
 **Since:** 0.11.3 (checked definitions).
 
@@ -359,3 +367,5 @@ Theorem [t] : Statement: Falsity Proof: tt QED.
 Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop]`.
 
 **Proposed fix.** Show the warnings also when a proof fails, before the error.
+
+**Fix (0.12.0.4).** As proposed (`tests/checker/definition_warning_before_error.proof`). Missing cases are only reported if all the definitions were read, since a case may come after the proof that fails (`definition_warning_later_case.proof`).

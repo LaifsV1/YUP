@@ -1,5 +1,5 @@
 # YUP Proof Checker
-##### `version: 0.12.0.3` #####
+##### `version: 0.12.0.4` #####
 YUP is a tool that performs automatic checking of simple program-correctness proofs of functional programs through inductive and equational reasoning.
 
 **To learn how to write proofs in YUP, read the [reference manual](/reference_manual.md).** It is the guide to the proof language. The [sample proofs](/extra/sample_proofs) show it in use.
@@ -72,7 +72,7 @@ To check that nothing is broken, run `make test` from the `src` directory. It is
 1. **Proofs**: runs YUP on every proof in `tests` and in `extra`, and compares the output and exit status with the expected output saved for each test. It prints the differences for any failing test.
 2. **Parser messages**: every error state of the parser has an error message.
 3. **Random tests** (`tests/random`): substitution, α-equivalence, `equality on`, unification and the checks of patterns are compared with simpler reference versions. `soundness.ml` checks random polymorphic definitions and theorems, and tests that what is accepted is true in a model. They are the same on every run; `make test SEED=<number>` runs others.
-4. **The Lean proof** in `correctness`, if Lean is installed. If it is not, the result says that the proof was not checked. The first run takes longer, to compile it.
+4. **The Lean proof** in `correctness`, if Lean is installed: that it compiles without gaps, and that the main theorems and the axioms they use are those in `tests/lean/theorems.expected`. If it is not, the result says that the proof was not checked. The first run takes longer, to compile it.
 
 The test proofs are in:
 

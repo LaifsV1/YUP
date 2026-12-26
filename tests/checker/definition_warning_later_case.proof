@@ -1,0 +1,11 @@
+(* fails in [t]: no warning that g (suc n) is missing, since its equation comes later *)
+Signatures:
+    g : nat -> nat ;
+Definitions:
+    [g zero] : g zero = zero : nat ;
+Theorem [t] :
+    Statement: Falsity
+    Proof: tt
+QED.
+Definitions:
+    [g suc] : forall n : nat . g (suc n) = zero : nat ;

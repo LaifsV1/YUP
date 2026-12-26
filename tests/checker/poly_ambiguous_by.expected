@@ -8,6 +8,6 @@
 but use a polymorphic name at different types. 
 Encountered while evaluating 'by' clause. 
 Encountered while evaluating '=>' introduction.  
-    (line 6 , col 40) to (line 6 , col 61)  
+    (line 7 , col 48) to (line 7 , col 54)  
 
 exit: 1
