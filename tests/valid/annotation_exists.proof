@@ -1,0 +1,6 @@
+(* the annotation of an opened exists is about the new variable *)
+Theorem [a] :
+ Statement: (exists x : nat . x = zero : nat) => exists z : nat . z = zero : nat
+ Proof: assume [e] : exists x : nat . x = zero : nat .
+  we know [h] : y = zero : nat with y because [e] . choose y . by [h]
+QED.

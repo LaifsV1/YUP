@@ -27,6 +27,8 @@
 
 \usepackage{amsthm}
 \usepackage{amssymb}
+\providecommand\llbracket{[\![}
+\providecommand\rrbracket{]\!]}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 
@@ -541,11 +543,6 @@ let H' = H with t in p : C}
 \DisplayProof
 \]
 
-The side conditions on ($\exists$ L) and ($\forall$ R) ask for a fresh
-variable $y$: if $y$ appeared in $\Gamma$ or in the goal, the proof would
-be about that $y$ and not about every $y$. The same applies to the
-variables introduced by induction.
-
 \subsection{Substituting terms into variables}
 
 \begin{center}
@@ -795,9 +792,13 @@ Natural Numbers:
 \AxiomC{
 $\psi ; \Gamma \vdash$ p : [$m$ $\mapsto$ zero] C
 }
-\AxiomC{
-$\psi$ , $n$ : nat ; $\Gamma$ , H : [$m$ $\mapsto$ $n$] C $\vdash$ q : [m $\mapsto$ suc($n$)] C
-}
+\AxiomC{$
+\begin{array}{l}
+\psi , n : \mathrm{nat} ; \Gamma , \mathrm{H} : [m \mapsto n] \mathrm{C} \vdash \mathrm{q} : [m \mapsto \mathrm{suc}(n)] \mathrm{C}
+\\
+n \notin \mathrm{FV}(\Gamma , \forall m : \mathrm{nat} . \ \mathrm{C})
+\end{array}
+$}
 \RightLabel{\quad (induction-nat)}
 \BinaryInfC{
 $\psi ; \Gamma$ $\vdash$
@@ -806,17 +807,18 @@ $\psi ; \Gamma$ $\vdash$
 }
 \DisplayProof
 \]
-where $n \notin$ FV($\Gamma$ , $\forall m$ : nat . C).
-
 Lists:
 \[
 \AxiomC{
 $\psi ; \Gamma \vdash$ p : [$ys$ $\mapsto$ [] ] C
 }
-\AxiomC{
-$\psi$ , $x$ : $\tau$ , $xs$ : list $\tau$ ;
-$\Gamma$ , H : [$ys$ $\mapsto$ $xs$ ] C $\vdash$ q : [$ys$ $\mapsto$ $x$ :: $xs$ ] C
-}
+\AxiomC{$
+\begin{array}{l}
+\psi , x : \tau , xs : \mathrm{list}\ \tau ; \Gamma , \mathrm{H} : [ys \mapsto xs ] \mathrm{C} \vdash \mathrm{q} : [ys \mapsto x :: xs ] \mathrm{C}
+\\
+x , xs \notin \mathrm{FV}(\Gamma , \forall ys : \mathrm{list}\ \tau . \ \mathrm{C}) \qquad x \neq xs
+\end{array}
+$}
 \RightLabel{\quad (induction-list)}
 \BinaryInfC{
 $\psi ; \Gamma$ $\vdash$
@@ -825,8 +827,6 @@ $\psi ; \Gamma$ $\vdash$
 }
 \DisplayProof
 \]
-where $x , xs \notin$ FV($\Gamma$ , $\forall ys$ : list $\tau$ . C) and $x \neq xs$.
-
 Booleans:
 \[
 \AxiomC{
@@ -1108,13 +1108,6 @@ Function signatures:
 \end{tabular}
 \end{center}
 
-A proposition variable P declared in the signatures is fixed: it is one
-particular proposition, like a fixed type variable. Only a proposition
-variable bound by $\forall P$ : prop stands for any proposition, and only
-a hypothesis of the form $\forall P$ : prop . A can be instantiated.
-Instantiating a hypothesis without the quantifier is unsound: from
-[P to Q] : P $\supset$ Q we would get $\top \supset \bot$.
-
 \subsection{$\alpha$-equivalence}
 
 \[
@@ -1148,10 +1141,6 @@ Instantiating a hypothesis without the quantifier is unsound: from
 \]
 
 \subsection{Substituting propositions into proposition variables}
-
-[P $\mapsto$ B] A replaces every free P in A with B, including under
-quantifiers. Bound variables are renamed when needed, so that the free
-variables of B are not captured.
 
 \begin{center}
 \begin{tabular}{rll}
@@ -1200,10 +1189,6 @@ let H' = H instantiating (P , B) in p : C}
 \DisplayProof
 \]
 
-The side condition on ($\forall$prop R) is the same as on ($\forall$ R):
-with [q] : Q in $\Gamma$ we could otherwise prove $\forall$Q : prop . Q,
-and instantiate it to $\bot$.
-
 \subsection{Instantiation}
 
 \begin{center}
@@ -1211,9 +1196,6 @@ and instantiate it to $\bot$.
 (instantiations)& ins ::= . | (P , B) , ins
 \end{tabular}
 \end{center}
-
-Instantiations are a spine for ($\forall$prop L), applied from left to
-right. Each one removes the outermost $\forall$P : prop.
 
 \[
 \AxiomC{}
@@ -1265,8 +1247,6 @@ right. Each one removes the outermost $\forall$P : prop.
 
 \subsection{Syntax grammar}
 
-A \texttt{Types} section declares types by their constructors, as in ML. A type can have parameters $'a$, and can be abstract (no constructors): one fixed type that nothing is known about.
-
 \begin{center}
 \begin{tabular}{rll}
 (declarations)& D ::= T ; \,|\, $\bar{a}$ T = $c_1$ of $\tau_{1,1}$ * ... * $\tau_{1,n_1}$ | ... | $c_k$ of ... ;
@@ -1278,110 +1258,210 @@ A \texttt{Types} section declares types by their constructors, as in ML. A type 
 (proofs)& p ::= ... | (Ind-T: $c_1\ \bar{x}_1$ : $\bar{H}_1$ , $p_1$ ; ... ; $c_k\ \bar{x}_k$ : $\bar{H}_k$ , $p_k$)
 \end{tabular}
 \end{center}
-where $\bar{a}$ is a list of type parameters, written \texttt{'a T} or \texttt{('a , 'b) T}, and $\bar{\tau}$ T is written \texttt{nat T} or \texttt{(nat , bool) T}. A constructor with no arguments has no \texttt{of}. Constructors are applied like functions, one argument at a time: \texttt{node l x r}.
 
-In types, postfix types (\texttt{list} and declared types) bind tighter than $\times$, which binds tighter than $\rightarrow$, as in ML: \texttt{nat * nat list} is \texttt{nat * (nat list)}.
+$\Delta$ is the list of declarations, and con($\Delta$) their constructors.
 
-\subsection{Well-formed declarations and types}
+\subsection{Types}
 
-A declaration $\bar{a}$ T = ... is accepted when:
-\begin{itemize}
-\item T is not declared yet, and the parameters $\bar{a}$ are distinct;
-\item the constructors are distinct, and are not constructors of another type or variables of $\psi$;
-\item every argument type of a constructor is either $\bar{a}$ T itself, with its own parameters in order (a \emph{recursive argument}), or a well-formed type that does not mention T and only uses the parameters $\bar{a}$ and types declared before;
-\item some constructor has no recursive argument.
-\end{itemize}
-So there are no nested ($\bar{a}$ T list), mutual or non-uniform declarations, and no recursion under $\rightarrow$. The last condition rejects types without values, such as \texttt{stream = cons of nat * stream}: induction proves anything about such a type, so a signature \texttt{s : stream} would prove Falsity.
+\[
+\AxiomC{$\tau \in \{$nat , bool , prop$\}$}
+\UnaryInfC{$\Delta ; \bar{a} \vdash \tau$ type}
+\DisplayProof
+\qquad
+\AxiomC{$'a \in \bar{a}$}
+\UnaryInfC{$\Delta ; \bar{a} \vdash {'a}$ type}
+\DisplayProof
+\qquad
+\AxiomC{$\Delta ; \bar{a} \vdash \tau$ type}
+\UnaryInfC{$\Delta ; \bar{a} \vdash \tau$ list type}
+\DisplayProof
+\]
+\[
+\AxiomC{$\Delta ; \bar{a} \vdash \tau$ type}
+\AxiomC{$\Delta ; \bar{a} \vdash \tau'$ type}
+\RightLabel{\quad ($\circ \in \{\times , \rightarrow\}$)}
+\BinaryInfC{$\Delta ; \bar{a} \vdash \tau \circ \tau'$ type}
+\DisplayProof
+\qquad
+\AxiomC{($a'_1 , ... , a'_n$) T $\in \Delta$}
+\AxiomC{$\Delta ; \bar{a} \vdash \sigma_i$ type \quad ($1 \leq i \leq n$)}
+\BinaryInfC{$\Delta ; \bar{a} \vdash (\sigma_1 , ... , \sigma_n)$ T type}
+\DisplayProof
+\]
 
-A type is well formed when every declared type in it is given its number of parameters, and $'a$ only appears in the declaration it belongs to. Types in signatures, quantifiers and equalities must be well formed.
+\subsection{Declarations}
 
-Constructor names cannot be used as variables after their declaration: not in signatures, quantifiers, \texttt{assume}, exists elimination or induction cases. So the terms built by induction always mean the constructors. (A quantifier written before the declaration may use the name, but its variable is bound, so substitution renames it.)
+\[
+\AxiomC{T $\notin \Delta$}
+\RightLabel{\quad (abstract)}
+\UnaryInfC{$\Delta ; \psi \vdash$ T ok}
+\DisplayProof
+\]
+\[
+\AxiomC{$
+\begin{array}{l}
+\mathrm{T} \notin \Delta
+\qquad
+\forall i \neq j . \ a_i \neq a_j
+\\
+\forall i \neq j . \ c_i \neq c_j
+\qquad
+\forall i . \ c_i \notin \mathrm{con}(\Delta) \cup \psi
+\\
+\forall i , j . \ \tau_{i,j} = \bar{a}\ \mathrm{T} \ \vee \ \Delta ; \bar{a} \vdash \tau_{i,j} \ \mathrm{type}
+\\
+\exists i . \ \forall j . \ \tau_{i,j} \neq \bar{a}\ \mathrm{T}
+\end{array}
+$}
+\RightLabel{\quad (datatype)}
+\UnaryInfC{$\Delta ; \psi \vdash \bar{a}$ T = $c_1$ of $\tau_{1,1}$ * ... * $\tau_{1,n_1}$ | ... | $c_k$ of $\tau_{k,1}$ * ... * $\tau_{k,n_k}$ ok}
+\DisplayProof
+\]
+Every variable $x$ in $\Sigma$, in a quantifier or introduced by a proof has $x \notin$ con($\Delta$). Every $\tau$ in $\Sigma$, in a quantifier or in an equation has
+\[
+\Delta ; \bar{a} \vdash \tau \ \mathrm{type} \quad \mathrm{for\ some} \ \bar{a}
+\]
 
 \subsection{Type checking}
 
-If $c$ is a constructor of $\bar{a}$ T with arguments $\tau_1 , ... , \tau_n$, then for any types $\bar{\sigma}$:
 \[
-\AxiomC{}
+\AxiomC{$\bar{a}$ T = ... | $c$ of $\tau_1$ * ... * $\tau_n$ | ... $\in \Delta$}
 \RightLabel{\quad (constructor)}
 \UnaryInfC{$\psi \vdash c : [\bar{a} \mapsto \bar{\sigma}] (\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T})$}
 \DisplayProof
 \]
-In the implementation, constructors are checked, not inferred (like [] and pairs): for $c\ t_1 ... t_m \Leftarrow \tau$, the parameters $\bar{\sigma}$ are found by matching $\tau_{m+1} \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}$ T with $\tau$, and then $t_i \Leftarrow [\bar{a} \mapsto \bar{\sigma}] \tau_i$.
+
+Implementation:
+\[
+\AxiomC{$[\bar{a} \mapsto \bar{\sigma}] (\tau_{m+1} \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T}) = \tau$}
+\AxiomC{$\psi \vdash t_i \Leftarrow [\bar{a} \mapsto \bar{\sigma}] \tau_i$ \quad ($1 \leq i \leq m$)}
+\RightLabel{\quad (constructor)}
+\BinaryInfC{$\psi \vdash c\ t_1 ... t_m \Leftarrow \tau$}
+\DisplayProof
+\]
 
 \subsection{Rule}
 
-Induction on a declared type has one case for each constructor $c_i$ with arguments $\tau_{i,1} , ... , \tau_{i,n_i}$, and one induction hypothesis for each recursive argument:
+For $\bar{a}$ T = $c_1$ of $\tau_{1,1}$ * ... * $\tau_{1,n_1}$ | ... | $c_k$ of ... $\in \Delta$, with $\tau'_{i,j} = [\bar{a} \mapsto \bar{\sigma}] \tau_{i,j}$:
 \[
-\AxiomC{
-for each $i$: \quad
-$\psi$ , $x_{i,1}$ : $\tau'_{i,1}$ , ... , $x_{i,n_i}$ : $\tau'_{i,n_i}$ ;
-$\Gamma$ , $\bar{H}_i$ : [$y \mapsto x_{i,j}$] C $\vdash$ $p_i$ : [$y \mapsto c_i\ x_{i,1} ... x_{i,n_i}$] C
-}
+\AxiomC{$
+\begin{array}{l}
+\psi , \bar{x}_i : \bar{\tau}'_i ; \Gamma , \bar{H}_i \vdash p_i : [y \mapsto c_i\ \bar{x}_i] \mathrm{C}
+\qquad
+\bar{H}_i = \{ \ [y \mapsto x_{i,j}] \mathrm{C} \ \mid \ \tau_{i,j} = \bar{a}\ \mathrm{T} \ \}
+\\
+\forall j \neq l . \ x_{i,j} \neq x_{i,l}
+\qquad
+\bar{x}_i \cap \mathrm{FV}(\Gamma , \forall y : \bar{\sigma}\ \mathrm{T} . \ \mathrm{C}) = \emptyset
+\end{array}
+\quad (1 \leq i \leq k)
+$}
 \RightLabel{\quad (induction-T)}
 \UnaryInfC{
 $\psi ; \Gamma \vdash$
-(Ind-T: $c_1\ \bar{x}_1$ : $\bar{H}_1$ , $p_1$ ; ... )
+(Ind-T: $c_1\ \bar{x}_1$ : $\bar{H}_1$ , $p_1$ ; ... ; $c_k\ \bar{x}_k$ : $\bar{H}_k$ , $p_k$)
 : ($\forall$ $y$ : $\bar{\sigma}$ T . C)
 }
 \DisplayProof
 \]
-where $\tau'_{i,j} = [\bar{a} \mapsto \bar{\sigma}] \tau_{i,j}$, there is one hypothesis in $\bar{H}_i$ for each recursive argument $x_{i,j}$, in order, every constructor has exactly one case, and the variables $x_{i,j}$ of each case are distinct and $x_{i,j} \notin$ FV($\Gamma$ , $\forall y$ : $\bar{\sigma}$ T . C).
 
-Induction on nat, list and bool are this rule for \texttt{zero | suc of nat}, \texttt{'a list = [] | cons of 'a * 'a list} (with \texttt{cons x xs} written \texttt{x :: xs}) and \texttt{true | false}.
-
+The rules of section 7.2 are this rule for
+\begin{center}
+\begin{tabular}{rll}
+nat &=& zero | suc of nat
+\\
+$'a$ list &=& [] | :: of $'a$ * $'a$ list
+\\
+bool &=& true | false
+\end{tabular}
+\end{center}
 
 \section{Facts about constructors}
 
-Constructors are free: different constructors give different values (\emph{distinctness}), and a constructor's arguments are determined by its value (\emph{injectivity}). These hold for declared types and for the built-in constructors: zero and suc, [] and ::, true and false, and pairs.
-
-Say that $t$ is a \emph{constructor application} of $\tau$ when $t$ is a constructor of $\tau$ applied to all its arguments: $c\ t_1 ... t_n$ for a constructor $c$ of $\tau = \bar{\sigma}$ T, or zero, suc $t_1$ (at nat), [], $t_1$ :: $t_2$ (at $\tau'$ list), true, false (at bool), or $(t_1 , t_2)$ (at $\tau_1 \times \tau_2$). Its argument types $\tau_1 , ... , \tau_n$ are those of the constructor, with the parameters replaced by $\bar{\sigma}$.
+ar($c$) is the number of arguments of $c$, also for zero, suc, [], ::, true, false and pairs.
 
 \subsection{Rules}
 
 \[
-\AxiomC{$t = c\ t_1 ... t_n$ and $u = d\ u_1 ... u_m$ are constructor applications of $\tau$, with $c \neq d$}
-\AxiomC{$\psi \vdash t , u : \tau$}
+\AxiomC{$c \neq d$}
+\AxiomC{$n =$ ar($c$)}
+\AxiomC{$m =$ ar($d$)}
+\AxiomC{$\psi \vdash c\ t_1 ... t_n : \tau$}
+\AxiomC{$\psi \vdash d\ u_1 ... u_m : \tau$}
 \RightLabel{\quad (distinctness)}
-\BinaryInfC{$\psi ; \Gamma \vdash$ by distinctness : ($t = u : \tau$) $\supset$ Falsity}
+\QuinaryInfC{$\psi ; \Gamma \vdash$ by distinctness : ($c\ t_1 ... t_n = d\ u_1 ... u_m : \tau$) $\supset \bot$}
 \DisplayProof
 \]
 
 \[
-\AxiomC{$t = c\ t_1 ... t_n$ and $u = c\ u_1 ... u_n$ are constructor applications of $\tau$, with $n > 0$}
-\AxiomC{$\psi \vdash t , u : \tau$}
+\AxiomC{$n =$ ar($c$)}
+\AxiomC{$\psi \vdash c\ t_1 ... t_n : \tau$}
+\AxiomC{$\psi \vdash c\ u_1 ... u_n : \tau$}
+\AxiomC{C $\in$ Eqs($\bar{t} , \bar{u}$)}
 \RightLabel{\quad (injectivity)}
-\BinaryInfC{$\psi ; \Gamma \vdash$ by injectivity : ($t = u : \tau$) $\supset$ C}
+\QuaternaryInfC{$\psi ; \Gamma \vdash$ by injectivity : ($c\ t_1 ... t_n = c\ u_1 ... u_n : \tau$) $\supset$ C}
 \DisplayProof
 \]
-where C is $t_i = u_i : \tau_i$ for some $i$, or $t_1 = u_1 : \tau_1 \wedge ... \wedge t_n = u_n : \tau_n$, all of them in order (in any bracketing).
 
-The equation can be either way round in both rules. Both are simple proofs, so they can be used after \texttt{because}, e.g.
+For $t_i , u_i : \tau_i$, with $n \geq 1$:
 \begin{center}
-\texttt{we know [no] : circle r = rect w h : shape => Falsity because by distinctness .}
+\begin{tabular}{rll}
+Eqs($\bar{t} , \bar{u}$) &=& $\{$ C $\mid$ $\exists i .$ C = ($t_i = u_i : \tau_i$) $\} \ \cup \ \{$ C $\mid$ conj(C) = ($t_1 = u_1 : \tau_1$) , ... , ($t_n = u_n : \tau_n$) $\}$
+\\
+conj(A $\wedge$ B) &=& conj(A) , conj(B)
+\\
+conj(A) &=& A \quad (otherwise)
+\end{tabular}
 \end{center}
-
-Partial applications are not constructor applications: at a function type, two different constructors can be equal as functions (e.g.\ on an empty type), so the rules only apply at the type the constructors build.
-
-
 
 \section{Checked function definitions}
 
-Every entry of \texttt{Definitions} is a hypothesis in $\Gamma$, so it is assumed, not proven. An equation that no function satisfies, such as $\forall n : nat . f\ n = suc\ (f\ n)$, makes Falsity provable. The checker checks that the entries that define a function can always be satisfied, whatever the other entries say about the other names.
-
 \subsection{Models}
 
-A \emph{model} gives each type a non-empty set of values, as in HOL:
-\begin{itemize}
-\item nat is the natural numbers, bool is \{true , false\}, $\tau$ list the finite lists of values of $\tau$, and $\tau_1 \times \tau_2$ the pairs;
-\item $\tau_1 \rightarrow \tau_2$ is the set of \emph{all} functions from the values of $\tau_1$ to the values of $\tau_2$, so two functions are equal when they give equal values on every argument;
-\item a declared type is the set of values built by its constructors, where different constructors, or the same constructor with different arguments, give different values;
-\item an abstract type is any non-empty set the model chooses.
-\end{itemize}
-Every type has values: declared types by the last condition of section 13, and the others by construction. The model gives each name of the signature a value of its type, and a polymorphic name one value at each type it can be used at (section 17). Then $\forall x : \tau$ ranges over all the values of $\tau$, $\forall P : prop$ over true and false, and the other connectives mean what they say. An entry with type parameters is true in a model when it is true for every choice of types in place of its type parameters (section 17). A model \emph{of} $\Gamma$ is one in which every entry of $\Gamma$ is true.
+A model $M$ gives a non-empty set $\llbracket \mathrm{T} \rrbracket$ for each abstract T, a non-empty set $\llbracket$prop$\rrbracket$ with $\mathrm{tr} \subseteq \llbracket$prop$\rrbracket$, $M(x) \in \llbracket \tau \rrbracket$ for each $x : \tau \in \Sigma$, and $M$(P) $\in \{$true , false$\}$ for each P : prop $\in \Sigma$.
+\begin{center}
+\begin{tabular}{rll}
+$\llbracket$nat$\rrbracket$ &=& $\mathbb{N}$ \qquad $\llbracket$bool$\rrbracket$ = \{true , false\}
+\\
+$\llbracket \tau$ list$\rrbracket$ &=& $\llbracket \tau \rrbracket ^*$ \qquad $\llbracket \tau_1 \times \tau_2 \rrbracket$ = $\llbracket \tau_1 \rrbracket \times \llbracket \tau_2 \rrbracket$
+\\
+$\llbracket \tau_1 \rightarrow \tau_2 \rrbracket$ &=& $\{ \ g \ \mid \ g : \llbracket \tau_1 \rrbracket \rightarrow \llbracket \tau_2 \rrbracket \ \}$
+\\
+$\llbracket \bar{\sigma}$ T$\rrbracket$ &=& $\{ \ c_i\ v_1 ... v_{n_i} \ \mid \ v_j \in \llbracket [\bar{a} \mapsto \bar{\sigma}] \tau_{i,j} \rrbracket \ \}$ \quad (least; $\bar{a}$ T = $c_1$ of ... | ... | $c_k$ of ... $\in \Delta$)
+\end{tabular}
+\end{center}
+$M(t\ u) = M(t)(M(u))$, and $M[x \mapsto v]$ is $M$ with the value $v$ for $x$.
+\begin{center}
+\begin{tabular}{lll}
+$M \models \top$ && $M \not\models \bot$
+\\
+$M \models t = u : \tau$ & iff & $M(t) = M(u)$
+\\
+$M \models$ A $\wedge$ B & iff & $M \models$ A and $M \models$ B
+\\
+$M \models$ A $\vee$ B & iff & $M \models$ A or $M \models$ B
+\\
+$M \models$ A $\supset$ B & iff & $M \not\models$ A or $M \models$ B
+\\
+$M \models \forall x : \tau$ . A & iff & $\forall v \in \llbracket \tau \rrbracket . \ M[x \mapsto v] \models$ A
+\\
+$M \models \exists x : \tau$ . A & iff & $\exists v \in \llbracket \tau \rrbracket . \ M[x \mapsto v] \models$ A
+\\
+$M \models \forall$P : prop . A & iff & $\forall b \in \{$true , false$\} . \ M[\mathrm{P} \mapsto b] \models$ A
+\\
+$M \models$ P & iff & $M$(P) = true
+\\
+$M \models \{ t \}$ & iff & $M(t) \in \mathrm{tr}$
+\end{tabular}
+\end{center}
 
-The rules are sound: if $\psi ; \Gamma \vdash$ A, then A is true in every model of $\Gamma$ (Lean: \texttt{YUP.Ext.sound}). So if $\Gamma$ has a model, Falsity cannot be proven from it.
-
-Because function types have all functions, $\forall g : nat \rightarrow nat . \ g\ zero = zero$ is false in every model, as it is in ordinary mathematics: $g\ n = suc\ zero$ is a function.
+The rules are sound (Lean: \texttt{sound}):
+\[
+\AxiomC{$\Gamma \vdash$ A}
+\AxiomC{$M \models \Gamma$}
+\BinaryInfC{$M \models$ A}
+\DisplayProof
+\]
 
 \subsection{Patterns}
 
@@ -1390,36 +1470,158 @@ Because function types have all functions, $\forall g : nat \rightarrow nat . \ 
 (patterns)& p ::= x | zero | suc p | [] | p :: p | true | false | (p , p) | $c\ p_1 ... p_n$
 \end{tabular}
 \end{center}
-where $c$ is a constructor of a declared type with $n$ arguments. A pattern is \emph{linear} when each variable occurs in it once. Two lists of patterns \emph{overlap} when some list of values matches both: a variable overlaps anything, and $c\ \bar{p}$ and $d\ \bar{q}$ overlap when $c = d$ and $\bar{p}$ and $\bar{q}$ overlap.
+Below, $c$ is any constructor, also zero, suc, [], ::, true, false and pairs.
 
+Variables, and occurrences of $x$:
+\begin{center}
+\begin{tabular}{rll}
+V($x$) &=& $\{ x \}$
+\\
+V($c\ p_1 ... p_n$) &=& V($p_1$) $\cup ... \cup$ V($p_n$)
+\\
+\\
+$\#_x(x)$ &=& 1 \qquad $\#_x(y)$ = 0 \quad ($y \neq x$)
+\\
+$\#_x(c\ p_1 ... p_n)$ &=& $\#_x(p_1) + ... + \#_x(p_n)$
+\end{tabular}
+\end{center}
+
+Overlap:
+\[
+\AxiomC{}
+\RightLabel{\quad (var-l)}
+\UnaryInfC{$x \bowtie q$}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{}
+\RightLabel{\quad (var-r)}
+\UnaryInfC{$p \bowtie x$}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{$p_1 \bowtie q_1$ \quad ... \quad $p_n \bowtie q_n$}
+\RightLabel{\quad (con)}
+\UnaryInfC{$c\ p_1 ... p_n \bowtie c\ q_1 ... q_n$}
+\DisplayProof
+\]
 \subsection{Definitions}
 
-If $f : \tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau$ is in the signature, with $\tau$ not a function type, an entry of \texttt{Definitions} \emph{defines} $f$ when it is
+$\Sigma$ is the signature and $\Gamma = \Gamma_1 , \Gamma_2 , ...$ the entries of \texttt{Definitions}. For $f : \tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau \in \Sigma$, with $\tau \neq \tau' \rightarrow \tau''$:
 \[
-\forall x_1 : \sigma_1 . ... \forall x_m : \sigma_m . \ f\ p_1 ... p_n = r : \tau
+E_f = \{ \ (j , \bar{x} , \bar{p} , r) \ \mid \ \Gamma_j = (\forall \bar{x} : \bar{\sigma} . \ f\ p_1 ... p_n = r : \tau) , \ f \notin \bar{x} \ \}
 \]
-where $p_1 , ... , p_n$ are patterns of types $\tau_1 , ... , \tau_n$ over $x_1 , ... , x_m$, and $f$ is not one of the $x_i$. Any other entry, such as $\forall x . \forall y . h\ x = h\ y \supset x = y$, is an assumption and is not checked. The entries that define $f$ are \emph{checked} when:
-\begin{enumerate}
-\item each $x_i$ occurs exactly once in $p_1 , ... , p_n$ (so no two of the $x_i$ have the same name: in $\forall x . \forall x . \ f\ x = r$, the first $x$ does not occur);
-\item no two of them overlap;
-\item there is a $k$ such that in every right side $r$, every occurrence of $f$ is applied to at least $n$ arguments, and its $k$-th argument is a variable that occurs in $p_k$ and is not $p_k$;
-\item $f$ is not defined in terms of itself through other defined functions: no cycle $f , g_1 , ... , g_j , f$ in which each defined function occurs in a right side of the one before.
-\end{enumerate}
-Otherwise the checker warns, and the entries are accepted unchecked (with \texttt{--strict-definitions}, the file is rejected).
 
-The entries \emph{cover} $f$ when every list of values of $\tau_1 , ... , \tau_n$ matches one of them. Missing cases do not make a definition unchecked, since $f$ is then only unknown there; the checker warns with an example of a missing case, unless $f$ also has entries that are assumptions (e.g. $\forall n . p\ n = true \supset f\ n = zero$).
+Recursive calls of $f$ on a $k$-th argument in $S$:
+\[
+\AxiomC{}
+\RightLabel{\quad (var)}
+\UnaryInfC{$S \vdash_{f,k} x$}
+\DisplayProof
+\qquad
+\AxiomC{}
+\RightLabel{\quad (con)}
+\UnaryInfC{$S \vdash_{f,k} c$}
+\DisplayProof
+\qquad
+\AxiomC{$g \in \Sigma$}
+\AxiomC{$g \neq f$}
+\RightLabel{\quad (name)}
+\BinaryInfC{$S \vdash_{f,k} g$}
+\DisplayProof
+\]
+\[
+\AxiomC{$S \vdash_{f,k} t$}
+\AxiomC{$S \vdash_{f,k} u$}
+\RightLabel{\quad (app)}
+\BinaryInfC{$S \vdash_{f,k} t\ u$}
+\DisplayProof
+\qquad
+\AxiomC{$t_k = x$}
+\AxiomC{$x \in S$}
+\AxiomC{$S \vdash_{f,k} t_1$ \quad ... \quad $S \vdash_{f,k} t_n$}
+\RightLabel{\quad (call)}
+\TrinaryInfC{$S \vdash_{f,k} f\ t_1 ... t_n$}
+\DisplayProof
+\]
+
+Calls of other functions:
+\[
+\AxiomC{$(j , \bar{x} , \bar{p} , r) \in E_f$}
+\AxiomC{$g \in$ FV($r$) $\setminus \ \bar{x}$}
+\AxiomC{$g \neq f$}
+\AxiomC{$E_g \neq \emptyset$}
+\RightLabel{\quad (calls)}
+\QuaternaryInfC{$f \rhd g$}
+\DisplayProof
+\]
+Checked definitions:
+\[
+\AxiomC{$
+\begin{array}{rl}
+(1) & \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \forall i . \ \#_{x_i}(\bar{p}) = 1 \ \wedge \ \forall l \neq i . \ x_i \neq x_l
+\\
+(2) & \forall (j , \bar{x} , \bar{p} , r) , (j' , \bar{y} , \bar{q} , r') \in E_f . \ j \neq j' \supset \bar{p} \not\bowtie \bar{q}
+\\
+(3) & \exists k . \ \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \mathrm{V}(p_k) \setminus \{ p_k \} \vdash_{f,k} r
+\\
+(4) & f \not\rhd^+ f
+\end{array}
+$}
+\AxiomC{$E_f \neq \emptyset$}
+\RightLabel{\quad (checked)}
+\BinaryInfC{$\Gamma \vdash f$ checked}
+\DisplayProof
+\]
+\[
+D = \{ \ \Gamma_j \ \mid \ (j , \bar{x} , \bar{p} , r) \in E_f , \ \Gamma \vdash f \ \mathrm{checked} \ \}
+\qquad
+\qquad
+\mathrm{dom}(D) = \{ \ f \ \mid \ \Gamma \vdash f \ \mathrm{checked} \ \}
+\]
+
+The entries in $\Gamma \setminus D$ are assumptions.
+
+Unchecked definitions are warned about, and rejected with \texttt{--strict-definitions}:
+\[
+\AxiomC{$E_f \neq \emptyset$}
+\AxiomC{$\Gamma \not\vdash f$ checked}
+\RightLabel{\quad (unchecked)}
+\BinaryInfC{$\Gamma \vdash f$ unchecked}
+\DisplayProof
+\]
+
+Missing cases are warned about:
+\[
+\AxiomC{$f \in$ dom($D$) \qquad $\bar{v} \in \llbracket \bar{\tau} \rrbracket$}
+\AxiomC{$\forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \forall \theta . \ \theta(\bar{p}) \neq \bar{v}$}
+\AxiomC{$\forall$ A $\in \Gamma \setminus D . \ f \notin$ FV(A)}
+\RightLabel{\quad (missing)}
+\TrinaryInfC{$\Gamma \vdash f\ \bar{v}$ missing}
+\DisplayProof
+\]
 
 \subsection{Theorem}
 
-Let D be the checked definitions in $\Gamma$, and say that a name is \emph{defined} if D has entries for it. Take any model of the types and of the names that are not defined. Then giving each defined name the function its entries describe, and any value on the arguments no entry matches, makes every entry of D true. Only the values of the defined names are new; the types and the other names keep their values.
-
-So if $\psi ; \Gamma \vdash$ Falsity, then in every model of the types and the names that are not defined, extended in this way, some entry of $\Gamma$ that is not in D is false: Falsity always comes from the assumptions, either because they are false about the names that are not defined, or because they contradict the definitions. For example, with the checked $f\ zero = suc\ zero$, the assumption $\forall g : nat \rightarrow nat . \ g\ zero = zero$ is false in every model, and the assumption $f\ zero = zero$ contradicts the definition.
-
-The function given to $f$ applies the entry whose patterns match its arguments; by 2, at most one does. It is well defined, by induction on the functions in an order given by 4 and on the size of the $k$-th argument, which gets smaller by 3 (the values of a type are built from smaller values). This includes right sides that apply a variable of function type, as in $map\ g\ (x :: xs) = g\ x :: map\ g\ xs$: the variable's value is a function, so applying it gives a value. By 1, each entry then holds for every value of its variables. (Lean: \texttt{checked\_extends}; for whole files, \texttt{falsity\_from\_assumptions}.) If the assumptions of a file are true in some model and do not mention the defined names, the file does not prove Falsity (\texttt{conservative}). Double negation elimination and extensionality, the assumptions of the libraries, are true in every model (\texttt{classical\_true}, \texttt{ext\_true}).
-
-The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ is satisfied by any $f$, but fails 3.
-
-
+For every $M$ there is an $M'$ with the same types and (Lean: \texttt{checked\_extends}):
+\[
+M' \models D
+\qquad
+\qquad
+\forall x \notin \mathrm{dom}(D) . \ M'(x) = M(x)
+\]
+So Falsity only comes from assumptions (Lean: \texttt{falsity\_from\_assumptions}, \texttt{conservative}):
+\[
+\AxiomC{$\Gamma \vdash \bot$}
+\UnaryInfC{$\forall M . \ \exists$ A $\in \Gamma \setminus D . \ M' \not\models$ A}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{$\Gamma \vdash \bot$}
+\AxiomC{$\forall$ A $\in \Gamma \setminus D . \ $ FV(A) $\cap$ dom($D$) = $\emptyset$}
+\BinaryInfC{$\forall M . \ \exists$ A $\in \Gamma \setminus D . \ M \not\models$ A}
+\DisplayProof
+\]
 
 \section{Evaluation}
 
@@ -1430,83 +1632,145 @@ The conditions are sufficient, not necessary: $\forall n . \ f\ n = f\ n$ is sat
 (proofs)& p ::= ... | by evaluation | evaluation on ([$H_1$] ; ... ; [$H_n$])
 \end{tabular}
 \end{center}
-Both are simple proofs; \texttt{by evaluation} is \texttt{evaluation on} with no hypotheses.
+\texttt{by evaluation} is \texttt{evaluation on ()}.
 
 \subsection{Evaluating terms}
 
-Let R be the entries of the checked definitions in $\Gamma$ (section 15), each $\forall \bar{x} . \ l = r : \tau$. A \emph{step} $t \rightarrow_R t'$ replaces a subterm $\sigma(l)$ of $t$ by $\sigma(r)$, where $\sigma$ replaces the variables $\bar{x}$ by terms. $t \Downarrow$ is the result of taking steps until none applies, innermost first. For well-typed terms this stops: by conditions 3 and 4 of section 15, every step goes down in the order of the functions and the size of their $k$-th argument (with right sides that apply a variable of function type, such as $map$, this also relies on typing). This is argued here, not proven in Lean; soundness does not depend on it, and the checker also stops after a fixed number of steps. The result is unique, since by condition 2 at most one entry applies to each subterm.
+$D$ is that of the \texttt{Definitions} entries so far.
 
-For example, $half\ (suc\ (suc\ n)) \Downarrow = suc\ (half\ n)$: evaluation stops at $half\ n$, where no entry applies.
+\[
+\AxiomC{$(j , \bar{x} , \bar{p} , r) \in E_f$}
+\AxiomC{$f \in$ dom($D$)}
+\AxiomC{$\psi \vdash \sigma(x_i) : \sigma_i$}
+\RightLabel{\quad (rule)}
+\TrinaryInfC{$\sigma(f\ p_1 ... p_n) \rightarrow_D \sigma(r)$}
+\DisplayProof
+\]
+\[
+\AxiomC{$t \rightarrow_D t'$}
+\RightLabel{\quad (app-l)}
+\UnaryInfC{$t\ u \rightarrow_D t'\ u$}
+\DisplayProof
+\qquad
+\AxiomC{$u \rightarrow_D u'$}
+\RightLabel{\quad (app-r)}
+\UnaryInfC{$t\ u \rightarrow_D t\ u'$}
+\DisplayProof
+\]
+\[
+t \Downarrow \ = t' \quad \mathrm{when} \quad t \rightarrow_D^* t' \ \mathrm{and} \ \not\exists t'' . \ t' \rightarrow_D t''
+\]
+$t \Downarrow$ is unique by (2) and exists by (3) and (4) of section 15. (That it exists is not proven in Lean. The checker stops after a fixed number of steps.)
 
 \subsection{Rule}
 
 \[
-\AxiomC{[$H_i$] : $a_i = b_i : \tau_i \in \Gamma$ \quad for $i = 1 , ... , n$}
-\AxiomC{$a_1 \Downarrow = b_1 \Downarrow , ... , a_n \Downarrow = b_n \Downarrow \models t \Downarrow = u \Downarrow$}
+\AxiomC{[$H_i$] : $a_i = b_i : \tau_i \in \Gamma$ \quad ($1 \leq i \leq n$)}
+\AxiomC{$a_1 \Downarrow \ = b_1 \Downarrow \ , ... , a_n \Downarrow \ = b_n \Downarrow \ \models t \Downarrow \ = u \Downarrow$}
 \RightLabel{\quad (evaluation)}
 \BinaryInfC{$\psi ; \Gamma \vdash$ evaluation on ([$H_1$] ; ... ; [$H_n$]) : $t = u : \tau$}
 \DisplayProof
 \]
-where $\models$ is entailment by congruence closure, as in the rule (eq) of section 8. With no hypotheses, $t \Downarrow$ and $u \Downarrow$ must be equal. So $t = u$ holds by evaluation when $t$ evaluates to $u$, or $u$ to $t$, or both to the same term.
-
-The rule is sound for any equations in $\Gamma$, not only checked definitions: each step replaces $\sigma(l)$ by $\sigma(r)$, an instance of a hypothesis, so $t$ and $t \Downarrow$ have the same value in every model of $\Gamma$, and the rest is (eq). Using only checked definitions is what makes evaluation stop. The variables are replaced by subterms of the goal and of the hypotheses, which are typed, so the instances are those of ($\forall$L). Lean: \texttt{Dv.byEval}.
-
-Hypotheses are not used to replace variables before evaluating: from [H] : $n = suc\ zero$, \texttt{evaluation on ([H])} does not prove $half\ n = zero$, since $half\ n$ does not evaluate. Prove $half\ (suc\ zero) = zero$ by evaluation, and combine the two with \texttt{equality on}.
+$\sigma$ replaces the variables $\bar{x} : \bar{\sigma}$ by terms, and $\models$ is that of (eq) in section 8. (Lean: \texttt{Dv.byEval}.)
 
 
 
 \section{Polymorphism}
 
-\subsection{Syntax and meaning}
+\subsection{Syntax grammar}
 
-A type parameter $'a$ can be used in \texttt{Signatures}, in \texttt{Definitions} and in the statements of theorems, e.g.
 \begin{center}
-\texttt{rev : 'a list -> 'a list} \qquad \texttt{[rev rev] : forall xs : 'a list . rev (rev xs) = xs : 'a list}
+\begin{tabular}{rll}
+(terms)& e ::= ... | $x_\tau$ | $c_\tau$ \qquad ($x \in \Sigma$)
+\end{tabular}
 \end{center}
-Such an entry holds for every type in place of $'a$. A polymorphic name has one value for each type it is used at, as in HOL: \texttt{rev} at \texttt{nat list} and \texttt{rev} at \texttt{bool list} are different functions. (One value for every type is not possible: a constant $c : 'a$ would need a value that is both a number and a boolean.) So each occurrence of a polymorphic name stands for an \emph{instance}: the name together with the type it is used at, and two occurrences are the same symbol only when their types are equal. The same holds for [] and for the constructors of declared types with parameters: [] at nat list and [] at bool list are different values.
-
-In a model (section 15), a polymorphic name is given a value at every type its type can be instantiated to: a family of values, one for each instance. A type parameter stands for any type of the language (built from nat, bool, the abstract and declared types, list, $\times$ and $\rightarrow$), and an entry with type parameters is true in a model when it is true at every choice of types for them. (So $\forall x : 'a . \forall y : 'a . x = y : 'a$ is false in every model, since it is false at nat.)
+$x_\tau$ is the instance of $x$ at $\tau$, written $x$. TP($-$) are the type parameters $'a$ in a type or proposition.
 
 \subsection{Type checking}
 
-Each occurrence of a polymorphic name of the signature, of [] and of a constructor of a declared type with parameters gets a fresh copy of its type, with unknowns for its type parameters, and the unknowns are found by unification, as in ML: in $rev\ (x :: xs)$ with $xs : nat\ list$, this $rev$ is at $nat\ list \rightarrow nat\ list$. Local variables (bound by quantifiers, \texttt{assume} or induction cases) are never instantiated.
-
-An unknown that nothing fixes, such as the element type of [] in $length\ [] = zero : nat$, is left as a type, as OCaml does: in a top-level entry it becomes a type parameter of its own (the entry holds for every type), and inside a proof one fixed, unknown type.
+\[
+\AxiomC{$x : \tau \in \Sigma$}
+\AxiomC{$\bar{a} =$ TP($\tau$)}
+\RightLabel{\quad (instance)}
+\BinaryInfC{$\psi \vdash x_{[\bar{a} \mapsto \bar{\sigma}] \tau} : [\bar{a} \mapsto \bar{\sigma}] \tau$}
+\DisplayProof
+\]
+$\bar{\sigma}$ is found by unification. What it leaves unknown is a new type parameter in an entry, and a new fixed type in a proof.
 
 \subsection{Proofs}
 
-In the proof of a theorem, its type parameters are \emph{rigid}: $'a$ is one fixed type, which the proof cannot assume anything about, like an abstract type. So the proof holds for every type.
-
-A top-level entry with type parameters ($\bar{a}$) is used at an instance: for types $\bar{\sigma}$,
+$\Gamma_0$ are the \texttt{Definitions} entries and theorems so far, and $\Gamma$ the hypotheses of the proof.
 \[
-\AxiomC{[H] : A $\in \Gamma$ \quad a \texttt{Definitions} entry or a theorem, with type parameters $\bar{a}$}
-\RightLabel{\quad (instance)}
-\UnaryInfC{[H] can be used as $[\bar{a} \mapsto \bar{\sigma}]$ A}
+\AxiomC{[H] : A $\in \Gamma_0$}
+\AxiomC{$\bar{a} =$ TP(A)}
+\RightLabel{\quad (entry)}
+\BinaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : $[\bar{a} \mapsto \bar{\sigma}]$ A}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{[H] : A $\in \Gamma$}
+\RightLabel{\quad (hypothesis)}
+\UnaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : A}
 \DisplayProof
 \]
-where $[\bar{a} \mapsto \bar{\sigma}]$ replaces the type parameters, all at once, in the types of A and in the types of its instances. The instance is found from the use: from the arguments in \texttt{with}, from the goal in \texttt{by [H]}, from a written annotation \texttt{[H] : B}, and in \texttt{equality on} and \texttt{evaluation on} from the instances of the same names in the goal and in the other cited equations (each instance of a cited equation that some name there fixes is used). A hypothesis of the proof itself (from \texttt{assume}, \texttt{we know}, an induction hypothesis) is never instantiated, since a proof only shows its conclusion from its hypotheses at the types it uses; and a theorem is only instantiated after its proof is complete.
+The rules of the other sections use $\Gamma_0 ; \Gamma \vdash$ [H] : A for [H] : A $\in \Gamma$, and FV($\Gamma_0 , \Gamma$) for FV($\Gamma$).
+\[
+\AxiomC{}
+\UnaryInfC{$\vdash \cdot$}
+\DisplayProof
+\qquad
+\AxiomC{$\vdash \Gamma_0$}
+\AxiomC{$\Sigma \vdash$ A prop}
+\RightLabel{\quad (definition)}
+\BinaryInfC{$\vdash \Gamma_0$ , [H] : A}
+\DisplayProof
+\qquad
+\AxiomC{$\vdash \Gamma_0$}
+\AxiomC{$\Sigma \vdash$ A prop}
+\AxiomC{$\Sigma ; \Gamma_0 ; \cdot \vdash$ p : A}
+\RightLabel{\quad (theorem)}
+\TrinaryInfC{$\vdash \Gamma_0$ , [H] : A}
+\DisplayProof
+\]
 
-\texttt{equality on} and \texttt{evaluation on} work on instances: two occurrences of a name are the same term only at the same type. In particular a rigid $'a$ is one type, different from the type parameter $'a$ of a stored entry before it is instantiated, although both are written $'a$. [] and the constructors are compared without their types. This is sound because the equations and the goal are typed: values that differ only in the types of their constructors are equal when they have the same type, and applying related functions to related values gives related values (Lean: \texttt{erase\_eq}). The rules of evaluation (section 16) apply at every instance.
+\subsection{Equality}
+
+\begin{center}
+\begin{tabular}{rll}
+$| x_\tau |$ = $x_\tau$ \qquad $| c_\tau |$ = $c$ \qquad $| t\ u |$ = $| t |\ | u |$
+\end{tabular}
+\end{center}
+\[
+\AxiomC{$E \subseteq \{ \ a = b \ \mid \ \exists i . \ \Gamma_0 ; \Gamma \vdash$ [$H_i$] : $a = b : \tau_i \ \}$}
+\AxiomC{$\{ \ | a | = | b | \ \mid \ a = b \in E \ \} \models | t | = | u |$}
+\RightLabel{\quad (eq)}
+\BinaryInfC{$\Sigma ; \Gamma_0 ; \Gamma \vdash$ equality on ([$H_1$] ; ... ; [$H_n$]) : $t = u : \tau$}
+\DisplayProof
+\]
+and the same for (evaluation): an entry can be used at more than one instance. (Lean: \texttt{erase\_eq}.)
 
 \subsection{Checked definitions}
 
-A \texttt{Definitions} entry defines a polymorphic $f$ (section 15) only if it is about $f$ at its own type, up to renaming its type parameters; an equation about one instance, such as $\forall x : nat . \ f\ x = zero$ for $f : 'a \rightarrow nat$, is an assumption. When its left side is $f$ applied to patterns that overlap those of an entry that defines $f$, both apply to some arguments at that instance and could give different values, so the checker warns about the equation (with \texttt{--strict-definitions}, the file is rejected). When they do not overlap, no arguments match both, at any types (Lean: \texttt{apart}; \texttt{clash} is an overlapping example that proves Falsity). At an instance $f$ can have more arguments than its own type shows; only the first $n$ are compared. The conditions of section 15 apply to $f$ as one function: a call of $f$ at any instance is a call of $f$, in conditions 3 and 4. There is one more condition:
-\begin{enumerate}
-\setcounter{enumi}{4}
-\item every type parameter in an entry (in the types of its variables, its type, and the instances in its right side) occurs in the type of $f$.
-\end{enumerate}
-The checker checks 5 on the instances in the right side: the types of the variables are those of the patterns by 1, and the type of the entry is the result type of $f$, so both only use the type parameters of $f$.
-
-In condition 3, $n$ is the number of arguments in the type of $f$; at an instance, the result type can be a function type (e.g. $f : nat \rightarrow 'a \rightarrow 'a$ at $'a := nat \rightarrow nat$), so a call can have more arguments.
-Without 5, the entry $c = p\ [] : nat$, for $c : nat$ and $p : 'a\ list \rightarrow nat$, would hold at every type of [], and $c$ is one value: with the assumptions that $p$ at nat list gives zero and at bool list gives suc zero, which have a model, there is no value for $c$. With 5, the type of $f$ at an instance fixes every type in the entry.
-
-A call of $f$ at another instance is allowed, as in $f\ (x :: xs)\ y = suc\ (f\ xs\ (y , y))$ for $f : 'a\ list \rightarrow 'b \rightarrow nat$, which calls $f$ at $'b \times 'b$ (\emph{polymorphic recursion}). OCaml allows it when the type of $f$ is written, as it always is in \texttt{Signatures}.
+$E_f$ only has entries at the type of $f$ in $\Sigma$, up to renaming its type parameters. In the rules of section 15, every instance of $f$ is $f$. In (rule) of section 16, $\sigma$ also replaces type parameters by types. (checked) has one more condition:
+\[
+(5) \quad \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \mathrm{TP}(\Gamma_j) \subseteq \mathrm{TP}(\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau)
+\]
 
 \subsection{Soundness}
 
-A model gives each type parameter a non-empty set, so an instance with $'a := \sigma$ is the same as the model that gives $'a$ the values of $\sigma$. Inside a proof, the rigid $'a$ is one type; the proof is the same for every type, so the theorem is true at every choice of types for its parameters, which is what it means for it to be true (Lean: \texttt{F.eval\_inst}, \texttt{file\_sound}). Using it at an instance is then sound by the rules of section 15.
-
-The theorem of section 15 holds with polymorphic definitions: a defined polymorphic $f$ is given its value at every instance at once, as a family, by the same induction on the order of the functions and the size of the $k$-th argument. The induction does not depend on the instance: by 3, the $k$-th argument of a recursive call is a variable of the $k$-th pattern, so it has the type of the $k$-th argument of $f$ at the same instance of its type parameters that occur there, and is a smaller value; only the other type parameters can change, as in $f\ xs\ (y , y)$. So polymorphic recursion is included. By 5, the entries for $f$ at an instance only mention instances whose types that instance fixes, so each instance of each entry is true (Lean: \texttt{checked\_extends}).
+$M(x_\tau) \in \llbracket \tau \rrbracket$ for each instance $x_\tau$, and
+\[
+M \models \mathrm{A} \quad \mathrm{when} \quad M \models [\bar{a} \mapsto \bar{\sigma}] \mathrm{A} \ \mathrm{for\ all} \ \bar{\sigma} \ \mathrm{with\ TP}(\bar{\sigma}) = \emptyset
+\qquad
+(\bar{a} = \mathrm{TP(A)})
+\]
+\[
+\AxiomC{$\vdash \Gamma_0$}
+\AxiomC{$M \models$ A for every \texttt{Definitions} entry A of $\Gamma_0$}
+\BinaryInfC{$M \models \Gamma_0$}
+\DisplayProof
+\]
+(Lean: \texttt{file\_sound}.) The theorem of section 15 holds as stated, with (5) (Lean: \texttt{checked\_extends}).
 
 
 \bibliography{notes}

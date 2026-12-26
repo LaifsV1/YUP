@@ -19,12 +19,17 @@ There are two developments. The files listed first cover polymorphism and checke
 
 A model gives every type a non-empty set: a function type has every function, a datatype exactly the values its constructors build, and an abstract type any non-empty set. `nat`, `bool`, lists and pairs are declared types here (`exSig`), so one induction rule covers them all. Each name has one value at each type.
 
-- **The rules are sound**: `sound` (`SoundPoly.lean`). If `Γ ⊢ A` with the rules `Dv` (`Proofs.lean`), `A` is true wherever `Γ` is, in every standard model, at every choice of types for the type parameters. `std_ok` (`Built.lean`): the standard model of any declarations the checker accepts, with any non-empty abstract types, is such a model, so the theorem is about something.
-- **Checked definitions add nothing false**: `checked_extends` (`Extends.lean`). In any standard model, the defined names can be given values at every type so that every checked definition is true at every type, and no other name changes. `Checked` has the five conditions of the notes. Polymorphic recursion is included (`pr_checked` in `Standard.lean`).
-- **Whole files** (`Files.lean`): theorems use instances of earlier entries (`file_sound`). `falsity_from_assumptions`: if a file proves `Falsity`, one of its assumptions is false. `checked_file_consistent`: with only checked definitions, no theorem is `Falsity`. `conservative`: the same when the assumptions are true in some standard model and do not mention the defined names. `classical_true`, `ext_true`: the assumptions of the libraries are true in every standard model.
-- **Constructors can be compared without their types**: `erase_eq` (`Erase.lean`). `equality on` and evaluation compare names with their types, but `[]` and constructors without, so `[]` at `nat list` and at `bool list` are one symbol there and two values in the model. For typed equations and goals this proves nothing false.
+The rules of the notes are in `Notes.lean`, in the order of the notes and with the same names, so that the two can be compared rule by rule. The theorems are about those rules:
+
+- **The rules are sound**: `sound` (`SoundPoly.lean`). What is proven in a file is true in every standard model of its entries, at every choice of types for the type parameters. `std_ok` (`Built.lean`): the standard model of any declarations the checker accepts, with any non-empty abstract types, is such a model, so the theorem is about something.
+- **Checked definitions add nothing false**: `checked_extends` (`Extends.lean`). In any standard model, the names in dom(D) can be given values at every type so that every checked definition is true at every type, and no other name changes. `ranked` (`Checks.lean`): conditions (1) to (5) of the notes give what this needs; the order of the functions comes from condition (4).
+- **Whole files** (`Files.lean`). `falsity_from_assumptions`: if a file proves `Falsity`, one of its assumptions is false. `conservative`: a file whose assumptions are true in some standard model and do not mention the names in dom(D) does not prove `Falsity`. `checked_file_consistent`: nor does one without assumptions. `classical_true`, `ext_true`: the assumptions of the libraries are true in every standard model.
+- **Evaluation keeps types and values**: `EvSteps.keeps`, `EvSteps.val` (`Typing.lean`).
+- **Constructors can be compared without their types**: `erase_eq` (`Erase.lean`).
 - **The congruence closure is sound**: `acc_sound` (`CongruencePoly.lean`), on these terms.
-- **The definition checks** (`ChecksPoly.lean`): patterns that do not overlap never match the same values (`match_overlap`), also between a definition at every type and an equation at one type (`apart`); `clash` proves `Falsity` from two that do overlap; `shadow_unchecked`: an entry with a hidden variable is not checked; `merge_unsound`: a name at the type parameter `'a` and at `nat` cannot be treated as the same.
+- **Examples** (`ChecksPoly.lean`). `pr_checked_file`, `pr_no_unchecked`: a file with polymorphic recursion is checked. `one_type_assumed`: an equation at one type is an assumption. `clash`, `clash_file`: one that overlaps a definition proves `Falsity`. `apart`, `apart_false`: two equations that do not overlap can still contradict each other. `shadow_unchecked`: a hidden variable breaks condition (1). `merge_unsound`: a name at the type parameter `'a` and at `nat` cannot be treated as the same.
+
+The top of `Notes.lean` lists where it is written differently from the notes.
 
 ### Henkin models (namespace `YUP`)
 
@@ -71,9 +76,8 @@ It also checks that the samples' use of `[DNE]` still works.
 This is a proof about the **rules**, not about the program. Lean's own trust works the same way: a small trusted kernel, plus a soundness argument for the logic.
 
 - **The OCaml checker.** That `src/Checker.ml` implements these rules was checked by reading it rule by rule (see the table below), and is tested by `make test`. Each side condition has a test that must fail, and each guard was mutation-checked.
-- **The definition checks.** That `Definitions.ml` computes the conditions of `YUP.Ext.Checked` is not proved. The checks are tested (`tests/valid/def_*`), each mutation-checked. On random patterns, overlaps and missing cases agree with trying values, and on random definitions, accepted equations are true in a model and evaluating them stops (`tests/random`).
-- **Polymorphism.** The type checking of the checker (unification, instances of names, matching stored entries against their uses) is tested, not proved; the statements of `FileOK` take the instances as given. On random files with polymorphic definitions, every accepted theorem was true in a model (`tests/random/soundness.ml`).
-- **Signatures.** `Typ` lets a name be used at any type, while the checker only allows instances of its declared type. So the theorems cover more proofs than the checker accepts.
+- **The definition checks.** That `Definitions.ml` computes the conditions of the notes (`File.Checked`) is not proved. The checks are tested (`tests/valid/def_*`), each mutation-checked. On random patterns, overlaps and missing cases agree with trying values, and on random definitions, accepted equations are true in a model and evaluating them stops (`tests/random`).
+- **Polymorphism.** The type checking of the checker (unification, instances of names, matching stored entries against their uses) is tested, not proved; the rules take the instances as given. On random files with polymorphic definitions, every accepted theorem was true in a model (`tests/random/soundness.ml`).
 - **`YUP/Spike.lean`** was a first try at standard models. It is not part of the build, and `Standard.lean` replaces it.
 - **Imports.** A file with `Imports:` is checked as one file: the libraries' items are spliced in front, each file at most once, and redeclaring a signature name is an error, so libraries cannot merge two different symbols into one. The rules are the same as for a single file, so there is nothing new to prove, but the splicing itself is tested (`tests/imports`), not proved.
 - **Names and α-equivalence.** The formalisation uses locally nameless syntax: bound variables are de Bruijn indices, so substitution cannot capture and α-equivalent propositions are equal. The checker uses names, with renaming (`subs_prop`, `subs_propvar`) and `alpha_equiv_prop`. That the two agree is standard, but here it is tested, not proved: by `make test`, and by comparing substitution, free variables and α-equivalence with a de Bruijn version on random propositions.
@@ -85,7 +89,7 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 
 ## Rules, formalisation and checker
 
-The rules `Dv` of `YUP.Ext` have the same names as those of `D`, except that `ind` is the rule for every induction.
+The rules `Dv` of `YUP.Ext` (`Notes.lean`) have the same names as those of `D`, except that `ind` is the rule for every induction and `allPL` is `weGet`.
 
 | Rule (notes) | Lean (`D`, `Spine`, `Inst`, `Typ`) | `src/Checker.ml` |
 |---|---|---|
@@ -107,10 +111,9 @@ The rules `Dv` of `YUP.Ext` have the same names as those of `D`, except that `in
 | constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
 | datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
 | distinctness (`by distinctness`) | `distinct`, `CtorApp` | `Distinctness` |
-| evaluation (`by evaluation`, `evaluation on`) | `byEval`, `Ev` | `ByEval` |
-| checked definitions (warnings, `--strict-definitions`) | `Ext.Checked`, `checked_extends`; `Checked`, `checked_consistent` | `Definitions.ml` |
-| equation at one type overlapping a definition | `Ext.apart` | `at_instance` in `Definitions.ml` |
-| injectivity (`by injectivity`) | `inject`, `CtorApp`, `EqConj` | `Injectivity` |
+| evaluation (`by evaluation`, `evaluation on`) | `byEval`, `EvStep`, `Nf` | `ByEval` |
+| checked definitions (warnings, `--strict-definitions`) | `File.Checked`, `ranked`, `checked_extends`; `Checked`, `checked_consistent` | `Definitions.ml` |
+| injectivity (`by injectivity`) | `inject`, `Eqs` | `Injectivity` |
 | type instantiation (`'a` in top-level entries) | `sound_inst`, `sound_instL`, `file_sound` | `Types.instance`, `lookup_hyp` |
 | instances of polymorphic names | names with their type (`Ext.Tm.cn`); one free variable per instance (`F.ren`) | tags in `Types.ml`, `canon_name` and `instance_name` in `Checker.ml` |
 

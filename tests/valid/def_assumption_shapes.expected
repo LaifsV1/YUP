@@ -1,10 +1,7 @@
 
     ***Opening file: valid/def_assumption_shapes.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
-    ***Checking file...............
-[warning]: the equations for f do not cover (f (suc _)). 
-    (line 7 , col 15) to (line 7 , col 34)  
-    ***[done]***
+    ***Checking file....................[done]***
     ***VALIDATION SUCCESSFUL****
 
 exit: 0

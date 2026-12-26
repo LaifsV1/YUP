@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/annotation_and_undeclared_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'foo' is not declared, declare it in a 'Types' section first. 
+Encountered while evaluating 'and' elimination.  
+    (line 4 , col 53) to (line 4 , col 81)  
+
+exit: 1

@@ -1,15 +1,15 @@
 /-
-  YUP formalisation: the rules of Proofs.lean are sound in every standard model.
+  YUP formalisation: the rules of the notes (Notes.lean) are sound in every standard model.
 
-  `sound`: if Γ ⊢ A, then A is true in every standard model, at every choice of types for the type
-  parameters, wherever Γ is.
+  `sound`: if Σ ; Γ₀ ; ψ ; Γ ⊢ A, then A is true in every standard model where the entries Γ₀ are true at every
+  type, at every choice of types for the type parameters of the proof, wherever Γ is.
 -/
-import YUP.Erase
+import YUP.Typing
 namespace YUP.Ext
 
 /-! ## Soundness -/
 
-variable {sg : Nat → Decl} {D : Dom} {tr : D.U → Prop}
+variable {S : File} {sg : Nat → Decl} {D : Dom} {tr : D.U → Prop}
 
 def Hyps (tr : D.U → Prop) (π : Names D) (θ : Nat → Ty) (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop) (Γ : List F) : Prop :=
   ∀ g ∈ Γ, g.eval D π θ tr v e ep
@@ -26,20 +26,36 @@ theorem has_ty (hD : Std sg D) {π : Names D} (hπ : Good' π) {θ e t τ} (h : 
   have h' : Typ D.conOK [] t τ := by rw [hD.conOK]; exact h
   exact eval_ty hπ (Δ := []) (by intro i τ hi; simp at hi) h'
 
-theorem spine_sound (hD : Std sg D) {π : Names D} (hπ : Good' π) {Γ θ v e ep a c} (s : Spine sg Γ a c)
-    (hG : Hyps tr π θ v e ep Γ) : a.eval D π θ tr v e ep → c.eval D π θ tr v e ep := by
+/-- the entries are true at every type -/
+def EntsOK (S : File) (tr : D.U → Prop) (π : Names D) (v : Nat → Prop) : Prop := ∀ it ∈ S.ents, Valid D π tr v it.a
+
+theorem Hyp.sound {π : Names D} {θ v e ep Γ a} (h : Hyp S Γ a) (h0 : EntsOK S tr π v)
+    (hG : Hyps tr π θ v e ep Γ) : a.eval D π θ tr v e ep := by
+  cases h with
+  | entry σ h => exact (h0 _ h).inst σ θ e ep
+  | hypothesis h => exact hG _ h
+
+theorem spine_sound (hwf : WF S.dt) (hD : Std S.dt D) {π : Names D} (hπ : Good' π) {ψ Γ θ v e ep a c} (s : Spine S ψ Γ a c)
+    (h0 : EntsOK S tr π v) (hG : Hyps tr π θ v e ep Γ) : a.eval D π θ tr v e ep → c.eval D π θ tr v e ep := by
   induction s with
   | id => exact id
-  | imp hb _ ih => exact fun h => ih (h (hG _ hb))
-  | all ht _ ih => exact fun h => ih ((open_tm ht hD.conOK _ _ _).mpr (h _ (has_ty hD hπ ht)))
+  | imp hb _ ih => exact fun h => ih (h (hb.sound h0 hG))
+  | all ht _ ih => exact fun h => ih ((open_tm (ht.has hwf) hD.conOK _ _ _).mpr (h _ (has_ty hD hπ (ht.has hwf))))
 
-theorem inst_sound {π : Names D} {θ v e a c} (i : Inst a c) :
+theorem ins_sound {π : Names D} {ψ φ θ v e a c} (i : Ins S ψ φ a c) :
     ∀ {ep}, a.eval D π θ tr v e ep → c.eval D π θ tr v e ep := by
   induction i with
   | id => exact id
-  | step B hT hP _ ih =>
+  | step B hB _ ih =>
     intro ep h; apply ih
-    rw [F.eval_openP B hT hP, ins_zero]; exact h _
+    rw [F.eval_openP B hB.lc.1 hB.lc.2, ins_zero]; exact h _
+
+theorem EqHyp.sound (hwf : WF S.dt) (hD : Std S.dt D) {π : Names D} (hπ : Good' π) {ψ Γ θ v e ep a b}
+    (h : EqHyp S ψ Γ a b) (h0 : EntsOK S tr π v) (hG : Hyps tr π θ v e ep Γ) :
+    a.eval D π θ e = b.eval D π θ e ∧ a.erase.eval (alg hwf hD π θ) = b.erase.eval (alg hwf hD π θ) := by
+  obtain ⟨_, h, h1, h2⟩ := h
+  have := h.sound h0 hG
+  exact ⟨this, eq_erase hwf hD hπ e (h1.has hwf) (h2.has hwf) this⟩
 
 /-- a constructor applied to all its arguments, at a type: what the model needs to compare two -/
 theorem capp (hD : Std sg D) {π : Names D} (hπ : Good' π) {c τ₁ ts τ θ} (e : Nat → D.U)
@@ -64,13 +80,39 @@ theorem mem_zip_map {f : Tm → D.U} : ∀ {ts us : List Tm} {a b : Tm},
   | [], _, _, _, hm, _ => by simp at hm
   | _ :: _, [], _, _, hm, _ => by simp at hm
 
-theorem eqConj_sound {π : Names D} {θ v e ep ts us C} (hC : EqConj ts us C)
-    (he : ts.map (Tm.eval D π θ e) = us.map (Tm.eval D π θ e)) : C.eval D π θ tr v e ep := by
-  induction hC with
-  | leaf hm => exact mem_zip_map hm he
-  | and _ _ iha ihb => exact ⟨iha, ihb⟩
+theorem eqL_sound {π : Names D} {θ v e ep} : ∀ {ts us : List Tm} {tys : List Ty},
+    ts.map (Tm.eval D π θ e) = us.map (Tm.eval D π θ e) → ∀ C ∈ eqL ts us tys, C.eval D π θ tr v e ep
+  | t :: ts, u :: us, τ :: tys, h, C, hC => by
+    simp only [List.map_cons, List.cons.injEq] at h
+    simp only [eqL, List.zip_cons_cons, List.zipWith_cons_cons, List.mem_cons] at hC
+    rcases hC with rfl | hC
+    · exact h.1
+    · exact eqL_sound h.2 C hC
+  | [], _, _, _, _, hC => by simp [eqL] at hC
+  | _ :: _, [], _, _, _, hC => by simp [eqL] at hC
+  | _ :: _, _ :: _, [], _, _, hC => by simp [eqL] at hC
 
-theorem updL_hyps {π : Names D} {θ v e ep Γ} (xs ts ws) (h : ∀ x ∈ xs, Fresh x Γ) (hG : Hyps tr π θ v e ep Γ) :
+theorem conj_sound {π : Names D} {θ v e ep} (C : F) (h : ∀ B ∈ conj C, B.eval D π θ tr v e ep) : C.eval D π θ tr v e ep := by
+  induction C with
+  | and a b iha ihb =>
+    simp only [conj, List.mem_append] at h
+    exact ⟨iha fun B hB => h B (.inl hB), ihb fun B hB => h B (.inr hB)⟩
+  | _ => exact h _ (by simp [conj])
+
+theorem eqs_sound {π : Names D} {θ v e ep ts us tys C} (hC : Eqs ts us tys C)
+    (he : ts.map (Tm.eval D π θ e) = us.map (Tm.eval D π θ e)) : C.eval D π θ tr v e ep := by
+  rcases hC with hC | hC
+  · exact eqL_sound he C hC
+  · exact conj_sound C (hC ▸ eqL_sound he)
+
+theorem EntsOK.upd {π : Names D} {v y τ x} (h : EntsOK S tr π v) (hy : ∀ it ∈ S.ents, ¬ it.a.occ y) :
+    EntsOK S tr (updN π y τ x) v := fun it hit θ e ep => (updN_eval it.a (hy it hit) e ep).mpr (h it hit θ e ep)
+
+theorem EntsOK.updL {π : Names D} {v xs ts ws} (h : EntsOK S tr π v) (hy : ∀ x ∈ xs, ∀ it ∈ S.ents, ¬ it.a.occ x) :
+    EntsOK S tr (updL π xs ts ws) v :=
+  fun it hit θ e ep => (updL_eval it.a xs ts ws (fun x hx => hy x hx it hit) e ep).mpr (h it hit θ e ep)
+
+theorem updL_hyps {π : Names D} {θ v e ep Γ} (xs ts ws) (h : ∀ x ∈ xs, ∀ g ∈ Γ, ¬ g.occ x) (hG : Hyps tr π θ v e ep Γ) :
     Hyps tr (updL π xs ts ws) θ v e ep Γ :=
   fun g hg => (updL_eval g xs ts ws (fun x hx => h x hx g hg) e ep).mpr (hG g hg)
 
@@ -94,45 +136,51 @@ theorem closed_ctor (d i : Nat) (p : Ty) (xs : List Nat) (ts : List Ty) (π : Na
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hu
   simp [Tm.eval]
 
-/-- **The rules are sound in every standard model.** If Γ ⊢ A, then A is true wherever Γ is, at every
-    choice of types θ for the type parameters and for all values of the names. -/
-theorem sound (hwf : WF sg) (hD : Std sg D) {Γ : List F} {a : F} (d : Dv sg Γ a) :
+/-- **The rules are sound in every standard model.** If ψ ; Γ ⊢ A in a file, then A is true wherever Γ is, in every
+    model of the entries, at every choice of types θ for the type parameters and for all values of the names. -/
+theorem sound (hwf : WF S.dt) (hD : Std S.dt D) {ψ φ} {Γ : List F} {a : F} (d : Dv S ψ φ Γ a) :
     ∀ (π : Names D), Good' π → ∀ (θ : Nat → Ty) (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop),
-      Hyps tr π θ v e ep Γ → a.eval D π θ tr v e ep := by
+      EntsOK S tr π v → Hyps tr π θ v e ep Γ → a.eval D π θ tr v e ep := by
   induction d with
   | topR => intros; trivial
-  | botL h => intro π _ θ v e ep hG; exact (hG _ h).elim
-  | andR _ _ iha ihb => intro π hπ θ v e ep hG; exact ⟨iha π hπ θ v e ep hG, ihb π hπ θ v e ep hG⟩
+  | botL h => intro π _ θ v e ep h0 hG; exact (h.sound h0 hG).elim
+  | andR _ _ iha ihb => intro π hπ θ v e ep h0 hG; exact ⟨iha π hπ θ v e ep h0 hG, ihb π hπ θ v e ep h0 hG⟩
   | andL h _ ih =>
-    intro π hπ θ v e ep hG; obtain ⟨ha, hb⟩ := hG _ h
-    exact ih π hπ θ v e ep (.cons ha (.cons hb hG))
-  | orR1 _ ih => intro π hπ θ v e ep hG; exact .inl (ih π hπ θ v e ep hG)
-  | orR2 _ ih => intro π hπ θ v e ep hG; exact .inr (ih π hπ θ v e ep hG)
+    intro π hπ θ v e ep h0 hG; obtain ⟨ha, hb⟩ := h.sound h0 hG
+    exact ih π hπ θ v e ep h0 (.cons ha (.cons hb hG))
+  | orR1 _ ih => intro π hπ θ v e ep h0 hG; exact .inl (ih π hπ θ v e ep h0 hG)
+  | orR2 _ ih => intro π hπ θ v e ep h0 hG; exact .inr (ih π hπ θ v e ep h0 hG)
   | orL h _ _ ih1 ih2 =>
-    intro π hπ θ v e ep hG
-    exact (hG _ h).elim (fun h => ih1 π hπ θ v e ep (.cons h hG)) (fun h => ih2 π hπ θ v e ep (.cons h hG))
-  | impR _ ih => intro π hπ θ v e ep hG ha; exact ih π hπ θ v e ep (.cons ha hG)
+    intro π hπ θ v e ep h0 hG
+    exact (h.sound h0 hG).elim (fun h => ih1 π hπ θ v e ep h0 (.cons h hG)) (fun h => ih2 π hπ θ v e ep h0 (.cons h hG))
+  | impR _ ih => intro π hπ θ v e ep h0 hG ha; exact ih π hπ θ v e ep h0 (.cons ha hG)
   | impL h _ _ iha ihc =>
-    intro π hπ θ v e ep hG; exact ihc π hπ θ v e ep (.cons (hG _ h (iha π hπ θ v e ep hG)) hG)
-  | byH h => intro π _ θ v e ep hG; exact hG _ h
+    intro π hπ θ v e ep h0 hG
+    exact ihc π hπ θ v e ep h0 (.cons (h.sound h0 hG (iha π hπ θ v e ep h0 hG)) hG)
+  | byH h => intro π _ θ v e ep h0 hG; exact h.sound h0 hG
   | exR ht _ ih =>
-    intro π hπ θ v e ep hG
-    exact ⟨_, has_ty hD hπ ht, (open_tm ht hD.conOK _ _ _).mp (ih π hπ θ v e ep hG)⟩
-  | @exL Γ a c τ y h hy hc _ ih =>
-    intro π hπ θ v e ep hG
-    obtain ⟨x, hx, ha⟩ := hG _ h
-    refine (updN_eval c hc e ep).mp (ih (updN π y (τ.subst θ) x) (updN_ok hπ hx) θ v e ep (.cons ?_ ?_))
-    · exact (open_var a (hy _ h : ¬ (F.ex τ a).occ y) e ep).mpr ha
-    · exact fun g hg => (updN_eval g (hy g hg) e ep).mpr (hG g hg)
-  | @allR Γ a τ y hy ha _ ih =>
-    intro π hπ θ v e ep hG x hx
-    exact (open_var a ha e ep).mp (ih (updN π y (τ.subst θ) x) (updN_ok hπ hx) θ v e ep
-      fun g hg => (updN_eval g (hy g hg) e ep).mpr (hG g hg))
+    intro π hπ θ v e ep h0 hG
+    exact ⟨_, has_ty hD hπ (ht.has hwf), (open_tm (ht.has hwf) hD.conOK _ _ _).mp (ih π hπ θ v e ep h0 hG)⟩
+  | @exL ψ φ Γ a c τ y h hy _ ih =>
+    intro π hπ θ v e ep h0 hG
+    obtain ⟨x, hx, ha⟩ := h.sound h0 hG
+    have hya : ¬ a.occ y := hy.2 (.ex τ a) (.head _)
+    have hyc : ¬ c.occ y := hy.2 _ (.tail _ (.head _))
+    refine (updN_eval c hyc e ep).mp (ih (updN π y (τ.subst θ) x) (updN_ok hπ hx) θ v e ep (h0.upd hy.1) (.cons ?_ ?_))
+    · exact (open_var a hya e ep).mpr ha
+    · exact fun g hg => (updN_eval g (hy.2 g (.tail _ (.tail _ hg))) e ep).mpr (hG g hg)
+  | @allR ψ φ Γ a τ y hy _ ih =>
+    intro π hπ θ v e ep h0 hG x hx
+    have hya : ¬ a.occ y := hy.2 (.all τ a) (.head _)
+    exact (open_var a hya e ep).mp (ih (updN π y (τ.subst θ) x) (updN_ok hπ hx) θ v e ep (h0.upd hy.1)
+      fun g hg => (updN_eval g (hy.2 g (.tail _ hg)) e ep).mpr (hG g hg))
   | allL h ht _ ih =>
-    intro π hπ θ v e ep hG
-    exact ih π hπ θ v e ep (.cons ((open_tm ht hD.conOK _ _ _).mpr (hG _ h _ (has_ty hD hπ ht))) hG)
-  | @ind Γ a d p xs hp hxs _ ih =>
-    intro π hπ θ v e ep hG x hx
+    intro π hπ θ v e ep h0 hG
+    exact ih π hπ θ v e ep h0
+      (.cons ((open_tm (ht.has hwf) hD.conOK _ _ _).mpr (h.sound h0 hG _ (has_ty hD hπ (ht.has hwf)))) hG)
+  | @ind ψ φ Γ a d p xs hp hxs _ ih =>
+    replace hp := hp.isL
+    intro π hπ θ v e ep h0 hG x hx
     -- by induction on the size of x
     obtain ⟨n, hn⟩ : ∃ n, D.size x < n := ⟨_, Nat.lt_succ_self _⟩
     induction n generalizing x with
@@ -142,12 +190,14 @@ theorem sound (hwf : WF sg) (hD : Std sg D) {Γ : List F} {a : F} (d : Dv sg Γ 
       obtain ⟨i, hi, vs, hvs, rfl⟩ := hD.built d _ x hx
       obtain ⟨hl, hnd, hfr⟩ := hxs i hi
       have ok := conOK_at hD hwf hi (p.subst θ)
-      have hlc : (cargs sg d i p).length = ((sg d).args i).length := by simp [cargs]
-      have hlv : vs.length = (cargs sg d i p).length := by rw [hvs.length]; simp [cargs]
-      have hvs' : Typed D.ty vs ((cargs sg d i p).map (Ty.subst θ)) := by rw [cargs_subst θ d i hp]; exact hvs
-      have hr := ih i hi (updL π (xs i) ((cargs sg d i p).map (Ty.subst θ)) vs) (updL_ok hπ _ hvs') θ v e ep ?_
+      replace hl : (xs i).length = ((S.dt d).args i).length := hl
+      have hlc : (cargs S.dt d i p).length = ((S.dt d).args i).length := by simp [cargs]
+      have hlv : vs.length = (cargs S.dt d i p).length := by rw [hvs.length]; simp [cargs]
+      have hvs' : Typed D.ty vs ((cargs S.dt d i p).map (Ty.subst θ)) := by rw [cargs_subst θ d i hp]; exact hvs
+      have hr := ih i hi (updL π (xs i) ((cargs S.dt d i p).map (Ty.subst θ)) vs) (updL_ok hπ _ hvs') θ v e ep
+        (h0.updL fun x hx => (hfr x hx).1) ?_
       · rw [F.eval_openT _ (fun e e' => closed_ctor d i p _ _ _ θ e e'), ins_zero,
-          updL_eval a _ _ _ (fun x hx => (hfr x hx).2)] at hr
+          updL_eval a _ _ _ (fun x hx => ((hfr x hx).2 (.all (.data d p) a) (.head _) : ¬ a.occ x))] at hr
         rw [eval_apps, updL_vals e _ _ _ hnd (hl.trans hlc.symm) hlv] at hr
         simpa [ctor, Tm.eval, subst_arrows, cargs_subst θ d i hp, Ty.subst] using hr
       · intro g hg
@@ -159,60 +209,57 @@ theorem sound (hwf : WF sg) (hD : Std sg D) {Γ : List F} {a : F} (d : Dv sg Γ 
           simp only [List.length_zip] at hj
           simp only [List.getElem_zip, Prod.mk.injEq] at hjj
           obtain ⟨rfl, rfl⟩ := hjj
-          have hself : ((sg d).args i)[j]'(by omega) = .self := by
-            revert hs; cases ((sg d).args i)[j]'(by omega) <;> simp [isSelf]
-          have hty : (cargs sg d i p)[j]'(by omega) = .data d p := by simp [cargs, hself, argTy]
+          have hself : ((S.dt d).args i)[j]'(by omega) = .self := by
+            revert hs; cases ((S.dt d).args i)[j]'(by omega) <;> simp [isSelf]
+          have hty : (cargs S.dt d i p)[j]'(by omega) = .data d p := by simp [cargs, hself, argTy]
           have hval := updL_get (π := π) (θ := θ) (ws := vs) e hnd (hl.trans hlc.symm) hlv (j := j) (by omega)
           rw [hty] at hval
           have hmem : vs[j]'(by omega) ∈ vs := List.getElem_mem _
-          rw [F.eval_openT _ (fun _ _ => rfl), ins_zero, updL_eval a _ _ _ (fun x hx => (hfr x hx).2)]
+          rw [F.eval_openT _ (fun _ _ => rfl), ins_zero, updL_eval a _ _ _ (fun x hx => ((hfr x hx).2 (.all (.data d p) a) (.head _) : ¬ a.occ x))]
           simp only [Tm.eval]; rw [hval]
           refine ihn _ ?_ ?_
           · have := typed_ty hvs' j (by omega); rw [this]; simp [hty, Ty.subst]
           · have := D.con_size ok (by rw [hD.arity]; simp [cargs]) hvs hmem
             exact Nat.lt_of_lt_of_le this (Nat.le_of_lt_succ hn)
-        · exact updL_hyps _ _ _ (fun x hx => (hfr x hx).1) hG g hg
+        · exact updL_hyps _ _ _ (fun x hx g hg => (hfr x hx).2 g (.tail _ hg)) hG g hg
   | byEq E hE ht hu hent =>
-    intro π hπ θ v e ep hG
-    refine erase_eq hwf hD hπ e ht hu (hent _ fun q hq => ?_)
+    intro π hπ θ v e ep h0 hG
+    refine erase_eq hwf hD hπ e (ht.has hwf) (hu.has hwf) (hent _ fun q hq => ?_)
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
-    obtain ⟨_, h, h1, h2⟩ := hE p hp
-    exact eq_erase hwf hD hπ e h1 h2 (hG _ h)
-  | byEval I E E' hI hE ht hu hE' et eu hent =>
-    intro π hπ θ v e ep hG
-    have hIv : ∀ q ∈ I.map (fun p => (p.1.erase, p.2.erase)),
-        q.1.eval (alg hwf hD π θ) = q.2.eval (alg hwf hD π θ) := by
-      intro q hq
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
-      obtain ⟨a, ha, _, s, h1, h2⟩ := hI p hp
-      exact eq_erase hwf hD hπ e h1 h2 (spine_sound hD hπ s hG (hG _ ha))
-    refine erase_eq hwf hD hπ e ht hu ?_
-    rw [ev_sound hIv et, ev_sound hIv eu]
-    refine hent _ fun q hq => ?_
-    obtain ⟨p, hp, e1, e2⟩ := hE' q hq
-    obtain ⟨_, h, h1, h2⟩ := hE p hp
-    rw [← ev_sound hIv e1, ← ev_sound hIv e2]
-    exact eq_erase hwf hD hπ e h1 h2 (hG _ h)
-  | label _ _ iha ihc => intro π hπ θ v e ep hG; exact ihc π hπ θ v e ep (.cons (iha π hπ θ v e ep hG) hG)
-  | spine h s => intro π hπ θ v e ep hG; exact spine_sound hD hπ s hG (hG _ h)
-  | @allPR Γ a P hP ha _ ih =>
-    intro π hπ θ v e ep hG q
-    have := ih π hπ θ (upd v P q) e ep fun g hg => (F.eval_updP P q g e ep (hP g hg)).mpr (hG g hg)
+    exact ((hE p hp).sound hwf hD hπ h0 hG).2
+  | @byEval ψ φ Γ t u τ t' u' E hE ht hu et eu hent =>
+    intro π hπ θ v e ep h0 hG
+    show t.eval D π θ e = u.eval D π θ e
+    rw [et.1.val hwf hD hπ h0, eu.1.val hwf hD hπ h0]
+    refine erase_eq hwf hD hπ e ((et.1.keeps ht).has hwf) ((eu.1.keeps hu).has hwf) (hent _ fun q hq => ?_)
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq
+    obtain ⟨h, h1, h2⟩ := hE p hp
+    have hv := (h.sound hwf hD hπ h0 hG).1
+    rw [h1.1.val hwf hD hπ h0, h2.1.val hwf hD hπ h0] at hv
+    obtain ⟨_, _, t1, t2⟩ := h
+    exact eq_erase hwf hD hπ e ((h1.1.keeps t1).has hwf) ((h2.1.keeps t2).has hwf) hv
+  | label _ _ iha ihc => intro π hπ θ v e ep h0 hG; exact ihc π hπ θ v e ep h0 (.cons (iha π hπ θ v e ep h0 hG) hG)
+  | spine h s => intro π hπ θ v e ep h0 hG; exact spine_sound hwf hD hπ s h0 hG (h.sound h0 hG)
+  | @allPR ψ φ Γ a P hP _ ih =>
+    intro π hπ θ v e ep h0 hG q
+    have ha : ¬ a.occP P := hP.2 (.allP a) (.head _)
+    have := ih π hπ θ (upd v P q) e ep (fun it hit θ e ep => (F.eval_updP P q it.a e ep (hP.1 it hit)).mpr (h0 it hit θ e ep))
+      fun g hg => (F.eval_updP P q g e ep (hP.2 g (.tail _ hg))).mpr (hG g hg)
     rw [F.eval_openP (.pv P) trivial trivial, ins_zero, F.eval_updP P q a _ _ ha] at this
-    simpa [F.eval, upd] using this
-  | weGet h i _ ih => intro π hπ θ v e ep hG; exact ih π hπ θ v e ep (.cons (inst_sound i (hG _ h)) hG)
-  | @distinct Γ c c' τ₁ τ₂ τ ts us hc hl hl' ht hu =>
-    intro π hπ θ v e ep _ heq
-    obtain ⟨tys, l1, ok1, ty1, e1⟩ := capp hD hπ (θ := θ) e ht
-    obtain ⟨tys', l2, ok2, ty2, e2⟩ := capp hD hπ (θ := θ) e hu
+    simpa [F.eval, YUP.upd] using this
+  | allPL h i _ ih => intro π hπ θ v e ep h0 hG; exact ih π hπ θ v e ep h0 (.cons (ins_sound i (h.sound h0 hG)) hG)
+  | @distinct ψ φ Γ c c' τ₁ τ₂ τ ts us hc hl hl' ht hu =>
+    intro π hπ θ v e ep _ _ heq
+    obtain ⟨tys, l1, ok1, ty1, e1⟩ := capp hD hπ (θ := θ) e (ht.has hwf)
+    obtain ⟨tys', l2, ok2, ty2, e2⟩ := capp hD hπ (θ := θ) e (hu.has hwf)
     simp only [F.eval] at heq; rw [e1, e2] at heq
-    exact hc (D.con_inj ok1 ok2 (by rw [hD.arity, l1, hl]) (by rw [hD.arity, l2, hl']) ty1 ty2 heq).1
-  | @inject Γ c τ₁ τ₂ τ ts us C hl hl' ht hu hC =>
-    intro π hπ θ v e ep _ heq
-    obtain ⟨tys, l1, ok1, ty1, e1⟩ := capp hD hπ (θ := θ) e ht
-    obtain ⟨tys', l2, ok2, ty2, e2⟩ := capp hD hπ (θ := θ) e hu
+    exact hc (D.con_inj ok1 ok2 (by rw [hD.arity, l1, hl]; rfl) (by rw [hD.arity, l2, hl']; rfl) ty1 ty2 heq).1
+  | @inject ψ φ Γ c tys₀ τ ts us C _ hl hl' ht hu hC =>
+    intro π hπ θ v e ep _ _ heq
+    obtain ⟨tys, l1, ok1, ty1, e1⟩ := capp hD hπ (θ := θ) e (ht.has hwf)
+    obtain ⟨tys', l2, ok2, ty2, e2⟩ := capp hD hπ (θ := θ) e (hu.has hwf)
     simp only [F.eval] at heq; rw [e1, e2] at heq
-    exact eqConj_sound hC (D.con_inj ok1 ok2 (by rw [hD.arity, l1, hl]) (by rw [hD.arity, l2, hl']) ty1 ty2 heq).2
+    exact eqs_sound hC (D.con_inj ok1 ok2 (by rw [hD.arity, l1, hl]; rfl) (by rw [hD.arity, l2, hl']; rfl) ty1 ty2 heq).2
 where
   typed_ty {vs : List D.U} {ts : List Ty} (h : Typed D.ty vs ts) : ∀ (j : Nat) (hj : j < vs.length),
       D.ty vs[j] = ts[j]'(h.length ▸ hj) := by

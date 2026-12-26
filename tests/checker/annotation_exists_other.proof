@@ -1,0 +1,6 @@
+(* fails: this annotation is about another variable x *)
+Theorem [a] :
+ Statement: forall x : nat . (exists x : nat . x = zero : nat) => exists z : nat . z = zero : nat
+ Proof: assume x : nat . assume [e] : exists x : nat . x = zero : nat .
+  we know [h] : x = zero : nat with y because [e] . choose y . by [h]
+QED.

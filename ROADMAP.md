@@ -114,9 +114,9 @@ Taken:
   2. no two entries apply to the same arguments;
   3. one argument position gets smaller in every recursive call: every call of `f` has all its arguments, and at that position a variable strictly inside that argument's pattern (so `f` is never used without its arguments);
   4. no cycles: no functions defined in terms of each other (in any order in the file).
-- **Missing cases** are a separate warning, with an example (`the equations for half do not cover (half (suc zero))`); they leave the function unknown there and cannot make a file inconsistent. Not reported for a function that also has conditional entries.
+- **Missing cases** are a separate warning, with an example (`the equations for half do not cover (half (suc zero))`); they leave the function unknown there and cannot make a file inconsistent. Not reported for a function that an assumption mentions (0.12.0.3; before, that has conditional entries).
 - **Warnings, not errors**: a failed check prints a warning ending "the equations for f are accepted unchecked", and the final line is unchanged, since every entry of `Definitions` may be an assumption. `--strict-definitions` rejects the file instead (missing cases stay warnings).
-- **Lean** (`correctness/YUP/Definitions.lean`): `checked_consistent`, if every entry is a checked definition, `Falsity` cannot be proven. It covers higher-order definitions such as `map`. Not covered: files mixing checked definitions with assumptions (an assumption such as `forall g : nat -> nat . g zero = zero` can contradict a checked `f zero = suc zero`), and the step from the syntactic overlap test to non-overlap on values (tested, not proven).
+- **Lean** (`correctness/YUP/Definitions.lean`): `checked_consistent`, if every entry is a checked definition, `Falsity` cannot be proven. It covers higher-order definitions such as `map`. Files mixing checked definitions with assumptions are covered since 0.12.0.2 (`falsity_from_assumptions`, `conservative`); before, not covered were these (an assumption such as `forall g : nat -> nat . g zero = zero` can contradict a checked `f zero = suc zero`), and the step from the syntactic overlap test to non-overlap on values (tested, not proven).
 - The conditions are sufficient, not necessary: `zeroes` in `strong_induction.proof` terminates but is warned about, since it recurses on half its argument.
 
 Options not taken:
@@ -341,7 +341,7 @@ Assessment:
 
 ## Function extensionality
 
-**Status: Open.**
+**Status: Dropped.** The library `extensionality` is enough: `[ext]` is stated once for all function types, and Lean proves it true in every standard model (`ext_true`). A built-in rule would prove nothing more, and extensionality would no longer be a choice of the student. To reconsider with anonymous functions.
 
 A rule `by extensionality` proving `(forall x : a . f x = g x : c) => f = g : a -> c`: functions that agree on every argument are equal. YUP has no way to prove two functions equal today, except from axioms.
 
@@ -352,13 +352,14 @@ Extensionality is standard: in set theory a function is its set of input/output 
 **Today**: assume it per function type, e.g. `[ext] : forall f : nat -> nat . forall g : nat -> nat . (forall x : nat . f x = g x : nat) => f = g : nat -> nat`, which is consistent (it holds in the standard model) but trusted, like every definition. Since 0.12.0 it is stated once for all function types, as `[ext]` in the `extensionality` library.
 
 Assessment:
-- **Difficulties**:
+- **Update (0.12.0.2)**: the models of the new Lean proof are standard, so a function type has every function and functions that agree on every argument are equal (`std_ext`, `ext_true`). The change to the model described below is done, so what is left is the rule itself: notes, soundness of one more rule, syntax and checker.
+- **Difficulties**, as written before that:
   - **It is false in the current model**, which is more general than needed. In the Lean model a function value is any value `v`, applied with the model's `app v x`, and two different values can give the same results on every argument. So the rule cannot simply be added: the model must change.
   - **Requiring models to be extensional does not work as is**, because values are not typed: the same value can be a function of type `nat -> nat` and of `bool -> nat`, so two values could agree on every `nat` but differ on `bool`s, and "agree on the domain, so equal" would force them equal.
   - **What works**: equality that depends on the type, `f = g : a -> c` meaning "they agree on every argument of type `a`", defined type by type (a logical relation); or values with types (a domain per type). Either way, every result about equality is redone: the soundness of the congruence closure (which assumed plain equality of values), the typing and substitution lemmas, and distinctness and injectivity (already restricted to full applications, which becomes essential: two different constructors can be equal as functions).
   - **Usefulness**: without anonymous functions it only relates named functions (`f = g` for declared `f` and `g`). Its real use is with them, e.g. `map (fun x -> x) = id`.
 - **Could it fail?** Not in theory: extensional models are standard (HOL's standard model interprets function types as actual functions). The risk is the size of the change to the Lean model.
-- **Size**: 0.0.1 as a rule, but the change to the model makes it 0.1.0 in effort.
+- **Size**: 0.0.1 as a rule (before 0.12.0.2, the change to the model made it 0.1.0 in effort).
 
 ---
 
@@ -437,7 +438,7 @@ Suggested order, after the priorities at the top: evaluation, then anonymous fun
 - **Hypotheses**: `evaluation on` evaluates both sides of the cited equations, then uses them as `equality on` does. They are not used to replace variables first (from `n = suc zero`, `half n` is not evaluated); students prove the instance by evaluation and combine with `equality on`.
 - **Partial evaluation** needs nothing extra: `t = u` holds by evaluation when `u` is `t` after some steps, since both evaluate to the same term.
 - **A fixed limit** of 100000 steps per term, with an error, for terms that would take too long (e.g. `pow2` of 18), and as the backstop for termination. Not needed for soundness.
-- **Lean**: rule `byEval` with the rewriting relation `Ev`; sound for any equations in Γ (each step is an instance of a hypothesis), so using only checked definitions is only for termination.
+- **Lean**: rule `byEval`; sound since each step is an instance of a hypothesis, so using only checked definitions is only for termination. Since 0.12.0.3 it is stated with the checked definitions, as in the notes (`EvStep`, `Nf`).
 
 Options not taken:
 - **Replacing variables using hypotheses first** (`n = suc zero` then evaluating `half n`): possible later, with an occurs check and one pass in order so it cannot loop.

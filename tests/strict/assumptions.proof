@@ -1,0 +1,13 @@
+(* accepted: none of these define a function, so they are assumptions *)
+Signatures:
+    f : nat -> nat ;
+    p : nat -> bool ;
+    q : prop ;
+Definitions:
+    [f inj] : forall x : nat . forall y : nat . f x = f y : nat => x = y : nat ;
+    [DNE] : forall A : prop . ((A => Falsity) => Falsity) => A ;
+    [local] : forall f : nat -> nat . f zero = zero : nat => {q} ;
+Theorem [t] :
+    Statement: Truth
+    Proof: tt
+QED.

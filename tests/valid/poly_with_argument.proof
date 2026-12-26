@@ -1,0 +1,11 @@
+(* a polymorphic theorem as an argument of with *)
+Signatures: len : 'a list -> nat ; q : prop ;
+Definitions: [use] : (forall xs : nat list . len xs = len xs : nat) => {q} ;
+Theorem [refl] :
+ Statement: forall xs : 'a list . len xs = len xs : nat
+ Proof: assume xs : 'a list . by evaluation
+QED.
+Theorem [a] :
+ Statement: {q}
+ Proof: [use] with ([refl])
+QED.

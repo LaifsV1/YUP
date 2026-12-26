@@ -1,14 +1,11 @@
 /-
-  YUP formalisation: the rules of the notes, for polymorphic terms in standard models
-  (notes, Sections 15 to 17).
+  YUP formalisation: propositions with polymorphic terms, and their truth in standard models (notes, Section 15.1).
 
   Names, [] and constructors carry the type they are used at (`Tm`, Extends.lean). `equality on` and
-  evaluation compare names with their types and constructors without (`Tm.erase`), as the checker does. A local variable y : τ of a proof is a name `cn y τ` that
-  occurs nowhere else, so there is no separate context: every name has a value at every type. A rigid
-  type parameter 'a is `tv i`.
-
-  `Dv sg Γ A` is  Γ ⊢ A . The declared types sg include nat, bool, lists and pairs, so there is one
-  induction rule, one distinctness rule and one injectivity rule for all of them.
+  evaluation compare names with their types and constructors without (`Tm.erase`, notes 17.4). A local
+  variable y : τ of a proof is a name `cn y τ`; a variable bound by a quantifier is an index `bv i`, so
+  α-equivalent propositions are equal. A type parameter 'a is `tv i`. nat, bool, lists and pairs are
+  datatypes of `sg`, so one rule covers them all.
 -/
 import YUP.Standard
 import YUP.Semantics
@@ -119,9 +116,10 @@ def F.lcP (d : Nat) : F → Prop
   | .allP a => a.lcP (d + 1)
   | _ => True
 
-/-! ## The rules -/
+/-! ## Terms -/
 
-/-- term typing  ⊢ t : τ, for terms without bound variables -/
+/-- t has the type τ, as far as the model needs to know: names can have any type. The rules of the notes
+    (Notes.lean) only allow instances of their declared type -/
 abbrev Has (sg : Nat → Decl) (t : Tm) (τ : Ty) : Prop := Typ (ConOK sg) [] t τ
 
 /-! Equality and evaluation work on terms where names carry their type, but [] and constructors do not,
@@ -158,24 +156,6 @@ def UTm.eval (A : Alg) : UTm → A.T
 def Entails (E : List (UTm × UTm)) (t u : UTm) : Prop :=
   ∀ A : Alg, (∀ p ∈ E, p.1.eval A = p.2.eval A) → t.eval A = u.eval A
 
-/-- evaluation: rewriting subterms with the instances I, left to right -/
-inductive Ev (I : List (UTm × UTm)) : UTm → UTm → Prop where
-  | refl (t : UTm) : Ev I t t
-  | step {l r : UTm} : (l, r) ∈ I → Ev I l r
-  | trans {t u w : UTm} : Ev I t u → Ev I u w → Ev I t w
-  | app {f f' a a' : UTm} : Ev I f f' → Ev I a a' → Ev I (.app f a) (.app f' a')
-
-/-- spine application -/
-inductive Spine (sg : Nat → Decl) (Γ : List F) : F → F → Prop where
-  | id {a : F} : Spine sg Γ a a
-  | imp {b c d : F} : b ∈ Γ → Spine sg Γ c d → Spine sg Γ (.imp b c) d
-  | all {t : Tm} {τ : Ty} {a d : F} : Has sg t τ → Spine sg Γ (a.openT 0 t) d → Spine sg Γ (.all τ a) d
-
-/-- `we get` -/
-inductive Inst : F → F → Prop where
-  | id {a : F} : Inst a a
-  | step {a d : F} (B : F) : B.lcT 0 → B.lcP 0 → Inst (a.openP 0 B) d → Inst (.allP a) d
-
 /-- a list of type parameters -/
 def Ty.isL : Ty → Prop
   | .tnil => True
@@ -187,66 +167,6 @@ def cargs (sg : Nat → Decl) (d i : Nat) (p : Ty) : List Ty := ((sg d).args i).
 
 /-- the constructor, at the parameters p -/
 def ctor (sg : Nat → Decl) (d i : Nat) (p : Ty) : Tm := .con (d, i) (arrows (cargs sg d i p) (.data d p))
-
-/-- the induction hypotheses, one for each recursive argument -/
-def ihs (a : F) (τ : Ty) (xs : List Nat) (as : List Arg) : List F :=
-  ((xs.zip as).filter fun q => isSelf q.2).map fun q => a.openT 0 (.cn q.1 τ)
-
-/-- a conjunction of equations between arguments in the same position -/
-inductive EqConj (ts us : List Tm) : F → Prop where
-  | leaf {a b : Tm} {τ : Ty} : (a, b) ∈ ts.zip us → EqConj ts us (.eq a b τ)
-  | and {A B : F} : EqConj ts us A → EqConj ts us B → EqConj ts us (.and A B)
-
-def Fresh (y : Nat) (Γ : List F) : Prop := ∀ g ∈ Γ, ¬ g.occ y
-
-/-- proofs  Γ ⊢ A -/
-inductive Dv (sg : Nat → Decl) : List F → F → Prop where
-  | topR {Γ} : Dv sg Γ .top
-  | botL {Γ c} : .bot ∈ Γ → Dv sg Γ c
-  | andR {Γ a b} : Dv sg Γ a → Dv sg Γ b → Dv sg Γ (.and a b)
-  | andL {Γ a b c} : .and a b ∈ Γ → Dv sg (a :: b :: Γ) c → Dv sg Γ c
-  | orR1 {Γ a b} : Dv sg Γ a → Dv sg Γ (.or a b)
-  | orR2 {Γ a b} : Dv sg Γ b → Dv sg Γ (.or a b)
-  | orL {Γ a b c} : .or a b ∈ Γ → Dv sg (a :: Γ) c → Dv sg (b :: Γ) c → Dv sg Γ c
-  | impR {Γ a b} : Dv sg (a :: Γ) b → Dv sg Γ (.imp a b)
-  | impL {Γ a b c} : .imp a b ∈ Γ → Dv sg Γ a → Dv sg (b :: Γ) c → Dv sg Γ c
-  | byH {Γ a} : a ∈ Γ → Dv sg Γ a
-  | exR {Γ a τ t} : Has sg t τ → Dv sg Γ (a.openT 0 t) → Dv sg Γ (.ex τ a)
-  | exL {Γ a c τ} (y : Nat) : .ex τ a ∈ Γ → Fresh y Γ → ¬ c.occ y →
-      Dv sg (a.openT 0 (.cn y τ) :: Γ) c → Dv sg Γ c
-  | allR {Γ a τ} (y : Nat) : Fresh y Γ → ¬ a.occ y → Dv sg Γ (a.openT 0 (.cn y τ)) → Dv sg Γ (.all τ a)
-  | allL {Γ a c τ t} : .all τ a ∈ Γ → Has sg t τ → Dv sg (a.openT 0 t :: Γ) c → Dv sg Γ c
-  /-- induction on nat, bool, lists, pairs or a declared type -/
-  | ind {Γ a d p} (xs : Nat → List Nat) : p.isL →
-      (∀ i, i < (sg d).ctors.length → (xs i).length = ((sg d).args i).length ∧ (xs i).Nodup ∧
-        ∀ x ∈ xs i, Fresh x Γ ∧ ¬ a.occ x) →
-      (∀ i, i < (sg d).ctors.length →
-        Dv sg (ihs a (.data d p) (xs i) ((sg d).args i) ++ Γ)
-          (a.openT 0 (apps (ctor sg d i p) (List.zipWith .cn (xs i) (cargs sg d i p))))) →
-      Dv sg Γ (.all (.data d p) a)
-  /-- the cited equations E, and the goal, are typed: the types of their constructors are left out after that -/
-  | byEq {Γ t u τ} (E : List (Tm × Tm)) :
-      (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ ∧ Has sg p.1 τ' ∧ Has sg p.2 τ') → Has sg t τ → Has sg u τ →
-      Entails (E.map fun p => (p.1.erase, p.2.erase)) t.erase u.erase → Dv sg Γ (.eq t u τ)
-  | byEval {Γ t u τ} {t' u' : UTm} (I E : List (Tm × Tm)) (E' : List (UTm × UTm)) :
-      (∀ p ∈ I, ∃ a ∈ Γ, ∃ τ', Spine sg Γ a (.eq p.1 p.2 τ') ∧ Has sg p.1 τ' ∧ Has sg p.2 τ') →
-      (∀ p ∈ E, ∃ τ', F.eq p.1 p.2 τ' ∈ Γ ∧ Has sg p.1 τ' ∧ Has sg p.2 τ') → Has sg t τ → Has sg u τ →
-      (∀ q ∈ E', ∃ p ∈ E, Ev (I.map fun p => (p.1.erase, p.2.erase)) p.1.erase q.1 ∧
-        Ev (I.map fun p => (p.1.erase, p.2.erase)) p.2.erase q.2) →
-      Ev (I.map fun p => (p.1.erase, p.2.erase)) t.erase t' →
-      Ev (I.map fun p => (p.1.erase, p.2.erase)) u.erase u' → Entails E' t' u' → Dv sg Γ (.eq t u τ)
-  | label {Γ a c} : Dv sg Γ a → Dv sg (a :: Γ) c → Dv sg Γ c
-  | spine {Γ a c} : a ∈ Γ → Spine sg Γ a c → Dv sg Γ c
-  | allPR {Γ a} (P : Nat) : (∀ g ∈ Γ, ¬ g.occP P) → ¬ a.occP P → Dv sg Γ (a.openP 0 (.pv P)) → Dv sg Γ (.allP a)
-  | weGet {Γ a a' c} : a ∈ Γ → Inst a a' → Dv sg (a' :: Γ) c → Dv sg Γ c
-  | distinct {Γ c c' τ₁ τ₂ τ ts us} : c ≠ c' →
-      ts.length = ((sg c.1).args c.2).length → us.length = ((sg c'.1).args c'.2).length →
-      Has sg (apps (.con c τ₁) ts) τ → Has sg (apps (.con c' τ₂) us) τ →
-      Dv sg Γ (.imp (.eq (apps (.con c τ₁) ts) (apps (.con c' τ₂) us) τ) .bot)
-  | inject {Γ c τ₁ τ₂ τ ts us C} :
-      ts.length = ((sg c.1).args c.2).length → us.length = ((sg c.1).args c.2).length →
-      Has sg (apps (.con c τ₁) ts) τ → Has sg (apps (.con c τ₂) us) τ → EqConj ts us C →
-      Dv sg Γ (.imp (.eq (apps (.con c τ₁) ts) (apps (.con c τ₂) us) τ) C)
 
 /-! ## Truth in a standard model -/
 

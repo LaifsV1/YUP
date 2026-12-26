@@ -22,6 +22,7 @@ inductive Arg where
 
 /-- a declaration, with a constructor that has no recursive argument -/
 structure Decl where
+  params : Nat
   ctors : List (List Arg)
   base : ∃ i, i < ctors.length ∧ ∀ j, j < (ctors.getD i []).length → (ctors.getD i [])[j]? ≠ some .self
 
@@ -374,10 +375,10 @@ theorem std_ext {v w : Val sg A} {a b : Ty} (hv : v.1 = .arrow a b) (hw : w.1 = 
 
 /-- 0 nat, 1 bool, 2 lists, 3 pairs, then anything -/
 def exSig (rest : Nat → Decl) : Nat → Decl
-  | 0 => ⟨[[], [.self]], 0, by simp, by simp⟩
-  | 1 => ⟨[[], []], 0, by simp, by simp⟩
-  | 2 => ⟨[[], [.ty (.tv 0), .self]], 0, by simp, by simp⟩
-  | 3 => ⟨[[.ty (.tv 0), .ty (.tv 1)]], 0, by simp, by intro j hj; match j, hj with | 0, _ => simp | 1, _ => simp⟩
+  | 0 => ⟨0, [[], [.self]], 0, by simp, by simp⟩
+  | 1 => ⟨0, [[], []], 0, by simp, by simp⟩
+  | 2 => ⟨1, [[], [.ty (.tv 0), .self]], 0, by simp, by simp⟩
+  | 3 => ⟨2, [[.ty (.tv 0), .ty (.tv 1)]], 0, by simp, by intro j hj; match j, hj with | 0, _ => simp | 1, _ => simp⟩
   | n + 4 => rest n
 
 def nat : Ty := .data 0 .tnil
@@ -396,7 +397,7 @@ def prDefs : List Entry :=
         (.app (.app (.cn 0 (.arrow (list (.tv 0)) (.arrow (pair (.tv 1) (.tv 1)) nat))) (.bv 1))
           (.app (.app (.con (3, 0) (.arrow (.tv 1) (.arrow (.tv 1) (pair (.tv 1) (.tv 1))))) (.bv 2)) (.bv 2)))⟩]
 
-theorem pr_checked (rest A) : Checked (std (exSig rest) A) prArgs prRes prDefs (fun _ => 0) (fun _ => 0) := by
+theorem pr_checked (rest A) : Ranked (std (exSig rest) A) prArgs prRes prDefs (fun _ => 0) (fun _ => 0) := by
   have c20 : ∀ θ, ConOK (exSig rest) (2, 0) ((list (.tv 0)).subst θ) := fun θ =>
     ⟨by simp [exSig], by simp [exSig, Decl.args], .tcons (θ 0) .tnil, by simp [exSig, Decl.args, arrows, list, Ty.subst]⟩
   have c21 : ∀ θ, ConOK (exSig rest) (2, 1) ((arrows [.tv 0, list (.tv 0)] (list (.tv 0))).subst θ) := fun θ =>

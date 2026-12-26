@@ -95,36 +95,9 @@ let defining (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
                           pats = List.map (function Some p -> p | None -> PVar "_") ps })
       | _ -> None)
 
-(* an equation about one instance of a polymorphic f, e.g. forall x : nat . f x = r for f : 'a -> nat, with f
-   applied to patterns: it is an assumption, not a definition of f; only its first n arguments are kept *)
-let at_instance (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
-  let rec strip bound (_,a) =
-    match a with
-    | Forall (x,_,b) -> strip (x::bound) b
-    | Eq (l,r,_) -> Some (List.rev bound,l,r)
-    | _ -> None in
-  match defining psi (h,a) , strip [] a with
-  | None , Some (bound,l,r) ->
-     (match spine l [] with
-      | ((_,Var g),args) when not (List.mem (Types.base g) bound) && List.mem_assoc (Types.base g) psi ->
-         let f = Types.base g in
-         let n = List.length (arg_types (List.assoc f psi)) in
-         (match Types.tag_of g with
-          | Some (_,tau) when List.length args >= n ->
-             let ps = List.map2 (to_pattern bound) (take n args) (take n (arg_types (Types.resolve tau))) in
-             if List.mem None ps then None
-             else Some (f,{ name = h ; pos = fst a ; head = g ; rhs = r ; bound = bound ;
-                            pats = List.map (function Some p -> p | None -> PVar "_") ps })
-          | _ -> None)
-      | _ -> None)
-  | _ -> None
-
-(* the function an equation is about, also under implications, e.g. forall n . p n => f n = r *)
-let rec about ((_,a) : prop) :(var option) =
-  match a with
-  | Forall (_,_,b) | Implies (_,b) -> about b
-  | Eq (l,_,_) -> (match spine l [] with ((_,Var f),_) -> Some (Types.base f) | _ -> None)
-  | _ -> None
+(* FV(A), also the proposition variables *)
+let names (a : prop) :(var list) =
+  List.map Types.base (AlphaEquivalence.freevars a @ AlphaEquivalence.freevars_propvar a)
 
 (* the arguments of every occurrence of f in t, None when f is not applied to all of its n arguments *)
 let rec calls (f : var) (n : int) (t : term) :(term list list option) =
@@ -266,7 +239,7 @@ let cycles (deps : (var * var list) list) :(var list list) =
                   else groups @ [List.filter (fun g -> List.mem g (reach [] f) && List.mem f (reach [] g)) fs])
                  [] fs
 
-(* the entries that define each function, the functions in cycles, and those also given by other entries *)
+(* the entries that define each function, and the functions in cycles *)
 let analyse (psi : ctx) (hs : hyps) =
   let defs = List.fold_left (fun ds h -> match defining psi h with
                                          | None -> ds
@@ -275,39 +248,31 @@ let analyse (psi : ctx) (hs : hyps) =
                                                          else ds @ [(f,[e])]) [] hs in
   let deps = List.map (fun (f,es) -> (f,List.filter (fun g -> g <> f && List.exists (fun e -> not (List.mem g e.bound) && mentions g e.rhs) es)
                                                   (List.map fst defs))) defs in
-  let partly = List.filter (fun f -> List.exists (fun h -> defining psi h = None && about (snd h) = Some f) hs)
-                           (List.map fst defs) in
-  (defs,cycles deps,partly)
+  (defs,cycles deps)
 
 (* the definitions of a file that cannot be checked, and the cases they do not cover *)
 let check_definitions (strict : bool) (psi : ctx) (hs : hyps) :((string * pos_range) list * (string * pos_range) list) =
-  let (defs,cs,partly) = analyse psi hs in
+  let (defs,cs) = analyse psi hs in
   let cyclic = List.concat cs in
   let cycle_warnings = List.map (fun c -> let e = List.hd (List.assoc (List.hd c) defs) in
                                           (definition_cycle c (definition_ending strict "their equations"),e.pos)) cs in
-  let checked = List.filter (fun (f,_) -> not (List.mem f cyclic)) defs in
-  let failures = List.concat (List.map (fun (f,es) ->
-                   match check_function strict f (arg_types (List.assoc f psi)) es with
-                   | Some w -> [w]
-                   | None -> []) checked) in
-  let missing_cases = List.concat (List.map (fun (f,es) ->
-                        if List.mem f partly || check_function strict f (arg_types (List.assoc f psi)) es <> None then []
+  let results = List.map (fun (f,es) -> (f,es,check_function strict f (arg_types (List.assoc f psi)) es))
+                         (List.filter (fun (f,_) -> not (List.mem f cyclic)) defs) in
+  let failures = List.concat (List.map (fun (_,_,r) -> match r with Some w -> [w] | None -> []) results) in
+  let checked = List.filter (fun (_,_,r) -> r = None) results in
+  let dom = List.map (fun (f,_,_) -> f) checked in
+  let in_d h = match defining psi h with Some (f,_) -> List.mem f dom | None -> false in
+  let assumed = List.concat (List.map (fun h -> if in_d h then [] else names (snd h)) hs) in
+  let missing_cases = List.concat (List.map (fun (f,es,_) ->
+                        if List.mem f assumed then []
                         else match missing (List.map (fun e -> e.pats) es) (arg_types (List.assoc f psi)) with
                              | Some w -> [(definition_not_exhaustive f (call_string f w),(List.hd es).pos)]
                              | None -> []) checked) in
-  let clashes = List.concat (List.map (fun h ->
-                  match at_instance psi h with
-                  | None -> []
-                  | Some (f,i) ->
-                     (match List.filter (fun e -> List.for_all2 overlap e.pats i.pats) (try List.assoc f defs with Not_found -> []) with
-                      | e :: _ -> [(definition_instance e.name i.name (call_string f (List.map2 meet e.pats i.pats)) f
-                                      (definition_ending_one strict i.name),i.pos)]
-                      | [] -> [])) hs) in
-  (cycle_warnings @ failures @ clashes , missing_cases)
+  (cycle_warnings @ failures , missing_cases)
 
 (* [notes: section 16] the equations of the checked definitions so far, for evaluation *)
 let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
-  let (defs,cs,_) = analyse psi hs in
+  let (defs,cs) = analyse psi hs in
   List.concat (List.map (fun (f,es) ->
                  if List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) es <> None then []
                  else List.map (fun e -> (e.bound,

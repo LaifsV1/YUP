@@ -1,5 +1,5 @@
-(* equations about one instance of a function are fine where no definition at every type applies:
-   g has none, and h has one only for [] *)
+(* equations about one instance of a function are assumptions, also where no definition applies to the same
+   arguments: g has no definition, and h has one only for [] *)
 Signatures:
     g : 'a -> nat ;
     h : 'a list -> nat ;

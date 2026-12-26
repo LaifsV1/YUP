@@ -72,21 +72,23 @@ let pattern i tau =
 
 let rec split tau = match tau with Arrow (a,b) -> let (xs,r) = split b in (a::xs,r) | _ -> ([],tau)
 
-let entry f sub simple =
-  let (args,res) = split (Checker.subst_type sub (List.assoc f psi)) in
+let entry f =
+  let (args,res) = split (List.assoc f psi) in
   let ps = List.mapi pattern args in
   let vs = List.concat (List.map snd ps) in
   let tys = Nat :: Bool :: List.map snd (List.filter (fun (_,t) -> match t with Arrow _ -> false | _ -> true) vs) in
   let tys = if chance 3 then a_ :: tys else tys in
-  let rhs = gen (List.filter (fun _ -> not simple) vs) tys (if simple then 0 else 3) res in
+  let rhs = gen vs tys 3 res in
   let vs = if chance 25 then (any ["x0";"l0";"z"],any [Nat;b_]) :: vs else vs in
   foralls vs (ap (Eq (call f (List.map fst ps),rhs,res)))
 
-(* definitions of f: its equations, and sometimes one at a single type *)
+(* definitions of f *)
 let definitions f =
-  let own = List.init (1 + Random.int 2) (fun _ -> entry f [] false) in
-  if chance 3 && Types.params (List.assoc f psi) <> []
-  then own @ [entry f [("'a",any [Nat;Bool]);("'b",any [Nat;Bool])] true] else own
+  if f = "f" && chance 5 then                            (* f l = g l: f at two types uses g at two types *)
+    let l () = at (Var "l0") in
+    let arg = if chance 2 then call "e" [l ()] else l () in
+    [ap (Forall ("l0",List a_,ap (Eq (call "f" [l ()],call "g" [arg],Nat))))]
+  else List.init (1 + Random.int 2) (fun _ -> entry f)
 
 (******************** CHECKING ********************)
 let reset () =
@@ -125,7 +127,7 @@ let rec size v = match v with
   | B _ -> 1 | N n -> n + 1 | L vs -> List.fold_left (fun n v -> n + size v) 1 vs | P (a,b) -> size a + size b
 
 let rec random_value next tau = match tau with
-  | Nat -> N (next 4)
+  | Nat | TyParam _ -> N (next 4)              (* a type that nothing fixes: any one will do *)
   | Bool -> B (next 2 = 0)
   | List a -> let n = next 3 in L (List.init n (fun _ -> random_value next a))
   | PairType (a,b) -> let x = random_value next a in P (x,random_value next b)
@@ -145,12 +147,13 @@ let rec spine ((_,t) : term) args = match t with App (a,b) -> spine a (b::args) 
 (* the equations: name, its type there, patterns, right side *)
 let equations gamma =
   let rec strip (_,a) = match a with Forall (_,_,b) -> strip b | Eq (l,r,_) -> (l,r) | _ -> raise Not_found in
-  List.map (fun (_,a) -> let (l,r) = strip a in
-                         match spine l [] with
-                         | Var x , ps -> (match Types.tag_of x with
-                                          | Some (f,t) -> (f,Types.resolve t,ps,r)
-                                          | None -> (x,List.assoc x psi,ps,r))
-                         | _ -> raise Not_found) gamma
+  List.concat (List.map (fun (_,a) -> match (try Some (strip a) with Not_found -> None) with
+                         | None -> []
+                         | Some (l,r) -> (match spine l [] with
+                                          | Var x , ps -> (match Types.tag_of x with
+                                                           | Some (f,t) -> [(f,Types.resolve t,ps,r)]
+                                                           | None -> if List.mem_assoc x psi then [(x,List.assoc x psi,ps,r)] else [])
+                                          | _ -> [])) gamma)
 
 let rec matches ((_,p) : term) v env = match p , v with
   | Var x , _ -> Some ((x,v)::env)
@@ -238,13 +241,28 @@ let rec vary ((_,t) : term) :(term) = match t with
   | Pair (a,b) -> let a = vary a in at (Pair (a,vary b))
 
 (* one step of an equation, written by hand: the checker must find its instance again *)
-let theorem defs =
+let rec theorem defs = if chance 4 then two_types () else theorem_step defs
+
+(* the same function at two types, on empty lists: equal only if its definition says so *)
+and two_types () =
+  let f = any ["f";"g"] in
+  let vars = [("ns",List Nat);("bs",List Bool)] in
+  let is x tau = ap (Eq (at (Var x),at Nil,tau)) in
+  let eq = ap (Eq (call f [at (Var "ns")],call f [at (Var "bs")],Nat)) in
+  let q = aq (ByEval [("n",None);("b",None)]) in
+  (List.fold_right (fun (x,tau) q -> aq (ForallR ((x,tau),q))) vars
+     (aq (ImpliesR (("n",None),aq (ImpliesR (("b",None),q))))),
+   foralls vars (ap (Implies (is "ns" (List Nat),ap (Implies (is "bs" (List Bool),eq))))))
+
+and theorem_step defs =
   let t = gen theorem_vars [Nat;Bool;a_] 3 Nat in
   let unfold ((_,t') as t : term) = match spine t [] with
     | Var f , args when not (chance 3) ->
        let bodies = List.concat (List.map (fun (_,d) ->
          let rec strip (_,a) = match a with Forall (_,_,b) -> strip b | Eq (l,r,_) -> (l,r) | _ -> raise Not_found in
-         let (l,r) = strip d in
+         match (try Some (strip d) with Not_found -> None) with
+         | None -> []
+         | Some (l,r) ->
          match spine l [] with
          | Var f' , ps when f' = f && List.for_all (fun ((_,p) : term) -> match p with Var _ -> true | _ -> false) ps ->
             let sub = List.map2 (fun ((_,p) : term) a -> match p with Var x -> (x,a) | _ -> assert false) ps args in

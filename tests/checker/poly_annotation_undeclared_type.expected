@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/poly_annotation_undeclared_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'foo' is not declared, declare it in a 'Types' section first. 
+Encountered while evaluating 'and' elimination.  
+    (line 8 , col 80) to (line 8 , col 108)  
+
+exit: 1

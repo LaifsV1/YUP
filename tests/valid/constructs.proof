@@ -48,6 +48,6 @@ Theorem [ex2] :
     Statement: Falsity or Truth
     Proof:
         we know [e] : exists y : nat . {p y} and Q => Q or Falsity because [d2] with (zero) .
-        we know [a] : {p y} and Q => Q or Falsity with x because [e] .
+        we know [a] : {p x} and Q => Q or Falsity with x because [e] .
         we know ([l] , [r]) because [d5] . tt on the right
 QED.

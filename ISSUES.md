@@ -89,13 +89,13 @@ From these, `zero = suc zero : nat` is proven. Two such equations for a function
 
 **Fix (0.12.0.2).** An equation at one type gives a warning, and an error with `--strict-definitions`, when its arguments overlap those of a definition of the function (`tests/valid/def_instance_overlap.proof`). The definition stays checked. Equations at one type that overlap no definition are accepted as before: they can never apply to the same arguments (Lean: `apart`).
 
-**Correction.** This fix is not complete. Two equations that never apply to the same arguments can still contradict each other, when a right side calls the function: see the next entry.
+**Correction.** This fix is not complete. Two equations that never apply to the same arguments can still contradict each other, when a right side calls the function: see the next entry. The warning was removed in 0.12.0.3.
 
 ---
 
 ## Equations that are not checked definitions are accepted without a warning
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.11.3 (checked definitions) for swapped sides and fewer arguments; 0.12.0 (polymorphism) for equations at one type.
 
@@ -119,6 +119,8 @@ This is not a gap in the Lean proof: such equations are assumptions, and an assu
 **Also wrong in the text.** The comment at the top of `correctness/YUP/ChecksPoly.lean` says that equations that do not overlap cannot contradict each other. The theorem there (`apart`) is right, and only says that no arguments match both. The manual says that YUP warns if a definition of `f` applies to the arguments of an equation at one type, which is not so with swapped sides or fewer arguments.
 
 **Proposed fix.** Warn about every equation about a declared function that is not a checked definition, and reject it with `--strict-definitions`. Harmless equations, such as `f zero = zero` at one type, would be warned about too.
+
+**Fix (0.12.0.3).** Not as proposed. Whether assumptions contradict each other cannot be decided, and a rule for the ones that look wrong always misses some: two versions of the proposed one did. So an entry that does not define a function is an assumption, and YUP does not judge it. The examples above are accepted without a warning, and this is intended. The comment in Lean and the manual are corrected (Lean: `apart_false`, `one_type_assumed`).
 
 ---
 
@@ -167,7 +169,7 @@ Order: the Lean proof first, then the checker is compared with the notes, with a
 
 ## The warning about overlapping equations can be wrong
 
-**Status: Open.** Found in 0.12.0.2 (by Codex).
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2 (by Codex).
 
 **Since:** 0.12.0.2, which added the warning for equations at one type.
 
@@ -184,6 +186,8 @@ YUP warns that `[diag]` is also about `f true false zero`, and rejects it with `
 
 **Proposed fix.** The rule proposed in the entry above replaces this warning: `[diag]` would still be reported, because it is not a checked definition, and not because of an overlap.
 
+**Fix (0.12.0.3).** The warning is removed.
+
 ---
 
 ## The test can pass when something is broken
@@ -198,7 +202,7 @@ Also:
 - **`tests/run_tests.sh` run directly** tests the last build, so it passes when the source no longer compiles. `make test` compiles first.
 - **`run_tests.sh --update`** saves the output of a proof that was stopped for taking too long as the expected one.
 - **The random tests have no time limit**, so a checker that does not stop makes the test hang.
-- **`tests/random/soundness.ml` misses some mistakes.** If evaluation ignores the type of an instance (a mistake in `match_term`), it finds nothing; the test proofs do. It does not make equations at one type that call the function, or on their own, so it cannot find the problem above.
+- **`tests/random/soundness.ml` misses some mistakes.** If evaluation ignores the type of an instance (a mistake in `match_term`), it finds nothing; the test proofs do. (Fixed in 0.12.0.3.)
 
 **Proposed fix.** Compare the axioms of the main theorems (`#print axioms`) with an expected output; fail on an `.expected` file without a proof; let the script compile first; do not save a stopped proof; a time limit for the random tests; and more kinds of definitions and goals in `soundness.ml`.
 
@@ -206,7 +210,7 @@ Also:
 
 ## Annotations in exists elimination use the wrong variable name
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.9.4 or earlier; accepting wrong ones since 0.10.0.
 
@@ -218,6 +222,8 @@ Also:
 **Cause.** `ExistsL` in `Checker.ml` compares the annotation with the proposition before `x` is replaced by `y`, and checks it without `y` in the context.
 
 **Proposed fix.** Compare with the proposition after the replacement, as in the notes (rule ∃L). `tests/valid/constructs.proof` uses the wrong name, and has to change.
+
+**Fix (0.12.0.3).** As proposed (`tests/valid/annotation_exists.proof`, `annotation_exists_poly.proof`, `tests/checker/annotation_exists_other.proof`).
 
 ---
 
@@ -258,7 +264,7 @@ Definitions:
 
 ## A polymorphic theorem as an argument of `with` is rejected
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -266,17 +272,21 @@ Definitions:
 
 **Cause.** The types of the argument are fixed before it is compared with the premise (`lookup_closed` in `Checker.ml`).
 
+**Fix (0.12.0.3).** The types are left open until the argument is compared with the premise (`tests/valid/poly_with_argument.proof`).
+
 ---
 
 ## An undeclared type is accepted in an annotation
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.12.0 (polymorphism).
 
 **The problem.** An annotation on a use of a polymorphic theorem can name a type that is not declared, e.g. `[r] : (forall x : foo . x = x : foo) and Truth` for a theorem about `'a`. Nothing false is known to follow from this.
 
 **Cause.** An annotation that is not well formed is used as it is written, without its error (`elab_or_raw` in `Checker.ml`).
+
+**Fix (0.12.0.3).** An annotation must be well formed (`tests/checker/poly_annotation_undeclared_type.proof`).
 
 ---
 
@@ -295,17 +305,19 @@ Definitions:
 
 ## The manual has the wrong precedence for `suc`
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.12.0, which changed the precedence.
 
 **The problem.** The list of precedences in the manual puts `suc` below `::`, and says that `suc a :: []` is `suc (a :: [])` and invalid. It is `(suc a) :: []`, as the changelog and the rest of the manual say.
 
+**Fix (0.12.0.3).** The list is corrected.
+
 ---
 
 ## The Lean proof does not state the rules of the notes
 
-**Status: Open.** Found in 0.12.0.2.
+**Status: Fixed (0.12.0.3).** Found in 0.12.0.2.
 
 **Since:** 0.10.0 (the first Lean proof), for what was in it then.
 
@@ -325,3 +337,5 @@ Definitions:
 Where both state a rule, Lean allows more than the notes, so this is not known to make anything unsound. But that what the notes accept is covered by the Lean theorems is not proven, and has to be believed.
 
 **Proposed fix.** Write the rules in the notes as inference rules and equations, without conditions in English; state the same rules in Lean; and prove the theorems for those.
+
+**Fix (0.12.0.3).** As proposed, for sections 13 to 17 of the notes (`correctness/YUP/Notes.lean`). The differences that are left are listed at the top of that file.

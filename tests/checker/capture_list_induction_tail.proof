@@ -3,7 +3,7 @@ Definitions:
 Theorem [y is used] :
     Statement: forall xs : nat list . xs = xs : nat list
     Proof:
-        we know [h] : x = zero : nat with y because [ex] .
+        we know [h] : y = zero : nat with y because [ex] .
         by induction on list :
         case [] : TODO
         case (z :: y) : [IH] . TODO

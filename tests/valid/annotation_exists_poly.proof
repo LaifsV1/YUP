@@ -1,0 +1,7 @@
+(* the same, with a polymorphic name *)
+Signatures: len : 'a list -> nat ;
+Theorem [a] :
+ Statement: (exists xs : nat list . len xs = zero : nat) => exists z : nat list . len z = zero : nat
+ Proof: assume [e] : exists xs : nat list . len xs = zero : nat .
+  we know [h] : len xs = zero : nat with xs because [e] . choose xs . by [h]
+QED.

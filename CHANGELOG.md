@@ -1,6 +1,20 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.0.3] - 2026-12-26
+### Fixes
+- **Annotations in exists elimination** are compared with the hypothesis they name: in `we know [h] : A with y because [e]`, `A` is about `y`. It was compared with the proposition before the variable was renamed, so right annotations were rejected and some wrong ones accepted, and with polymorphic names all were rejected.
+- **Annotations must be well formed**, e.g. a type in them must be declared. The error was ignored before.
+- **A polymorphic theorem can be an argument of `with`**, at the type the premise needs, without an annotation.
+### Changes
+- **Entries of `Definitions` that do not define a function are assumptions, and YUP says nothing about them.** The warning of 0.12.0.2 about equations at one type that overlap a definition is removed: it could be wrong, and missed most equations that contradict a definition. No check can find all of them. Definitions are checked as before, also with `--strict-definitions`.
+- YUP does not warn about missing cases of a function that an assumption mentions.
+### Extras
+- The manual gives the right precedence for `suc`: `suc a :: []` is `(suc a) :: []`.
+- **The notes give the rules of sections 13 to 17 as inference rules and equations**, instead of in English.
+- **Lean states the same rules** (`correctness/YUP/Notes.lean`), section by section, and the theorems are proven for them. That there is an order of the functions now follows from the condition that there are no cycles. See `correctness/README.md`.
+- `soundness.ml` (`tests/random`) also tests functions defined by other polymorphic functions, used at two types.
+
 ## [0.12.0.2] - 2026-12-24
 ### Fixes
 - **Soundness: evaluation could use a polymorphic definition at the wrong type, and prove `Falsity`.** A type parameter `'a` of a stored entry (any type) and the `'a` of a proof (one fixed type) gave instances of a polymorphic name the same internal name, so the first one in the file was used for both. The same mistake rejected some valid evaluations, depending on what came earlier in the file and on how the type parameter was named. They now have different names. See `ISSUES.md`.

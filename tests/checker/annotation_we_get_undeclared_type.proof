@@ -1,0 +1,4 @@
+(* fails: an undeclared type in an annotation of we get *)
+Definitions:
+ [p] : forall P : prop . (forall x : 'a . x = x : 'a) and (P => P) ;
+Theorem [t] : Statement: Truth Proof: we get [l] : (forall x : foo . x = x : foo) and (Truth => Truth) instantiating [p] with (P is Truth) . tt QED.

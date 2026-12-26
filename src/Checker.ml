@@ -279,13 +279,11 @@ let elab_prop (top : bool) (psi : ctx) (a : prop) :(prop result) =
   pending := [];
   (check_prop psi a) >>= (fun () -> return (Types.close top (retag_prop a)))
 
-(* a written proposition inside a proof, or as it is written if it is not well formed; left open, so that
-   the types it does not fix are fixed by what it is compared with *)
-let elab_or_raw (psi : ctx) (a : prop) :(prop) =
+(* a written proposition inside a proof, which must be well formed; left open, so that the types it does not
+   fix are fixed by what it is compared with *)
+let elab_open (psi : ctx) (a : prop) :(prop result) =
   pending := [];
-  match check_prop psi a with
-  | Ok () -> retag_prop a
-  | Wrong _ -> a
+  (check_prop psi a) >>= (fun () -> return (retag_prop a))
 
 (* without closing: the type may still have unification variables of the hypothesis it is used with *)
 let elab_term_open (psi : ctx) (t : term) (tau : tp) :(term result) =
@@ -307,8 +305,8 @@ let lookup_hyp (psi : ctx) (gamma : hyps) ((h,a) : hvar) (p : pos_range) :(prop 
      let b = Types.instance stored in
      (match a with
       | None -> return b
-      | Some a -> let a' = elab_or_raw psi a in
-                  (alpha_equiv_prop_result a' b) >> (return a'))
+      | Some a -> (elab_open psi a) >>=
+                    (fun a' -> (alpha_equiv_prop_result a' b) >> (return a')))
 
 (* the same, with the types it does not fix made fresh: for hypotheses added to gamma *)
 let lookup_closed (psi : ctx) (gamma : hyps) (h : hvar) (p : pos_range) :(prop result) =
@@ -316,7 +314,9 @@ let lookup_closed (psi : ctx) (gamma : hyps) (h : hvar) (p : pos_range) :(prop r
 
 (* an annotation, compared with the proposition it names *)
 let some_alpha_elab (psi : ctx) (a : prop option) (b : prop) :(unit result) =
-  some_alpha_equiv_result (match a with Some a -> Some (elab_or_raw psi a) | None -> None) b
+  match a with
+  | None -> return ()
+  | Some a -> (elab_open psi a) >>= (fun a' -> some_alpha_equiv_result (Some a') b)
 
 
 (******************** APPLY SPINE FUNCTION ********************)
@@ -324,7 +324,7 @@ let some_alpha_elab (psi : ctx) (a : prop option) (b : prop) :(unit result) =
 let rec apply_spine (psi : ctx) (gamma : hyps) (s : spine) ((p,a) : prop) (spine_pos : pos_range) :(prop result) =
   match s , a with
   | []             , a                -> return (p,a)                                    (*id-spine-app*)
-  | SpineH h :: s' , Implies (a,b)    -> (lookup_closed psi gamma h p) >>=              (*implies-spine-app*)
+  | SpineH h :: s' , Implies (a,b)    -> (lookup_hyp psi gamma h p) >>=                 (*implies-spine-app*)
                                            (fun a' -> (alpha_equiv_prop_result a a') >>
                                                         (apply_spine psi gamma s' b spine_pos))
   | SpineT t :: s' , Forall (x,tau,a) -> (elab_term_open psi t tau) >>=                   (*forall-spine-app*)
@@ -601,7 +601,7 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                   ((lookup_hyp psi gamma h pf_pos) >>=
                      (fun a -> prop_entails a (prop_pos,b)))
   | Therefore (p,a) , b -> (encountered_while "evaluating 'therefore' clause")           (*Therefore*)
-                             ((alpha_equiv_prop_result (elab_or_raw psi a) (prop_pos,b)) >>
+                             (((elab_open psi a) >>= (fun a' -> alpha_equiv_prop_result a' (prop_pos,b))) >>
                                 (check_pf psi gamma p (prop_pos,b)))
   | ExistsR (t,p) , Exists (x,tau,a) -> (encountered_while "evaluating 'exists' introduction")
                                           ((elab_term psi t tau) >>=                     (*ExistsR*)
@@ -612,11 +612,10 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                           ((lookup_closed psi gamma h pf_pos) >>=        (*ExistsL*)
                                              (function
                                                | (pos,Exists (x,tau,a)) ->
-                                                  (some_alpha_elab psi a' a) >>
+                                                  let a_y = subs_prop x (prop_pos,Var y) a in
                                                   (fresh_var_result gamma (prop_pos,c) y pf_pos) >>
-                                                    (check_pf ((y,tau)::psi)
-                                                              ((h',subs_prop x (prop_pos,Var y) a)::gamma)
-                                                              p (prop_pos,c))
+                                                    (some_alpha_elab ((y,tau)::psi) a' a_y) >>
+                                                    (check_pf ((y,tau)::psi) ((h',a_y)::gamma) p (prop_pos,c))
                                                | d -> Wrong (hyp_of_type h d "exists elim",pf_pos)))
   | ForallR ((y,tau),p) , Forall (x,tau',a) -> (encountered_while "evaluating 'forall' introduction")
                                                  ((if tau <> tau' then Wrong (forall_type_mismatch y tau tau',pf_pos)
@@ -752,7 +751,7 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                                (check_instance_names xs a' pf_pos) >>
                                                (instantiate psi xs a' pf_pos) >>=
                                                  (fun new_prop ->
-                                                  (alpha_equiv_prop_result (elab_or_raw psi a) new_prop) >>=
+                                                  ((elab_open psi a) >>= (fun a'' -> alpha_equiv_prop_result a'' new_prop)) >>=
                                                     (fun () -> check_pf psi ((h',Types.close false new_prop)::gamma) p (prop_pos,c)))))
   | Distinctness , Implies ((_,Eq (t,u,tau)),(_,Falsity)) ->                              (*Distinctness*)
      (encountered_while "evaluating 'by distinctness'")

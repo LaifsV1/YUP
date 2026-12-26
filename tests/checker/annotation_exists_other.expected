@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/annotation_exists_other.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(y = zero : nat)'  is not an equivalent proposition to '(x = zero : nat)'. 
+Encountered while evaluating 'exists' elimination. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 5 , col 16) to (line 5 , col 30)  
+
+exit: 1

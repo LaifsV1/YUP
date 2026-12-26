@@ -222,11 +222,4 @@ theorem erase_eq (hwf : WF sg) (hD : Std sg D) {π : Names D} (hπ : Good' π) {
   rw [e1, e2] at h
   exact sim_eq ((cls_eq hwf hD).mp h) (t1.trans t2.symm)
 
-theorem ev_sound {A : Alg} {I : List (UTm × UTm)} (hI : ∀ p ∈ I, p.1.eval A = p.2.eval A)
-    {t u : UTm} (h : Ev I t u) : t.eval A = u.eval A := by
-  induction h with
-  | refl => rfl
-  | step hp => exact hI _ hp
-  | trans _ _ ih1 ih2 => exact ih1.trans ih2
-  | app _ _ ih1 ih2 => simp only [UTm.eval, ih1, ih2]
 end YUP.Ext

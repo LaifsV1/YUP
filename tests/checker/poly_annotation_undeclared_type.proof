@@ -1,0 +1,9 @@
+(* fails: a type that is not declared in an annotation *)
+Theorem [r] :
+ Statement: (forall x : 'a . x = x : 'a) and Truth
+ Proof: (assume x : 'a . by evaluation , tt)
+QED.
+Theorem [a] :
+ Statement: Truth
+ Proof: we know [p] : forall x : foo . x = x : foo , [t] : Truth because [r] : (forall x : foo . x = x : foo) and Truth . by [t]
+QED.

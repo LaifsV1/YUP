@@ -1,11 +1,7 @@
 
     ***Opening file: valid/def_instance_overlap.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
-    ***Checking file....................[error]***
-    [VALIDATION FAILURE]: 
-[f def] defines f at every type, 
-and [f nat] is also about (f x), at one type, 
-so it could contradict [f def]; [f nat] is rejected.  
-    (line 7 , col 14) to (line 7 , col 51)  
+    ***Checking file....................[done]***
+    ***VALIDATION SUCCESSFUL****
 
-exit: 1
+exit: 0

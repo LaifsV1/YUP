@@ -8,7 +8,7 @@ Definitions:
 Theorem [px]:
     Statement: exists x : a . {p x} => Falsity
     Proof:
-        we know [h] : {p x} => Q with c because [ax] .
+        we know [h] : {p c} => Q with c because [ax] .
         we get [g] : {p c} => Falsity instantiating [h] with (Q is Falsity) .
         choose c . by [g]
 QED.

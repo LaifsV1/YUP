@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/annotation_we_get_undeclared_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'foo' is not declared, declare it in a 'Types' section first. 
+Encountered while evaluating 'we get [l] instantiating [p]' clause.  
+    (line 4 , col 52) to (line 4 , col 80)  
+
+exit: 1

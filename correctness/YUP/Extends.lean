@@ -234,9 +234,10 @@ inductive Good (f n k : Nat) (ok : Nat → Prop) (S : Nat → Prop) : Tm → Pro
 def Smaller (ps : List Pat) (k i : Nat) : Prop :=
   ∃ c ts ρ qs, ps[k]? = some (.con c ts ρ qs) ∧ i ∈ Pat.varsL qs
 
-/-- the conditions of the notes (Sections 15 and 17). args and res give the type of each name,
-    kf the decreasing position of each function, rank an order without cycles -/
-structure Checked (args : Nat → List Ty) (res : Nat → Ty) (defs : List Entry) (rank kf : Nat → Nat) : Prop where
+/-- what the proof needs of definitions: conditions 1 to 5 of the notes (Notes.lean) give it (Checks.lean).
+    args and res give the type of each name, kf the decreasing position of each function, and rank an
+    order of the functions -/
+structure Ranked (args : Nat → List Ty) (res : Nat → Ty) (defs : List Entry) (rank kf : Nat → Nat) : Prop where
   pats  : ∀ en ∈ defs, PTL D en.Δ en.ps (args en.f)
   rhs   : ∀ en ∈ defs, Typ D.conOK en.Δ en.rhs (res en.f)
   used  : ∀ en ∈ defs, ∀ i, i < en.Δ.length → i ∈ Pat.varsL en.ps              -- condition 1
@@ -464,7 +465,7 @@ variable {args : Nat → List Ty} {res : Nat → Ty} {defs : List Entry} {rank k
 
 /-- at most one entry applies, with one choice of types and of values. This is where the type
     parameters of an entry must be those of f (condition 5): the instance τ of f fixes them -/
-theorem out_eq (hc : Checked D args res defs rank kf) (π : Names D) {f τ vs en θ e}
+theorem out_eq (hc : Ranked D args res defs rank kf) (π : Names D) {f τ vs en θ e}
     (h : Fires D args res defs f τ vs en θ e) : out D args res defs π f τ vs = en.rhs.eval D π θ e := by
   have H : ∃ q : Entry × (Nat → Ty) × (Nat → D.U), Fires D args res defs f τ vs q.1 q.2.1 q.2.2 := ⟨(en, θ, e), h⟩
   unfold out; rw [dite_eq_left H]
@@ -482,7 +483,7 @@ theorem out_eq (hc : Checked D args res defs rank kf) (π : Names D) {f τ vs en
   exact eval_congr (hc.rhs _ m) (fun i hi => hθ i (hf ▸ hc.tvs _ m i (.inl hi)))
     (fun i hi => matchL_uniq he' he _ (hc.pats _ m) hvv i (hc.used _ m i hi))
 
-theorem out_ty (hc : Checked D args res defs rank kf) {π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ) (f τ vs) :
+theorem out_ty (hc : Ranked D args res defs rank kf) {π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ) (f τ vs) :
     D.ty (out D args res defs π f τ vs) = resN (args f).length τ := by
   by_cases H : ∃ q : Entry × (Nat → Ty) × (Nat → D.U), Fires D args res defs f τ vs q.1 q.2.1 q.2.2
   · obtain ⟨⟨en, θ, e⟩, h⟩ := H
@@ -501,7 +502,7 @@ theorem arrows_inj : ∀ {ts ts' : List Ty} {ρ ρ'}, arrows ts ρ = arrows ts' 
     have := arrows_inj h.2 (by simpa using hl)
     exact ⟨by rw [h.1, this.1], this.2⟩
 
-theorem step_exists (hc : Checked D args res defs rank kf) {π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ) (f τ) :
+theorem step_exists (hc : Ranked D args res defs rank kf) {π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ) (f τ) :
     ∃ v, D.ty v = τ ∧ ∀ ts ρ vs, τ = arrows ts ρ → ts.length = (args f).length → Typed D.ty vs ts →
         D.apps v vs = out D args res defs π f τ vs := by
   by_cases h : ∃ ts ρ, τ = arrows ts ρ ∧ ts.length = (args f).length
@@ -519,7 +520,7 @@ theorem step_ty {r : Nat} {base π : Names D} (hb : ∀ x τ, D.ty (base x τ) =
   · rename_i h; exact h.2.choose_spec.1
   · exact hb f τ
 
-theorem step_apps (hc : Checked D args res defs rank kf) {base π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ)
+theorem step_apps (hc : Ranked D args res defs rank kf) {base π : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ)
     {f ts ρ vs} (hf : ∃ en ∈ defs, en.f = f) (hl : ts.length = (args f).length) (hvs : Typed D.ty vs ts) :
     D.apps (step D args res defs rank (rank f) base π f (arrows ts ρ)) vs = out D args res defs π f (arrows ts ρ) vs := by
   unfold step; rw [dite_eq_left ⟨⟨hf, rfl⟩, step_exists hc hπ f _⟩]
@@ -574,7 +575,7 @@ theorem smaller_lt {θ Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) {ps ts k i} (h
 theorem names_ok {r f : Nat} (hr : rank f = r) {x} (h : (∃ en' ∈ defs, en'.f = x) → rank x < rank f) :
     (∃ en ∈ defs, en.f = x) → rank x ≠ r := fun hx => by have := h hx; omega
 
-theorem stage_stable (hc : Checked D args res defs rank kf) {base : Names D} (hb : ∀ x τ, D.ty (base x τ) = τ)
+theorem stage_stable (hc : Ranked D args res defs rank kf) {base : Names D} (hb : ∀ x τ, D.ty (base x τ) = τ)
     {f : Nat} (hf : ∃ en ∈ defs, en.f = f) : ∀ s s' ts ρ vs, ts.length = (args f).length → Typed D.ty vs ts →
       szk vs (kf f) < s → szk vs (kf f) < s' →
       D.apps (stage D args res defs rank (rank f) base s f (arrows ts ρ)) vs =
@@ -609,7 +610,7 @@ def Entry.Holds (args : Nat → List Ty) (res : Nat → Ty) (π : Names D) (en :
   ∀ θ e, EnvOK θ en.Δ e →
     D.apps (π en.f ((arrows (args en.f) (res en.f)).subst θ)) (Pat.valL D θ e en.ps) = en.rhs.eval D π θ e
 
-theorem extend_rank (hc : Checked D args res defs rank kf) (π₀ : Names D) (h₀ : ∀ x τ, D.ty (π₀ x τ) = τ) :
+theorem extend_rank (hc : Ranked D args res defs rank kf) (π₀ : Names D) (h₀ : ∀ x τ, D.ty (π₀ x τ) = τ) :
     ∀ r, ∃ π : Names D, (∀ x τ, D.ty (π x τ) = τ) ∧ (∀ x, (¬ ∃ en ∈ defs, en.f = x) → π x = π₀ x) ∧
       ∀ en ∈ defs, rank en.f < r → en.Holds args res π
   | 0 => ⟨π₀, h₀, fun _ _ => rfl, fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
@@ -667,10 +668,10 @@ theorem extend_rank (hc : Checked D args res defs rank kf) (π₀ : Names D) (h�
           rw [hnew _ hf rfl _ _ _ hl hv]
           exact stage_stable hc hb hf _ _ _ _ _ hl hv (by omega) (by omega)
 
-/-- **Checked polymorphic definitions extend every standard model.** Whatever values π₀ the names have,
+/-- **Ranked polymorphic definitions extend every standard model.** Whatever values π₀ the names have,
     the names with checked definitions can be given values at every type so that all their entries are
     true at every choice of types, and every other name keeps its values. -/
-theorem checked_extends (hc : Checked D args res defs rank kf) (π₀ : Names D) (h₀ : ∀ x τ, D.ty (π₀ x τ) = τ) :
+theorem checked_extends (hc : Ranked D args res defs rank kf) (π₀ : Names D) (h₀ : ∀ x τ, D.ty (π₀ x τ) = τ) :
     ∃ π : Names D, (∀ x τ, D.ty (π x τ) = τ) ∧ (∀ x, (¬ ∃ en ∈ defs, en.f = x) → π x = π₀ x) ∧
       ∀ en ∈ defs, en.Holds args res π := by
   obtain ⟨π, h1, h2, h3⟩ := extend_rank hc π₀ h₀ ((defs.map fun en => rank en.f).foldr Nat.max 0 + 1)

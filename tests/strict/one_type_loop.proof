@@ -1,0 +1,22 @@
+(* accepted: an equation at one type of f does not define f, so it is an assumption, and it is false *)
+Signatures:
+    f : 'a -> nat ;
+Definitions:
+    [f nat] : forall n : nat . f n = suc (f n) : nat ;
+Theorem [no loop] :
+    Statement: forall n : nat . n = suc n : nat => Falsity
+    Proof:
+        by induction on nat :
+        case zero : by distinctness
+        case (suc n) : [IH] .
+            assume [e] : suc n = suc (suc n) : nat .
+            we know [inj] : suc n = suc (suc n) : nat => n = suc n : nat because by injectivity .
+            we know [e2] : n = suc n : nat because [inj] with ([e]) .
+            [IH] with ([e2])
+QED.
+Theorem [bad] :
+    Statement: Falsity
+    Proof:
+        we know [e] : f zero = suc (f zero) : nat because [f nat] with (zero) .
+        [no loop] with (f zero ; [e])
+QED.

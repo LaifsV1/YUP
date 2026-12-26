@@ -1,0 +1,4 @@
+(* fails: an undeclared type in an annotation of and elimination *)
+Definitions:
+ [p] : (forall x : 'a . x = x : 'a) and Truth ;
+Theorem [t] : Statement: Truth Proof: we know ([l] : forall x : foo . x = x : foo , [r]) because [p] . tt QED.

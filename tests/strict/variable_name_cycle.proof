@@ -1,0 +1,6 @@
+(* accepted: in [f def], g is a variable, not the function *)
+Signatures: f : nat -> nat ; g : nat ;
+Definitions:
+ [f def] : forall g : nat . f g = g : nat ;
+ [g def] : g = f zero : nat ;
+Theorem [t] : Statement: g = zero : nat Proof: by evaluation QED.

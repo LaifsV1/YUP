@@ -20,6 +20,7 @@
 #   parse_errors/*.proof             hand-written parse errors
 #   parser_states/*.proof            one parse error per parser error state, made by generate_state_tests.sh
 #   imports/*.proof, imports/*/*.proof  files importing libraries, and the libraries they import
+#   strict/*.proof                   definitions checked with --strict-definitions
 #   arguments/*.expected             command-line arguments other than one proof file, and --strict-definitions
 
 cd "$(dirname "$0")" || exit 1
@@ -65,6 +66,9 @@ for proof in ../extra/library/*.proof; do
 done
 for proof in valid/*.proof checker/*.proof parse_errors/*.proof parser_states/*.proof imports/*.proof imports/*/*.proof; do
   run_one "$proof" "${proof%.proof}.expected" "$proof"
+done
+for proof in strict/*.proof; do
+  run_one "$proof" "${proof%.proof}.expected" --strict-definitions "$proof"
 done
 mkdir -p arguments
 run_one "no arguments"       arguments/no_arguments.expected

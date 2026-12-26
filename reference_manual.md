@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.0.2` #####
+##### `version: 0.12.0.3` #####
 
 ## Table of Contents ##
 
@@ -500,7 +500,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
 
-	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption. If a definition of `f` at every type also applies to some of its arguments, the two could contradict each other, so YUP warns about the equation at one type, and rejects it with `--strict-definitions`. Its right side may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
+	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption, and is not checked. The right side of a checked definition may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
 
 	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
 - **Definitions**:
@@ -533,7 +533,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	- every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call: it is a variable taken from inside that argument's pattern, as `n` in `half (suc (suc n)) = suc (half n)`;
 	- `f` is not defined in terms of itself through other defined functions.
 
-	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. Entries of any other form, such as `[DNE]` or `forall x . forall y . h x = h y : nat => x = y : nat`, are assumptions and are not checked. The rules are in the notes (section 15).
+	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. It does not warn if an assumption mentions `f`, since that may be what covers them. Entries of any other form, such as `[DNE]`, `forall x : nat . forall y : nat . h x = h y : nat => x = y : nat`, or an equation about one type of a polymorphic function, are assumptions and are not checked: it is up to you that they are true, also together with the definitions. The rules are in the notes (section 15).
 
 	`Definitions` get their name from the analogy to `program definitions` in functional programs. For instance, in `Haskell`, after writing a `function signature`, we provide a `function definition` that states what the program of the function is, i.e. what the function does.
 - **Theorems**:
@@ -651,11 +651,11 @@ For all non-associative binary operators, you must provide brackets to specify a
  
 - **Terms**:
 	1. function application - left associative
-	2. `::` (`list` term constructor) - right associative binary op
-	3. `suc` (`nat` term constructor) - non-associative unary prefix op
+	2. `suc` (`nat` term constructor) - unary prefix op, takes one argument as an application does, e.g. `suc (f x)` and `suc (suc n)` need the brackets
+	3. `::` (`list` term constructor) - right associative binary op
 	4. `,` (`*` term constructor) - non-associative binary op
 
-	e.g. `suc a :: []` is equivalent to `suc (a :: [])` so it is an invalid expression. 
+	e.g. `suc a :: []` is equivalent to `(suc a) :: []`.
 - **Propositions**:
 	1. `and` (conjunction) - left associative binary op
 	2. `or` (disjunction) - left associative binary op
