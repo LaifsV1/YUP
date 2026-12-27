@@ -369,3 +369,17 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 **Proposed fix.** Show the warnings also when a proof fails, before the error.
 
 **Fix (0.12.0.4).** As proposed (`tests/checker/definition_warning_before_error.proof`). Missing cases are only reported if all the definitions were read, since a case may come after the proof that fails (`definition_warning_later_case.proof`).
+
+---
+
+## A missing hypothesis in `with` is reported at the wrong place
+
+**Status: Open.** Found in 0.12.0.4.
+
+**Since:** 0.10.0 or earlier.
+
+**The problem.** In `[f] with ([q])`, if there is no hypothesis `[q]`, the error `Hypothesis '[q]' is not in scope` points at the premise of `[f]`, where `[f]` is assumed or stated, and not at the `with`. It was missed when the positions of other errors were corrected in 0.12.0.4.
+
+**Cause.** `apply_spine` in `Checker.ml` looks up the hypothesis with the position of the proposition.
+
+**Proposed fix.** Use the position of the `with`.
