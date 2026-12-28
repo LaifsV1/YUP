@@ -383,3 +383,21 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 **Cause.** `apply_spine` in `Checker.ml` looks up the hypothesis with the position of the proposition.
 
 **Proposed fix.** Use the position of the `with`.
+
+---
+
+## The notes do not give the rules for finding types
+
+**Status: Open.** Found in 0.12.0.4.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** The notes say that a polymorphic name, theorem or definition can be used at any types (rules (instance) and (entry), section 17), and that the checker finds the types "by unification". How it does this is not given as rules, so `src/Types.ml` cannot be compared with the notes. Section 3 gives such implementation rules for types without parameters. Missing are:
+- unification: when two types with unknowns are made equal, and when this fails (`unify`, `occurs`);
+- type inference and checking with unknowns: where new ones are made, for names, `[]`, `::`, pairs, applications and constructors (`infer_term`, `check_term`, `check_constructor`);
+- what happens to unknowns that are left: a type parameter in an entry, a fixed type in a proof (`close`);
+- which instances of a cited equation `equality on` and `evaluation on` use (`cited_equations`).
+
+This is not known to make anything unsound: Lean proves that the rules are sound for every choice of types, so it does not matter for soundness how they are found, if the result has the types the rules need. That it has them is not proven, only tested.
+
+**Proposed fix.** Give the implementation rules in the notes, next to (instance) and (entry), and prove in Lean that what they accept has a type by the rules that are there. Compare the checker with them.
