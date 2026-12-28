@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/pair_induction_wrong_constructor.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'mk' is not a constructor of 'pair'. 
+Encountered while evaluating 'by induction on pair'.  
+    (line 2 , col 96) to (line 2 , col 125)  
+
+exit: 1

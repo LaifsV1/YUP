@@ -1,0 +1,3 @@
+(* fails: each part has its own type *)
+Signatures: p : nat -> prop ; Definitions: [a] : {p zero} ;
+Theorem [t] : Statement: forall z : nat * nat . exists n : nat . z = (n , zero) : nat * nat Proof: by induction on pair : case (a , b) : choose a . by evaluation QED.

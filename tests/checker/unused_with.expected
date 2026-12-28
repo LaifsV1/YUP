@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/unused_with.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'[_]' is the name of a hypothesis that is not used: give it another name to use it. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall P : prop' introduction.  
+    (line 2 , col 126) to (line 2 , col 140)  
+
+exit: 1

@@ -785,6 +785,20 @@ $\psi ; \Gamma \vdash$
 \DisplayProof
 \]
 
+Pairs:
+\[
+\AxiomC{
+$\psi$ , $x$ : $\tau_1$ , $y$ : $\tau_2$ ; $\Gamma \vdash$ p : P( $(x , y)$ )
+}
+\RightLabel{\quad (induction-pair)}
+\UnaryInfC{
+$\psi ; \Gamma \vdash$
+(Induction on pair: case $(x , y)$ : p )
+: ($\forall$ $z$ : $\tau_1 \times \tau_2$ . P( $z$ ))
+}
+\DisplayProof
+\]
+
 \subsection{Rules through substitution}
 
 Natural Numbers:
@@ -840,6 +854,24 @@ $\psi ; \Gamma \vdash$ q : [$b$ $\mapsto$ false ] C
 $\psi ; \Gamma \vdash$
 (Ind-Bool: true : p ; false : q )
 : ($\forall$ $b$ : bool . C)
+}
+\DisplayProof
+\]
+
+Pairs:
+\[
+\AxiomC{$
+\begin{array}{l}
+\psi , x : \tau_1 , y : \tau_2 ; \Gamma \vdash \mathrm{p} : [z \mapsto (x , y)] \mathrm{C}
+\\
+x , y \notin \mathrm{FV}(\Gamma , \forall z : \tau_1 \times \tau_2 . \ \mathrm{C}) \qquad x \neq y
+\end{array}
+$}
+\RightLabel{\quad (induction-pair)}
+\UnaryInfC{
+$\psi ; \Gamma$ $\vdash$
+(Ind-Pair: $(x , y)$ : p)
+: ($\forall$ $z$ : $\tau_1 \times \tau_2$ . C)
 }
 \DisplayProof
 \]
@@ -1373,6 +1405,8 @@ nat &=& zero | suc of nat
 $'a$ list &=& [] | :: of $'a$ * $'a$ list
 \\
 bool &=& true | false
+\\
+$'a \times {'b}$ &=& ( , ) of $'a$ * $'b$
 \end{tabular}
 \end{center}
 
@@ -1703,14 +1737,16 @@ $\Gamma_0$ are the \texttt{Definitions} entries and theorems so far, and $\Gamma
 \[
 \AxiomC{[H] : A $\in \Gamma_0$}
 \AxiomC{$\bar{a} =$ TP(A)}
+\AxiomC{H $\neq$ \_}
 \RightLabel{\quad (entry)}
-\BinaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : $[\bar{a} \mapsto \bar{\sigma}]$ A}
+\TrinaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : $[\bar{a} \mapsto \bar{\sigma}]$ A}
 \DisplayProof
 \qquad
 \qquad
 \AxiomC{[H] : A $\in \Gamma$}
+\AxiomC{H $\neq$ \_}
 \RightLabel{\quad (hypothesis)}
-\UnaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : A}
+\BinaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : A}
 \DisplayProof
 \]
 The rules of the other sections use $\Gamma_0 ; \Gamma \vdash$ [H] : A for [H] : A $\in \Gamma$, and FV($\Gamma_0 , \Gamma$) for FV($\Gamma$).

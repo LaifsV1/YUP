@@ -1,0 +1,2 @@
+(* fails: two cases for pairs *)
+Theorem [t] : Statement: forall p : nat * nat . p = p : nat * nat Proof: by induction on pair : case (a , b) : by evaluation case (c , d) : by evaluation QED.

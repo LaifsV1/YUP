@@ -1,0 +1,3 @@
+(* fails: the case for pairs, for a declared type *)
+Types: t = c of nat * nat ;
+Theorem [t] : Statement: forall x : t . x = x : t Proof: by induction on t : case (a , b) : by evaluation QED.

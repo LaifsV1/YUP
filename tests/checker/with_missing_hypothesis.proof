@@ -1,0 +1,7 @@
+(* fails at the with: there is no hypothesis [q] *)
+Theorem [t] :
+    Statement: forall P : prop . (P => P) => P => P
+    Proof:
+        assume P : prop . assume [f] : P => P . assume [p] : P .
+        [f] with ([q])
+QED.

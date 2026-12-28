@@ -300,10 +300,14 @@ let elab_term (psi : ctx) (t : term) (tau : tp) :(term result) =
                | (_,Eq (t'',_,_)) -> return t''
                | _ -> return t')
 
+(* the name of a hypothesis that is not used: it can be given any number of times, and never cited *)
+let unused = "[_]"
+
 (* a hypothesis; a stored one with type parameters is a fresh instance, with unification variables
    that the use fixes; a written annotation [H] : A is elaborated, must match, and is what is used *)
 let lookup_hyp (psi : ctx) (gamma : hyps) ((h,a) : hvar) (p : pos_range) :(prop result) =
   match (try Some (List.assoc h gamma) with Not_found -> None) with
+  | _ when h = unused -> Wrong (hyp_unused,p)                                   (* [notes: section 17.3] *)
   | None -> Wrong (hyp_not_found (h,a),p)
   | Some stored ->
      let b = Types.instance stored in
@@ -328,7 +332,7 @@ let some_alpha_elab (psi : ctx) (a : prop option) (b : prop) :(unit result) =
 let rec apply_spine (psi : ctx) (gamma : hyps) (s : spine) ((p,a) : prop) (spine_pos : pos_range) :(prop result) =
   match s , a with
   | []             , a                -> return (p,a)                                    (*id-spine-app*)
-  | SpineH h :: s' , Implies (a,b)    -> (lookup_hyp psi gamma h p) >>=                 (*implies-spine-app*)
+  | SpineH h :: s' , Implies (a,b)    -> (lookup_hyp psi gamma h spine_pos) >>=             (*implies-spine-app*)
                                            (fun a' -> (error_at (match h with (_,Some b) -> Helper.getpos b | _ -> spine_pos)
                                                           (alpha_equiv_prop_result a a')) >>
                                                         (apply_spine psi gamma s' b spine_pos))
@@ -423,6 +427,9 @@ let rec conjuncts ((p,a) : prop) :(prop list) =
 (* [notes: section 16] the equations of the checked definitions, forall vars . l = r, used from left to right *)
 let rewrite_rules : (var list * npTerm * npTerm) list Lazy.t ref = ref (lazy [])
 let eval_limit = 100000
+
+(* the functions whose equations are unchecked, and so not used *)
+let unchecked_functions : var list Lazy.t ref = ref (lazy [])
 exception EvalLimit
 exception EvalTooLong of npTerm
 exception EvalTooLarge of npTerm
@@ -474,6 +481,14 @@ let rec instance_of (th : (var * tp) list) (t : npTerm) :(npTerm) =
   | Cons (a,b) -> Cons (instance_of th a,instance_of th b)
   | Pair (a,b) -> Pair (instance_of th a,instance_of th b)
   | Boolean _ | Zero | Nil -> t
+
+(* the names in a term *)
+let rec names_of (t : npTerm) :(var list) =
+  match t with
+  | Var x -> [Types.base x]
+  | App (a,b) | Cons (a,b) | Pair (a,b) -> names_of a @ names_of b
+  | Suc a -> names_of a
+  | Boolean _ | Zero | Nil -> []
 
 (* whether t has at most n symbols; stops counting after n, since parts of a result are shared, and a few steps
    can give a term that is too large to go through *)
@@ -528,7 +543,7 @@ let canon (t : term) :(npTerm) = depos_term (Types.map_term canon_name t)
    every instance of its names that the goal or the other cited equations use (once, not repeated) *)
 let cited_equations (psi : ctx) (gamma : hyps) (hs : hvar list) ((t,t') : term * term) (tau : tp)
                     (pf_pos : pos_range) :((npTerm * npTerm) list result) =
-  let generic ((h,a) : hvar) = a = None && (try Types.prop_params (List.assoc h gamma) <> [] with Not_found -> false) in
+  let generic ((h,a) : hvar) = a = None && h <> unused && (try Types.prop_params (List.assoc h gamma) <> [] with Not_found -> false) in
   let eq_of h b = (match b with
                    | (_,Eq (x,y,_)) -> return (x,y)
                    | d -> Wrong (hyp_not_eq h d tau,pf_pos)) in
@@ -559,6 +574,16 @@ let cited_equations (psi : ctx) (gamma : hyps) (hs : hvar list) ((t,t') : term *
 
 
 (******************** CHECK PROOF FUNCTION ********************)
+(* [notes: section 13.5] pairs, as a declared type with one constructor *)
+let pair_type : datatype = { dname = "pair" ; dparams = ["'a";"'b"] ; dctors = Some [(",",[TyParam "'a";TyParam "'b"])] }
+
+(* the parameters of tau, if 'by induction on n' is for the type tau; 'pair' can also be the name of a declared type *)
+let induction_type (n : var) (tau : tp) :(tp list option) =
+  match tau with
+  | Data (m,ps) when n = m -> Some ps
+  | PairType (a,b) when n = "pair" -> Some [a;b]
+  | _ -> None
+
 (* a rule followed by the rest of the proof: an error in the rest did not happen while evaluating the rule *)
 let step (caller : string) (rule : 'a result) (rest : 'a -> unit result) :(unit result) =
   (encountered_while caller rule) >>= rest
@@ -690,9 +715,10 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
           (check_pf psi gamma q (subs_prop b (prop_pos,Boolean false) pred)))
   | ByIndBool _ , _ -> (encountered_while "evaluating 'by induction on bool'")
                          (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
-  | ByIndData (n,cases) , Forall (x,Data (m,ps),pred) when n = m ->                        (*ByInd-Data*)
+  | ByIndData (n,cases) , Forall (x,tau,pred) when induction_type n tau <> None ->        (*ByInd-Data, ByInd-Pair*)
+     let ps = (match induction_type n tau with Some ps -> ps | None -> []) in
      (encountered_while ("evaluating 'by induction on "^n^"'"))
-       (match find_datatype n with
+       (match (match tau with PairType _ -> Some pair_type | _ -> find_datatype n) with
         | None -> Wrong (type_not_declared n,pf_pos)
         | Some { dctors = None ; _ } -> Wrong (induction_on_abstract n,pf_pos)
         | Some ({ dctors = Some cs ; _ } as d) ->
@@ -720,7 +746,9 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                then Wrong (induction_case_hyps c (List.length rec_ys) (List.length ihs),cp)
                else
                  let ih_props = List.map (fun y -> subs_prop x (prop_pos,Var y) pred) rec_ys in
-                 let c_ys = List.fold_left (fun (t : term) y -> ((prop_pos,App (t,(prop_pos,Var y))) : term)) ((prop_pos,Var c) : term) ys in
+                 let c_ys : term = (match c , ys with
+                                    | "," , [y;z] -> (prop_pos,Pair ((prop_pos,Var y),(prop_pos,Var z)))
+                                    | _ -> List.fold_left (fun (t : term) y -> ((prop_pos,App (t,(prop_pos,Var y))) : term)) (prop_pos,Var c) ys) in
                  (List.fold_left (fun r y -> r >> (fresh_var_result gamma (prop_pos,prop) y cp)) (return ()) ys) >>
                  (distinct ys cp) >>
                  (List.fold_left2 (fun r (_,a') ih -> r >> (some_alpha_elab ((List.combine ys (List.map (subst_type sub) args)) @ psi) a' ih))
@@ -747,7 +775,9 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                          let g = (evaluate (canon t),evaluate (canon t')) in
                                          (match CongruenceClosure.cong_entails e' g with
                                           | Some () -> return ()
-                                          | None -> Wrong (evaluation_not_equal g,pf_pos))
+                                          | None -> let ns = names_of (fst g) @ names_of (snd g) in
+                                                    let us = List.filter (fun f -> List.mem f ns) (Lazy.force !unchecked_functions) in
+                                                    Wrong (evaluation_not_equal g us,pf_pos))
                                        with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)
                                           | EvalTooLarge x -> Wrong (evaluation_size x eval_limit,pf_pos)))
   | ByEval hs , _ -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"

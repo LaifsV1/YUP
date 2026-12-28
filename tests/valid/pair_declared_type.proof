@@ -1,0 +1,11 @@
+(* a declared type can be called pair *)
+Types:
+    pair = mk of nat * nat ;
+Theorem [a] :
+    Statement: forall p : pair . p = p : pair
+    Proof: by induction on pair : case (mk x y) : by evaluation
+QED.
+Theorem [b] :
+    Statement: forall p : nat * nat . p = p : nat * nat
+    Proof: by induction on pair : case (x , y) : by evaluation
+QED.

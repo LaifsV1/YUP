@@ -1,0 +1,3 @@
+(* fails: a hypothesis called [_] still counts for fresh variables *)
+Theorem [t] : Statement: forall a : nat . a = zero : nat => forall p : nat * nat . p = p : nat * nat
+    Proof: assume a : nat . assume [_] : a = zero : nat . by induction on pair : case (a , b) : by evaluation QED.

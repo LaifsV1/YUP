@@ -1,0 +1,3 @@
+(* fails: nor when it is a polymorphic entry *)
+Signatures: c : 'a ; d : 'a ; Definitions: [_] : c = d : 'a ;
+Theorem [t] : Statement: c = d : nat Proof: equality on ([_]) QED.

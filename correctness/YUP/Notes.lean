@@ -6,7 +6,8 @@
   - variables bound by quantifiers are indices, so x_i ≠ x_j and f ∉ x̄ hold by themselves;
   - declared types and constructors are numbers, d and (d , i), so different ones have different names;
   - prop is an abstract type, and proposition variables are kept apart from term variables;
-  - nat, bool, lists and pairs are declared types, so (induction-T) also covers pairs, which the checker does not have;
+  - nat, bool, lists and pairs are declared types, so the rules of Section 7.2 are (induction-T);
+  - hypotheses have no names, so H ≠ _ in (entry) and (hypothesis) is left out;
   - in (eq) and (evaluation), that the equations are well typed (ψ ⊢ A prop) is a premise, and in `File.E`, that the
     patterns and the right side are;
   - there are no proof terms, so `p Therefore A`, which only repeats what p proves, has no rule.
@@ -295,7 +296,7 @@ inductive Dv (S : File) : List (Nat × Ty) → List Nat → List F → F → Pro
   | allR {ψ φ Γ a τ} (y : Nat) : Fresh S (.all τ a :: Γ) y →
       Dv S ((y, τ) :: ψ) φ Γ (a.openT 0 (.cn y τ)) → Dv S ψ φ Γ (.all τ a)
   | allL {ψ φ Γ a c τ t} : Hyp S Γ (.all τ a) → Tp S ψ [] t τ → Dv S ψ φ (a.openT 0 t :: Γ) c → Dv S ψ φ Γ c
-  /-- Sections 7.2 and 13.5: (induction-T), also for nat, lists and bool; xs i are the variables x̄ᵢ of case i -/
+  /-- Sections 7.2 and 13.5: (induction-T), also for nat, lists, bool and pairs; xs i are the variables x̄ᵢ of case i -/
   | ind {ψ φ Γ a d p} (xs : Nat → List Nat) : p.len (S.dt d).params →
       (∀ i, i < (S.dt d).ctors.length → (xs i).length = ar S.dt (d, i) ∧ (xs i).Nodup ∧
         ∀ x ∈ xs i, Fresh S (.all (.data d p) a :: Γ) x) →

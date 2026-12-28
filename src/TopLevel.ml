@@ -12,7 +12,7 @@ let warned = ref false
 (* warns when a top-level name is reused for a different statement: later uses of the name mean the new one *)
 let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
   match (try Some (List.assoc h axioms) with Not_found -> None) with
-  | Some old when AlphaEquivalence.alpha_equiv_prop old a = None ->
+  | Some old when h <> unused && AlphaEquivalence.alpha_equiv_prop old a = None ->
      let (p1,p2) = Helper.getpos a in
      warned := true;
      print_newline ();
@@ -69,6 +69,7 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
                                                     definitions := !definitions @ [(h,y)];
                                                     let hs = !definitions in
                                                     rewrite_rules := lazy (Definitions.rules types hs);   (*only computed if used*)
+                                                    unchecked_functions := lazy (Definitions.unchecked_functions types hs);
                                                     check_file ((types,((h,y)::axioms)),(Def ys :: xs)))
                   | Theorem (h,p,c) -> (elab_prop true types c) >>=
                                          (fun c -> (check_pf types axioms (Types.map_pf Types.rigid p) (Types.rigid_prop c)) >>=

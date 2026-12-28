@@ -1,0 +1,21 @@
+(* [_] is the name of a hypothesis that is not used; it can be given more than once *)
+Types:
+    tree = leaf | node of tree * nat * tree ;
+Definitions:
+    [_] : Truth ;
+    [_] : zero = zero : nat ;
+Theorem [t] :
+    Statement: forall t : tree . t = t : tree
+    Proof:
+        by induction on tree :
+        case leaf : by evaluation
+        case (node l x r) : [_] , [_] . by evaluation
+QED.
+Theorem [first] :
+    Statement: forall P : prop . forall Q : prop . P and Q => Q => P
+    Proof:
+        assume P : prop . assume Q : prop .
+        assume [both] : P and Q . assume [_] : Q .
+        we know [p] : P , [_] : Q because [both] .
+        by [p]
+QED.

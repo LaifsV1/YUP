@@ -1,0 +1,9 @@
+
+    ***Opening file: parser_states/state_200.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "zero" 
+error parsing proof: expected ')' after the second variable, the case for pairs must be of form 'case (a , b) : p' 
+    (line 2 , col 74) to (line 2 , col 79)  
+
+exit: 1

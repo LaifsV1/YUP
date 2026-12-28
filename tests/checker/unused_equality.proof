@@ -1,0 +1,2 @@
+(* fails: [_] cannot be an equation *)
+Theorem [t] : Statement: forall n : nat . n = zero : nat => zero = n : nat Proof: assume n : nat . assume [_] : n = zero : nat . equality on ([_]) QED.

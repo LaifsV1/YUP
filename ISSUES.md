@@ -374,7 +374,7 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 
 ## A missing hypothesis in `with` is reported at the wrong place
 
-**Status: Open.** Found in 0.12.0.4.
+**Status: Fixed (0.12.1).** Found in 0.12.0.4.
 
 **Since:** 0.10.0 or earlier.
 
@@ -383,6 +383,8 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 **Cause.** `apply_spine` in `Checker.ml` looks up the hypothesis with the position of the proposition.
 
 **Proposed fix.** Use the position of the `with`.
+
+**Fix (0.12.1).** As proposed (`tests/checker/with_missing_hypothesis.proof`).
 
 ---
 

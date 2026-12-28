@@ -83,7 +83,7 @@ type pf' = TruthR                                  (*Truth-R,  T : A*) (***SPF**
          | ByIndNat  of pf * (var * hvar * pf)     (*ByInduction:case zero p;case suc(n),H,q*)
          | ByIndList of pf * ((var*var)*hvar*pf)   (*ByInduction:case nil p;case cons(y,ys),H,q*)
          | ByIndBool of pf * pf                    (*ByInduction:case true p;case false q*)
-         | ByIndData of var * ind_case list        (*ByInduction on a declared type: one case per constructor*)
+         | ByIndData of var * ind_case list        (*ByInduction on a declared type or 'pair': one case per constructor*)
          | ByEq of hvar list                       (*By Equality [H_i]*)
          | ByEval of hvar list                     (*By Evaluation [H_i], by evaluation if empty*) (***SPF***)
          | HypLabel of var * prop * pf * pf        (*We know [H] : A because spf , p*)

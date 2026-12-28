@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.0.4` #####
+##### `version: 0.12.1` #####
 
 ## Table of Contents ##
 
@@ -20,7 +20,7 @@ Author: Yu-Yang Lin
 			- [`Falsity` elim](#section3.1.4.2)
 			- [`and`,`or`,`->` intro and elim](#section3.1.4.3)
 			- [`exists` and `forall` intro and elim](#section3.1.4.4) 
-			- [Induction on `list`,`nat`,`bool`](#section3.1.4.5)
+			- [Induction on `nat`, `list`, `bool` and `pair`](#section3.1.4.5)
 			- [Induction on declared types](#section3.1.4.13)
 			- [`by distinctness` and `by injectivity`](#section3.1.4.14)
 			- [`equality on` clause](#section3.1.4.6)
@@ -275,6 +275,12 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 		case false : q
 
 	where `p` is a proof for the proposition with the inductive variable replaced with `true`, and `q` is a proof for the proposition with the inductive variable replced with `false`.
+- **Induction on Pairs**:
+
+		by induction on pair :
+		case (a , b) : p
+
+	proves `forall z : t1 * t2 . A`, where `p` is a proof of `A` with `z` replaced by `(a , b)`, with `a : t1` and `b : t2` in scope. There is no induction hypothesis, since a pair has no smaller pair inside it. The names `a` and `b` must be new and different, as for lists. e.g. with `[swap] : forall a : 'a . forall b : 'b . swap (a , b) = (b , a) : 'b * 'a`, `forall z : nat * bool . swap (swap z) = z : nat * bool` is proven with `by induction on pair : case (a , b) : by evaluation`. `pair` is not a reserved word, and can also be the name of a declared type.
 - **Induction on Declared Types**:<a name="section3.1.4.13"></a>
 
 		by induction on tree :
@@ -283,7 +289,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	proves `forall t : tree . A`, for a type declared with constructors, here `tree = leaf | node of tree * nat * tree`. There is one case for each constructor, in any order. A case names the constructor and one new variable for each of its arguments, with or without brackets (`case node l x r :` is the same). Its proof proves `A` with `t` replaced by the constructor applied to the variables, e.g. `node l x r`, where the variables, with their argument types, are in scope.
 
-	A case has one induction hypothesis for each argument of the type being proven (a recursive argument), in order, separated by `,` and followed by `.`, as `[IH l]` and `[IH r]` above. Each says `A` with `t` replaced by that argument, e.g. `[IH l]` is `A` with `t` replaced by `l`. A case without recursive arguments has no hypotheses, e.g. `case leaf : p`. Hypotheses can be annotated, e.g. `[IH l] : mirror (mirror l) = l : tree`.
+	A case has one induction hypothesis for each argument of the type being proven (a recursive argument), in order, separated by `,` and followed by `.`, as `[IH l]` and `[IH r]` above. Each says `A` with `t` replaced by that argument, e.g. `[IH l]` is `A` with `t` replaced by `l`. A case without recursive arguments has no hypotheses, e.g. `case leaf : p`. Hypotheses can be annotated, e.g. `[IH l] : mirror (mirror l) = l : tree`. A hypothesis that is not used can be named `[_]`, e.g. `case (node l x r) : [_] , [_] . q`.
 
 	For a type with parameters, the goal fixes them: `forall t : nat btree . A` is proven with `by induction on btree :`, and the variables of the cases get the argument types with `'a` replaced by `nat`.
 
@@ -298,7 +304,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 			 case (node l x r) : [A] , [B] . q)
 		case (node l x r) : [C] , [D] . s
 
-	The rule is in the [notes](notes.pdf), section 13. Induction on `nat`, `list` and `bool` is this rule for the built-in types.
+	The rule is in the [notes](notes.pdf), section 13. Induction on `nat`, `list`, `bool` and `pair` is this rule for the built-in types: one case for each constructor, with one hypothesis for each smaller part.
 
 - **Distinctness and Injectivity of Constructors**:<a name="section3.1.4.14"></a>
 
@@ -356,7 +362,7 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 	`evaluation on ([H_1] ; ... ; [H_n])` also evaluates both sides of the equations `[H_1]` to `[H_n]`, and then uses them as `equality on` does. e.g. from `[h] : half m = zero : nat`, `evaluation on ([h])` proves `half (suc (suc m)) = suc zero : nat`. Hypotheses are not used to replace variables before evaluating: from `[h] : n = suc zero : nat`, it does not prove `half n = zero : nat`; prove `half (suc zero) = zero : nat` by evaluation first, and combine the two with `equality on`.
 
-	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used). In any case, evaluation stops with an error after 100000 steps, or if the result has more than 100000 symbols. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
+	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used; if evaluation then fails, the error names the functions whose equations were not used). In any case, evaluation stops with an error after 100000 steps, or if the result has more than 100000 symbols. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
 - **`we know` - Hypothesis Labelling Clause**:<a name="section3.1.4.7"></a>
 
 		we know [A] : A because p . rest
@@ -579,7 +585,7 @@ These are the kinds of identifiers in the proof language:
 	upper case letter (`A-Z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `A`
 - **Hypotheses** : 
 
-	any number of alpha-numeric characters `A-Z a-z 0-9`, parentheses `(` and `)`, and apostrophes (`'`) inside square brackets `[` and `]`. e.g. `[double negation elimination]`
+	any number of alpha-numeric characters `A-Z a-z 0-9`, parentheses `(` and `)`, and apostrophes (`'`) inside square brackets `[` and `]`. e.g. `[double negation elimination]`. `[_]` is the name of a hypothesis that is not used: it can be given to any number of hypotheses, and none of them can be used (`by [_]` is an error)
 
 <a name="section3.2"></a>
 ### Organisation of Proof Files ###

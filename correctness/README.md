@@ -27,7 +27,7 @@ The rules of the notes are in `Notes.lean`, in the order of the notes and with t
 - **Evaluation keeps types and values**: `EvSteps.keeps`, `EvSteps.val` (`Typing.lean`).
 - **Constructors can be compared without their types**: `erase_eq` (`Erase.lean`).
 - **The congruence closure is sound**: `acc_sound` (`CongruencePoly.lean`), on these terms.
-- **Examples** (`ChecksPoly.lean`). `pr_checked_file`, `pr_no_unchecked`: a file with polymorphic recursion is checked. `one_type_assumed`: an equation at one type is an assumption. `clash`, `clash_file`: one that overlaps a definition proves `Falsity`. `apart`, `apart_false`: two equations that do not overlap can still contradict each other. `shadow_unchecked`: a hidden variable breaks condition (1). `merge_unsound`: a name at the type parameter `'a` and at `nat` cannot be treated as the same.
+- **Examples** (`ChecksPoly.lean`). `pr_checked_file`, `pr_no_unchecked`: a file with polymorphic recursion is checked. `one_type_assumed`: an equation at one type is an assumption. `clash`, `clash_file`: one that overlaps a definition proves `Falsity`. `apart`, `apart_false`: two equations that do not overlap can still contradict each other. `indPair`: induction on pairs is the general induction rule. `shadow_unchecked`: a hidden variable breaks condition (1). `merge_unsound`: a name at the type parameter `'a` and at `nat` cannot be treated as the same.
 
 The top of `Notes.lean` lists where it is written differently from the notes.
 
@@ -101,6 +101,7 @@ The rules `Dv` of `YUP.Ext` (`Notes.lean`) have the same names as those of `D`, 
 | ∃R, ∃L (fresh `y`) | `exR`, `exL` | `ExistsR`, `ExistsL` |
 | ∀R (fresh `y`, same type), ∀L | `allR`, `allL` | `ForallR`, `ForallL` |
 | induction on nat, list, bool (fresh variables) | `indNat`, `indList`, `indBool` | `ByIndNat`, `ByIndList`, `ByIndBool` |
+| induction on pairs (fresh, distinct variables) | `Ext.indPair`, from `Ext.Dv.ind` | `ByIndData` with `pair_type` |
 | eq (congruence closure) | `byEq` + `acc_sound` | `ByEq`, `CongruenceClosure.ml` |
 | hyp-label (`we know`) | `label` | `HypLabel` |
 | spine-app (`with`) | `spine`, `Spine` | `SpineApp`, `apply_spine` |

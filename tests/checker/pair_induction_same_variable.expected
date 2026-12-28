@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/pair_induction_same_variable.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'a' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on pair'.  
+    (line 2 , col 96) to (line 2 , col 124)  
+
+exit: 1

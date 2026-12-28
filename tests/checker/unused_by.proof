@@ -1,0 +1,2 @@
+(* fails: [_] cannot be used *)
+Theorem [t] : Statement: Truth => Truth Proof: assume [_] : Truth . by [_] QED.

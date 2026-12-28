@@ -4,6 +4,6 @@
     [PARSE ERROR]: 
     (last token matched): "with" 
 error parsing term: expected a term after '(' 
-    (line 2 , col 25) to (line 2 , col 30)  
+    (line 2 , col 27) to (line 2 , col 32)  
 
 exit: 1

@@ -1,0 +1,3 @@
+(* fails: a is already used in a hypothesis *)
+Theorem [t] : Statement: forall a : nat . a = zero : nat => forall p : nat * nat . p = p : nat * nat
+    Proof: assume a : nat . assume [h] : a = zero : nat . by induction on pair : case (a , b) : by evaluation QED.

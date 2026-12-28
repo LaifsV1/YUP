@@ -1,0 +1,2 @@
+(* fails: not the constructor of pairs *)
+Theorem [t] : Statement: forall p : nat * nat . p = p : nat * nat Proof: by induction on pair : case (mk a b) : by evaluation QED.

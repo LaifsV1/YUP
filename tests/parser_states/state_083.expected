@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_083.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
+    (last token matched): ";" 
 error parsing proposition: expected '}', ',', a function argument or '::', term proposition must be of form '{ t }' 
-    (line 2 , col 27) to (line 2 , col 32)  
+    (line 2 , col 27) to (line 2 , col 29)  
 
 exit: 1

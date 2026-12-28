@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/pair_case_declared_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'( , )' is not a constructor of 't'. 
+Encountered while evaluating 'by induction on t'.  
+    (line 3 , col 77) to (line 3 , col 105)  
+
+exit: 1

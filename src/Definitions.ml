@@ -278,3 +278,9 @@ let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
                  else List.map (fun e -> (e.bound,
                                           List.fold_left (fun g p -> App (g,pattern_term p)) (Var (canon_name e.head)) e.pats,
                                           canon e.rhs)) es) defs)
+
+(* the functions with entries that define them, but unchecked *)
+let unchecked_functions (psi : ctx) (hs : hyps) :(var list) =
+  let (defs,cs) = analyse psi hs in
+  List.filter (fun f -> List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) (List.assoc f defs) <> None)
+              (List.map fst defs)

@@ -6,6 +6,7 @@
   `clash`: an equation about one instance of f that contradicts a definition of f proves Falsity (`clash_file`).
   `apart`: when their patterns do not overlap, no arguments match both. They can still contradict each
   other, when a right side calls f: `apart_false`. `one_type_assumed`: an equation at one type is an assumption.
+  `indPair`: induction on pairs, as in Section 7.2, is the rule `ind`.
   `shadow_unchecked`: a hidden variable breaks condition 1.
   `merge_unsound`: using one name for f at 'a (one type) and at nat proves something false.
 -/
@@ -446,6 +447,28 @@ theorem pr_checked_file (rest) : (prFile rest).Checked 0 where
 theorem pr_no_unchecked (rest) (f) : ¬ (prFile rest).Unchecked f := by
   rintro ⟨⟨j, en, h, rfl⟩, hn⟩
   exact hn (pr_f h ▸ pr_checked_file rest)
+
+theorem pair_con_at (rest) (a b : Ty) : ConAt (exSig rest) (3, 0) (.arrow a (.arrow b (pair a b))) :=
+  ⟨by simp [exSig], .tcons a (.tcons b .tnil), by simp [exSig, Ty.len],
+    by simp [exSig, cargs, Decl.args, arrows, pair, argTy, Ty.subst, Ty.nth]⟩
+
+/-- (induction-pair): the rule `ind` for pairs has one case, with two variables and no hypothesis -/
+theorem indPair (rest) (τ as) {ψ φ Γ C} {a b : Ty} (x y : Nat) (hne : x ≠ y)
+    (hx : Fresh (exFile rest τ as) (.all (pair a b) C :: Γ) x) (hy : Fresh (exFile rest τ as) (.all (pair a b) C :: Γ) y)
+    (h : Dv (exFile rest τ as) ((x, a) :: (y, b) :: ψ) φ Γ
+      (C.openT 0 (.app (.app (.con (3, 0) (.arrow a (.arrow b (pair a b)))) (.cn x a)) (.cn y b)))) :
+    Dv (exFile rest τ as) ψ φ Γ (.all (pair a b) C) := by
+  refine .ind (fun _ => [x, y]) (by simp [exFile, exSig, Ty.len]) ?_ ?_
+  · intro i hi
+    match i, hi with
+    | 0, _ =>
+      refine ⟨rfl, by simp [hne], fun z hz => ?_⟩
+      rcases List.mem_cons.mp hz with rfl | hz
+      · exact hx
+      · cases List.mem_singleton.mp hz; exact hy
+  · intro i hi
+    match i, hi with
+    | 0, _ => exact h
 
 /-- the rules do prove things: ∀ n : nat . n = n, by induction -/
 example (rest) (τ as) : Dv (exFile rest τ []) [] [] as (.all nat (.eq (.bv 0) (.bv 0) nat)) := by

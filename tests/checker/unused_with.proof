@@ -1,0 +1,2 @@
+(* fails: [_] cannot be an argument *)
+Theorem [t] : Statement: forall P : prop . (P => P) => P => P Proof: assume P : prop . assume [f] : P => P . assume [_] : P . [f] with ([_]) QED.

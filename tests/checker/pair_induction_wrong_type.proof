@@ -1,0 +1,2 @@
+(* fails: induction on pairs for a number *)
+Theorem [t] : Statement: forall n : nat . n = n : nat Proof: by induction on pair : case (a , b) : by evaluation QED.

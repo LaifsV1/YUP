@@ -9,6 +9,8 @@ the equations for f are accepted unchecked.
     [VALIDATION FAILURE]: 
 Evaluation gives '(f zero)' and 'zero', 
 which are not equal in proof by evaluation. 
+The equations for f were not used, 
+since they are unchecked (see the warning). 
 Encountered while evaluating 'by evaluation' clause.  
     (line 9 , col 11) to (line 9 , col 24)  
 

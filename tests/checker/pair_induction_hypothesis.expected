@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/pair_induction_hypothesis.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+The case for '( , )' 
+has 0 induction hypothesis(es), one for each argument of the type being proven, but names 1. 
+Encountered while evaluating 'by induction on pair'.  
+    (line 2 , col 96) to (line 2 , col 131)  
+
+exit: 1

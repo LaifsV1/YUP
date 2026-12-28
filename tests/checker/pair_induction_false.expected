@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/pair_induction_false.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(a , b)' and '(a , zero)', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause. 
+Encountered while evaluating 'exists' introduction. 
+Encountered while evaluating 'by induction on pair'.  
+    (line 3 , col 148) to (line 3 , col 161)  
+
+exit: 1

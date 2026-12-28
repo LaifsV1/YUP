@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/unused_by.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'[_]' is the name of a hypothesis that is not used: give it another name to use it. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 2 , col 68) to (line 2 , col 74)  
+
+exit: 1

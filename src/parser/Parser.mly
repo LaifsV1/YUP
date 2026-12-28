@@ -298,6 +298,7 @@ ind_case:
 ind_pattern:
 | VAR vars                         { ($1,$2) }
 | OPEN_PAREN VAR vars CLOSE_PAREN  { ($2,$3) }
+| OPEN_PAREN VAR COMMA VAR CLOSE_PAREN  { (",",[$2;$4]) }     (*pairs*)
 vars:
 |                                  { [] }
 | VAR vars                         { $1::$2 }

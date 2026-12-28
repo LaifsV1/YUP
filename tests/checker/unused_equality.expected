@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/unused_equality.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'[_]' is the name of a hypothesis that is not used: give it another name to use it. 
+Encountered while evaluating 'by equality' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 2 , col 129) to (line 2 , col 146)  
+
+exit: 1

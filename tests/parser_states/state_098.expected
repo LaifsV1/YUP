@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_098.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
+    (last token matched): ";" 
 error parsing proposition: expected ':', ',', a function argument or '::', equality must be of form 't = e : type' 
-    (line 2 , col 33) to (line 2 , col 38)  
+    (line 2 , col 33) to (line 2 , col 35)  
 
 exit: 1

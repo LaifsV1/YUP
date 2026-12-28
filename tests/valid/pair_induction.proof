@@ -1,0 +1,35 @@
+(* induction on pairs: one case, with two variables and no hypothesis; 'pair' is not a keyword *)
+Signatures:
+    swap : 'a * 'b -> 'b * 'a ;
+    fst  : 'a * 'b -> 'a ;
+    pair : nat ;
+Definitions:
+    [swap] : forall a : 'a . forall b : 'b . swap (a , b) = (b , a) : 'b * 'a ;
+    [fst]  : forall a : 'a . forall b : 'b . fst (a , b) = a : 'a ;
+Theorem [swap swap] :
+    Statement: forall p : nat * bool . swap (swap p) = p : nat * bool
+    Proof:
+        by induction on pair :
+        case (a , b) : by evaluation
+QED.
+Theorem [swap swap any type] :
+    Statement: forall p : 'a * 'b . swap (swap p) = p : 'a * 'b
+    Proof: by induction on pair : case (a , b) : by evaluation
+QED.
+Theorem [pairs are pairs] :
+    Statement: forall p : 'a * 'b . exists a : 'a . exists b : 'b . p = (a , b) : 'a * 'b
+    Proof: by induction on pair : case (x , y) : choose x . choose y . by evaluation
+QED.
+Theorem [nested] :
+    Statement: forall p : (nat * bool) * nat . exists n : nat . fst (fst p) = n : nat
+    Proof:
+        by induction on pair :
+        case (q , m) : choose fst q . by evaluation
+QED.
+Theorem [inside] :
+    Statement: forall n : nat . forall p : nat * nat . p = p : nat * nat
+    Proof:
+        by induction on nat :
+        case zero : (by induction on pair : case (a , b) : by evaluation)
+        case (suc n) : [_] . by induction on pair : case (a , b) : by evaluation
+QED.

@@ -166,7 +166,7 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                     (String.concat ""
                                        (List.map (fun (_,c,xs,hs,p) ->
                                             sprintf "@,case (%s) : %s%s "
-                                                    (String.concat " " (c::xs))
+                                                    (if c = "," then String.concat " , " xs else String.concat " " (c::xs))
                                                     (if hs = [] then ""
                                                      else String.concat " , " (List.map to_string_hvar hs) ^ " . ")
                                                     (to_string_pf p)) cases))
@@ -201,16 +201,20 @@ let var_not_fresh (x : var) :(string) =
 let ctx_not_found (x : var) :(string) =
   sprintf "@[Variable @,'%s' @,is not in scope (missing variable).@]" x
 
+let hyp_unused = "'[_]' is the name of a hypothesis that is not used: give it another name to use it."
+
 let hyp_not_found (h : hvar) :(string) =
   sprintf "@[Hypothesis @,'%s' @,is not in scope (missing hypothesis).@]" (to_string_hvar h)
 
 let etails_error ((t,t') : (npTerm * npTerm)) :(string) =
   sprintf "@[Could not prove term @,'%s' entails term @,'%s' in proof by equality.@]" (to_string_npterm t) (to_string_npterm t')
 
-let evaluation_not_equal ((t,t') : (npTerm * npTerm)) :(string) =
-  if to_string_npterm t = to_string_npterm t'
-  then sprintf "@[Evaluation gives @,'%s' on both sides, @,but the two use a polymorphic name at different types, @,so they are not equal in proof by evaluation.@]" (to_string_npterm t)
-  else sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t')
+let evaluation_not_equal ((t,t') : (npTerm * npTerm)) (unchecked : var list) :(string) =
+  let msg = if to_string_npterm t = to_string_npterm t'
+            then sprintf "@[Evaluation gives @,'%s' on both sides, @,but the two use a polymorphic name at different types, @,so they are not equal in proof by evaluation.@]" (to_string_npterm t)
+            else sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t') in
+  if unchecked = [] then msg
+  else sprintf "%s @,@[The equations for %s were not used, @,since they are unchecked (see the warning).@]" msg (String.concat " and " unchecked)
 
 let evaluation_limit (t : npTerm) (n : int) :(string) =
   sprintf "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
@@ -310,20 +314,23 @@ let type_no_base_case (n : var) :(string) =
 let induction_on_abstract (n : var) :(string) =
   sprintf "@[Type @,'%s' @,is abstract (declared without constructors), @,so there is no induction on it.@]" n
 
+(* the constructor of pairs is written (a , b) *)
+let constructor_name (c : var) :(string) = if c = "," then "( , )" else c
+
 let induction_unknown_case (c : var) (n : var) :(string) =
-  sprintf "@['%s' @,is not a constructor of '%s'.@]" c n
+  sprintf "@['%s' @,is not a constructor of '%s'.@]" (constructor_name c) n
 
 let induction_duplicate_case (c : var) :(string) =
-  sprintf "@[There are two cases for constructor @,'%s'.@]" c
+  sprintf "@[There are two cases for constructor @,'%s'.@]" (constructor_name c)
 
 let induction_missing_case (c : var) :(string) =
-  sprintf "@[Missing the case for constructor @,'%s'.@]" c
+  sprintf "@[Missing the case for constructor @,'%s'.@]" (constructor_name c)
 
 let induction_case_arity (c : var) (n : int) (got : int) :(string) =
-  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but the case names %d variable(s).@]" c n got
+  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but the case names %d variable(s).@]" (constructor_name c) n got
 
 let induction_case_hyps (c : var) (n : int) (got : int) :(string) =
-  sprintf "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" c n got
+  sprintf "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" (constructor_name c) n got
 
 let distinct_not_shape (a : prop) :(string) =
   sprintf "@['by distinctness' proves that different constructors are never equal, @,'c ... = d ... : T => Falsity', @,e.g. 'leaf = node l x r : tree => Falsity', @,but the proposition is @,'%s'.@]" (to_string_prop a)

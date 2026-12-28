@@ -1,6 +1,16 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.1] - 2026-12-28
+### Features
+- **Induction on pairs**: `by induction on pair : case (a , b) : p` proves a statement about every pair. There is one case, and no induction hypothesis, since a pair has no smaller pair inside it. Before, a statement such as `forall z : nat * bool . swap (swap z) = z` could not be proven, only one about `(a , b)`. `pair` is not a reserved word. In the notes (sections 7 and 13.5) and in Lean it is the same rule as the other inductions.
+- **`[_]` is the name of a hypothesis that is not used**, e.g. `case (suc n) : [_] . p`. It can be given to any number of hypotheses, and using it is an error.
+### Fixes
+- When evaluation fails and the equations of a function in the result are unchecked, the error says that they were not used.
+- A missing hypothesis in `[H] with (...)` is reported at the `with`.
+### Changes
+- `[_]` could be used as any other name before; a proof that does so has to rename it.
+
 ## [0.12.0.4] - 2026-12-26
 ### Fixes
 - **Warnings about definitions are also shown when a proof fails**, before the error. Before, they were only shown when the whole file was correct. Missing cases are only reported if all the definitions were read.

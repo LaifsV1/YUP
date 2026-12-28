@@ -1,0 +1,2 @@
+(* fails: there is no induction hypothesis for pairs *)
+Theorem [t] : Statement: forall p : nat * nat . p = p : nat * nat Proof: by induction on pair : case (a , b) : [IH] . by evaluation QED.

@@ -141,7 +141,7 @@ Still open, if needed later:
 
 **Status: Open.**
 
-Declare `bool`, `nat`, `list` and pairs as datatypes, keeping their syntax (`[]`, `x :: xs`, `(a , b)`, `suc`) as shorthand for their constructors. This removes the special induction rules and special cases from the checker and the Lean proof. Existing proofs and error messages must not change.
+Declare `bool`, `nat`, `list` and pairs as datatypes (induction on pairs already is, since 0.12.1), keeping their syntax (`[]`, `x :: xs`, `(a , b)`, `suc`) as shorthand for their constructors. This removes the special induction rules and special cases from the checker and the Lean proof. Existing proofs and error messages must not change.
 
 **Workaround today**: none needed; students see no difference.
 

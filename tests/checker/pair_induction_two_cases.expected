@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/pair_induction_two_cases.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+There are two cases for constructor '( , )'. 
+Encountered while evaluating 'by induction on pair'.  
+    (line 2 , col 96) to (line 2 , col 124)  
+
+exit: 1

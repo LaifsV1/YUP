@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/pair_induction_not_fresh_unused.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'a' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'by induction on pair'. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 3 , col 81) to (line 3 , col 109)  
+
+exit: 1

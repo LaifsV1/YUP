@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected the next induction hypothesis after ',', e.g. '[IH r]' 
+error parsing proof: expected the proof of the case after its induction hypotheses, e.g. 'case (node l x r) : [IH l] , [IH r] . q' 
     (line 2 , col 76) to (line 2 , col 81)  
 
 exit: 1
