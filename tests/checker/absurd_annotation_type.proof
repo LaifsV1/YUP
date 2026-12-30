@@ -1,0 +1,5 @@
+(* fails: [H] is not Falsity, which is what the message says *)
+Theorem [t] :
+  Statement: forall x : 'a . x = x : 'a => Falsity
+  Proof: assume x : 'a . assume [H] . by absurdity of [H] : x = x : 'a
+QED.

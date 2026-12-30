@@ -1,0 +1,4 @@
+(* fails: the equations for f are not used by evaluation, since x is not in f y; an error message, and not a crash *)
+Signatures: f : nat -> nat ;
+Definitions: [f] : forall x : nat . forall y : nat . f y = zero : nat ;
+Theorem [t] : Statement: f zero = zero : nat Proof: by evaluation QED.

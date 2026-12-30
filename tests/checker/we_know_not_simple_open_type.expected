@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/we_know_not_simple_open_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(f nil)' and 'zero' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'we know [K] because' clause.  
+    (line 6 , col 84) to (line 6 , col 101)  
+
+exit: 1

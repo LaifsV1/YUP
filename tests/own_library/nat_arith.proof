@@ -1,0 +1,2 @@
+(* a library of one's own with the name of a standard one, which is another file *)
+Signatures: mine : nat ;

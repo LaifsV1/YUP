@@ -1,0 +1,17 @@
+
+    ***Opening file: checker/def_unused_variable_evaluation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [f], x is not in the arguments of f; 
+the equations for f are accepted unchecked. 
+    (line 3 , col 19) to (line 3 , col 69)  
+    ***[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(f zero)' and 'zero', 
+which are not equal in proof by evaluation. 
+The equations for f were not used, 
+since they are unchecked (see the warning). 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 4 , col 52) to (line 4 , col 65)  
+
+exit: 1

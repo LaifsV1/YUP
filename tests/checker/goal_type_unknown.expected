@@ -1,0 +1,17 @@
+
+    ***Opening file: checker/goal_type_unknown.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(f nil)' and 'zero' are equal with 'equality on'. 
+The type of 'f' in the goal is not known, 
+so the goal has to hold for every type, 
+but '[p]' is only about 'f' of type '((nat list) -> nat)'. 
+If you mean this type, use a variable of a known type in the goal, 
+e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. 
+If you mean every type, cite facts that hold for every type. 
+Encountered while evaluating 'equality on' clause. 
+Encountered while evaluating 'we know [k] because' clause.  
+    (line 5 , col 48) to (line 5 , col 71)  
+
+exit: 1

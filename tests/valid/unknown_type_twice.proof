@@ -1,0 +1,10 @@
+(* in twice id, id : ?1 -> ?1 is compared with ?2 -> ?2, so one unknown type is compared with itself *)
+Signatures:
+  id : 'a -> 'a ;
+  twice : ('a -> 'a) -> nat ;
+Definitions:
+  [A] : twice id = zero : nat ;
+Theorem [t] :
+  Statement: twice id = zero : nat
+  Proof: by [A]
+QED.

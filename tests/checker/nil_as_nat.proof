@@ -1,0 +1,5 @@
+(* the empty list where a nat is expected: rejected, with 'Expected term of type nat' *)
+Theorem [t] :
+  Statement: [] = zero : nat
+  Proof: TODO
+QED.

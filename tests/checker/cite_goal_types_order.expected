@@ -5,6 +5,12 @@
     [VALIDATION FAILURE]: 
 Could not prove that '(k ((q d) nil))' and 
 '(k true)' are equal with 'equality on'. 
+The type of 'd' in the goal is not known, 
+so the goal has to hold for every type, 
+but '[n]' is only about 'd' of type 'nat'. 
+If you mean this type, use a variable of a known type in the goal, 
+e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. 
+If you mean every type, cite facts that hold for every type. 
 Encountered while evaluating 'equality on' clause. 
 Encountered while evaluating 'we know [h] because' clause.  
     (line 5 , col 56) to (line 5 , col 79)  

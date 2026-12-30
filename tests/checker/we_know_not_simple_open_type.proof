@@ -1,0 +1,7 @@
+(* fails: equality on, which is checked first, does not prove [K]; its proof is not simple either *)
+Signatures:
+  f : 'a list -> nat ;
+Theorem [t] :
+  Statement: Truth
+  Proof: we know [K] : f [] = zero : nat => f [] = zero : nat because (assume [H] . equality on ([H])) . tt
+QED.

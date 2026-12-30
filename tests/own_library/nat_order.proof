@@ -1,0 +1,2 @@
+(* the same, and it declares plus, as the standard nat_arith does *)
+Signatures: plus : nat -> nat -> nat ;

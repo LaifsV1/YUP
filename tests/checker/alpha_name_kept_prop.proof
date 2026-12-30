@@ -1,0 +1,6 @@
+(* the proposition in the error keeps the name y of its bound variable, since no variable is captured *)
+Definitions: [H] : forall P : prop . forall y : nat . P ;
+Theorem [t] :
+  Statement: Truth
+  Proof: we get [K] : Truth instantiating [H] with (P is Truth) . tt
+QED.

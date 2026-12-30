@@ -1,0 +1,11 @@
+
+    ***Opening file: imports/nested_error_name.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'plus' is already declared, of type 'nat', 
+and cannot be declared again (here of type '(nat -> (nat -> nat))'). 
+If two libraries need the same function, declare it in one library that both import.  
+    (file extra/library/nat_arith.proof , line 9 , col 4) to (line 9 , col 30)  
+
+exit: 1

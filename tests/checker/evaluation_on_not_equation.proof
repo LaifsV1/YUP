@@ -1,0 +1,2 @@
+(* fails: the error must name the rule 'evaluation on', not 'by evaluation' *)
+Theorem [t] : Statement: Truth => Truth Proof: assume [H] : Truth . evaluation on ([H]) QED.

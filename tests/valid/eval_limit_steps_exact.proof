@@ -1,0 +1,6 @@
+(* takes exactly 100000 steps, the most that evaluation allows *)
+Signatures: dbl : nat -> nat ; zeroOf : nat -> nat ;
+Definitions:
+  [d0] : dbl zero = zero : nat ; [ds] : forall n : nat . dbl (suc n) = suc (suc (dbl n)) : nat ;
+  [z0] : zeroOf zero = zero : nat ; [zs] : forall n : nat . zeroOf (suc n) = zeroOf n : nat ;
+Theorem [t] : Statement: zeroOf (zeroOf (zeroOf (suc (dbl (suc (dbl (dbl (suc (dbl (dbl (dbl (suc (dbl (dbl (suc (dbl (suc (dbl (dbl (dbl (dbl (dbl (suc (dbl (suc zero))))))))))))))))))))))))) = zero : nat Proof: by evaluation QED.

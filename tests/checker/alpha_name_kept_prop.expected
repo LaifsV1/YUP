@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/alpha_name_kept_prop.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to '(forall y : nat . Truth)'. 
+Encountered while evaluating 'we get [K] instantiating [H]' clause.  
+    (line 5 , col 22) to (line 5 , col 27)  
+
+exit: 1

@@ -1,0 +1,5 @@
+(* the goal in the error keeps the name y of its bound variable, since no variable is captured *)
+Theorem [t] :
+  Statement: forall x : nat . forall y : nat . x = y : nat
+  Proof: assume a : nat . tt
+QED.

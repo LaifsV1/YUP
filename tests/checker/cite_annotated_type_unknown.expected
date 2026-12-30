@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/cite_annotated_type_unknown.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(f zero)' and 'c' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause.  
+    (line 13 , col 9) to (line 13 , col 54)  
+
+exit: 1

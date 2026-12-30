@@ -1,0 +1,5 @@
+(* applying a list x :: xs to an argument is rejected with a type error *)
+Theorem [t] :
+  Statement: (zero :: []) zero = zero : nat
+  Proof: TODO
+QED.

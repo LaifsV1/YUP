@@ -12,7 +12,7 @@
   - `entry_fill`, `cites_hyp`, `annotated_hyp`: every instance that is found, or written in an annotation, is one
     that (entry) allows. `open_entry`, `open_annotated`: also when an entry ∃x . A is opened, with an annotation.
   Found.lean goes on from these rules to proofs, and Fixed.lean has (fixed).
-  That the rules find types whenever there are some, and that they stop, is not proven.
+  Complete.lean has the other direction: the rules find types whenever there are some, and they stop.
 
   Where this is written differently from the notes: "?α new" is a counter (`St.next`); zero, suc, true and false are
   constructors of types without parameters, so (zero), (suc) and (bool) are `Inf.con`, and (nil), (cons) and (pair)

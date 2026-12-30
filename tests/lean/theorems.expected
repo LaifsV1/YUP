@@ -82,6 +82,79 @@ YUP.Ext.found_prop : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {st 
         SolTy S st.θ →
           ChkP S ψ φ [] 0 st a a' st' →
             ∀ {b : Nat → Ty}, Tys S b → Prp S (fillC (solve st'.θ b) ψ) φ [] 0 (EF.fill (solve st'.θ b) a')
+YUP.Ext.Uni.solutions : ∀ {θ : Sol} {τ τ' : UT} {θ' : Sol},
+  Uni θ τ τ' θ' → ∀ (s : Nat → Ty), Sat s θ' ↔ Sat s θ ∧ UT.fill s τ = UT.fill s τ'
+YUP.Ext.unify_iff : ∀ {θ : Sol} {τ τ' : UT},
+  SolOK θ →
+    (∀ (θ' : Sol), unify θ τ τ' = some θ' → Uni θ τ τ' θ') ∧
+      ∀ (θ' : Sol), Uni θ τ τ' θ' → ∃ θ₁, unify θ τ τ' = some θ₁ ∧ ∀ (s : Nat → Ty), Sat s θ₁ ↔ Sat s θ'
+YUP.Ext.unify_none_iff : ∀ {θ : Sol} {τ τ' : UT}, SolOK θ → (unify θ τ τ' = none ↔ ¬∃ θ', Uni θ τ τ' θ')
+YUP.Ext.unify_types : ∀ {τ τ' : UT}, (∃ θ', unify [] τ τ' = some θ') ↔ ∃ s, UT.fill s τ = UT.fill s τ'
+YUP.Ext.Inf.complete : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {t : Tm} {st : St} {s : Nat → Ty} {ρ : Ty},
+  ¬t.isCon →
+    st.OK →
+      CtxLt ψ Δ st.next →
+        Sat s st.θ →
+          Tp S (fillC s ψ) (List.map (UT.fill s) Δ) t ρ →
+            ∃ e τ st' s', Inf S ψ Δ st t.raw e τ st' ∧ Goes S ψ Δ st s st' s' ∧ ETm.fill s' e = t ∧ UT.fill s' τ = ρ
+YUP.Ext.Chk.complete : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {t : Tm} {st : St} {s : Nat → Ty} {τ : UT},
+  st.OK →
+    CtxLt ψ Δ st.next →
+      Sat s st.θ →
+        UT.lt st.next τ →
+          Tp S (fillC s ψ) (List.map (UT.fill s) Δ) t (UT.fill s τ) →
+            ∃ e st' s', Chk S ψ Δ st t.raw e τ st' ∧ Goes S ψ Δ st s st' s' ∧ ETm.fill s' e = t
+YUP.Ext.ChkP.complete : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {b : F} {φ : List Nat} {m : Nat} {st : St}
+  {s : Nat → Ty},
+  st.OK →
+    CtxLt ψ Δ st.next →
+      Sat s st.θ →
+        Prp S (fillC s ψ) φ (List.map (UT.fill s) Δ) m b →
+          ∃ a st' s', ChkP S ψ φ Δ m st b.raw a st' ∧ Goes S ψ Δ st s st' s' ∧ EF.fill s' a = b
+YUP.Ext.con_typed_args : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {c : Ctor} {τ : Ty} {ts : List Tm} {ρ : Ty},
+  Tp S ψ Δ (apps (Tm.con c τ) ts) ρ →
+    c.snd < (S.dt c.fst).ctors.length ∧
+      ts.length ≤ ar S.dt c ∧
+        ∃ p,
+          TysOK S.dt (fun x => True) (fun x => True) p (S.dt c.fst).params ∧
+            τ = arrows (cargs S.dt c.fst c.snd p) (Ty.data c.fst p) ∧
+              ρ = arrows (List.drop ts.length (cargs S.dt c.fst c.snd p)) (Ty.data c.fst p) ∧
+                TpL S ψ Δ ts (List.take ts.length (cargs S.dt c.fst c.snd p))
+YUP.Ext.check_iff : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {r : Raw} {τ : UT},
+  Ready S ψ Δ st →
+    UT.ok S τ →
+      UT.lt st.next τ →
+        ((∃ e st', Chk S ψ Δ st r e τ st') ↔
+          ∃ s t, Tys S s ∧ Sat s st.θ ∧ t.raw = r ∧ Tp S (fillC s ψ) (List.map (UT.fill s) Δ) t (UT.fill s τ))
+YUP.Ext.checkP_iff : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {φ : List Nat} {m : Nat} {st : St} {r : RF},
+  Ready S ψ Δ st →
+    ((∃ a st', ChkP S ψ φ Δ m st r a st') ↔
+      ∃ s b, Tys S s ∧ Sat s st.θ ∧ b.raw = r ∧ Prp S (fillC s ψ) φ (List.map (UT.fill s) Δ) m b)
+YUP.Ext.check_decides : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {r : Raw} {τ : UT},
+  Ready S ψ Δ st → UT.ok S τ → UT.lt st.next τ → (YUP.Ext.check S ψ Δ st r τ ≠ [] ↔ ∃ e st', Chk S ψ Δ st r e τ st')
+YUP.Ext.checkP_decides : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} [inst : DecidablePred S.sigP] {φ : List Nat}
+  {m : Nat} {st : St} {r : RF}, Ready S ψ Δ st → (checkP S ψ φ Δ m st r ≠ [] ↔ ∃ a st', ChkP S ψ φ Δ m st r a st')
+YUP.Ext.types_found_iff : ∀ {S : File} {ψ : List (Nat × Ty)},
+  S.SigOK →
+    (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) →
+      ∀ {φ : List Nat} (r : RF),
+        (∃ a st', ChkP S (upCtx ψ) φ [] 0 { θ := [], next := 0 } r a st') ↔ ∃ b, b.raw = r ∧ Prp S ψ φ [] 0 b
+YUP.Ext.types_instances : ∀ {S : File} {ψ : List (Nat × Ty)},
+  S.SigOK →
+    (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) →
+      ∀ {φ : List Nat} (b : F),
+        Prp S ψ φ [] 0 b ↔
+          ∃ a st' s,
+            ChkP S (upCtx ψ) φ [] 0 { θ := [], next := 0 } b.raw a st' ∧ Tys S s ∧ Sat s st'.θ ∧ b = EF.fill s a
+YUP.Ext.types_most_general : ∀ {S : File} {ψ : List (Nat × Ty)},
+  S.SigOK →
+    (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) →
+      Once S (upCtx ψ) →
+        ∀ {φ : List Nat} (r : RF),
+          (∃ b, b.raw = r ∧ Prp S ψ φ [] 0 b) →
+            ∃ a st',
+              ChkP S (upCtx ψ) φ [] 0 { θ := [], next := 0 } r a st' ∧
+                ∀ (b : F), b.raw = r → (Prp S ψ φ [] 0 b ↔ ∃ s, Tys S s ∧ Sat s st'.θ ∧ b = EF.fill s a)
 YUP.Ext.aeq_sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ : Sol} {a b : EF} {θ' : Sol},
   AEq θ a b θ' →
     ∀ {s : Nat → Ty} {Δ : List Ty} {m : Nat},
@@ -769,9 +842,15 @@ definition YUP.Ext.Closed #104383663
 definition YUP.Ext.ConAt #706255499
 definition YUP.Ext.ConOK #280348792
 definition YUP.Ext.Ctor #456446308
+rules YUP.Ext.CtxLt : List (Nat × UT) → List UT → Nat → Prop
+  YUP.Ext.CtxLt.mk : ∀ {ψ : List (Nat × UT)} {Δ : List UT} {n : Nat},
+  (∀ (p : Nat × UT), p ∈ ψ → UT.lt n p.snd) → (∀ (τ : UT), τ ∈ Δ → UT.lt n τ) → CtxLt ψ Δ n
 rules YUP.Ext.CtxOK : File → List (Nat × Ty) → List Nat → List F → Prop
   YUP.Ext.CtxOK.mk : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
   (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) → (∀ (g : F), g ∈ Γ → Prp S ψ φ [] 0 g) → CtxOK S ψ φ Γ
+rules YUP.Ext.CtxTy : File → List (Nat × Ty) → List Ty → Prop
+  YUP.Ext.CtxTy.mk : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty},
+  S.SigOK → (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) → (∀ (τ : Ty), τ ∈ Δ → S.type τ) → CtxTy S ψ Δ
 definition YUP.Ext.DS #730727926
 rules YUP.Ext.Decl : Type
   YUP.Ext.Decl.mk : Nat →
@@ -952,6 +1031,11 @@ rules YUP.Ext.File : Type
 definition YUP.Ext.FixC #992776373
 definition YUP.Ext.Fresh #379136955
 definition YUP.Ext.FreshP #559174540
+rules YUP.Ext.Goes : File → List (Nat × UT) → List UT → St → (Nat → Ty) → St → (Nat → Ty) → Prop
+  YUP.Ext.Goes.mk : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {s : Nat → Ty} {st' : St}
+  {s' : Nat → Ty},
+  (∀ (i : Nat), i < st.next → s' i = s i) →
+    Sat s' st'.θ → (CtxTy S (fillC s ψ) (List.map (UT.fill s) Δ) → Tys S s → Tys S s') → Goes S ψ Δ st s st' s'
 rules YUP.Ext.Good : Nat → Nat → Nat → (Nat → Prop) → (Tm → Prop) → Tm → Prop
   YUP.Ext.Good.bv : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {i : Nat}, Good f n k ok S (Tm.bv i)
   YUP.Ext.Good.con : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {c : Ctor} {τ : Ty}, Good f n k ok S (Tm.con c τ)
@@ -1111,6 +1195,9 @@ rules YUP.Ext.Ok : File → List Item → Prop
   Ok S l →
     Prp { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] 0 a →
       Dv { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] a → Ok S (l ++ [{ a := a, thm := true }])
+rules YUP.Ext.Once : File → List (Nat × UT) → Prop
+  YUP.Ext.Once.mk : ∀ {S : File} {ψ : List (Nat × UT)},
+  (List.map (fun x => x.fst) ψ).Nodup → (∀ (p : Nat × UT), p ∈ ψ → S.sig p.fst = none) → Once S ψ
 rules YUP.Ext.PT : Dom → List Ty → Pat → Ty → Prop
   YUP.Ext.PT.var : ∀ {D : Dom} {Δ : List Ty} {i : Nat} {τ : Ty}, Δ[i]? = some τ → PT D Δ (Pat.var i) τ
   YUP.Ext.PT.con : ∀ {D : Dom} {Δ : List Ty} {c : Ctor} {ts : List Ty} {ρ : Ty} {ps : List Pat},
@@ -1321,6 +1408,11 @@ rules YUP.Ext.Raw : Type
   YUP.Ext.Raw.nm : Nat → Raw
   YUP.Ext.Raw.con : Ctor → Raw
   YUP.Ext.Raw.app : Raw → Raw → Raw
+rules YUP.Ext.Ready : File → List (Nat × UT) → List UT → St → Prop
+  YUP.Ext.Ready.mk : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St},
+  S.SigOK →
+    (∀ (p : Nat × UT), p ∈ ψ → UT.ok S p.snd) →
+      (∀ (τ : UT), τ ∈ Δ → UT.ok S τ) → SolTy S st.θ → st.OK → CtxLt ψ Δ st.next → Ready S ψ Δ st
 rules YUP.Ext.Rw : EqSet → UTm → UTm → Prop
   YUP.Ext.Rw.refl : ∀ {R : EqSet} (t : UTm), Rw R t t
   YUP.Ext.Rw.step : ∀ {R : EqSet} {t u : UTm} (l r : UTm), (l, r) ∈ R → Rw R (t.repl l r) u → Rw R t u
@@ -1461,6 +1553,10 @@ rules YUP.Ext.Tp : File → List (Nat × Ty) → List Ty → Tm → Ty → Prop
   ConAt S.dt c τ → Tp S ψ Δ (Tm.con c τ) τ
   YUP.Ext.Tp.app : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {a b : Tm} {s t : Ty},
   Tp S ψ Δ a (s.arrow t) → Tp S ψ Δ b s → Tp S ψ Δ (a.app b) t
+rules YUP.Ext.TpL : File → List (Nat × Ty) → List Ty → List Tm → List Ty → Prop
+  YUP.Ext.TpL.nil : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty}, TpL S ψ Δ [] []
+  YUP.Ext.TpL.cons : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {t : Tm} {τ : Ty} {ts : List Tm} {τs : List Ty},
+  Tp S ψ Δ t τ → TpL S ψ Δ ts τs → TpL S ψ Δ (t :: ts) (τ :: τs)
 rules YUP.Ext.Ty : Type
   YUP.Ext.Ty.tv : Nat → Ty
   YUP.Ext.Ty.abs : Nat → Ty
@@ -1624,6 +1720,8 @@ definition YUP.Ext.bool #85543996
 definition YUP.Ext.call1 #496757788
 definition YUP.Ext.call2 #847740982
 definition YUP.Ext.cargs #157185748
+definition YUP.Ext.check #557392960
+definition YUP.Ext.checkP #251940335
 definition YUP.Ext.cls #741195316
 definition YUP.Ext.conj #43105298
 definition YUP.Ext.cons #965854485
@@ -1631,7 +1729,10 @@ definition YUP.Ext.consP #401161445
 definition YUP.Ext.ctor #916477058
 definition YUP.Ext.ctxF #972972186
 definition YUP.Ext.cv #318274486
+definition YUP.Ext.decSolOK #481098148
+definition YUP.Ext.decTy #100355950
 definition YUP.Ext.defFile #336575579
+definition YUP.Ext.distinct #226277206
 definition YUP.Ext.eapps #450172664
 definition YUP.Ext.eqL #231329180
 definition YUP.Ext.exFile #431861544
@@ -1641,10 +1742,15 @@ definition YUP.Ext.fibSig #61574162
 definition YUP.Ext.fillC #33514469
 definition YUP.Ext.free #877609088
 definition YUP.Ext.ihs #915478928
+definition YUP.Ext.instDecidableDom #540376228
 definition YUP.Ext.instDecidableEqTy #535517880
+definition YUP.Ext.instDecidableEqUT #162036513
+definition YUP.Ext.instDecidableType #253093533
+definition YUP.Ext.instDecidableU #13209577
 definition YUP.Ext.isSelf #475998337
 definition YUP.Ext.lastDefs #747458454
 definition YUP.Ext.lastSig #743007645
+definition YUP.Ext.left #621534022
 definition YUP.Ext.lenFile #66637661
 definition YUP.Ext.lenNat #439544080
 definition YUP.Ext.list #868948288
@@ -1664,6 +1770,7 @@ definition YUP.Ext.renTy #679984074
 definition YUP.Ext.replAll #152138551
 definition YUP.Ext.sem #232021360
 definition YUP.Ext.simS #758438372
+definition YUP.Ext.sizes #438440301
 definition YUP.Ext.solve #352383134
 definition YUP.Ext.sortedDefs #147312238
 definition YUP.Ext.sortedSig #142153258
@@ -1681,8 +1788,11 @@ definition YUP.Ext.tyOf #269653022
 definition YUP.Ext.uarrows #561525329
 definition YUP.Ext.uconj #104500992
 definition YUP.Ext.ueqL #412894453
+definition YUP.Ext.unify #386440900
+definition YUP.Ext.unifyU #330276128
 definition YUP.Ext.up #358256348
 definition YUP.Ext.upC #252175696
+definition YUP.Ext.upCtx #252175696
 definition YUP.Ext.zero #937727784
 definition YUP.Ext.zeroP #313273789
 definition YUP.F.eval #600573139
@@ -1778,6 +1888,7 @@ definition YUP.Ext.F.occ #986192871
 definition YUP.Ext.F.occP #76605495
 definition YUP.Ext.F.openP #973229227
 definition YUP.Ext.F.openT #4453101
+definition YUP.Ext.F.raw #302967137
 definition YUP.Ext.F.sup #330193872
 definition YUP.Ext.F.upP #707670993
 definition YUP.Ext.File.Assm #257304798
@@ -1864,12 +1975,18 @@ definition YUP.Ext.Pat.tmL #312609546
 definition YUP.Ext.Pat.valL #737416413
 definition YUP.Ext.Pat.varsL #701138572
 definition YUP.Ext.Pr.simple #380830616
+definition YUP.Ext.Raw.conArgs #876886831
+definition YUP.Ext.Raw.size #67480948
 definition YUP.Ext.STy.T #20891936
 definition YUP.Ext.STy.fn #534196769
 definition YUP.Ext.STy.size #621134297
 definition YUP.Ext.STy.unit #191684951
 definition YUP.Ext.Sol.app #326123374
 definition YUP.Ext.Sol.dom #230492678
+definition YUP.Ext.Sol.doms #72795220
+rules YUP.Ext.St.OK : St → Prop
+  YUP.Ext.St.OK.mk : ∀ {st : St},
+  SolOK st.θ → (∀ (p : Nat × UT), p ∈ st.θ → p.fst < st.next ∧ UT.lt st.next p.snd) → st.OK
 definition YUP.Ext.St.next #674180640
 definition YUP.Ext.St.θ #898582846
 definition YUP.Ext.Tm.at #306639878
@@ -1877,6 +1994,7 @@ definition YUP.Ext.Tm.erase #692280013
 definition YUP.Ext.Tm.eval #39623689
 definition YUP.Ext.Tm.hasTV #861617021
 definition YUP.Ext.Tm.inst #595876788
+definition YUP.Ext.Tm.isCon #235956455
 definition YUP.Ext.Tm.occ #202753276
 definition YUP.Ext.Tm.openT #466655012
 definition YUP.Ext.Tm.raw #404935735
@@ -1897,8 +2015,11 @@ definition YUP.Ext.UT.U #549504238
 definition YUP.Ext.UT.atom #330857574
 definition YUP.Ext.UT.fill #936928788
 definition YUP.Ext.UT.has #592651051
+definition YUP.Ext.UT.lt #47818789
 definition YUP.Ext.UT.ok #638461909
 definition YUP.Ext.UT.set #543420063
+definition YUP.Ext.UT.size #878485532
+definition YUP.Ext.UT.uks #409106958
 definition YUP.Ext.UTm.eval #113251928
 definition YUP.Ext.UTm.occ #233694867
 definition YUP.Ext.UTm.repl #382414036
@@ -1912,12 +2033,38 @@ definition YUP.Ext.alls.match_1 #494575211
 definition YUP.Ext.argU.match_1 #808942970
 definition YUP.Ext.arrows._f #89105737
 definition YUP.Ext.arrows.match_1 #976400810
+definition YUP.Ext.check.match_1 #14960094
+definition YUP.Ext.check.match_3 #521402879
+definition YUP.Ext.checkL._sparseCasesOn_1 #889520388
+definition YUP.Ext.checkL._sparseCasesOn_2 #68162469
+definition YUP.Ext.checkL.match_1 #148309123
+definition YUP.Ext.checkP._f #319434248
+definition YUP.Ext.checkP.match_1 #905067791
+definition YUP.Ext.checkP.match_3 #853462943
 definition YUP.Ext.conj._f #428015594
 definition YUP.Ext.conj._sparseCasesOn_1 #759075433
 definition YUP.Ext.conj.match_1 #501548065
+definition YUP.Ext.decSolOK._f #16437288
+definition YUP.Ext.decSolOK.match_1 #362436736
+definition YUP.Ext.decTy._f #394732336
+definition YUP.Ext.decTy.match_1 #361759566
+definition YUP.Ext.decTy.match_3 #840557246
+definition YUP.Ext.decTy.match_5 #223559938
+definition YUP.Ext.decTy.match_7 #208796836
+definition YUP.Ext.decTy.match_9 #680640845
+definition YUP.Ext.distinct._f #15887216
+definition YUP.Ext.distinct.match_1 #426755764
 definition YUP.Ext.exSig.match_1 #948545440
 definition YUP.Ext.fibSig.match_1 #384613025
+definition YUP.Ext.infer._mutual #241357269
+definition YUP.Ext.infer.match_1 #179288720
+definition YUP.Ext.infer.match_11 #182570061
+definition YUP.Ext.infer.match_3 #342492706
+definition YUP.Ext.infer.match_5 #210232741
+definition YUP.Ext.infer.match_7 #514697243
+definition YUP.Ext.infer.match_9 #395338918
 definition YUP.Ext.instDecidableEqTy.decEq #875168604
+definition YUP.Ext.instDecidableEqUT.decEq #238637392
 definition YUP.Ext.isSelf.match_1 #808942970
 definition YUP.Ext.lastSig.match_1 #867330911
 definition YUP.Ext.news._f #619729011
@@ -1925,6 +2072,8 @@ definition YUP.Ext.news.match_1 #223559938
 definition YUP.Ext.sem._f #424833728
 definition YUP.Ext.sem.match_1 #223559938
 definition YUP.Ext.sem.match_3 #680640845
+definition YUP.Ext.sizes._f #613564167
+definition YUP.Ext.sizes.match_1 #795036536
 definition YUP.Ext.solve._f #23434487
 definition YUP.Ext.solve.match_1 #473221337
 definition YUP.Ext.sortedSig.match_1 #643522180
@@ -1937,6 +2086,16 @@ definition YUP.Ext.uarrows.match_1 #149929950
 definition YUP.Ext.uconj._f #384073516
 definition YUP.Ext.uconj._sparseCasesOn_1 #671689901
 definition YUP.Ext.uconj.match_1 #686882265
+definition YUP.Ext.unifyU._sparseCasesOn_10 #7049486
+definition YUP.Ext.unifyU._sparseCasesOn_5 #767543311
+definition YUP.Ext.unifyU._sparseCasesOn_6 #419486368
+definition YUP.Ext.unifyU._sparseCasesOn_7 #338942958
+definition YUP.Ext.unifyU._sparseCasesOn_8 #572166511
+definition YUP.Ext.unifyU._sparseCasesOn_9 #316500539
+definition YUP.Ext.unifyU._unary #144802511
+definition YUP.Ext.unifyU.match_1 #473234697
+definition YUP.Ext.unifyU.match_3 #143794730
+definition YUP.Ext.unifyU.match_5 #753103004
 definition YUP.Ext.up._f #506074226
 definition YUP.Ext.up.match_1 #680640845
 definition YUP.F.eval._f #862975206
@@ -2026,6 +2185,8 @@ definition YUP.Ext.F.openP.match_1 #487695706
 definition YUP.Ext.F.openT._f #28686643
 definition YUP.Ext.F.openT._sparseCasesOn_1 #766431226
 definition YUP.Ext.F.openT.match_1 #711388534
+definition YUP.Ext.F.raw._f #179310692
+definition YUP.Ext.F.raw.match_1 #478475068
 definition YUP.Ext.F.sup._f #516210714
 definition YUP.Ext.F.sup._sparseCasesOn_1 #766431226
 definition YUP.Ext.F.sup.match_1 #566163003
@@ -2086,6 +2247,12 @@ definition YUP.Ext.Pat.varsL._f #43572924
 definition YUP.Ext.Pr.simple._f #918368660
 definition YUP.Ext.Pr.simple._sparseCasesOn_1 #377568528
 definition YUP.Ext.Pr.simple.match_1 #76063199
+definition YUP.Ext.Raw.conArgs._f #103256785
+definition YUP.Ext.Raw.conArgs._sparseCasesOn_1 #212154508
+definition YUP.Ext.Raw.conArgs.match_1 #125345729
+definition YUP.Ext.Raw.size._f #715348562
+definition YUP.Ext.Raw.size._sparseCasesOn_1 #764547756
+definition YUP.Ext.Raw.size.match_1 #15851648
 definition YUP.Ext.Sol.app._f #864761172
 definition YUP.Ext.Sol.app.match_1 #224712485
 definition YUP.Ext.Tm.at._f #257302410
@@ -2095,6 +2262,9 @@ definition YUP.Ext.Tm.eval.match_1 #278692772
 definition YUP.Ext.Tm.hasTV._f #379748862
 definition YUP.Ext.Tm.inst._f #61989000
 definition YUP.Ext.Tm.inst.match_1 #278692772
+definition YUP.Ext.Tm.isCon._f #534410779
+definition YUP.Ext.Tm.isCon._sparseCasesOn_1 #521970286
+definition YUP.Ext.Tm.isCon.match_1 #880671598
 definition YUP.Ext.Tm.occ._f #602674225
 definition YUP.Ext.Tm.occ._sparseCasesOn_1 #639732904
 definition YUP.Ext.Tm.occ.match_1 #159197435
@@ -2147,6 +2317,12 @@ definition YUP.Ext.UT.has.match_1 #718403000
 definition YUP.Ext.UT.set._f #933458459
 definition YUP.Ext.UT.set._sparseCasesOn_1 #320336376
 definition YUP.Ext.UT.set.match_1 #111451655
+definition YUP.Ext.UT.size._f #790291727
+definition YUP.Ext.UT.size._sparseCasesOn_1 #254816031
+definition YUP.Ext.UT.size.match_1 #56646172
+definition YUP.Ext.UT.uks._f #611899898
+definition YUP.Ext.UT.uks._sparseCasesOn_1 #652115924
+definition YUP.Ext.UT.uks.match_1 #698157978
 definition YUP.Ext.UTm.eval._f #898120346
 definition YUP.Ext.UTm.eval.match_1 #771464535
 definition YUP.Ext.UTm.occ._f #935306324
@@ -2161,5 +2337,7 @@ definition YUP.Ext.W.size._f #904840006
 definition YUP.Ext.W.size.match_1 #24778129
 definition YUP.Ext.instDecidableEqTy.decEq._f #873125127
 definition YUP.Ext.instDecidableEqTy.decEq.match_1 #998601743
+definition YUP.Ext.instDecidableEqUT.decEq._f #971770321
+definition YUP.Ext.instDecidableEqUT.decEq.match_1 #407644064
 axioms of all of YUP: [propext, Classical.choice, Quot.sound]
 axioms added by YUP: []

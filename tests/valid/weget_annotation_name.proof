@@ -1,0 +1,7 @@
+(* 'we get' instantiates Q, the name that the annotation of [H] gives to P *)
+Theorem [t] :
+  Statement: (forall P : prop . P) => Falsity
+  Proof: assume [H] .
+         we get [F] : Falsity instantiating [H] : forall Q : prop . Q with (Q is Falsity) .
+         by [F]
+QED.

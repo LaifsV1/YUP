@@ -21,6 +21,7 @@
 #   parser_states/*.proof            one parse error per parser error state, made by generate_state_tests.sh
 #   imports/*.proof, imports/*/*.proof  files importing libraries, and the libraries they import
 #   strict/*.proof                   definitions checked with --strict-definitions
+#   own_library/*.proof              libraries of one's own with the name of a standard one, and YUP behind a link
 #   arguments/*.expected             command-line arguments other than one proof file, --strict-definitions,
 #                                    a library that is a folder, and YUP started through a symbolic link
 
@@ -85,6 +86,12 @@ run_one "missing proof file" arguments/missing_file.expected arguments/does_not_
 run_one "a library that is a folder" arguments/import_folder.expected arguments/import_folder.proof
 real=$YUP; YUP=$BUILD/yup.exe; ln -s "$(pwd)/$real" "$YUP"
 run_one "started through a symbolic link" arguments/symbolic_link.expected imports/uses_standard_library.proof
+YUP=$real
+# YUP started through a link to its folder, with a library of the same name as one of YUP in a folder of the same name
+mkdir -p "$BUILD/own/extra/library"; ln -s "$(pwd)/../src" "$BUILD/own/bin"; cp own_library/*.proof "$BUILD/own/extra/library/"
+here=$(pwd); YUP=$here/own_library/run.sh; export BUILD
+run_one "own library with the name of a standard one" own_library/uses_both.expected extra/library/uses_both.proof
+run_one "own library that declares what a standard one declares" own_library/declared_twice.expected extra/library/declared_twice.proof
 YUP=$real
 run_one "--strict-definitions, checked"   arguments/strict_checked.expected --strict-definitions valid/def_checked.proof
 run_one "--strict-definitions, unchecked" arguments/strict_unchecked.expected --strict-definitions valid/def_not_smaller.proof

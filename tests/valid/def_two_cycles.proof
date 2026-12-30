@@ -1,0 +1,7 @@
+(* two cycles, f/g and h/k, where the first one calls the second one: two warnings, and not one about f , g , h and k *)
+Signatures: f : nat -> nat ; g : nat -> nat ; h : nat -> nat ; k : nat -> nat ;
+Definitions:
+  [f] : forall n : nat . f n = g (h n) : nat ;
+  [g] : forall n : nat . g n = f n : nat ;
+  [h] : forall n : nat . h n = k n : nat ;
+  [k] : forall n : nat . k n = h n : nat ;

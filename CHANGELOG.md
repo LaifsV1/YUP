@@ -1,6 +1,15 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.2.1] - 2026-12-30
+### Fixes
+- Two libraries with the same name are not taken for one file any more. It happened when YUP was started through a symbolic link to its folder, with a library of the same name in a folder `extra/library` of one's own.
+- When `equality on` or `evaluation on` fails because the type of a name in the goal is not known, and a cited fact is about one type only, the error says so, and what can be written instead.
+### Extras
+- **Lean proves that types are found whenever there are some**, that they are most general, and that finding them stops (`correctness/YUP/Complete.lean`), for terms and propositions. It does not hold for whole proofs, on purpose.
+- `tests/planted_mistakes.md` says for each of the 81 planted mistakes that no test noticed why it was not. 13 of them matter, and are noticed now; there are 26 more test proofs.
+- Roadmap: `equality on` for predicates.
+
 ## [0.12.2] - 2026-12-30
 ### Features
 - **A function can call itself on any smaller part of its pattern**, not only on a variable: `fib (suc (suc n)) = plus (fib (suc n)) (fib n)`, `sorted` and `last` are checked definitions.

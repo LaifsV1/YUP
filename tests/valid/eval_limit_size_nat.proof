@@ -1,0 +1,4 @@
+(* the result is the number 65536, with 65537 symbols, fewer than the limit of 100000 *)
+Signatures: dbl : nat -> nat ;
+Definitions: [d0] : dbl zero = zero : nat ; [ds] : forall n : nat . dbl (suc n) = suc (suc (dbl n)) : nat ;
+Theorem [t] : Statement: dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (suc zero)))))))))))))))) = dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (dbl (suc zero)))))))))))))))) : nat Proof: by evaluation QED.

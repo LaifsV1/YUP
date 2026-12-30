@@ -1,0 +1,6 @@
+(* fails, and says why: the type of [] in the goal is not known, and [p] is only about nat list *)
+Signatures: f : 'a list -> nat ; e : nat list ;
+Definitions: [n] : e = [] : nat list ; [p] : f e = zero : nat ;
+Theorem [t] : Statement: Truth
+ Proof: we know [k] : f [] = zero : nat because equality on ([n] ; [p]) . tt
+QED.

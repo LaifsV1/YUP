@@ -74,6 +74,21 @@ elab "#axioms" : command => do
   found_types
   found_same
   found_prop
+  Uni.solutions
+  unify_iff
+  unify_none_iff
+  unify_types
+  Inf.complete
+  Chk.complete
+  ChkP.complete
+  con_typed_args
+  check_iff
+  checkP_iff
+  check_decides
+  checkP_decides
+  types_found_iff
+  types_instances
+  types_most_general
   aeq_sound
   fib_checked
   sorted_checked

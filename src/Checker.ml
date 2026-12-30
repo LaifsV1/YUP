@@ -568,6 +568,24 @@ let fixed_types ((t,t') : term * term) (tau : tp) :(term * term) =
   | (_,Eq (u,u',_)) -> (u,u')
   | _ -> (t,t')
 
+(* what to add to the error if t = t' is not proven: a name in it has an unknown type, and a cited hypothesis is about
+   that name at one type only *)
+let unknown_type_advice (gamma : hyps) (hs : hvar list) ((t,t') : term * term) :(string option) =
+  let types a = List.concat (List.map (fun x -> match Types.tag_of x with
+                                                | Some (f,tau) -> [(f,Types.resolve tau)]
+                                                | None -> []) (Types.tags_of_prop a)) in
+  let unknown = List.filter (fun (_,tau) -> Types.not_known tau) (types (fst t,Eq (t,t',Bool))) in
+  let cited = List.concat (List.map (fun (h,_) -> try List.map (fun (f,tau) -> (h,f,tau)) (types (List.assoc h gamma))
+                                                  with Not_found -> []) hs) in
+  match List.filter (fun (_,f,tau) -> List.mem_assoc f unknown && Types.params tau = [] && not (Types.not_known tau)) cited with
+  | (h,f,tau) :: _ -> Some (goal_type_unknown f h tau)
+  | [] -> None
+
+let with_advice (advice : string option) (r : 'a result) :('a result) =
+  match r , advice with
+  | Wrong (msg,p) , Some s -> Wrong (msg ^ " \n" ^ s,p)
+  | _ -> r
+
 (* [notes: section 17.7] the equations of equality on and evaluation on; a stored equation with type parameters is used at
    every instance of its names that the goal or the other cited equations use (once, not repeated) *)
 let cited_equations (psi : ctx) (gamma : hyps) (hs : hvar list) ((t,t') : term * term) (tau : tp)
@@ -801,12 +819,14 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                              (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ByEq hs , Eq (t,t',tau) -> (encountered_while "evaluating 'equality on' clause")     (*ByEquality*)
                                  (Types.forget (fun () ->
+                                    let advice = unknown_type_advice gamma hs (t,t') in
                                     let (t,t') = fixed_types (t,t') tau in
                                     (cited_equations psi gamma hs (t,t') tau pf_pos) >>=
-                                      (fun e -> cong_entails_result e (canon t,canon t') pf_pos)))
+                                      (fun e -> with_advice advice (cong_entails_result e (canon t,canon t') pf_pos))))
   | ByEval hs , Eq (t,t',tau) -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
                                                      else "evaluating 'evaluation on' clause"))   (*ByEvaluation*)
                                    (Types.forget (fun () ->
+                                      let advice = unknown_type_advice gamma hs (t,t') in
                                       let (t,t') = fixed_types (t,t') tau in
                                       (cited_equations psi gamma hs (t,t') tau pf_pos) >>=
                                       (fun e ->
@@ -817,7 +837,7 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                           | Some () -> return ()
                                           | None -> let ns = names_of (fst g) @ names_of (snd g) in
                                                     let us = List.filter (fun f -> List.mem f ns) (Lazy.force !unchecked_functions) in
-                                                    Wrong (evaluation_not_equal g us,pf_pos))
+                                                    with_advice advice (Wrong (evaluation_not_equal g us,pf_pos)))
                                        with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)
                                           | EvalTooLarge x -> Wrong (evaluation_size x eval_limit,pf_pos))))
   | ByEval hs , _ -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"

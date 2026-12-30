@@ -1,0 +1,4 @@
+(* fails: the cited equations share no polymorphic name with the goal, so each is used at one unknown type of its own (notes 17.7, cite-none) *)
+Signatures: e : 'a list ; l : 'a list -> nat ; a : nat ; b : nat ;
+Definitions: [H1] : l e = a : nat ; [H2] : l e = b : nat ;
+Theorem [t] : Statement: a = b : nat Proof: equality on ([H1] ; [H2]) QED.

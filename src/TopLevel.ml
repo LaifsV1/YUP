@@ -94,17 +94,11 @@ let rec follow_links (path : string) :(string) =
 let library_dir = Filename.concat (Filename.concat (Filename.dirname (follow_links Sys.executable_name)) Filename.parent_dir_name)
                                   (Filename.concat "extra" "library")
 
-(* an absolute path without '.' and '..', to tell whether two paths are the same file *)
-let canonical (path : string) :(string) =
-  let abs = if Filename.is_relative path then Filename.concat (Sys.getcwd ()) path else path in
-  let parts = String.split_on_char '/' abs in
-  let rec go acc ps =
-    match ps with
-    | [] -> List.rev acc
-    | ("" | ".") :: ps' -> go acc ps'
-    | ".." :: ps' -> go (match acc with [] -> [] | _ :: acc' -> acc') ps'
-    | p :: ps' -> go (p :: acc) ps' in
-  "/" ^ String.concat "/" (go [] parts)
+(* what tells whether two paths are the same file: the number of the file on its disk, or its path if there is none *)
+let file_id (path : string) :(string) =
+  match (try Some (Unix.stat path) with Unix.Unix_error _ -> None) with
+  | Some s when s.Unix.st_ino <> 0 -> Printf.sprintf "%d:%d" s.Unix.st_dev s.Unix.st_ino
+  | _ -> path
 
 let done_files : string list ref = ref []     (* files already included *)
 
@@ -138,7 +132,7 @@ let rec expand (path : string) (shown : string) (in_progress : string list) (sho
                else if Sys.file_exists lib then lib, Filename.concat (Filename.concat "extra" "library") file
                else raise (ImportError (import_not_found name [local; lib],p)) in
              if Sys.is_directory found then raise (ImportError (import_folder name found_shown,p));
-             let c = canonical found in
+             let c = file_id found in
              if List.mem c in_progress then raise (ImportError (import_cycle (List.rev (found_shown :: shown_chain)),p))
              else if List.mem c !done_files then []
              else begin
@@ -152,7 +146,7 @@ let rec expand (path : string) (shown : string) (in_progress : string list) (sho
 
 (* the file being checked, with its imports *)
 let load (path : string) :(proof_file) =
-  let c = canonical path in
+  let c = file_id path in
   done_files := [c];
   expand path "" [c] [path] (parse_from path "")
 

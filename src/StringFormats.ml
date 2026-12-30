@@ -252,6 +252,10 @@ let evaluation_not_equal ((t,t') : (npTerm * npTerm)) (unchecked : var list) :(s
   if unchecked = [] then msg
   else sprintf "%s @,@[The equations for %s were not used, @,since they are unchecked (see the warning).@]" msg (String.concat " and " unchecked)
 
+(* the type of f in the goal is not known, and the hypothesis h is about f at the type tau only *)
+let goal_type_unknown (f : var) (h : var) (tau : tp) :(string) =
+  sprintf "@[The type of '%s' in the goal is not known, @,so the goal has to hold for every type, @,but '%s' is only about '%s' of type '%s'. @,If you mean this type, use a variable of a known type in the goal, @,e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. @,If you mean every type, cite facts that hold for every type.@]" f h f (to_string_tp tau)
+
 let evaluation_limit (t : npTerm) (n : int) :(string) =
   sprintf "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
 

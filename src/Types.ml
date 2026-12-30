@@ -206,6 +206,15 @@ let rec metas_of (tau : tp) :(var list) =
   | Data (_,ps) -> List.concat (List.map metas_of ps)
   | _ -> []
 
+(* a type with a part that nothing fixes: a unification variable, or what close made of one ('_n) *)
+let rec not_known (tau : tp) :(bool) =
+  match resolve tau with
+  | TyParam a | TypeVar a -> is_meta a || (String.length a > 1 && a.[1] = '_')
+  | List t -> not_known t
+  | Arrow (a,b) | PairType (a,b) -> not_known a || not_known b
+  | Data (_,ps) -> List.exists not_known ps
+  | _ -> false
+
 let rigid_count = ref 0
 
 (* [notes: section 17.7, close] the unification variables left in a prop become fresh types: rigid ones (TypeVar) inside a proof,

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/pair_as_nat.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term '(zero , zero)' of different type.  
+    (line 3 , col 14) to (line 3 , col 25)  
+
+exit: 1

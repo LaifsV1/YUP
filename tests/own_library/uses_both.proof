@@ -1,0 +1,3 @@
+(* lists imports the standard nat_arith, which is not the nat_arith next to this file *)
+Imports: nat_arith ; lists ;
+Theorem [t] : Statement: mine = mine : nat Proof: by evaluation QED.

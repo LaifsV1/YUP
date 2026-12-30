@@ -1,0 +1,6 @@
+(* the result has 98301 symbols, fewer than the limit of 100000 *)
+Types: t = l | nd of t * t ;
+Signatures: dup : t -> t ; full : nat -> t ;
+Definitions: [d] : forall x : t . dup x = nd x x : t ;
+  [f0] : full zero = nd l (nd l l) : t ; [fs] : forall n : nat . full (suc n) = dup (full n) : t ;
+Theorem [a] : Statement: full (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))))))) = full (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc zero))))))))))))) : t Proof: by evaluation QED.

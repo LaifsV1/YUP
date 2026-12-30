@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/alpha_name_kept.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type '(forall y : nat . (a = y : nat))', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 4 , col 26) to (line 4 , col 28)  
+
+exit: 1

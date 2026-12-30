@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/absurd_annotation_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 'Falsity' but 
+'[H] : (x = x : 'a)' points to proposition '(x = x : 'a)'. 
+Encountered while evaluating 'Falsity' elimination. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 4 , col 38) to (line 4 , col 70)  
+
+exit: 1

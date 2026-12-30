@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.2` #####
+##### `version: 0.12.2.1` #####
 
 ## Table of Contents ##
 
@@ -508,7 +508,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 	A type parameter `'a` in `Signatures`, `Definitions` or a theorem's statement means "for every type": `append` works on lists of any type, and `[append nil right]` holds for every type of list. They work as in OCaml:
 	- **Using a polymorphic name**: each use gets its own type, worked out from what it is applied to: in `append xs []` with `xs : nat list`, `append` is used at `nat list`. Different uses can be at different types, even in the same statement.
 	- **Proving a polymorphic theorem**: inside the proof, `'a` is one fixed type that nothing is known about, like an abstract type, so the proof works for every type.
-	- **Using a polymorphic theorem or definition**: it is used at the type the use needs, worked out automatically: from the arguments in `[append nil right] with (xs)` (here `nat list` if `xs : nat list`), from the goal in `by [append nil right]`, from a written annotation `[H] : A`, and, in `equality on` and `evaluation on`, from the types at which its names are used in the goal and the other cited equations, whose order does not matter. A cited equation does not decide a type that is still unknown in the goal. Hypotheses of the proof itself (from `assume`, `we know` and induction) are never instantiated: they are about the types they were stated at.
+	- **Using a polymorphic theorem or definition**: it is used at the type the use needs, worked out automatically: from the arguments in `[append nil right] with (xs)` (here `nat list` if `xs : nat list`), from the goal in `by [append nil right]`, from a written annotation `[H] : A`, and, in `equality on` and `evaluation on`, from the types at which its names are used in the goal and the other cited equations, whose order does not matter. A cited equation does not decide a type that is still unknown in the goal: with `[n] : e = [] : nat list` and `[p] : f e = zero : nat`, `f [] = zero : nat` cannot be proven, since it is about lists of every type, and `[p]` only about `nat list`. For `nat list`, prove `forall xs : nat list . xs = [] : nat list => f xs = zero : nat`, where the type is known; for every type, cite facts that hold for every type. Hypotheses of the proof itself (from `assume`, `we know` and induction) are never instantiated: they are about the types they were stated at.
 	- **A type that nothing fixes**, such as the element type of `[]` in `length [] = zero : nat`, stays unknown, as in OCaml: in a definition or theorem statement, it holds for every type; inside a proof, it is one unknown type.
 
 	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.

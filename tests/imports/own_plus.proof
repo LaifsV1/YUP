@@ -1,0 +1,2 @@
+(* used by nested_error_name.proof: declares plus, as nat_arith of the standard library does *)
+Signatures: plus : nat ;

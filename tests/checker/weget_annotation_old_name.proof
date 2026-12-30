@@ -1,0 +1,7 @@
+(* fails: the annotation of [H] calls the variable Q, so there is no P to instantiate *)
+Theorem [t] :
+  Statement: (forall P : prop . P) => Falsity
+  Proof: assume [H] .
+         we get [F] : Falsity instantiating [H] : forall Q : prop . Q with (P is Falsity) .
+         by [F]
+QED.

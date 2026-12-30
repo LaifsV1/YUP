@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/weget_annotation_old_name.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected 'forall P : prop' but the next quantifier in 
+'(forall Q : prop . Q)' is 'forall Q : prop', write 'Q is ...' instead. 
+Encountered while evaluating 'we get [F] instantiating [H]' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 5 , col 9) to (line 6 , col 15)  
+
+exit: 1

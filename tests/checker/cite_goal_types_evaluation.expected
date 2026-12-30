@@ -5,6 +5,12 @@
     [VALIDATION FAILURE]: 
 Evaluation gives '(k ((q d) nil))' and '(k true)', 
 which are not equal in proof by evaluation. 
+The type of 'd' in the goal is not known, 
+so the goal has to hold for every type, 
+but '[g]' is only about 'd' of type 'bool'. 
+If you mean this type, use a variable of a known type in the goal, 
+e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. 
+If you mean every type, cite facts that hold for every type. 
 Encountered while evaluating 'evaluation on' clause. 
 Encountered while evaluating 'we know [h] because' clause.  
     (line 5 , col 59) to (line 5 , col 78)  

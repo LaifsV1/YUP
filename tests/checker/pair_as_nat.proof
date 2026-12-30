@@ -1,0 +1,5 @@
+(* a pair where a nat is expected: rejected, with 'Expected term of type nat' *)
+Theorem [t] :
+  Statement: (zero , zero) = zero : nat
+  Proof: TODO
+QED.

@@ -1,0 +1,15 @@
+
+    ***Opening file: valid/def_two_cycles.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: f and g are defined in terms of each other; 
+their equations are accepted unchecked. 
+    (line 4 , col 8) to (line 4 , col 44)  
+
+[warning]: h and k are defined in terms of each other; 
+their equations are accepted unchecked. 
+    (line 6 , col 8) to (line 6 , col 40)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

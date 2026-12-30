@@ -1,0 +1,14 @@
+(* fails: no type is fixed for the annotated [A], so it is not known to be about f at nat *)
+Signatures:
+  d : 'a ;
+  f : 'a -> nat ;
+  h : 'a -> nat ;
+  c : nat ;
+Definitions:
+  [A] : f d = c : nat ;
+  [B] : d = zero : nat ;
+  [C] : f zero = h d : nat ;
+Theorem [t] :
+  Statement: f zero = c : nat
+  Proof: equality on ([A] : f d = c : nat ; [B] ; [C])
+QED.

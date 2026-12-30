@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/evaluation_on_not_equation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'evaluation on ( [H] ) ' is not of type 'Truth', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'evaluation on' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 2 , col 68) to (line 2 , col 87)  
+
+exit: 1

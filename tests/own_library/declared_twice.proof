@@ -1,0 +1,3 @@
+(* fails: plus is declared in the nat_order next to this file, and in the standard nat_arith, which lists imports *)
+Imports: nat_order ; lists ;
+Theorem [t] : Statement: Truth Proof: tt QED.

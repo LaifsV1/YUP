@@ -1,0 +1,3 @@
+(* a variable that is not used, followed by another variable: a warning, and not a crash *)
+Signatures: f : nat -> nat ;
+Definitions: [f] : forall x : nat . forall y : nat . f y = zero : nat ;

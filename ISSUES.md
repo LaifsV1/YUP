@@ -711,7 +711,7 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 ## Two libraries with the same name can be taken for one file
 
-**Status: Open.** Found in 0.12.2, by a review of the planted mistakes that no test notices.
+**Status: Fixed (0.12.2.1).** Found in 0.12.2, by a review of the planted mistakes that no test notices.
 
 **The problem.** When YUP is started through a symbolic link to its folder, and a file is checked in a folder `extra/library` of one's own, a library there and the standard library with the same name count as the same file, and the second one is not read. A valid file is then rejected, e.g. with `Variable 'plus' is not in scope`, or a name that is declared in both is not reported.
 
@@ -719,15 +719,19 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Compare the files, and not their paths.
 
+**Fix (0.12.2.1).** As proposed: the number of the file on its disk (`tests/own_library`).
+
 ---
 
 ## Some mistakes that no test notices do matter
 
-**Status: Open.** Found in 0.12.2, by a review of the 81 planted mistakes that are left (see "The tests do not notice that basic rules are broken").
+**Status: Fixed (0.12.2.1).** Found in 0.12.2, by a review of the 81 planted mistakes that are left (see "The tests do not notice that basic rules are broken").
 
 **The problem.** `tests/README.md` says that those that are left do not change what is accepted, which was only checked by reading. It is not true for 13 of them: two crash, three mistake two libraries for one file, for some folders, four are about the exact limits of evaluation, and four accept or reject a proof against the rules, e.g. an unknown type that is not equal to itself. None was found that lets something false be proven. Of the others, 15 only change a message, its lines, or the time, 52 make no difference, and one is noticed only with the problem above.
 
 **Proposed fix.** Add tests for them, and give the reason for each that is left.
+
+**Fix (0.12.2.1).** As proposed: `tests/planted_mistakes.md`. All 13 are noticed, or in code that was replaced.
 
 ---
 
@@ -753,11 +757,13 @@ Neither `l` nor `e` is in the goal, so each equation is used at a new type of it
 
 ## `equality on` does not say when the type in the goal is unknown
 
-**Status: Open.** Found in 0.12.2.
+**Status: Fixed (0.12.2.1).** Found in 0.12.2.
 
 **The problem.** With `[n] : e = [] : nat list` and `[p] : f e = zero : nat`, `we know [k] : f [] = zero : nat because equality on ([n] ; [p])` is rejected, since the type of `[]` is not known, and `[p]` is only about `nat list`. The error only says that `f []` and `zero` could not be proven equal.
 
 **Proposed fix.** Say it, and what can be written instead.
+
+**Fix (0.12.2.1).** As proposed (`tests/checker/goal_type_unknown.proof`).
 
 ---
 

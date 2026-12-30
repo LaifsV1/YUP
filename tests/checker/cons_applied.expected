@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/cons_applied.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Couldn't infer the type, did you try using a list as a function?  
+    (line 3 , col 14) to (line 3 , col 24)  
+
+exit: 1

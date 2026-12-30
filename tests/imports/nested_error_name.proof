@@ -1,0 +1,2 @@
+(* an error in nat_arith, imported by lists: its file is shown as extra/library/nat_arith.proof *)
+Imports: own_plus ; lists ;
