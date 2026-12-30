@@ -403,3 +403,26 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 This is not known to make anything unsound: Lean proves that the rules are sound for every choice of types, so it does not matter for soundness how they are found, if the result has the types the rules need. That it has them is not proven, only tested.
 
 **Proposed fix.** Give the implementation rules in the notes, next to (instance) and (entry), and prove in Lean that what they accept has a type by the rules that are there. Compare the checker with them.
+
+---
+
+## Opening a polymorphic `exists` ignores the types of the annotation
+
+**Status: Open.** Found in 0.12.1, by comparing the checker with the rules for finding types (see the entry above).
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** An entry can be used at any types, and an annotation can say which. In exists elimination the types are fixed before the annotation is compared, so this valid proof is rejected:
+
+```
+Definitions: [e] : exists x : 'a . x = x : 'a ;
+Theorem [t] : Statement: exists x : nat . x = x : nat
+    Proof: we know [h] : y = y : nat with y because [e] . choose y . by [h]
+QED.
+```
+
+The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writing the annotation on `[e]` instead works.
+
+**Cause.** `ExistsL` in `Checker.ml` uses `lookup_closed`. It is the same mistake as with the arguments of `with` (fixed in 0.12.0.3).
+
+**Proposed fix.** Leave the types open until the annotation is compared, and close them then.
