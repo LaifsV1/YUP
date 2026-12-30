@@ -426,3 +426,15 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 **Cause.** `ExistsL` in `Checker.ml` uses `lookup_closed`. It is the same mistake as with the arguments of `with` (fixed in 0.12.0.3).
 
 **Proposed fix.** Leave the types open until the annotation is compared, and close them then.
+
+---
+
+## The expected output for the Lean theorems contains an error
+
+**Status: Open.** Found in 0.12.1.
+
+**Since:** 0.12.0.4, which added it.
+
+**The problem.** `tests/lean/theorems.expected` starts with `error: Unknown option pp.width`. The option in `tests/lean/theorems.lean` does not exist, and the error was saved with the output. `make test` compares the output with this file, so it passes. The theorems and their axioms are listed and compared as intended.
+
+**Proposed fix.** Remove the option, and save the output again.
