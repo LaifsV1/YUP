@@ -706,3 +706,25 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 **Proposed fix.** Extend the Lean proof to each of them.
 
 **Fix (0.12.2).** As proposed: `Infer.lean`, `Found.lean`, `Fixed.lean`, `Names.lean`, `Written.lean`, and `Valid` in `Typing.lean`.
+
+---
+
+## Two libraries with the same name can be taken for one file
+
+**Status: Open.** Found in 0.12.2, by a review of the planted mistakes that no test notices.
+
+**The problem.** When YUP is started through a symbolic link to its folder, and a file is checked in a folder `extra/library` of one's own, a library there and the standard library with the same name count as the same file, and the second one is not read. A valid file is then rejected, e.g. with `Variable 'plus' is not in scope`, or a name that is declared in both is not reported.
+
+**Cause.** `canonical` in `TopLevel.ml` removes `x/..` from the path. If `x` is a symbolic link, `x/..` is not the folder that `x` is in.
+
+**Proposed fix.** Compare the files, and not their paths.
+
+---
+
+## Some mistakes that no test notices do matter
+
+**Status: Open.** Found in 0.12.2, by a review of the 81 planted mistakes that are left (see "The tests do not notice that basic rules are broken").
+
+**The problem.** `tests/README.md` says that those that are left do not change what is accepted, which was only checked by reading. So far, a third of them has been tested, and it is not true: one crashes on `forall x : nat . forall y : nat . f y = zero : nat`, and three mistake two libraries for one file, for some folders. None lets `Falsity` be proven.
+
+**Proposed fix.** Add tests for them, and give the reason for each that is left.
