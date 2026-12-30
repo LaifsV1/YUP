@@ -390,7 +390,7 @@ Only the error in `[t]` is shown. With a correct proof, YUP warns about `[f loop
 
 ## The notes do not give the rules for finding types
 
-**Status: Open.** Found in 0.12.0.4.
+**Status: Fixed (0.12.1.1).** Found in 0.12.0.4.
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -404,11 +404,13 @@ This is not known to make anything unsound: Lean proves that the rules are sound
 
 **Proposed fix.** Give the implementation rules in the notes, next to (instance) and (entry), and prove in Lean that what they accept has a type by the rules that are there. Compare the checker with them.
 
+**Fix (0.12.1.1).** As proposed: notes, section 17.7, and `correctness/YUP/Infer.lean` (`found_types`, `found_prop`, `aeq_sound`, `cites_hyp`). Comparing the checker with them found the problem below with `exists`. That the rules find types whenever there are some, and that they stop, is not proven.
+
 ---
 
 ## Opening a polymorphic `exists` ignores the types of the annotation
 
-**Status: Open.** Found in 0.12.1, by comparing the checker with the rules for finding types (see the entry above).
+**Status: Fixed (0.12.1.1).** Found in 0.12.1, by comparing the checker with the rules for finding types (see the entry above).
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -427,11 +429,13 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 
 **Proposed fix.** Leave the types open until the annotation is compared, and close them then.
 
+**Fix (0.12.1.1).** As proposed (`tests/valid/annotation_exists_types.proof`). The rules allowed this proof: Lean derives it (`open_entry`, `open_entry_example`).
+
 ---
 
 ## The expected output for the Lean theorems contains an error
 
-**Status: Open.** Found in 0.12.1.
+**Status: Fixed (0.12.1.1).** Found in 0.12.1.
 
 **Since:** 0.12.0.4, which added it.
 
@@ -439,14 +443,18 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 
 **Proposed fix.** Remove the option, and save the output again.
 
+**Fix (0.12.1.1).** As proposed.
+
 ---
 
 ## Type errors show the internal names of unknown types
 
-**Status: Open.** Found in 0.12.1.
+**Status: Fixed (0.12.1.1).** Found in 0.12.1.
 
 **Since:** 0.12.0 (polymorphism).
 
 **The problem.** While YUP finds the types of a term, a type that is not known yet has a name such as `?3`. Errors can show it, e.g. `Expected term of type '(?3 -> ?3)' but got term 'g' of type '(?3 -> (?3 list))'`. The error is right, but the manual does not say what `?3` is, and the number means nothing to the reader.
 
 **Proposed fix.** Number the unknown types from the start in each error, and explain them in the manual.
+
+**Fix (0.12.1.1).** As proposed (`tests/checker/find_types_occurs.proof`, `unknown_types_numbered.proof`).

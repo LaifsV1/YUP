@@ -361,6 +361,31 @@ let not_Prop (x : var) (t : tp) :(string) =
 (************************)
 (*** WARNING MESSAGES ***)
 (************************)
+(* the types that YUP names itself, ?n (not known yet) and '_n (one unknown type), numbered from 1 in each message;
+   names of hypotheses, in square brackets, are left as they are *)
+let number_types (msg : string) :(string) =
+  let n = String.length msg in
+  let out = Buffer.create n and seen = ref [] in
+  let digit i = i < n && msg.[i] >= '0' && msg.[i] <= '9' in
+  let rec go i brackets =
+    if i < n then
+      let start = if msg.[i] = '?' && digit (i+1) then i+1
+                  else if msg.[i] = '\'' && i+1 < n && msg.[i+1] = '_' && digit (i+2) then i+2 else i in
+      if start = i || brackets > 0
+      then (Buffer.add_char out msg.[i];
+            go (i+1) (match msg.[i] with '[' -> brackets+1 | ']' -> max 0 (brackets-1) | _ -> brackets))
+      else
+        let rec stop j = if digit j then stop (j+1) else j in
+        let j = stop start in
+        let kind = String.sub msg i (start-i) and name = String.sub msg i (j-i) in
+        (if not (List.mem_assoc name !seen)
+         then let k = List.length (List.filter (fun (m,_) -> m.[0] = name.[0]) !seen) in
+              seen := (name,kind ^ string_of_int (k+1)) :: !seen);
+        Buffer.add_string out (List.assoc name !seen);
+        go j brackets in
+  go 0 0;
+  Buffer.contents out
+
 let signature_redeclared (x : var) (old : tp) (tau : tp) :(string) =
   sprintf "@[Variable @,'%s' @,is already declared, of type '%s', @,and cannot be declared again (here of type '%s'). @,If two libraries need the same function, declare it in one library that both import.@]"
           x (to_string_tp old) (to_string_tp tau)

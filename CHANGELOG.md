@@ -1,6 +1,15 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.1.1] - 2026-12-30
+### Fixes
+- **An annotation says at which types a polymorphic `exists` is opened**: `we know [h] : y = y : nat with y because [e]` is accepted for `[e] : exists x : 'a . x = x : 'a`. The types were fixed before the annotation was looked at.
+- Types that are not known yet are numbered from 1 in each message (`?1`, not `?37`), as are types that nothing fixes (`'_1`), and the manual explains them.
+### Extras
+- **The notes give the rules for finding types** (section 17.7): unification, inference and checking with unknown types, what happens to those that are left, and the instances that `equality on` and `evaluation on` use. Before, they only said that types are found by unification.
+- **Lean proves that the types found by these rules are right** (`correctness/YUP/Infer.lean`): a term that is accepted has a type by the rules, once the unknown types are filled in, whatever is given to those that are left. Not proven are that the rules find types whenever there are some, and that they stop.
+- `tests/lean/theorems.expected` has the new theorems, and no longer an error line.
+
 ## [0.12.1] - 2026-12-28
 ### Features
 - **Induction on pairs**: `by induction on pair : case (a , b) : p` proves a statement about every pair. There is one case, and no induction hypothesis, since a pair has no smaller pair inside it. Before, a statement such as `forall z : nat * bool . swap (swap z) = z` could not be proven, only one about `(a , b)`. `pair` is not a reserved word. In the notes (sections 7 and 13.5) and in Lean it is the same rule as the other inductions.

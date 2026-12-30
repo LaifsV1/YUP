@@ -16,7 +16,7 @@ let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
      let (p1,p2) = Helper.getpos a in
      warned := true;
      print_newline ();
-     printf "%s @." (hypothesis_redefined h old a);
+     printf "%s @." (number_types (hypothesis_redefined h old a));
      printf "    @[%s @] @." (line_sprintf p1 p2)
   | _ -> ()
 
@@ -29,7 +29,7 @@ let strict = ref false
 let warn_definition ((msg,(p1,p2)) : string * pos_range) :(unit) =
   warned := true;
   print_newline ();
-  printf "[warning]: %s @." msg;
+  printf "[warning]: %s @." (number_types msg);
   printf "    @[%s @] @." (line_sprintf p1 p2)
 
 (* [notes: section 15] after the file checks, the function definitions in it *)
@@ -201,7 +201,7 @@ let _ =
          | Wrong (msg,(p1,p2)) -> if !warned then printf "    ***[error]***" else printf ".....[error]***@]";
                                   print_newline ();
                                   printf "    @[[VALIDATION FAILURE]:@] @.";
-                                  printf "@[%s @] @." msg;
+                                  printf "@[%s @] @." (number_types msg);
                                   printf "    @[%s @] @." (line_sprintf p1 p2);
                                   print_newline ();
                                   exit 1)

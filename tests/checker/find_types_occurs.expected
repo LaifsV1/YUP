@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/find_types_occurs.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type '(?1 -> ?1)' but got term 
+'g' of type '(?1 -> (?1 list))'.  
+    (line 3 , col 27) to (line 3 , col 28)  
+
+exit: 1

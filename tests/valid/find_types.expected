@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/find_types.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for size do not cover (size (((node _) _) _)). 
+    (line 17 , col 18) to (line 17 , col 40)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

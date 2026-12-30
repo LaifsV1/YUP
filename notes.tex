@@ -1729,7 +1729,7 @@ $x_\tau$ is the instance of $x$ at $\tau$, written $x$. TP($-$) are the type par
 \BinaryInfC{$\psi \vdash x_{[\bar{a} \mapsto \bar{\sigma}] \tau} : [\bar{a} \mapsto \bar{\sigma}] \tau$}
 \DisplayProof
 \]
-$\bar{\sigma}$ is found by unification. What it leaves unknown is a new type parameter in an entry, and a new fixed type in a proof.
+$\bar{\sigma}$ is found with the rules of section 17.7 (Lean: \texttt{found\_types}).
 
 \subsection{Proofs}
 
@@ -1807,6 +1807,175 @@ M \models \mathrm{A} \quad \mathrm{when} \quad M \models [\bar{a} \mapsto \bar{\
 \DisplayProof
 \]
 (Lean: \texttt{file\_sound}.) The theorem of section 15 holds as stated, with (5) (Lean: \texttt{checked\_extends}).
+
+\subsection{Finding types}
+
+\begin{center}
+\begin{tabular}{rll}
+(types)& $\tau$ ::= ... | $?\alpha$
+\\
+(solutions)& $\theta$ ::= . | $\theta$ , $?\alpha \mapsto \tau$
+\end{tabular}
+\end{center}
+$?\alpha$ is an unknown type, and U($-$) are the unknowns in a type or proposition. $\theta(\tau)$ replaces unknowns by their solutions, until none in $\theta$ is left. New unknowns are written $?\alpha$ new.
+
+Unification, $\overset{-}\theta \vdash \overset{-}\tau \doteq \overset{-}\tau' \dashv \overset{+}\theta'$, where $\tau$ and $\tau'$ stand for $\theta(\tau)$ and $\theta(\tau')$:
+\[
+\AxiomC{$\tau \in \{$nat , bool , prop , $'a$ , $?\alpha \}$}
+\RightLabel{\quad (same)}
+\UnaryInfC{$\theta \vdash \tau \doteq \tau \dashv \theta$}
+\DisplayProof
+\qquad
+\AxiomC{$?\alpha \notin$ U($\tau$)}
+\RightLabel{\quad (solve-l)}
+\UnaryInfC{$\theta \vdash {?\alpha} \doteq \tau \dashv \theta , ?\alpha \mapsto \tau$}
+\DisplayProof
+\]
+\[
+\AxiomC{$?\alpha \notin$ U($\tau$)}
+\RightLabel{\quad (solve-r)}
+\UnaryInfC{$\theta \vdash \tau \doteq {?\alpha} \dashv \theta , ?\alpha \mapsto \tau$}
+\DisplayProof
+\qquad
+\AxiomC{$\theta \vdash \tau_1 \doteq \tau'_1 \dashv \theta_1$}
+\AxiomC{$\theta_1 \vdash \tau_2 \doteq \tau'_2 \dashv \theta_2$}
+\RightLabel{\quad ($\circ \in \{\times , \rightarrow\}$)}
+\BinaryInfC{$\theta \vdash \tau_1 \circ \tau_2 \doteq \tau'_1 \circ \tau'_2 \dashv \theta_2$}
+\DisplayProof
+\]
+\[
+\AxiomC{$\theta_{i-1} \vdash \sigma_i \doteq \sigma'_i \dashv \theta_i$ \quad ($1 \leq i \leq n$)}
+\RightLabel{\quad (T , list)}
+\UnaryInfC{$\theta_0 \vdash (\sigma_1 , ... , \sigma_n)$ T $\doteq (\sigma'_1 , ... , \sigma'_n)$ T $\dashv \theta_n$}
+\DisplayProof
+\]
+
+Type inference, $\overset{-}\psi ; \overset{-}\theta \vdash \overset{-}t \Rightarrow \overset{+}\tau \dashv \overset{+}\theta'$:
+\[
+\AxiomC{$x : \tau \in \psi$}
+\RightLabel{\quad (var)}
+\UnaryInfC{$\psi ; \theta \vdash x \Rightarrow \tau \dashv \theta$}
+\DisplayProof
+\qquad
+\AxiomC{$x : \tau \in \Sigma$}
+\AxiomC{$\bar{a} =$ TP($\tau$)}
+\AxiomC{$?\bar{\alpha}$ new}
+\RightLabel{\quad (instance)}
+\TrinaryInfC{$\psi ; \theta \vdash x_{[\bar{a} \mapsto ?\bar{\alpha}] \tau} \Rightarrow [\bar{a} \mapsto ?\bar{\alpha}] \tau \dashv \theta$}
+\DisplayProof
+\]
+\[
+\AxiomC{$\psi ; \theta \vdash t \Rightarrow \tau \dashv \theta_1$}
+\AxiomC{$?\alpha , ?\beta$ new}
+\AxiomC{$\theta_1 \vdash \tau \doteq {?\alpha} \rightarrow {?\beta} \dashv \theta_2$}
+\AxiomC{$\psi ; \theta_2 \vdash u \Leftarrow {?\alpha} \dashv \theta_3$}
+\RightLabel{\quad (app)}
+\QuaternaryInfC{$\psi ; \theta \vdash t\ u \Rightarrow {?\beta} \dashv \theta_3$}
+\DisplayProof
+\]
+\[
+\AxiomC{}
+\RightLabel{\quad (zero)}
+\UnaryInfC{$\psi ; \theta \vdash$ zero $\Rightarrow$ nat $\dashv \theta$}
+\DisplayProof
+\qquad
+\AxiomC{$\psi ; \theta \vdash t \Leftarrow$ nat $\dashv \theta'$}
+\RightLabel{\quad (suc)}
+\UnaryInfC{$\psi ; \theta \vdash$ suc $t \Rightarrow$ nat $\dashv \theta'$}
+\DisplayProof
+\qquad
+\AxiomC{$b \in \{$true , false$\}$}
+\RightLabel{\quad (bool)}
+\UnaryInfC{$\psi ; \theta \vdash b \Rightarrow$ bool $\dashv \theta$}
+\DisplayProof
+\]
+
+Type checking, $\overset{-}\psi ; \overset{-}\theta \vdash \overset{-}t \Leftarrow \overset{-}\tau \dashv \overset{+}\theta'$:
+\[
+\AxiomC{$?\alpha$ new}
+\AxiomC{$\theta \vdash \tau \doteq {?\alpha}$ list $\dashv \theta'$}
+\RightLabel{\quad (nil)}
+\BinaryInfC{$\psi ; \theta \vdash$ [] $\Leftarrow \tau \dashv \theta'$}
+\DisplayProof
+\qquad
+\AxiomC{$\psi ; \theta \vdash t \Rightarrow \tau' \dashv \theta_1$}
+\AxiomC{$\theta_1 \vdash \tau' \doteq \tau \dashv \theta_2$}
+\RightLabel{\quad (infer)}
+\BinaryInfC{$\psi ; \theta \vdash t \Leftarrow \tau \dashv \theta_2$}
+\DisplayProof
+\]
+\[
+\AxiomC{$?\alpha$ new}
+\AxiomC{$\theta \vdash \tau \doteq {?\alpha}$ list $\dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 \vdash t \Leftarrow {?\alpha} \dashv \theta_2$}
+\AxiomC{$\psi ; \theta_2 \vdash u \Leftarrow {?\alpha}$ list $\dashv \theta_3$}
+\RightLabel{\quad (cons)}
+\QuaternaryInfC{$\psi ; \theta \vdash t :: u \Leftarrow \tau \dashv \theta_3$}
+\DisplayProof
+\]
+\[
+\AxiomC{$?\alpha , ?\beta$ new}
+\AxiomC{$\theta \vdash \tau \doteq {?\alpha} \times {?\beta} \dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 \vdash t \Leftarrow {?\alpha} \dashv \theta_2$}
+\AxiomC{$\psi ; \theta_2 \vdash u \Leftarrow {?\beta} \dashv \theta_3$}
+\RightLabel{\quad (pair)}
+\QuaternaryInfC{$\psi ; \theta \vdash (t , u) \Leftarrow \tau \dashv \theta_3$}
+\DisplayProof
+\]
+\[
+\AxiomC{$
+\begin{array}{l}
+\bar{a}\ \mathrm{T} = ... \mid c \ \mathrm{of} \ \tau_1 * ... * \tau_n \mid ... \in \Delta \qquad m \leq n \qquad ?\bar{\alpha} \ \mathrm{new}
+\\
+\theta \vdash [\bar{a} \mapsto ?\bar{\alpha}] (\tau_{m+1} \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T}) \doteq \tau \dashv \theta_0
+\\
+\psi ; \theta_{i-1} \vdash t_i \Leftarrow [\bar{a} \mapsto ?\bar{\alpha}] \tau_i \dashv \theta_i \quad (1 \leq i \leq m)
+\end{array}
+$}
+\RightLabel{\quad (constructor)}
+\UnaryInfC{$\psi ; \theta \vdash c\ t_1 ... t_m \Leftarrow \tau \dashv \theta_m$}
+\DisplayProof
+\]
+
+The rules for propositions are those of section 3.4, with $\theta$ passed from left to right.
+
+Unknowns that are left, where $\bar{b}$ are type parameters in a statement or entry, and fixed types in a proof:
+\[
+\AxiomC{$?\bar{\alpha} =$ U($\theta$(A))}
+\AxiomC{$\bar{b}$ new}
+\RightLabel{\quad (close)}
+\BinaryInfC{$\theta \vdash$ A $\downarrow [?\bar{\alpha} \mapsto \bar{b}] \theta$(A)}
+\DisplayProof
+\]
+
+In (entry), $\bar{\sigma} = {?\bar{\alpha}}$ new. In $\overset{\alpha}=$, types and the types of instances are compared with $\doteq$. A hypothesis added to $\Gamma$ is closed.
+
+The instances that \texttt{equality on} and \texttt{evaluation on} use for $t = u$, where N(A) are the $x_\tau$ in A with $x : \sigma \in \Sigma$ and TP($\sigma$) $\neq \emptyset$:
+\[
+E_0 = \{ \ \mathrm{A} \ \mid \ \exists i . \ [H_i] : \mathrm{A} \in \Gamma_0 , \Gamma , \ \mathrm{TP(A)} = \emptyset \ \}
+\qquad
+N = \mathrm{N}(t = u) \cup \bigcup \{ \ \mathrm{N(A)} \ \mid \ \mathrm{A} \in E_0 \ \}
+\]
+An annotated $[H_i]$ : B gives B $\in E_0$. For the other $[H_i]$ : A $\in \Gamma_0$ with $\bar{a} =$ TP(A) $\neq \emptyset$, let A' = $[\bar{a} \mapsto ?\bar{\alpha}]$ A with $?\bar{\alpha}$ new, and
+\[
+C_i = \{ \ \mathrm{B} \ \mid \ \exists x_\tau \in \mathrm{N(A')} . \ \exists x_{\tau'} \in N . \ \exists \theta . \ . \vdash \tau \doteq \tau' \dashv \theta \ \wedge \ \theta \vdash \mathrm{A'} \downarrow \mathrm{B} \ \}
+\]
+\[
+\AxiomC{B $\in C_i$}
+\RightLabel{\quad (cite)}
+\UnaryInfC{$[H_i]$ cites B}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{$C_i = \emptyset$}
+\AxiomC{$. \vdash$ A' $\downarrow$ B}
+\RightLabel{\quad (cite-none)}
+\BinaryInfC{$[H_i]$ cites B}
+\DisplayProof
+\qquad
+\qquad
+E = E_0 \cup \{ \ \mathrm{B} \ \mid \ \exists i . \ [H_i] \ \mathrm{cites\ B} \ \}
+\]
 
 
 \bibliography{notes}

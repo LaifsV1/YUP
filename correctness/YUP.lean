@@ -14,6 +14,7 @@ import YUP.Erase
 import YUP.Built
 import YUP.Notes
 import YUP.Typing
+import YUP.Infer
 import YUP.Checks
 import YUP.SoundPoly
 import YUP.Files

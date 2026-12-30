@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.1` #####
+##### `version: 0.12.1.1` #####
 
 ## Table of Contents ##
 
@@ -508,6 +508,8 @@ The top-level data type category contains the outermost hierarchical layer of th
 	- **A type that nothing fixes**, such as the element type of `[]` in `length [] = zero : nat`, stays unknown, as in OCaml: in a definition or theorem statement, it holds for every type; inside a proof, it is one unknown type.
 
 	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
+
+	**Types in messages.** YUP finds the type of each use of a polymorphic name. In an error, `?1` , `?2` , ... are types it does not know yet, e.g. `Expected term of type '(?1 -> ?1)' but got term 'g' of type '(?1 -> (?1 list))'` says that `g` would need a type that is equal to a list of itself. `'_1` , `'_2` , ... are types that nothing fixes: each is one type that nothing is known about, so it is not equal to `nat` or any other type. Write an annotation to say which type is meant.
 
 	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption, and is not checked. The right side of a checked definition may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
 

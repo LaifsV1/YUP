@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/find_types_rigid.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type ''a' but got term 'zero' of type 'nat'.  
+    (line 3 , col 46) to (line 3 , col 50)  
+
+exit: 1

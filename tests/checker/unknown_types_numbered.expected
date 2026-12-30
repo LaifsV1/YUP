@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/unknown_types_numbered.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 't=t:nat' but '[a'_77]' points to proposition 
+'(exists y : '_1 . (((k x) y) = zero : nat))'. 
+Encountered while evaluating 'by equality' clause.  
+    (line 12 , col 8) to (line 12 , col 29)  
+
+exit: 1

@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/find_types_cited.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for len do not cover (len (_ :: _)). 
+    (line 6 , col 12) to (line 6 , col 28)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

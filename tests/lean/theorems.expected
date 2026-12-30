@@ -1,4 +1,3 @@
-../tests/lean/theorems.lean:5:0: error: Unknown option `pp.width`
 @sound : ∀ {S : File} {D : Dom} {tr : D.U → Prop},
   WF S.dt →
     Std S.dt D →
@@ -58,6 +57,35 @@
       Has sg t τ →
         Has sg u τ →
           UTm.eval (alg hwf hD π θ) t.erase = UTm.eval (alg hwf hD π θ) u.erase → Tm.eval D π θ e t = Tm.eval D π θ e u
+@found_types : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {r : Raw} {e : ETm} {τ : Ty} {st' : St},
+  Chk S ψ Δ { θ := [], next := 0 } r e (up τ) st' → ∀ (b : Nat → Ty), Tp S ψ Δ (ETm.fill (solve st'.θ b) e) τ
+@found_same : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {st : St} {r : Raw} {e : ETm} {τ : UT} {st' : St},
+  Chk S ψ Δ st r e τ st' → ∀ (s : Nat → Ty), (ETm.fill s e).raw = r
+@found_prop : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {a : RF} {a' : EF} {st' : St},
+  ChkP S ψ φ [] 0 { θ := [], next := 0 } a a' st' → ∀ (b : Nat → Ty), Prp S ψ φ [] 0 (EF.fill (solve st'.θ b) a')
+@aeq_sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ : Sol} {a b : EF} {θ' : Sol},
+  AEq θ a b θ' →
+    ∀ {s : Nat → Ty} {Δ : List Ty} {m : Nat},
+      Sat s θ' → Sat s θ ∧ (Prp S ψ φ Δ m (EF.fill s a) → Prp S ψ φ Δ m (EF.fill s b) → EF.fill s a = EF.fill s b)
+@cites_hyp : ∀ {S : File} {N : Nat → Ty → Prop} {it : Item} {b : F} {Γ : List F},
+  it ∈ S.ents → Cites S N it.a b → Hyp S Γ b
+@annotated_hyp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ θ' : Sol} {f : Nat → UT} {s : Nat → Ty}
+  {it : Item} {b : EF} {Γ : List F},
+  it ∈ S.ents →
+    AEq θ b (F.at f it.a) θ' →
+      Sat s θ' →
+        Prp S ψ φ [] 0 (EF.fill s b) → Prp S ψ φ [] 0 (F.inst (fun i => UT.fill s (f i)) it.a) → Hyp S Γ (EF.fill s b)
+@open_entry : ∀ {S : File} {ψ : List (Nat × Ty)} {it : Item} {φ : List Nat} {Γ : List F} {C : F} {τ : Ty} {a : F},
+  it ∈ S.ents →
+    it.a = F.ex τ a →
+      ∀ (f : Nat → UT) (s : Nat → Ty) (y : Nat),
+        Fresh S (F.ex (UT.fill s (Ty.at f τ)) (EF.fill s (F.at f a)) :: C :: Γ) y →
+          Dv S ((y, UT.fill s (Ty.at f τ)) :: ψ) φ
+              ((EF.fill s (F.at f a)).openT 0 (Tm.cn y (UT.fill s (Ty.at f τ))) :: Γ) C →
+            Dv S ψ φ Γ C
+open_entry_example : ∀ (S : File),
+  { a := F.ex (Ty.tv 0) (F.eq (Tm.bv 0) (Tm.bv 0) (Ty.tv 0)), thm := false } ∈ S.ents →
+    ∀ (y : Nat), (∀ (it : Item), it ∈ S.ents → ¬F.occ y it.a) → Dv S [] [] [] (F.ex nat (F.eq (Tm.bv 0) (Tm.bv 0) nat))
 @acc_sound : ∀ {G : Nat → Prop} {E₀ E R : EqSet} {t u n : UTm},
   Steps G (E₀, []) (E, R) →
     Rw R t n → Rw R u n → (∀ (x : Nat), UTm.occ x t → G x) → (∀ (x : Nat), UTm.occ x u → G x) → Entails E₀ t u
@@ -72,6 +100,14 @@
 'YUP.Ext.ext_true' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YUP.Ext.std_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YUP.Ext.erase_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YUP.Ext.found_types' depends on axioms: [propext, Quot.sound]
+'YUP.Ext.found_same' depends on axioms: [propext]
+'YUP.Ext.found_prop' depends on axioms: [propext, Quot.sound]
+'YUP.Ext.aeq_sound' depends on axioms: [propext]
+'YUP.Ext.cites_hyp' depends on axioms: [propext]
+'YUP.Ext.annotated_hyp' depends on axioms: [propext]
+'YUP.Ext.open_entry' depends on axioms: [propext]
+'YUP.Ext.open_entry_example' depends on axioms: [propext]
 'YUP.Ext.acc_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YUP.Ext.pr_checked_file' depends on axioms: [propext, Classical.choice, Quot.sound]
 'YUP.sound' depends on axioms: [propext, Classical.choice, Quot.sound]

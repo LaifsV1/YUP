@@ -1,0 +1,41 @@
+(* the rules for finding types (notes, section 17.7) *)
+Types:
+    'a tree = leaf | node of 'a tree * 'a * 'a tree ;
+Signatures:
+    id : 'a -> 'a ;
+    ap : ('a -> 'b) -> 'a -> 'b ;
+    fst : 'a * 'b -> 'a ;
+    len : 'a list -> nat ;
+    size : 'a tree -> nat ;
+    c : 'a ;
+Definitions:
+    [id] : forall x : 'a . id x = x : 'a ;
+    [ap] : forall f : 'a -> 'b . forall x : 'a . ap f x = f x : 'b ;
+    [fst] : forall x : 'a . forall y : 'b . fst (x , y) = x : 'a ;
+    [len nil] : len [] = zero : nat ;
+    [len cons] : forall x : 'a . forall xs : 'a list . len (x :: xs) = suc (len xs) : nat ;
+    [size leaf] : size leaf = zero : nat ;
+Theorem [instance and app] :                     (* id at three types, one of them a function type *)
+    Statement: id id (id (suc zero)) = suc zero : nat
+    Proof: by evaluation
+QED.
+Theorem [app with an unknown function] :             (* c is at ?a, which has to be a function type *)
+    Statement: c zero = c zero : bool
+    Proof: by evaluation
+QED.
+Theorem [nil and cons and pair] :
+    Statement: fst (len ([] :: (true :: []) :: []) , []) = suc (suc zero) : nat
+    Proof: by evaluation
+QED.
+Theorem [constructor] :
+    Statement: size (node leaf (zero , true) leaf) = size (node leaf (zero , true) leaf) : nat and size leaf = zero : nat
+    Proof: (by evaluation , by evaluation)
+QED.
+Theorem [close] :                             (* the type of [] is not fixed: the theorem is for every type *)
+    Statement: len [] = zero : nat
+    Proof: by evaluation
+QED.
+Theorem [close used] :
+    Statement: len [] = zero : nat
+    Proof: by [close]
+QED.

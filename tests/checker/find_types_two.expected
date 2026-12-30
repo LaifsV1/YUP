@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/find_types_two.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 3 , col 33) to (line 3 , col 37)  
+
+exit: 1

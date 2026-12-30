@@ -1,0 +1,3 @@
+(* fails: in a statement, 'a and nat are different *)
+Signatures: id : 'a -> 'a ; w : ('a -> 'a) -> nat ; g : 'a -> 'a list ; pr : 'a -> 'a -> nat ;
+Theorem [t] : Statement: forall x : 'a . pr x zero = zero : nat Proof: TODO QED.

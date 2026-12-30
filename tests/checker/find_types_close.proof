@@ -1,0 +1,10 @@
+(* fails: the type of c in [l] is not fixed when [a] is taken apart, so in the proof it is one fixed type, not nat *)
+Signatures: g : 'a -> nat ; c : 'a ;
+Definitions: [a] : (g c = zero : nat) and Truth ;
+Theorem [t] :
+    Statement: forall x : nat . x = c : nat => g x = zero : nat
+    Proof:
+        assume x : nat . assume [h] : x = c : nat .
+        we know ([l] , [_]) because [a] .
+        equality on ([h] ; [l])
+QED.

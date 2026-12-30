@@ -1,0 +1,6 @@
+(* the annotation says at which type the polymorphic exists is opened *)
+Definitions: [e] : exists x : 'a . x = x : 'a ;
+Theorem [t] : Statement: exists x : nat . x = x : nat
+    Proof: we know [h] : y = y : nat with y because [e] .
+           choose y . by [h]
+QED.

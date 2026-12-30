@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/find_types_not_function.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Term '(id zero)' is not of type 'a->b' in '(id zero) zero', 
+you can only apply to functions.  
+    (line 3 , col 25) to (line 3 , col 37)  
+
+exit: 1

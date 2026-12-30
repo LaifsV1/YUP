@@ -1,0 +1,13 @@
+(* fails: the types that YUP names itself are numbered from 1 in the message, and the hypothesis keeps its name *)
+Signatures: k : 'a -> 'b -> nat ;
+Definitions: [e] : exists x : 'a . exists y : 'b . k x y = zero : nat ;
+Theorem [first] :
+    Statement: Truth
+    Proof: we know [_] with x because [e] . we know [_] with z because [e] . tt
+QED.
+Theorem [t] :
+    Statement: zero = zero : nat
+    Proof:
+        we know [a'_77] with x because [e] .
+        equality on ([a'_77])
+QED.

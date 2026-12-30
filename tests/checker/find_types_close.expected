@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/find_types_close.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove term '(g x)' entails term 'zero' in proof by equality. 
+Encountered while evaluating 'by equality' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 9 , col 8) to (line 9 , col 31)  
+
+exit: 1

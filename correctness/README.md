@@ -24,6 +24,7 @@ The rules of the notes are in `Notes.lean`, in the order of the notes and with t
 - **The rules are sound**: `sound` (`SoundPoly.lean`). What is proven in a file is true in every standard model of its entries, at every choice of types for the type parameters. `std_ok` (`Built.lean`): the standard model of any declarations the checker accepts, with any non-empty abstract types, is such a model, so the theorem is about something.
 - **Checked definitions add nothing false**: `checked_extends` (`Extends.lean`). In any standard model, the names in dom(D) can be given values at every type so that every checked definition is true at every type, and no other name changes. `ranked` (`Checks.lean`): conditions (1) to (5) of the notes give what this needs; the order of the functions comes from condition (4).
 - **Whole files** (`Files.lean`). `falsity_from_assumptions`: if a file proves `Falsity`, one of its assumptions is false. `conservative`: a file whose assumptions are true in some standard model and do not mention the names in dom(D) does not prove `Falsity`. `checked_file_consistent`: nor does one without assumptions. `classical_true`, `ext_true`: the assumptions of the libraries are true in every standard model.
+- **The types that are found are right** (`Infer.lean`, notes 17.7). `found_types`, `found_prop`: a term or proposition accepted by the rules for finding types has a type by the rules (instance) etc., once the unknown types are filled in, whatever is given to those that are left; `found_same`: and it is the one that was written. `Uni.sound`: unification makes the types equal; `solve_sat`: its result always has a solution. `aeq_sound`: comparing propositions with unknown types makes them equal. `entry_fill`, `cites_hyp`, `annotated_hyp`: the instances that are used, or written in an annotation, are ones that (entry) allows. `open_entry`: also when an entry `∃x . A` is opened.
 - **Evaluation keeps types and values**: `EvSteps.keeps`, `EvSteps.val` (`Typing.lean`).
 - **Constructors can be compared without their types**: `erase_eq` (`Erase.lean`).
 - **The congruence closure is sound**: `acc_sound` (`CongruencePoly.lean`), on these terms.
@@ -77,7 +78,7 @@ This is a proof about the **rules**, not about the program. Lean's own trust wor
 
 - **The OCaml checker.** That `src/Checker.ml` implements these rules was checked by reading it rule by rule (see the table below), and is tested by `make test`. Each side condition has a test that must fail, and each guard was mutation-checked.
 - **The definition checks.** That `Definitions.ml` computes the conditions of the notes (`File.Checked`) is not proved. The checks are tested (`tests/valid/def_*`), each mutation-checked. On random patterns, overlaps and missing cases agree with trying values, and on random definitions, accepted equations are true in a model and evaluating them stops (`tests/random`).
-- **Polymorphism.** The type checking of the checker (unification, instances of names, matching stored entries against their uses) is tested, not proved; the rules take the instances as given. On random files with polymorphic definitions, every accepted theorem was true in a model (`tests/random/soundness.ml`).
+- **Finding types.** That `Types.ml` and `Checker.ml` follow the rules of section 17.7 was checked by reading and is tested (`tests/*/find_types*`, mutation-checked), not proved. That the rules find types whenever there are some, and that unification stops, is not proved either: this could only reject a valid proof, or not finish. On random files with polymorphic definitions, every accepted theorem was true in a model (`tests/random/soundness.ml`).
 - **`YUP/Spike.lean`** was a first try at standard models. It is not part of the build, and `Standard.lean` replaces it.
 - **Imports.** A file with `Imports:` is checked as one file: the libraries' items are spliced in front, each file at most once, and redeclaring a signature name is an error, so libraries cannot merge two different symbols into one. The rules are the same as for a single file, so there is nothing new to prove, but the splicing itself is tested (`tests/imports`), not proved.
 - **Names and α-equivalence.** The formalisation uses locally nameless syntax: bound variables are de Bruijn indices, so substitution cannot capture and α-equivalent propositions are equal. The checker uses names, with renaming (`subs_prop`, `subs_propvar`) and `alpha_equiv_prop`. That the two agree is standard, but here it is tested, not proved: by `make test`, and by comparing substitution, free variables and α-equivalence with a de Bruijn version on random propositions.
@@ -108,7 +109,12 @@ The rules `Dv` of `YUP.Ext` (`Notes.lean`) have the same names as those of `D`, 
 | ∀prop R (fresh `P`) | `allPR` | `ForallPropR` |
 | ∀prop L (`we get`) | `weGet`, `Inst` | `Instantiate`, `instantiate` |
 | induction on a declared datatype (fresh, distinct variables; one IH per recursive argument) | `indData` | `ByIndData` |
-| term typing | `Typ` | `infer_term`, `check_term` |
+| term typing | `Typ`; `Ext.Tp` | `infer_term`, `check_term` |
+| finding types (17.7): unification | `Ext.Uni` | `unify`, `occurs`, `resolve` in `Types.ml` |
+| finding types: inference and checking | `Ext.Inf`, `Ext.Chk`, `Ext.ChkP` | `infer_term`, `check_term`, `check_constructor`, `check_prop` |
+| finding types: (close) | `Ext.solve` | `close` in `Types.ml` |
+| finding types: comparing propositions | `Ext.TEq`, `Ext.AEq` | `alpha_equiv_term`, `alpha_equiv_prop` |
+| finding types: (cite), (cite-none) | `Ext.Cites` | `cited_equations` |
 | constructor typing | `Typ.con`, `ctorTy` | `check_term`, `check_constructor` |
 | datatype declarations | `Sig`, `Sig.WF` | `declare_type`, `check_type` |
 | distinctness (`by distinctness`) | `distinct`, `CtorApp` | `Distinctness` |

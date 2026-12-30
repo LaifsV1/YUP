@@ -29,7 +29,7 @@ let rec occurs (a : var) (tau : tp) :(bool) =
   | Data (_,ps)     -> List.exists (occurs a) ps
   | _               -> false
 
-(* binds unification variables so that a and b are equal; other type variables are rigid *)
+(* [notes: section 17.7, unification] binds unification variables so that a and b are equal; other type variables are rigid *)
 let rec unify (a : tp) (b : tp) :(bool) =
   match resolve a , resolve b with
   | TyParam x , TyParam y when x = y -> true
@@ -207,7 +207,7 @@ let rec metas_of (tau : tp) :(var list) =
 
 let rigid_count = ref 0
 
-(* the unification variables left in a prop become fresh types: rigid ones (TypeVar) inside a proof,
+(* [notes: section 17.7, close] the unification variables left in a prop become fresh types: rigid ones (TypeVar) inside a proof,
    type parameters (TyParam) in a top-level entry; then the types are resolved *)
 let close (top : bool) (a : prop) :(prop) =
   let ms = List.concat (List.map metas_of (types_of_prop a @

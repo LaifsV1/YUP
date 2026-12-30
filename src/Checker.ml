@@ -148,7 +148,7 @@ let pending : (pos_range * var) list ref = ref []
 
 
 (******************** CHECK AND INFER TERM FUNCTIONS ********************)
-(* term type inference [notes: section 2 and 3], (psi |- t => tau); types are compared by unification *)
+(* term type inference [notes: section 2, 3 and 17.7], (psi |- t => tau); types are compared by unification *)
 let rec infer_term (psi : ctx) ((p,t) : term) :(tp result) =
   match t with
   | Zero      -> return Nat                                                              (*nat-zero*)
@@ -178,7 +178,7 @@ let rec infer_term (psi : ctx) ((p,t) : term) :(tp result) =
   | Nil             -> Wrong  (nil_inference_error,p)                                    (*list-empty*)
   | Pair (v,v')     -> Wrong (pair_inference_error,p)                                    (*pairs*)
 
-(* term type checking [notes: section 2 and 3], (psi |- t <= tau) *)
+(* term type checking [notes: section 2, 3 and 17.7], (psi |- t <= tau) *)
 and check_term (psi : ctx) ((p,t) : term) (tau : tp) :(unit result) =
   match constructor_spine (p,t) [] with
   | Some (c,args) -> check_constructor psi c args (p,t) tau
@@ -539,7 +539,7 @@ let canon_name (x : var) :(var) =
 
 let canon (t : term) :(npTerm) = depos_term (Types.map_term canon_name t)
 
-(* the equations of equality on and evaluation on; a stored equation with type parameters is used at
+(* [notes: section 17.7] the equations of equality on and evaluation on; a stored equation with type parameters is used at
    every instance of its names that the goal or the other cited equations use (once, not repeated) *)
 let cited_equations (psi : ctx) (gamma : hyps) (hs : hvar list) ((t,t') : term * term) (tau : tp)
                     (pf_pos : pos_range) :((npTerm * npTerm) list result) =
@@ -654,12 +654,16 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
   | ExistsR _     , _                -> (encountered_while "evaluating 'exists' introduction")
                                           (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ExistsL ((y,(h',a')),h,p) , c    -> step "evaluating 'exists' elimination"
-                                          ((lookup_closed psi gamma h pf_pos) >>=        (*ExistsL*)
+                                          ((lookup_hyp psi gamma h pf_pos) >>=           (*ExistsL*)
                                              (function
                                                | (pos,Exists (x,tau,a)) ->
                                                   let a_y = subs_prop x (prop_pos,Var y) a in
                                                   (fresh_var_result gamma (prop_pos,c) y pf_pos) >>
-                                                    (some_alpha_elab ((y,tau)::psi) a' a_y) >> (return (tau,a_y))
+                                                    (some_alpha_elab ((y,tau)::psi) a' a_y) >>=
+                                                    (* closed together, since the type of y is in both *)
+                                                    (fun () -> match Types.close false (prop_pos,Exists (y,tau,a_y)) with
+                                                               | (_,Exists (_,tau,a_y)) -> return (tau,a_y)
+                                                               | _ -> Wrong (internal_error,pf_pos))
                                                | d -> Wrong (hyp_of_type h d "exists elim",pf_pos)))
                                           (fun (tau,a_y) -> check_pf ((y,tau)::psi) ((h',a_y)::gamma) p (prop_pos,c))
   | ForallR ((y,tau),p) , Forall (x,tau',a) -> (encountered_while "evaluating 'forall' introduction")
@@ -838,7 +842,7 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
   | Injectivity , _ -> (encountered_while "evaluating 'by injectivity'")
                          (Wrong (injective_not_shape (prop_pos,prop),pf_pos))
   | Todo , c -> print_newline ();                                                        (*TODO*)
-                printf "%s @." (incomplete_proof (prop_pos,c));
+                printf "%s @." (number_types (incomplete_proof (prop_pos,c)));
                 printf "    @[%s @] @." (line_sprintf (fst pf_pos) (snd pf_pos));
                 success := 1;
                 return ()

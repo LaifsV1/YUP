@@ -1,0 +1,13 @@
+(* a cited polymorphic equation is used at each type at which its names occur in the goal or the other equations *)
+Signatures:
+    len : 'a list -> nat ;
+    m : nat ;
+Definitions:
+    [len] : len [] = m : nat ;
+Theorem [two types] :
+    Statement: forall ns : nat list . forall bs : bool list . ns = [] : nat list => bs = [] : bool list => len ns = len bs : nat
+    Proof:
+        assume ns : nat list . assume bs : bool list .
+        assume [n] : ns = [] : nat list . assume [b] : bs = [] : bool list .
+        equality on ([n] ; [b] ; [len])
+QED.
