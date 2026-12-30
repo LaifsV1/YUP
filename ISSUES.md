@@ -557,3 +557,81 @@ The error is that the two propositions `are written alike, but use a polymorphic
 - In the grammar at the end, `forall` and `exists` have a term where a variable is required.
 
 **Proposed fix.** Correct them.
+
+---
+
+## Fibonacci, `sorted` and `last` are not accepted as definitions
+
+**Status: Open.** Found in 0.12.1.1, by writing an exercise sheet.
+
+**Since:** 0.12.0, which added the checks of definitions.
+
+**The problem.** In a recursive call, the smaller argument has to be a variable of the pattern. `suc n` is smaller than `suc (suc n)`, but it is not a variable, so the equations are not used by evaluation, and rejected with `--strict-definitions`:
+
+```
+[fib two] : forall n : nat . fib (suc (suc n)) = plus (fib (suc n)) (fib n) : nat ;
+```
+
+The warning says that `the call (fib (suc n)) is not on a smaller argument`, which is not true. `sorted (x :: y :: ys)` and `last d (x :: y :: xs)`, which call themselves on `y :: ys` and `y :: xs`, have the same problem.
+
+**Cause.** The rules of section 15.3 of the notes, and `smaller` in `Definitions.ml`, which follows them.
+
+**Proposed fix.** Allow any proper part of the pattern: notes, then Lean, then the checker.
+
+---
+
+## `equality on` is slow with many equations
+
+**Status: Open.** Found in 0.12.1.1. A chain `a0 = a1`, `a1 = a2`, ... of 40 equations takes 0.3 s, of 80 takes 2.7 s, and of 120 takes 10 s. Exercises are not affected.
+
+**Cause.** `CongruenceClosure.ml` searches its lists again at every step.
+
+**Proposed fix.** A faster data structure for the same rules (section 8 of the notes).
+
+---
+
+## Errors that are wrong or do not help
+
+**Status: Open.** Found in 0.12.1.1, by making the mistakes that students make.
+
+**The problem.**
+
+- A missing argument of `with` shows internal names: `(forall _var_1_ : nat . {((r n) _var_1_)})`. It does not say that an argument is missing.
+- `P : nat -> prop` is accepted in `Signatures`, but `P` can never be used, since a predicate starts with a lower case letter. The error for `{P x}` is `expected a term after '{'`.
+- `[a` without `]`, and a character that a name of a hypothesis cannot have, give `unknown symbol '['`.
+- Errors about `since` have doubled quotes, `''or' elimination'`, and are not said to be in `since`.
+- Proofs in errors are not printed as they are written: `by absurdity of [f]` as `absurd [f]`, `we get [new]` with the name of the other hypothesis and an extra `;`, and `equality on` as `by equality`.
+- Overlapping equations with the same name, one from a library: `[plus zero] and [plus zero] both apply to`.
+- Importing a folder gives `Is a directory`, without the name of the library or the line.
+- When YUP is started through a symbolic link, the library in `extra/library` is not found, and the error does not show the folder that was searched.
+- A file that starts with a byte order mark, as some Windows editors write, is rejected.
+
+**Proposed fix.** Correct each of them, and say `[all] still needs an argument for 'forall n : nat'` in the first.
+
+---
+
+## Warnings about `TODO` are in the wrong order
+
+**Status: Open.** Found in 0.12.1.1.
+
+**The problem.** In an induction, a pair or a `since`, the warning for the last `TODO` is printed first. When a file has a `TODO` and then an error, the line `***[error]***` is printed as `.....[error]***`.
+
+**Cause.** `>>` in `AbstractSyntax.ml` is a function, and OCaml evaluates its second argument first, so the second case is also checked when the first has failed. `TopLevel.ml` does not count `TODO` as a warning when it prints the error.
+
+**Proposed fix.** Check the cases in the order in which they are written.
+
+---
+
+## The manual: more that is wrong or missing
+
+**Status: Open.** Found in 0.12.1.1, by using the manual to write an exercise sheet.
+
+**The problem.**
+
+- The cases of an induction can be in any order for declared types and must be in order for `nat`, `list` and `bool`. The manual says that it is the same rule.
+- The example of a predicate is explained with other names than it has (`raven` and `black` for `r` and `b`).
+- `[H] with (a;b;c;[A];[B];C])` misses a `[`.
+- From `{q xs}` and `append xs [] = xs`, `{q (append xs [])}` cannot be proven without an assumption. This is only in the roadmap.
+- The quick reference has no grammar for proofs, and it is not said that columns are counted from 0.
+
+**Proposed fix.** Correct them, and allow any order of cases for the built-in types too.
