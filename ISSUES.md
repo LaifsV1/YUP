@@ -725,6 +725,42 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Status: Open.** Found in 0.12.2, by a review of the 81 planted mistakes that are left (see "The tests do not notice that basic rules are broken").
 
-**The problem.** `tests/README.md` says that those that are left do not change what is accepted, which was only checked by reading. So far, a third of them has been tested, and it is not true: one crashes on `forall x : nat . forall y : nat . f y = zero : nat`, and three mistake two libraries for one file, for some folders. None lets `Falsity` be proven.
+**The problem.** `tests/README.md` says that those that are left do not change what is accepted, which was only checked by reading. It is not true for 13 of them: two crash, three mistake two libraries for one file, for some folders, four are about the exact limits of evaluation, and four accept or reject a proof against the rules, e.g. an unknown type that is not equal to itself. None was found that lets something false be proven. Of the others, 15 only change a message, its lines, or the time, 52 make no difference, and one is noticed only with the problem above.
 
 **Proposed fix.** Add tests for them, and give the reason for each that is left.
+
+---
+
+## Cited equations that share a name only with each other
+
+**Status: Open.** Found in 0.12.2, by a review of the planted mistakes that no test notices.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** This proof is right, but it is rejected, as the rule (cite-none) in section 17.7 of the notes says:
+
+```
+Signatures: e : 'a list ; l : 'a list -> nat ; a : nat ; b : nat ;
+Definitions: [H1] : l e = a : nat ; [H2] : l e = b : nat ;
+Theorem [t] : Statement: a = b : nat Proof: equality on ([H1] ; [H2]) QED.
+```
+
+Neither `l` nor `e` is in the goal, so each equation is used at a new type of its own, and `l e` is not the same in both.
+
+**Proposed fix.** To be decided, starting with the rule in the notes: use such equations at the same types.
+
+---
+
+## `equality on` does not say when the type in the goal is unknown
+
+**Status: Open.** Found in 0.12.2.
+
+**The problem.** With `[n] : e = [] : nat list` and `[p] : f e = zero : nat`, `we know [k] : f [] = zero : nat because equality on ([n] ; [p])` is rejected, since the type of `[]` is not known, and `[p]` is only about `nat list`. The error only says that `f []` and `zero` could not be proven equal.
+
+**Proposed fix.** Say it, and what can be written instead.
+
+---
+
+## The lines of an error depend on what was checked before
+
+**Status: Open.** Found in 0.12.2. The text of an error is broken into lines with the internal numbers of unknown types (`?37`), and these are replaced after that (`?1`). So a longer file can break the same error at another place. The text is right.
