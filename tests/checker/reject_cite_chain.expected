@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_cite_chain.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that 'z' and 'w' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause.  
+    (line 5 , col 9) to (line 5 , col 41)  
+
+exit: 1

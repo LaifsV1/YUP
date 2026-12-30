@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_params_mixed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type '(bool t)' but got term 'x' of type '(nat t)'.  
+    (line 4 , col 34) to (line 4 , col 35)  
+
+exit: 1

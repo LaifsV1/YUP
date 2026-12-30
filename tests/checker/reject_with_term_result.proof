@@ -1,0 +1,5 @@
+Definitions: [r] : forall x : nat . x = x : nat ;
+Theorem [t] :
+  Statement: forall n : nat . n = zero : nat
+  Proof: assume n : nat . [r] with (n)
+QED.

@@ -1,13 +1,15 @@
-@sound : ∀ {S : File} {D : Dom} {tr : D.U → Prop},
+YUP.Ext.sound : ∀ {S : File} {D : Dom} {tr : D.U → Prop},
   WF S.dt →
     Std S.dt D →
       ∀ {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F},
         Dv S ψ φ Γ a →
           ∀ (π : Names D),
             Good' π →
-              ∀ (θ : Nat → Ty) (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop),
-                EntsOK S tr π v → Hyps tr π θ v e ep Γ → F.eval D π θ tr v e ep a
-@checked_extends : ∀ {D : Dom} {args : Nat → List Ty} {res : Nat → Ty} {defs : List Entry} {rank kf : Nat → Nat},
+              ∀ (θ : Nat → Ty),
+                Closed S.dt θ →
+                  ∀ (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop),
+                    EntsOK S tr π v → Hyps tr π θ v e ep Γ → F.eval D π θ tr v e ep a
+YUP.Ext.checked_extends : ∀ {D : Dom} {args : Nat → List Ty} {res : Nat → Ty} {defs : List Entry} {rank kf : Nat → Nat},
   Ranked D args res defs rank kf →
     ∀ (π₀ : Names D),
       (∀ (x : Nat) (τ : Ty), D.ty (π₀ x τ) = τ) →
@@ -15,15 +17,15 @@
           (∀ (x : Nat) (τ : Ty), D.ty (π x τ) = τ) ∧
             (∀ (x : Nat), (¬∃ en, en ∈ defs ∧ en.f = x) → π x = π₀ x) ∧
               ∀ (en : Entry), en ∈ defs → Entry.Holds args res π en
-@ranked : ∀ {S : File} {D : Dom}, WF S.dt → Std S.dt D → Ranked D S.args S.res S.dlist S.rank S.kf
-@file_sound : ∀ {S : File} {D : Dom},
+YUP.Ext.ranked : ∀ {S : File} {D : Dom}, WF S.dt → Std S.dt D → Ranked D S.args S.res S.dlist S.rank S.kf
+YUP.Ext.file_sound : ∀ {S : File} {D : Dom},
   S.OK →
     Std S.dt D →
       ∀ {π : Names D},
         Good' π →
           ∀ {tr : D.U → Prop} {v : Nat → Prop},
-            (∀ (a : F), a ∈ S.defs → Valid D π tr v a) → ∀ (it : Item), it ∈ S.ents → Valid D π tr v it.a
-@falsity_from_assumptions : ∀ {S : File} {D : Dom},
+            (∀ (a : F), a ∈ S.defs → Valid S.dt D π tr v a) → ∀ (it : Item), it ∈ S.ents → Valid S.dt D π tr v it.a
+YUP.Ext.falsity_from_assumptions : ∀ {S : File} {D : Dom},
   S.OK →
     Std S.dt D →
       ∀ (π₀ : Names D),
@@ -32,83 +34,2132 @@
             ∃ π,
               Good' π ∧
                 (∀ (x : Nat), ¬S.Checked x → π x = π₀ x) ∧
-                  (∀ (j : Nat) (a : F), S.InD j → S.defs[j]? = some a → Valid D π tr v a) ∧
-                    (S.ProvesFalsity → ∃ j a, S.Assm j a ∧ ¬Valid D π tr v a)
-@conservative : ∀ {S : File} {D : Dom},
+                  (∀ (j : Nat) (a : F), S.InD j → S.defs[j]? = some a → Valid S.dt D π tr v a) ∧
+                    (S.ProvesFalsity → ∃ j a, S.Assm j a ∧ ¬Valid S.dt D π tr v a)
+YUP.Ext.conservative : ∀ {S : File} {D : Dom},
   S.OK →
     Std S.dt D →
       ∀ (π₀ : Names D),
         Good' π₀ →
           ∀ (tr : D.U → Prop) (v : Nat → Prop),
-            (∀ (j : Nat) (a : F), S.Assm j a → Valid D π₀ tr v a ∧ ∀ (x : Nat), F.occ x a → ¬S.Checked x) →
+            (∀ (j : Nat) (a : F), S.Assm j a → Valid S.dt D π₀ tr v a ∧ ∀ (x : Nat), F.occ x a → ¬S.Checked x) →
               ¬S.ProvesFalsity
-@checked_file_consistent : ∀ {S : File}, S.OK → (∀ (j : Nat), j < S.defs.length → S.InD j) → ¬S.ProvesFalsity
-@classical_true : ∀ {D : Dom} (π : Names D) (tr : D.U → Prop) (v : Nat → Prop),
-  Valid D π tr v ((((F.pb 0).imp F.bot).imp F.bot).imp (F.pb 0)).allP
-@ext_true : ∀ {sg : Nat → Decl} {A : Nat → STy} (π : Names (std sg A)) (tr : (std sg A).U → Prop) (v : Nat → Prop),
-  Valid (std sg A) π tr v
+YUP.Ext.checked_file_consistent : ∀ {S : File}, S.OK → (∀ (j : Nat), j < S.defs.length → S.InD j) → ¬S.ProvesFalsity
+YUP.Ext.classical_true : ∀ {D : Dom} {dt : Nat → Decl} (π : Names D) (tr : D.U → Prop) (v : Nat → Prop),
+  Valid dt D π tr v ((((F.pb 0).imp F.bot).imp F.bot).imp (F.pb 0)).allP
+YUP.Ext.ext_true : ∀ {sg : Nat → Decl} {A : Nat → STy} (π : Names (std sg A)) (tr : (std sg A).U → Prop)
+  (v : Nat → Prop),
+  Valid sg (std sg A) π tr v
     (F.all ((Ty.tv 0).arrow (Ty.tv 1))
       (F.all ((Ty.tv 0).arrow (Ty.tv 1))
         ((F.all (Ty.tv 0) (F.eq ((Tm.bv 2).app (Tm.bv 0)) ((Tm.bv 1).app (Tm.bv 0)) (Ty.tv 1))).imp
           (F.eq (Tm.bv 1) (Tm.bv 0) ((Ty.tv 0).arrow (Ty.tv 1))))))
-@erase_eq : ∀ {sg : Nat → Decl} {D : Dom} (hwf : WF sg) (hD : Std sg D) {π : Names D},
+YUP.Ext.erase_eq : ∀ {sg : Nat → Decl} {D : Dom} (hwf : WF sg) (hD : Std sg D) {π : Names D},
   Good' π →
     ∀ {θ : Nat → Ty} (e : Nat → D.U) {t u : Tm} {τ : Ty},
       Has sg t τ →
         Has sg u τ →
           UTm.eval (alg hwf hD π θ) t.erase = UTm.eval (alg hwf hD π θ) u.erase → Tm.eval D π θ e t = Tm.eval D π θ e u
-@found_types : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {r : Raw} {e : ETm} {τ : Ty} {st' : St},
-  Chk S ψ Δ { θ := [], next := 0 } r e (up τ) st' → ∀ (b : Nat → Ty), Tp S ψ Δ (ETm.fill (solve st'.θ b) e) τ
-@found_same : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {st : St} {r : Raw} {e : ETm} {τ : UT} {st' : St},
+YUP.Ext.found_types : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {r : Raw} {e : ETm} {τ : UT}
+  {st' : St},
+  S.SigOK →
+    (∀ (p : Nat × UT), p ∈ ψ → UT.ok S p.snd) →
+      (∀ (τ : UT), τ ∈ Δ → UT.ok S τ) →
+        UT.ok S τ →
+          SolOK st.θ →
+            SolTy S st.θ →
+              Chk S ψ Δ st r e τ st' →
+                ∀ {b : Nat → Ty},
+                  Tys S b →
+                    have s := solve st'.θ b;
+                    Tp S (fillC s ψ) (List.map (UT.fill s) Δ) (ETm.fill s e) (UT.fill s τ)
+YUP.Ext.found_same : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {r : Raw} {e : ETm} {τ : UT} {st' : St},
   Chk S ψ Δ st r e τ st' → ∀ (s : Nat → Ty), (ETm.fill s e).raw = r
-@found_prop : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {a : RF} {a' : EF} {st' : St},
-  ChkP S ψ φ [] 0 { θ := [], next := 0 } a a' st' → ∀ (b : Nat → Ty), Prp S ψ φ [] 0 (EF.fill (solve st'.θ b) a')
-@aeq_sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ : Sol} {a b : EF} {θ' : Sol},
+YUP.Ext.found_prop : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {st : St} {a : RF} {a' : EF} {st' : St},
+  S.SigOK →
+    (∀ (p : Nat × UT), p ∈ ψ → UT.ok S p.snd) →
+      SolOK st.θ →
+        SolTy S st.θ →
+          ChkP S ψ φ [] 0 st a a' st' →
+            ∀ {b : Nat → Ty}, Tys S b → Prp S (fillC (solve st'.θ b) ψ) φ [] 0 (EF.fill (solve st'.θ b) a')
+YUP.Ext.aeq_sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ : Sol} {a b : EF} {θ' : Sol},
   AEq θ a b θ' →
     ∀ {s : Nat → Ty} {Δ : List Ty} {m : Nat},
       Sat s θ' → Sat s θ ∧ (Prp S ψ φ Δ m (EF.fill s a) → Prp S ψ φ Δ m (EF.fill s b) → EF.fill s a = EF.fill s b)
-@cites_hyp : ∀ {S : File} {N : Nat → Ty → Prop} {it : Item} {b : F} {Γ : List F},
-  it ∈ S.ents → Cites S N it.a b → Hyp S Γ b
-@annotated_hyp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ θ' : Sol} {f : Nat → UT} {s : Nat → Ty}
+YUP.Ext.fib_checked : ∀ (rest : Nat → Decl),
+  (defFile rest fibSig fibDefs).Checked 0 ∧ (defFile rest fibSig fibDefs).Checked 1
+YUP.Ext.sorted_checked : ∀ (rest : Nat → Decl), (defFile rest sortedSig sortedDefs).Checked 0
+YUP.Ext.last_checked : ∀ (rest : Nat → Decl), (defFile rest lastSig lastDefs).Checked 0
+YUP.Ext.same_unchecked : ∀ (rest : Nat → Decl),
+  ¬(defFile rest (oneSig nat)
+          [{ f := 0, Δ := [nat], ps := [sucP (Pat.var 0)], rhs := call1 0 nat nat (suc (Tm.bv 0)) }]).Checked
+      0
+YUP.Ext.larger_unchecked : ∀ (rest : Nat → Decl),
+  ¬(defFile rest (oneSig nat)
+          [{ f := 0, Δ := [nat], ps := [sucP (Pat.var 0)], rhs := call1 0 nat nat (suc (suc (Tm.bv 0))) }]).Checked
+      0
+YUP.Ext.nil_unchecked : ∀ (rest : Nat → Decl),
+  ¬(defFile rest (oneSig (list (list nat)))
+          [{ f := 0, Δ := [list (list nat)], ps := [consP (list nat) (nilP nat) (Pat.var 0)],
+              rhs := call1 0 (list (list nat)) nat (nil (list nat)) }]).Checked
+      0
+YUP.Ext.cites_hyp : ∀ {S : File} {used : Nat → Prop} {N : Nat → Ty → Prop} {it : Item} {b : F} {Γ : List F},
+  S.SigOK →
+    it ∈ S.ents → Prp S [] [] [] 0 it.a → (∀ (x : Nat) (τ : Ty), N x τ → S.type τ) → Cites S used N it.a b → Hyp S Γ b
+YUP.Ext.annotated_hyp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {θ θ' : Sol} {f : Nat → UT} {s : Nat → Ty}
   {it : Item} {b : EF} {Γ : List F},
   it ∈ S.ents →
     AEq θ b (F.at f it.a) θ' →
-      Sat s θ' →
-        Prp S ψ φ [] 0 (EF.fill s b) → Prp S ψ φ [] 0 (F.inst (fun i => UT.fill s (f i)) it.a) → Hyp S Γ (EF.fill s b)
-@open_entry : ∀ {S : File} {ψ : List (Nat × Ty)} {it : Item} {φ : List Nat} {Γ : List F} {C : F} {τ : Ty} {a : F},
+      (∀ (i : Nat), UT.ok S (f i)) →
+        Tys S s →
+          Sat s θ' →
+            Prp S ψ φ [] 0 (EF.fill s b) →
+              Prp S ψ φ [] 0 (F.inst (fun i => UT.fill s (f i)) it.a) → Hyp S Γ (EF.fill s b)
+YUP.Ext.open_entry : ∀ {S : File} {ψ : List (Nat × Ty)} {it : Item} {φ : List Nat} {Γ : List F} {C : F} {τ : Ty}
+  {a : F},
   it ∈ S.ents →
     it.a = F.ex τ a →
-      ∀ (f : Nat → UT) (s : Nat → Ty) (y : Nat),
-        Fresh S (F.ex (UT.fill s (Ty.at f τ)) (EF.fill s (F.at f a)) :: C :: Γ) y →
-          Dv S ((y, UT.fill s (Ty.at f τ)) :: ψ) φ
-              ((EF.fill s (F.at f a)).openT 0 (Tm.cn y (UT.fill s (Ty.at f τ))) :: Γ) C →
-            Dv S ψ φ Γ C
-open_entry_example : ∀ (S : File),
+      ∀ {f : Nat → UT},
+        (∀ (i : Nat), UT.ok S (f i)) →
+          ∀ {s : Nat → Ty},
+            Tys S s →
+              ∀ (y : Nat),
+                Fresh S (F.ex (UT.fill s (Ty.at f τ)) (EF.fill s (F.at f a)) :: C :: Γ) y →
+                  Dv S ((y, UT.fill s (Ty.at f τ)) :: ψ) φ
+                      ((EF.fill s (F.at f a)).openT 0 (Tm.cn y (UT.fill s (Ty.at f τ))) :: Γ) C →
+                    Dv S ψ φ Γ C
+YUP.Ext.open_entry_example : ∀ (S : File),
   { a := F.ex (Ty.tv 0) (F.eq (Tm.bv 0) (Tm.bv 0) (Ty.tv 0)), thm := false } ∈ S.ents →
-    ∀ (y : Nat), (∀ (it : Item), it ∈ S.ents → ¬F.occ y it.a) → Dv S [] [] [] (F.ex nat (F.eq (Tm.bv 0) (Tm.bv 0) nat))
-@acc_sound : ∀ {G : Nat → Prop} {E₀ E R : EqSet} {t u n : UTm},
+    S.type nat →
+      ∀ (y : Nat),
+        (∀ (it : Item), it ∈ S.ents → ¬F.occ y it.a) →
+          ∀ {b : Nat → Ty},
+            Tys S b →
+              UT.fill (solve [(0, up nat)] b) (UT.uk 0) = nat ∧ Dv S [] [] [] (F.ex nat (F.eq (Tm.bv 0) (Tm.bv 0) nat))
+YUP.Ext.open_annotated : ∀ {S : File} {ψ : List (Nat × UT)} {y : Nat} {τ : UT} {a : EF} {φ : List Nat} {st : St}
+  {r : RF} {b : EF} {st' : St} {θ' : Sol} {Γ : List F} {C : F} {s : Nat → Ty},
+  ChkP S ((y, τ) :: ψ) φ [] 0 st r b st' →
+    AEq st'.θ b (a.openT 0 (ETm.cn y τ)) θ' →
+      Tys S s →
+        Sat s θ' →
+          Prp S (fillC s ((y, τ) :: ψ)) φ [] 0 ((EF.fill s a).openT 0 (Tm.cn y (UT.fill s τ))) →
+            Hyp S Γ (F.ex (UT.fill s τ) (EF.fill s a)) →
+              Fresh S (F.ex (UT.fill s τ) (EF.fill s a) :: C :: Γ) y →
+                Dv S (fillC s ((y, τ) :: ψ)) φ (EF.fill s b :: Γ) C → Dv S (fillC s ψ) φ Γ C
+YUP.Ext.open_annotation : ∀ {S : File} (y : Nat),
+  S.type nat →
+    ChkP S [(y, UT.uk 0)] [] [] 0 { θ := [], next := 1 } (RF.eq (Raw.nm y) (Raw.nm y) nat)
+      (EF.eq (ETm.cn y (UT.uk 0)) (ETm.cn y (UT.uk 0)) (up nat)) { θ := [(0, up nat)], next := 1 }
+YUP.Ext.open_compare : ∀ (y : Nat),
+  AEq [(0, up nat)] (EF.eq (ETm.cn y (UT.uk 0)) (ETm.cn y (UT.uk 0)) (up nat))
+    ((F.at UT.uk (F.eq (Tm.bv 0) (Tm.bv 0) (Ty.tv 0))).openT 0 (ETm.cn y (UT.uk 0))) [(0, up nat)]
+YUP.Ext.fixed_eq : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {θ : Sol} {t u : ETm} {τ : UT}
+  {b s : Nat → Ty},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      NewTys (Used θ ψ Γ t u τ) b →
+        Prp S ψ φ [] 0 (F.eq (ETm.fill (solve θ b) t) (ETm.fill (solve θ b) u) (UT.fill (solve θ b) τ)) →
+          ∀ {hs : List Cited},
+            (∀ (c : Cited), c ∈ hs → Cited.In S Γ c) →
+              ∀ {used : Nat → Prop} (L : List (Tm × Tm)),
+                (∀ (p : Tm × Tm),
+                    p ∈ L →
+                      ∃ σ,
+                        CitedE S used hs
+                          (F.eq (ETm.fill (solve θ b) t) (ETm.fill (solve θ b) u) (UT.fill (solve θ b) τ))
+                          (F.eq p.fst p.snd σ)) →
+                  Entails (List.map (fun p => (p.fst.erase, p.snd.erase)) L) (ETm.fill (solve θ b) t).erase
+                      (ETm.fill (solve θ b) u).erase →
+                    Tys S s → Sat s θ → Dv S ψ φ Γ (F.eq (ETm.fill s t) (ETm.fill s u) (UT.fill s τ))
+YUP.Ext.fixed_eval : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {θ : Sol} {t u : ETm} {τ : UT}
+  {b s : Nat → Ty},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      NewTys (Used θ ψ Γ t u τ) b →
+        Prp S ψ φ [] 0 (F.eq (ETm.fill (solve θ b) t) (ETm.fill (solve θ b) u) (UT.fill (solve θ b) τ)) →
+          ∀ {hs : List Cited},
+            (∀ (c : Cited), c ∈ hs → Cited.In S Γ c) →
+              ∀ {used : Nat → Prop} (L : List ((Tm × Tm) × Tm × Tm)) {t' u' : Tm},
+                (∀ (p : (Tm × Tm) × Tm × Tm),
+                    p ∈ L →
+                      (∃ σ,
+                          CitedE S used hs
+                            (F.eq (ETm.fill (solve θ b) t) (ETm.fill (solve θ b) u) (UT.fill (solve θ b) τ))
+                            (F.eq p.fst.fst p.fst.snd σ)) ∧
+                        Nf S ψ p.fst.fst p.snd.fst ∧ Nf S ψ p.fst.snd p.snd.snd) →
+                  Nf S ψ (ETm.fill (solve θ b) t) t' →
+                    Nf S ψ (ETm.fill (solve θ b) u) u' →
+                      Entails (List.map (fun p => (p.snd.fst.erase, p.snd.snd.erase)) L) t'.erase u'.erase →
+                        Tys S s → Sat s θ → Dv S ψ φ Γ (F.eq (ETm.fill s t) (ETm.fill s u) (UT.fill s τ))
+YUP.Ext.Nf.inst : ∀ {S : File} {ρ : Nat → Ty},
+  Tys S ρ →
+    ∀ {ψ : List (Nat × Ty)} {t t' : Tm} {τ : Ty},
+      FixC ρ ψ → Tp S ψ [] t τ → Nf S ψ t t' → Nf S ψ (Tm.inst ρ t) (Tm.inst ρ t')
+YUP.Ext.UHyp.sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {st : St} {a : EF} {st' : St},
+        UHyp S ψ φ Γ st a st' → ∀ {s : Nat → Ty}, Tys S s → Sat s st'.θ → Sat s st.θ ∧ Hyp S Γ (EF.fill s a)
+YUP.Ext.USpine.sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {st : St} {a d : EF} {st' : St},
+        USpine S ψ φ Γ st a d st' →
+          ∀ {s : Nat → Ty},
+            Tys S s →
+              Sat s st'.θ →
+                Sat s st.θ ∧
+                  (Prp S ψ φ [] 0 (EF.fill s a) →
+                    Spine S ψ Γ (EF.fill s a) (EF.fill s d) ∧ Prp S ψ φ [] 0 (EF.fill s d))
+YUP.Ext.UPf.sound : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {st : St} {a : EF} {st' : St},
+        UPf S ψ φ Γ st a st' →
+          StOK S st.θ →
+            EF.ok S a →
+              (∀ (s : Nat → Ty), Tys S s → Sat s st.θ → Prp S ψ φ [] 0 (EF.fill s a)) →
+                StOK S st'.θ ∧ ∀ (s : Nat → Ty), Tys S s → Sat s st'.θ → Sat s st.θ ∧ Dv S ψ φ Γ (EF.fill s a)
+YUP.Ext.we_know : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {n : Nat} {r : RF} {a : EF} {st₁ st₂ : St} {c : F},
+        ChkP S (upC ψ) φ [] 0 { θ := [], next := n } r a st₁ →
+          UPf S ψ φ Γ st₁ a st₂ →
+            ∀ {b : Nat → Ty},
+              Tys S b →
+                Prp S ψ φ [] 0 (EF.fill (solve st₂.θ b) a) ∧
+                  Dv S ψ φ Γ (EF.fill (solve st₂.θ b) a) ∧ (Dv S ψ φ (EF.fill (solve st₂.θ b) a :: Γ) c → Dv S ψ φ Γ c)
+YUP.Ext.found_proof : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {c : F},
+        Prp S ψ φ [] 0 c → ∀ {n : Nat} {st' : St}, UPf S ψ φ Γ { θ := [], next := n } (F.at UT.tv c) st' → Dv S ψ φ Γ c
+YUP.Ext.closed_hyp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {n : Nat} {a : EF} {st' : St},
+        UHyp S ψ φ Γ { θ := [], next := n } a st' → ∀ {b : Nat → Ty}, Tys S b → Hyp S Γ (EF.fill (solve st'.θ b) a)
+YUP.Ext.forall_left : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {n : Nat} {τ : UT} {a : EF} {r : Raw} {e : ETm} {st₁ st₂ : St} {c : F},
+        UHyp S ψ φ Γ { θ := [], next := n } (EF.all τ a) st₁ →
+          Chk S (upC ψ) [] st₁ r e τ st₂ →
+            ∀ {b : Nat → Ty}, Tys S b → Dv S ψ φ (EF.fill (solve st₂.θ b) (a.openT 0 e) :: Γ) c → Dv S ψ φ Γ c
+YUP.Ext.exists_right : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  S.Typed →
+    CtxOK S ψ φ Γ →
+      ∀ {n : Nat} {τ : Ty} {a : F} {r : Raw} {e : ETm} {st₁ : St},
+        S.type τ →
+          Chk S (upC ψ) [] { θ := [], next := n } r e (up τ) st₁ →
+            ∀ {b : Nat → Ty}, Tys S b → Dv S ψ φ Γ (a.openT 0 (ETm.fill (solve st₁.θ b) e)) → Dv S ψ φ Γ (F.ex τ a)
+YUP.Ext.choose_found : ∀ (rest : Nat → Decl) (Γ : List F),
+  lenNat ∈ Γ →
+    ∃ st', UPf (lenFile rest) [] [] Γ { θ := [], next := 0 } (F.at UT.tv (F.ex nat (F.eq (Tm.bv 0) zero nat))) st'
+YUP.Ext.choose_example : ∀ (rest : Nat → Decl),
+  (∀ (d : Nat), DeclOK (exSig rest) d) →
+    Dv (lenFile rest) [] [] [F.all (list nat) (F.eq ((Tm.cn 0 ((list nat).arrow nat)).app (Tm.bv 0)) zero nat), lenNat]
+      (F.ex nat (F.eq (Tm.bv 0) zero nat))
+YUP.Ext.two_true : ∀ (π : Names twoDom) (tr : twoDom.U → Prop) (v : Nat → Prop), Valid twoSig twoDom π tr v two
+YUP.Ext.two_false : ∀ (sg : Nat → Decl) (A : Nat → STy) (π : Names (std sg A)) (tr : (std sg A).U → Prop)
+  (v : Nat → Prop) (e : Nat → (std sg A).U) (ep : Nat → Prop), ¬F.eval (std sg A) π Ty.tv tr v e ep two
+YUP.Ext.acc_sound : ∀ {G : Nat → Prop} {E₀ E R : EqSet} {t u n : UTm},
   Steps G (E₀, []) (E, R) →
     Rw R t n → Rw R u n → (∀ (x : Nat), UTm.occ x t → G x) → (∀ (x : Nat), UTm.occ x u → G x) → Entails E₀ t u
-'YUP.Ext.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.checked_extends' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.ranked' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.file_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.falsity_from_assumptions' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.conservative' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.checked_file_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.classical_true' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.ext_true' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.std_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.erase_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.found_types' depends on axioms: [propext, Quot.sound]
-'YUP.Ext.found_same' depends on axioms: [propext]
-'YUP.Ext.found_prop' depends on axioms: [propext, Quot.sound]
-'YUP.Ext.aeq_sound' depends on axioms: [propext]
-'YUP.Ext.cites_hyp' depends on axioms: [propext]
-'YUP.Ext.annotated_hyp' depends on axioms: [propext]
-'YUP.Ext.open_entry' depends on axioms: [propext]
-'YUP.Ext.open_entry_example' depends on axioms: [propext]
-'YUP.Ext.acc_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.Ext.pr_checked_file' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'YUP.acc_sound' depends on axioms: [propext, Quot.sound]
+YUP.Ext.std_ok : ∀ {sg : Nat → Decl}, WF sg → ∀ (A : Nat → STy), Std sg (std sg A)
+YUP.Ext.pr_checked_file : ∀ (rest : Nat → Decl), (prFile rest).Checked 0
+YUP.sound : ∀ {sg : YUP.Sig},
+  sg.WF →
+    ∀ {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F},
+      YUP.D sg ψ Γ a →
+        ∀ (M : YUP.Model),
+          M.sig = sg →
+            ∀ (ρ e : Nat → YUP.V) (v ep : Nat → Prop),
+              YUP.Respects M ψ ρ → YUP.Holds M ρ e v ep Γ → YUP.F.eval M ρ e v ep a
+YUP.acc_sound : ∀ {G : List Nat} {E0 E R : YUP.Eqs} {t u n : YUP.Tm},
+  YUP.Steps G (E0, []) (E, R) →
+    YUP.Rw R t n →
+      YUP.Rw R u n → (∀ (x : Nat), x ∈ t.fvs → x ∈ G) → (∀ (x : Nat), x ∈ u.fvs → x ∈ G) → YUP.Entails E0 t u
+YUP.Ext.aeq_iff : ∀ {ρ : Nat → Ty} {a b : NF}, Apart ρ a → Apart ρ b → (Aeq a b ↔ NF.tr ρ a = NF.tr ρ b)
+YUP.Ext.aeq_iff_all : ∀ {a b : NF}, Aeq a b ↔ ∀ (ρ : Nat → Ty), NF.tr ρ a = NF.tr ρ b
+YUP.Ext.new_iff : ∀ {x y : Nat} {b b' : NF},
+  (∃ z, New x y b b' z ∧ Aeq (NF.swap x z b) (NF.swap y z b')) ↔
+    ∀ (z : Nat), New x y b b' z → Aeq (NF.swap x z b) (NF.swap y z b')
+YUP.Ext.newP_iff : ∀ {P Q : Nat} {a b : NF},
+  (∃ R, NewP P Q a b R ∧ Aeq (NF.swapP P R a) (NF.swapP Q R b)) ↔
+    ∀ (R : Nat), NewP P Q a b R → Aeq (NF.swapP P R a) (NF.swapP Q R b)
+YUP.Ext.sub_tr : ∀ {x : Nat} {t : NTm} {a a' : NF} (ρ : Nat → Ty),
+  YUP.Ext.Sub x t a a' → NF.tr ρ a' = (NF.body ρ x a).openT 0 (NTm.tr ρ t)
+YUP.Ext.sub_unique : ∀ {x : Nat} {t : NTm} {a a' a'' : NF}, YUP.Ext.Sub x t a a' → YUP.Ext.Sub x t a a'' → Aeq a' a''
+YUP.Ext.subP_tr : ∀ {P : Nat} {B a a' : NF} (ρ : Nat → Ty),
+  SubP P B a a' → NF.tr ρ a' = (NF.bodyP ρ P a).openP 0 (NF.tr ρ B)
+YUP.Ext.subP_unique : ∀ {P : Nat} {B a a' a'' : NF}, SubP P B a a' → SubP P B a a'' → Aeq a' a''
+YUP.Ext.fv_tr : ∀ {ρ : Nat → Ty} {y : Nat} (a : NF), F.occ y (NF.tr ρ a) ↔ NF.FV y a
+YUP.Ext.fvP_tr : ∀ {ρ : Nat → Ty} {P : Nat} (a : NF), F.occP P (NF.tr ρ a) ↔ NF.FVP P a
+YUP.Ext.alpha_rule : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {ρ : Nat → Ty} {A B : NF},
+  Dv S ψ φ Γ (NF.tr ρ A) → Aeq A B → Dv S ψ φ Γ (NF.tr ρ B)
+YUP.Ext.alpha_hyp : ∀ {S : File} {Γ : List F} {ρ : Nat → Ty} {A B : NF},
+  Hyp S Γ (NF.tr ρ A) → Aeq A B → Hyp S Γ (NF.tr ρ B)
+YUP.Ext.old_rule : ∀ (τ : Ty) (c : Ctor) (σ : Ty) {x y : Nat},
+  x ≠ y →
+    have B := NF.eq (NTm.var x) (NTm.con c σ) τ;
+    (∀ (z : Nat), New x y B B z → Aeq (NF.swap x z B) (NF.swap x z B)) ∧
+      ¬Aeq (NF.all x τ B) (NF.all y τ B) ∧ ∀ (ρ : Nat → Ty), NF.tr ρ (NF.all x τ B) ≠ NF.tr ρ (NF.all y τ B)
+YUP.Ext.Pf.dv : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {p : Pr} {a : NF},
+  WfE S →
+    Pf S ψ φ Γ p a → WfC S ψ φ Γ → Prp S.tr ψ φ [] 0 (NF.tr (tyOf ψ) a) → Dv S.tr ψ φ (ctxF ψ Γ) (NF.tr (tyOf ψ) a)
+YUP.Ext.NFile.OK.tr : ∀ {S : NFile}, S.OK → S.tr.OK
+YUP.Ext.written_sound : ∀ {S : NFile} {D : Dom} {tr : D.U → Prop},
+  S.OK →
+    Std S.dt D →
+      ∀ {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {p : Pr} {a : NF},
+        Pf S ψ φ Γ p a →
+          WfC S ψ φ Γ →
+            Prp S.tr ψ φ [] 0 (NF.tr (tyOf ψ) a) →
+              ∀ (π : Names D),
+                Good' π →
+                  ∀ (θ : Nat → Ty),
+                    Closed S.dt θ →
+                      ∀ (v : Nat → Prop) (e : Nat → D.U) (ep : Nat → Prop),
+                        EntsOK S.tr tr π v → Hyps tr π θ v e ep (ctxF ψ Γ) → F.eval D π θ tr v e ep (NF.tr (tyOf ψ) a)
+YUP.Ext.written_falsity : ∀ {S : NFile},
+  S.OK →
+    (∀ (j : Nat), j < S.tr.defs.length → S.tr.InD j) → ∀ (H : Nat), ¬{ name := H, a := NF.bot, thm := true } ∈ S.ents
+YUP.Ext.E_typed : ∀ {S : File},
+  S.OK →
+    ∀ {j : Nat} {en : Entry} {r : Nat → Nat},
+      (∀ (i i' : Nat), r i = r i' → i = i') →
+        S.defs[j]? = some (F.inst (renTy r) (Entry.prop S en)) →
+          S.sig en.f ≠ none → en.ps.length = (S.args en.f).length → Pat.fullL S en.ps → S.E j en
+YUP.Ext.entails_iff : ∀ {E : List (UTm × UTm)} {t u : UTm}, Eqv E t u ↔ Entails E t u
+YUP.Ext.Uni.sound : ∀ {θ : Sol} {τ τ' : UT} {θ' : Sol},
+  Uni θ τ τ' θ' → ∀ {s : Nat → Ty}, Sat s θ' → Sat s θ ∧ UT.fill s τ = UT.fill s τ'
+YUP.Ext.solve_sat : ∀ {θ : Sol}, SolOK θ → ∀ (b : Nat → Ty), Sat (solve θ b) θ
+YUP.Ext.entry_fill : ∀ (s : Nat → Ty) (f : Nat → UT) (a : F), EF.fill s (F.at f a) = F.inst (fun i => UT.fill s (f i)) a
+YUP.Ext.indNat : ∀ (rest : Nat → Decl) (τ : Ty) (as : List F) {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {C : F}
+  (n : Nat),
+  Fresh (exFile rest τ as) (F.all nat C :: Γ) n →
+    Dv (exFile rest τ as) ψ φ Γ (C.openT 0 zero) →
+      Dv (exFile rest τ as) ((n, nat) :: ψ) φ (C.openT 0 (Tm.cn n nat) :: Γ) (C.openT 0 (suc (Tm.cn n nat))) →
+        Dv (exFile rest τ as) ψ φ Γ (F.all nat C)
+YUP.Ext.indList : ∀ (rest : Nat → Decl) (τ : Ty) (as : List F) {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {C : F}
+  {a : Ty} (x xs : Nat),
+  x ≠ xs →
+    Fresh (exFile rest τ as) (F.all (list a) C :: Γ) x →
+      Fresh (exFile rest τ as) (F.all (list a) C :: Γ) xs →
+        Dv (exFile rest τ as) ψ φ Γ (C.openT 0 (Tm.con (2, 0) (list a))) →
+          Dv (exFile rest τ as) ((x, a) :: (xs, list a) :: ψ) φ (C.openT 0 (Tm.cn xs (list a)) :: Γ)
+              (C.openT 0
+                (((Tm.con (2, 1) (a.arrow ((list a).arrow (list a)))).app (Tm.cn x a)).app (Tm.cn xs (list a)))) →
+            Dv (exFile rest τ as) ψ φ Γ (F.all (list a) C)
+YUP.Ext.indBool : ∀ (rest : Nat → Decl) (τ : Ty) (as : List F) {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F}
+  {C : F},
+  Dv (exFile rest τ as) ψ φ Γ (C.openT 0 (Tm.con (1, 0) (Ty.data 1 Ty.tnil))) →
+    Dv (exFile rest τ as) ψ φ Γ (C.openT 0 (Tm.con (1, 1) (Ty.data 1 Ty.tnil))) →
+      Dv (exFile rest τ as) ψ φ Γ (F.all (Ty.data 1 Ty.tnil) C)
+YUP.Ext.indPair : ∀ (rest : Nat → Decl) (τ : Ty) (as : List F) {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {C : F}
+  {a b : Ty} (x y : Nat),
+  x ≠ y →
+    Fresh (exFile rest τ as) (F.all (pair a b) C :: Γ) x →
+      Fresh (exFile rest τ as) (F.all (pair a b) C :: Γ) y →
+        Dv (exFile rest τ as) ((x, a) :: (y, b) :: ψ) φ Γ
+            (C.openT 0 (((Tm.con (3, 0) (a.arrow (b.arrow (pair a b)))).app (Tm.cn x a)).app (Tm.cn y b))) →
+          Dv (exFile rest τ as) ψ φ Γ (F.all (pair a b) C)
+YUP.Ext.merge_unsound : ∀ (rest : Nat → Decl) (A : Nat → STy),
+  ∃ π,
+    Good' π ∧
+      ¬∀ (θ : Nat → Ty) (e : Nat → (std (exSig rest) A).U),
+          Tm.eval (std (exSig rest) A) π θ e (Tm.cn 0 ((Ty.tv 0).arrow nat)) =
+            Tm.eval (std (exSig rest) A) π θ e (Tm.cn 0 (nat.arrow nat))
+YUP.Ext.EvSteps.keeps : ∀ {S : File} {ψ : List (Nat × Ty)} {t t' : Tm} {τ : Ty},
+  EvSteps S ψ t t' → Tp S ψ [] t τ → Tp S ψ [] t' τ
+YUP.Ext.EvSteps.val : ∀ {S : File} {D : Dom},
+  WF S.dt →
+    Std S.dt D →
+      ∀ {π : Names D},
+        Good' π →
+          ∀ {tr : D.U → Prop} {v : Nat → Prop},
+            (∀ (it : Item), it ∈ S.ents → Valid S.dt D π tr v it.a) →
+              ∀ {ψ : List (Nat × Ty)} {t t' : Tm},
+                EvSteps S ψ t t' →
+                  ∀ {θ : Nat → Ty}, Closed S.dt θ → ∀ (e : Nat → D.U), Tm.eval D π θ e t = Tm.eval D π θ e t'
+definition YUP.Tm.match_on_same_ctor._@.YUP.Syntax.3032191968._hygCtx._hyg.60 #520258309
+definition YUP.Tm.match_on_same_ctor.het._@.YUP.Syntax.3032191968._hygCtx._hyg.60 #270114740
+rules YUP.Arg : Type
+  YUP.Arg.self : YUP.Arg
+  YUP.Arg.ty : YUP.Ty → YUP.Arg
+definition YUP.ArgOK #249936211
+definition YUP.Closed #124026767
+rules YUP.CtorApp : YUP.Sig → YUP.Ty → YUP.Tm → YUP.Key → List YUP.Tm → Prop
+  YUP.CtorApp.zero : ∀ {sg : YUP.Sig}, YUP.CtorApp sg YUP.Ty.nat YUP.Tm.zero YUP.Key.zero []
+  YUP.CtorApp.suc : ∀ {sg : YUP.Sig} {s : YUP.Tm}, YUP.CtorApp sg YUP.Ty.nat s.suc YUP.Key.suc [s]
+  YUP.CtorApp.nil : ∀ {sg : YUP.Sig} {σ : YUP.Ty}, YUP.CtorApp sg σ.list YUP.Tm.nil YUP.Key.nil []
+  YUP.CtorApp.cons : ∀ {sg : YUP.Sig} {σ : YUP.Ty} {a b : YUP.Tm}, YUP.CtorApp sg σ.list (a.cons b) YUP.Key.cons [a, b]
+  YUP.CtorApp.tt : ∀ {sg : YUP.Sig}, YUP.CtorApp sg YUP.Ty.bool YUP.Tm.tt YUP.Key.tt []
+  YUP.CtorApp.ff : ∀ {sg : YUP.Sig}, YUP.CtorApp sg YUP.Ty.bool YUP.Tm.ff YUP.Key.ff []
+  YUP.CtorApp.pair : ∀ {sg : YUP.Sig} {σ₁ σ₂ : YUP.Ty} {a b : YUP.Tm},
+  YUP.CtorApp sg (σ₁.pair σ₂) (a.pair b) YUP.Key.pair [a, b]
+  YUP.CtorApp.con : ∀ {sg : YUP.Sig} {d c : Nat} {ps : YUP.Ty} {ts : List YUP.Tm},
+  ts.length = (sg.args d c).length →
+    YUP.CtorApp sg (YUP.Ty.data d ps) (YUP.apps (YUP.Tm.con d c) ts) (YUP.Key.con d c) ts
+definition YUP.Ctx #744841638
+rules YUP.D : YUP.Sig → YUP.Ctx → List YUP.F → YUP.F → Prop
+  YUP.D.topR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F}, YUP.D sg ψ Γ YUP.F.top
+  YUP.D.botL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {c : YUP.F}, YUP.F.bot ∈ Γ → YUP.D sg ψ Γ c
+  YUP.D.andR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b : YUP.F},
+  YUP.D sg ψ Γ a → YUP.D sg ψ Γ b → YUP.D sg ψ Γ (a.and b)
+  YUP.D.andL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b c : YUP.F},
+  a.and b ∈ Γ → YUP.D sg ψ (a :: b :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.orR1 : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b : YUP.F}, YUP.D sg ψ Γ a → YUP.D sg ψ Γ (a.or b)
+  YUP.D.orR2 : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b : YUP.F}, YUP.D sg ψ Γ b → YUP.D sg ψ Γ (a.or b)
+  YUP.D.orL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b c : YUP.F},
+  a.or b ∈ Γ → YUP.D sg ψ (a :: Γ) c → YUP.D sg ψ (b :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.impR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b : YUP.F},
+  YUP.D sg ψ (a :: Γ) b → YUP.D sg ψ Γ (a.imp b)
+  YUP.D.impL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a b c : YUP.F},
+  a.imp b ∈ Γ → YUP.D sg ψ Γ a → YUP.D sg ψ (b :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.byH : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F}, a ∈ Γ → YUP.D sg ψ Γ a
+  YUP.D.exR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} {τ : YUP.Ty} {t : YUP.Tm},
+  YUP.Typ sg ψ false t τ → YUP.D sg ψ Γ (a.openT 0 t) → YUP.D sg ψ Γ (YUP.F.ex τ a)
+  YUP.D.exL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a c : YUP.F} {τ : YUP.Ty} (y : Nat),
+  YUP.F.ex τ a ∈ Γ →
+    ¬y ∈ YUP.fvsTL Γ → ¬y ∈ c.fvsT → YUP.D sg ((y, τ) :: ψ) (a.openT 0 (YUP.Tm.fv y) :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.allR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} {τ : YUP.Ty} (y : Nat),
+  ¬y ∈ YUP.fvsTL Γ →
+    ¬y ∈ (YUP.F.all τ a).fvsT → YUP.D sg ((y, τ) :: ψ) Γ (a.openT 0 (YUP.Tm.fv y)) → YUP.D sg ψ Γ (YUP.F.all τ a)
+  YUP.D.allL : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a c : YUP.F} {τ : YUP.Ty} {t : YUP.Tm},
+  YUP.F.all τ a ∈ Γ → YUP.Typ sg ψ false t τ → YUP.D sg ψ (a.openT 0 t :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.indNat : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} (n : Nat),
+  ¬n ∈ YUP.fvsTL Γ →
+    ¬n ∈ (YUP.F.all YUP.Ty.nat a).fvsT →
+      YUP.D sg ψ Γ (a.openT 0 YUP.Tm.zero) →
+        YUP.D sg ((n, YUP.Ty.nat) :: ψ) (a.openT 0 (YUP.Tm.fv n) :: Γ) (a.openT 0 (YUP.Tm.fv n).suc) →
+          YUP.D sg ψ Γ (YUP.F.all YUP.Ty.nat a)
+  YUP.D.indList : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} {τ : YUP.Ty} (x xs : Nat),
+  ¬x ∈ YUP.fvsTL Γ →
+    ¬x ∈ (YUP.F.all τ.list a).fvsT →
+      ¬xs ∈ YUP.fvsTL Γ →
+        ¬xs ∈ (YUP.F.all τ.list a).fvsT →
+          x ≠ xs →
+            YUP.D sg ψ Γ (a.openT 0 YUP.Tm.nil) →
+              YUP.D sg ((x, τ) :: (xs, τ.list) :: ψ) (a.openT 0 (YUP.Tm.fv xs) :: Γ)
+                  (a.openT 0 ((YUP.Tm.fv x).cons (YUP.Tm.fv xs))) →
+                YUP.D sg ψ Γ (YUP.F.all τ.list a)
+  YUP.D.indBool : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F},
+  YUP.D sg ψ Γ (a.openT 0 YUP.Tm.tt) → YUP.D sg ψ Γ (a.openT 0 YUP.Tm.ff) → YUP.D sg ψ Γ (YUP.F.all YUP.Ty.bool a)
+  YUP.D.indData : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} {d : Nat} {ps : YUP.Ty}
+  (xs : Nat → List Nat),
+  (∀ (c : Nat), c < (sg.decl d).ctors.length → (xs c).length = (sg.args d c).length) →
+    (∀ (c : Nat), c < (sg.decl d).ctors.length → (xs c).Nodup) →
+      (∀ (c : Nat),
+          c < (sg.decl d).ctors.length →
+            ∀ (x : Nat), x ∈ xs c → ¬x ∈ YUP.fvsTL Γ ∧ ¬x ∈ (YUP.F.all (YUP.Ty.data d ps) a).fvsT) →
+        (∀ (c : Nat),
+            c < (sg.decl d).ctors.length →
+              YUP.D sg (YUP.ctxOf (xs c) (List.map (YUP.Arg.type d ps) (sg.args d c)) ++ ψ)
+                (YUP.ihs a (xs c) (sg.args d c) ++ Γ)
+                (a.openT 0 (YUP.apps (YUP.Tm.con d c) (List.map YUP.Tm.fv (xs c))))) →
+          YUP.D sg ψ Γ (YUP.F.all (YUP.Ty.data d ps) a)
+  YUP.D.byEq : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {t u : YUP.Tm} {τ : YUP.Ty} (E : List (YUP.Tm × YUP.Tm)),
+  (∀ (p : YUP.Tm × YUP.Tm), p ∈ E → ∃ τ', YUP.F.eq p.fst p.snd τ' ∈ Γ) →
+    YUP.Entails E t u → YUP.D sg ψ Γ (YUP.F.eq t u τ)
+  YUP.D.byEval : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {t u t' u' : YUP.Tm} {τ : YUP.Ty}
+  (I E E' : List (YUP.Tm × YUP.Tm)),
+  (∀ (p : YUP.Tm × YUP.Tm), p ∈ I → ∃ a, a ∈ Γ ∧ ∃ τ', YUP.Spine sg ψ Γ a (YUP.F.eq p.fst p.snd τ')) →
+    (∀ (p : YUP.Tm × YUP.Tm), p ∈ E → ∃ τ', YUP.F.eq p.fst p.snd τ' ∈ Γ) →
+      YUP.Forall2 (fun p q => YUP.Ev I p.fst q.fst ∧ YUP.Ev I p.snd q.snd) E E' →
+        YUP.Ev I t t' → YUP.Ev I u u' → YUP.Entails E' t' u' → YUP.D sg ψ Γ (YUP.F.eq t u τ)
+  YUP.D.label : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a c : YUP.F},
+  YUP.D sg ψ Γ a → YUP.D sg ψ (a :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.spine : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a c : YUP.F},
+  a ∈ Γ → YUP.Spine sg ψ Γ a c → YUP.D sg ψ Γ c
+  YUP.D.allPR : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F} (P : Nat),
+  ¬P ∈ YUP.fvsPL Γ → ¬P ∈ a.allP.fvsP → YUP.D sg ψ Γ (a.openP 0 (YUP.F.pv P)) → YUP.D sg ψ Γ a.allP
+  YUP.D.weGet : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a a' c : YUP.F},
+  a ∈ Γ → YUP.Inst a a' → YUP.D sg ψ (a' :: Γ) c → YUP.D sg ψ Γ c
+  YUP.D.distinct : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {t u : YUP.Tm} {τ : YUP.Ty} {k k' : YUP.Key}
+  {ts us : List YUP.Tm},
+  YUP.CtorApp sg τ t k ts →
+    YUP.CtorApp sg τ u k' us →
+      k ≠ k' → YUP.Typ sg ψ false t τ → YUP.Typ sg ψ false u τ → YUP.D sg ψ Γ ((YUP.F.eq t u τ).imp YUP.F.bot)
+  YUP.D.inject : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {t u : YUP.Tm} {τ : YUP.Ty} {k : YUP.Key}
+  {ts us : List YUP.Tm} {C : YUP.F},
+  YUP.CtorApp sg τ t k ts →
+    YUP.CtorApp sg τ u k us →
+      YUP.Typ sg ψ false t τ → YUP.Typ sg ψ false u τ → YUP.EqConj ts us C → YUP.D sg ψ Γ ((YUP.F.eq t u τ).imp C)
+rules YUP.Decl : Type
+  YUP.Decl.mk : Nat → List (List YUP.Arg) → YUP.Decl
+definition YUP.Entails #189956170
+rules YUP.EqConj : List YUP.Tm → List YUP.Tm → YUP.F → Prop
+  YUP.EqConj.leaf : ∀ {ts us : List YUP.Tm} {a b : YUP.Tm} {τ : YUP.Ty},
+  (a, b) ∈ ts.zip us → YUP.EqConj ts us (YUP.F.eq a b τ)
+  YUP.EqConj.and : ∀ {ts us : List YUP.Tm} {A B : YUP.F},
+  YUP.EqConj ts us A → YUP.EqConj ts us B → YUP.EqConj ts us (A.and B)
+definition YUP.Eqs #710957838
+rules YUP.Ev : List (YUP.Tm × YUP.Tm) → YUP.Tm → YUP.Tm → Prop
+  YUP.Ev.refl : ∀ {I : List (YUP.Tm × YUP.Tm)} (t : YUP.Tm), YUP.Ev I t t
+  YUP.Ev.step : ∀ {I : List (YUP.Tm × YUP.Tm)} {l r : YUP.Tm}, (l, r) ∈ I → YUP.Ev I l r
+  YUP.Ev.trans : ∀ {I : List (YUP.Tm × YUP.Tm)} {t u w : YUP.Tm}, YUP.Ev I t u → YUP.Ev I u w → YUP.Ev I t w
+  YUP.Ev.app : ∀ {I : List (YUP.Tm × YUP.Tm)} {f f' a a' : YUP.Tm},
+  YUP.Ev I f f' → YUP.Ev I a a' → YUP.Ev I (f.app a) (f'.app a')
+  YUP.Ev.suc : ∀ {I : List (YUP.Tm × YUP.Tm)} {a a' : YUP.Tm}, YUP.Ev I a a' → YUP.Ev I a.suc a'.suc
+  YUP.Ev.cons : ∀ {I : List (YUP.Tm × YUP.Tm)} {a a' b b' : YUP.Tm},
+  YUP.Ev I a a' → YUP.Ev I b b' → YUP.Ev I (a.cons b) (a'.cons b')
+  YUP.Ev.pair : ∀ {I : List (YUP.Tm × YUP.Tm)} {a a' b b' : YUP.Tm},
+  YUP.Ev I a a' → YUP.Ev I b b' → YUP.Ev I (a.pair b) (a'.pair b')
+rules YUP.F : Type
+  YUP.F.top : YUP.F
+  YUP.F.bot : YUP.F
+  YUP.F.and : YUP.F → YUP.F → YUP.F
+  YUP.F.or : YUP.F → YUP.F → YUP.F
+  YUP.F.imp : YUP.F → YUP.F → YUP.F
+  YUP.F.eq : YUP.Tm → YUP.Tm → YUP.Ty → YUP.F
+  YUP.F.all : YUP.Ty → YUP.F → YUP.F
+  YUP.F.ex : YUP.Ty → YUP.F → YUP.F
+  YUP.F.pv : Nat → YUP.F
+  YUP.F.pb : Nat → YUP.F
+  YUP.F.allP : YUP.F → YUP.F
+  YUP.F.tp : YUP.Tm → YUP.F
+rules YUP.Forall2 : {α β : Type} → (α → β → Prop) → List α → List β → Prop
+  YUP.Forall2.nil : ∀ {α β : Type} {R : α → β → Prop}, YUP.Forall2 R [] []
+  YUP.Forall2.cons : ∀ {α β : Type} {R : α → β → Prop} {a : α} {b : β} {as : List α} {bs : List β},
+  R a b → YUP.Forall2 R as bs → YUP.Forall2 R (a :: as) (b :: bs)
+definition YUP.Holds #23603057
+rules YUP.Inst : YUP.F → YUP.F → Prop
+  YUP.Inst.id : ∀ {a : YUP.F}, YUP.Inst a a
+  YUP.Inst.step : ∀ {a d : YUP.F} (B : YUP.F),
+  YUP.F.lcT 0 B → YUP.F.lcP 0 B → YUP.Inst (a.openP 0 B) d → YUP.Inst a.allP d
+rules YUP.Key : Type
+  YUP.Key.zero : YUP.Key
+  YUP.Key.suc : YUP.Key
+  YUP.Key.nil : YUP.Key
+  YUP.Key.cons : YUP.Key
+  YUP.Key.tt : YUP.Key
+  YUP.Key.ff : YUP.Key
+  YUP.Key.pair : YUP.Key
+  YUP.Key.con : Nat → Nat → YUP.Key
+rules YUP.Model : Type
+  YUP.Model.mk : (app : YUP.V → YUP.V → YUP.V) →
+  (Nat → YUP.V → Prop) →
+    (sig : YUP.Sig) →
+      autoParam
+          (∀ (d c : Nat) (args : List YUP.V) (x : YUP.V),
+            args.length < (sig.args d c).length → app (YUP.V.con d c args) x = YUP.V.con d c (args ++ [x]))
+          YUP.Model.app_con._autoParam →
+        YUP.Model
+definition YUP.Respects #673256397
+rules YUP.Rw : YUP.Eqs → YUP.Tm → YUP.Tm → Prop
+  YUP.Rw.refl : ∀ {R : YUP.Eqs} (t : YUP.Tm), YUP.Rw R t t
+  YUP.Rw.step : ∀ {R : YUP.Eqs} {t u : YUP.Tm} (l r : YUP.Tm), (l, r) ∈ R → YUP.Rw R (t.repl l r) u → YUP.Rw R t u
+definition YUP.Sig #83482503
+rules YUP.Spine : YUP.Sig → YUP.Ctx → List YUP.F → YUP.F → YUP.F → Prop
+  YUP.Spine.id : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {a : YUP.F}, YUP.Spine sg ψ Γ a a
+  YUP.Spine.imp : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {b c d : YUP.F},
+  b ∈ Γ → YUP.Spine sg ψ Γ c d → YUP.Spine sg ψ Γ (b.imp c) d
+  YUP.Spine.all : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {Γ : List YUP.F} {t : YUP.Tm} {τ : YUP.Ty} {a d : YUP.F},
+  YUP.Typ sg ψ false t τ → YUP.Spine sg ψ Γ (a.openT 0 t) d → YUP.Spine sg ψ Γ (YUP.F.all τ a) d
+rules YUP.Step : List Nat → YUP.Eqs × YUP.Eqs → YUP.Eqs × YUP.Eqs → Prop
+  YUP.Step.ext : ∀ {G : List Nat} (E R : YUP.Eqs) (l : YUP.Tm) (c : Nat),
+  ¬c ∈ G →
+    ¬c ∈ YUP.fvsE E →
+      ¬c ∈ YUP.fvsE R → ¬c ∈ l.fvs → YUP.Step G (E, R) (YUP.replAll E l (YUP.Tm.fv c), (l, YUP.Tm.fv c) :: R)
+  YUP.Step.sim : ∀ {G : List Nat} (E R : YUP.Eqs) (l r : YUP.Tm), (l, r) ∈ R → YUP.Step G (E, R) (YUP.replAll E l r, R)
+  YUP.Step.ori : ∀ {G : List Nat} (E R : YUP.Eqs) (a b : YUP.Tm),
+  (a, b) ∈ E → YUP.Step G (E, R) (List.erase E (a, b), (a, b) :: R)
+  YUP.Step.ori' : ∀ {G : List Nat} (E R : YUP.Eqs) (a b : YUP.Tm),
+  (a, b) ∈ E → YUP.Step G (E, R) (List.erase E (a, b), (b, a) :: R)
+  YUP.Step.del : ∀ {G : List Nat} (E R : YUP.Eqs) (a : YUP.Tm), YUP.Step G (E, R) (List.erase E (a, a), R)
+  YUP.Step.ded : ∀ {G : List Nat} (E R : YUP.Eqs) (l c d : YUP.Tm),
+  (l, c) ∈ R → (l, d) ∈ R → YUP.Step G (E, R) ((c, d) :: E, List.erase R (l, c))
+  YUP.Step.col : ∀ {G : List Nat} (E R : YUP.Eqs) (c d s c' : YUP.Tm),
+  (c, d) ∈ R → (s, c') ∈ R → YUP.Step G (E, R) (E, (s.repl c d, c') :: List.erase R (s, c'))
+  YUP.Step.com : ∀ {G : List Nat} (E R : YUP.Eqs) (l c d : YUP.Tm),
+  (l, c) ∈ R → (c, d) ∈ R → YUP.Step G (E, R) (E, (l, d) :: List.erase R (l, c))
+rules YUP.Steps : List Nat → YUP.Eqs × YUP.Eqs → YUP.Eqs × YUP.Eqs → Prop
+  YUP.Steps.refl : ∀ {G : List Nat} (s : YUP.Eqs × YUP.Eqs), YUP.Steps G s s
+  YUP.Steps.step : ∀ {G : List Nat} {s s' s'' : YUP.Eqs × YUP.Eqs},
+  YUP.Step G s s' → YUP.Steps G s' s'' → YUP.Steps G s s''
+rules YUP.Tm : Type
+  YUP.Tm.fv : Nat → YUP.Tm
+  YUP.Tm.bv : Nat → YUP.Tm
+  YUP.Tm.app : YUP.Tm → YUP.Tm → YUP.Tm
+  YUP.Tm.tt : YUP.Tm
+  YUP.Tm.ff : YUP.Tm
+  YUP.Tm.zero : YUP.Tm
+  YUP.Tm.suc : YUP.Tm → YUP.Tm
+  YUP.Tm.nil : YUP.Tm
+  YUP.Tm.cons : YUP.Tm → YUP.Tm → YUP.Tm
+  YUP.Tm.pair : YUP.Tm → YUP.Tm → YUP.Tm
+  YUP.Tm.con : Nat → Nat → YUP.Tm
+rules YUP.Ty : Type
+  YUP.Ty.bool : YUP.Ty
+  YUP.Ty.nat : YUP.Ty
+  YUP.Ty.list : YUP.Ty → YUP.Ty
+  YUP.Ty.arrow : YUP.Ty → YUP.Ty → YUP.Ty
+  YUP.Ty.prop : YUP.Ty
+  YUP.Ty.tvar : Nat → YUP.Ty
+  YUP.Ty.pair : YUP.Ty → YUP.Ty → YUP.Ty
+  YUP.Ty.data : Nat → YUP.Ty → YUP.Ty
+  YUP.Ty.param : Nat → YUP.Ty
+  YUP.Ty.tnil : YUP.Ty
+  YUP.Ty.tcons : YUP.Ty → YUP.Ty → YUP.Ty
+rules YUP.Typ : YUP.Sig → YUP.Ctx → Bool → YUP.Tm → YUP.Ty → Prop
+  YUP.Typ.var : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {x : Nat} {τ : YUP.Ty},
+  YUP.lookup ψ x = some τ → YUP.Typ sg ψ true (YUP.Tm.fv x) τ
+  YUP.Typ.app : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {f t : YUP.Tm} {a b : YUP.Ty},
+  YUP.Typ sg ψ true f (a.arrow b) → YUP.Typ sg ψ false t a → YUP.Typ sg ψ true (f.app t) b
+  YUP.Typ.zero : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx}, YUP.Typ sg ψ true YUP.Tm.zero YUP.Ty.nat
+  YUP.Typ.suc : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {t : YUP.Tm},
+  YUP.Typ sg ψ false t YUP.Ty.nat → YUP.Typ sg ψ true t.suc YUP.Ty.nat
+  YUP.Typ.tt : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx}, YUP.Typ sg ψ true YUP.Tm.tt YUP.Ty.bool
+  YUP.Typ.ff : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx}, YUP.Typ sg ψ true YUP.Tm.ff YUP.Ty.bool
+  YUP.Typ.nil : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {τ : YUP.Ty}, YUP.Typ sg ψ false YUP.Tm.nil τ.list
+  YUP.Typ.cons : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {a b : YUP.Tm} {τ : YUP.Ty},
+  YUP.Typ sg ψ false a τ → YUP.Typ sg ψ false b τ.list → YUP.Typ sg ψ false (a.cons b) τ.list
+  YUP.Typ.pair : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {a b : YUP.Tm} {τ₁ τ₂ : YUP.Ty},
+  YUP.Typ sg ψ false a τ₁ → YUP.Typ sg ψ false b τ₂ → YUP.Typ sg ψ false (a.pair b) (τ₁.pair τ₂)
+  YUP.Typ.infer : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {t : YUP.Tm} {τ : YUP.Ty},
+  YUP.Typ sg ψ true t τ → YUP.Typ sg ψ false t τ
+  YUP.Typ.con : ∀ {sg : YUP.Sig} {ψ : YUP.Ctx} {d c : Nat} {ps : YUP.Ty},
+  c < (sg.decl d).ctors.length → YUP.Typ sg ψ true (YUP.Tm.con d c) (YUP.ctorTy sg d c ps)
+rules YUP.V : Type
+  YUP.V.b : Bool → YUP.V
+  YUP.V.n : Nat → YUP.V
+  YUP.V.nil : YUP.V
+  YUP.V.cons : YUP.V → YUP.V → YUP.V
+  YUP.V.pair : YUP.V → YUP.V → YUP.V
+  YUP.V.atom : Nat → YUP.V
+  YUP.V.con : Nat → Nat → List YUP.V → YUP.V
+definition YUP.apps #875252718
+definition YUP.arrows #374094986
+definition YUP.ctorTy #337394136
+definition YUP.ctxOf #848973244
+definition YUP.dataSem #633842798
+definition YUP.fvsE #21914687
+definition YUP.fvsPL #615187125
+definition YUP.fvsTL #376005519
+definition YUP.hasWith #877375407
+definition YUP.ihs #260456206
+definition YUP.instDecidableEqTm #961612836
+definition YUP.lookup #922267024
+definition YUP.ofList #124026
+definition YUP.replAll #862299060
+definition YUP.scons #783604408
+definition YUP.sucV #176423702
+definition YUP.Arg.type #706722446
+definition YUP.ArgOK.match_1 #825519838
+definition YUP.Decl.ctors #731289763
+rules YUP.Ext.AEq : Sol → EF → EF → Sol → Prop
+  YUP.Ext.AEq.top : ∀ {θ : Sol}, AEq θ EF.top EF.top θ
+  YUP.Ext.AEq.bot : ∀ {θ : Sol}, AEq θ EF.bot EF.bot θ
+  YUP.Ext.AEq.and : ∀ {θ θ₁ θ₂ : Sol} {a b a' b' : EF}, AEq θ a a' θ₁ → AEq θ₁ b b' θ₂ → AEq θ (a.and b) (a'.and b') θ₂
+  YUP.Ext.AEq.or : ∀ {θ θ₁ θ₂ : Sol} {a b a' b' : EF}, AEq θ a a' θ₁ → AEq θ₁ b b' θ₂ → AEq θ (a.or b) (a'.or b') θ₂
+  YUP.Ext.AEq.imp : ∀ {θ θ₁ θ₂ : Sol} {a b a' b' : EF}, AEq θ a a' θ₁ → AEq θ₁ b b' θ₂ → AEq θ (a.imp b) (a'.imp b') θ₂
+  YUP.Ext.AEq.eq : ∀ {θ θ₁ θ₂ θ₃ : Sol} {t u : ETm} {τ : UT} {t' u' : ETm} {τ' : UT},
+  Uni θ τ τ' θ₁ → TEq θ₁ t t' θ₂ → TEq θ₂ u u' θ₃ → AEq θ (EF.eq t u τ) (EF.eq t' u' τ') θ₃
+  YUP.Ext.AEq.all : ∀ {θ θ₁ θ₂ : Sol} {τ τ' : UT} {a a' : EF},
+  Uni θ τ τ' θ₁ → AEq θ₁ a a' θ₂ → AEq θ (EF.all τ a) (EF.all τ' a') θ₂
+  YUP.Ext.AEq.ex : ∀ {θ θ₁ θ₂ : Sol} {τ τ' : UT} {a a' : EF},
+  Uni θ τ τ' θ₁ → AEq θ₁ a a' θ₂ → AEq θ (EF.ex τ a) (EF.ex τ' a') θ₂
+  YUP.Ext.AEq.pv : ∀ {θ : Sol} {P : Nat}, AEq θ (EF.pv P) (EF.pv P) θ
+  YUP.Ext.AEq.pb : ∀ {θ : Sol} {i : Nat}, AEq θ (EF.pb i) (EF.pb i) θ
+  YUP.Ext.AEq.allP : ∀ {θ θ₁ : Sol} {a a' : EF}, AEq θ a a' θ₁ → AEq θ a.allP a'.allP θ₁
+  YUP.Ext.AEq.tp : ∀ {θ θ₁ : Sol} {t t' : ETm}, TEq θ t t' θ₁ → AEq θ (EF.tp t) (EF.tp t') θ₁
+rules YUP.Ext.Aeq : NF → NF → Prop
+  YUP.Ext.Aeq.top : Aeq NF.top NF.top
+  YUP.Ext.Aeq.bot : Aeq NF.bot NF.bot
+  YUP.Ext.Aeq.and : ∀ {a b a' b' : NF}, Aeq a a' → Aeq b b' → Aeq (a.and b) (a'.and b')
+  YUP.Ext.Aeq.or : ∀ {a b a' b' : NF}, Aeq a a' → Aeq b b' → Aeq (a.or b) (a'.or b')
+  YUP.Ext.Aeq.imp : ∀ {a b a' b' : NF}, Aeq a a' → Aeq b b' → Aeq (a.imp b) (a'.imp b')
+  YUP.Ext.Aeq.eq : ∀ {t₁ t₂ t₁' t₂' : NTm} {τ τ' : Ty},
+  TAeq t₁ t₁' → TAeq t₂ t₂' → τ = τ' → Aeq (NF.eq t₁ t₂ τ) (NF.eq t₁' t₂' τ')
+  YUP.Ext.Aeq.ex : ∀ {x y : Nat} {τ τ' : Ty} {b b' : NF} (z : Nat),
+  New x y b b' z → Aeq (NF.swap x z b) (NF.swap y z b') → τ = τ' → Aeq (NF.ex x τ b) (NF.ex y τ' b')
+  YUP.Ext.Aeq.all : ∀ {x y : Nat} {τ τ' : Ty} {b b' : NF} (z : Nat),
+  New x y b b' z → Aeq (NF.swap x z b) (NF.swap y z b') → τ = τ' → Aeq (NF.all x τ b) (NF.all y τ' b')
+  YUP.Ext.Aeq.pv : ∀ {P : Nat}, Aeq (NF.pv P) (NF.pv P)
+  YUP.Ext.Aeq.allP : ∀ {P Q : Nat} {a b : NF} (R : Nat),
+  NewP P Q a b R → Aeq (NF.swapP P R a) (NF.swapP Q R b) → Aeq (NF.allP P a) (NF.allP Q b)
+  YUP.Ext.Aeq.tp : ∀ {t t' : NTm}, TAeq t t' → Aeq (NF.tp t) (NF.tp t')
+rules YUP.Ext.Alg : Type 1
+  YUP.Ext.Alg.mk : (T : Type) → (T → T → T) → (Nat → T) → (Nat → Ty → T) → (Ctor → T) → Alg
+definition YUP.Ext.Apart #516562748
+rules YUP.Ext.Arg : Type
+  YUP.Ext.Arg.self : Arg
+  YUP.Ext.Arg.ty : Ty → Arg
+rules YUP.Ext.Calls : File → Nat → Nat → Nat → (Tm → Prop) → Tm → Prop
+  YUP.Ext.Calls.var : ∀ {S : File} {f n k : Nat} {V : Tm → Prop} {i : Nat}, Calls S f n k V (Tm.bv i)
+  YUP.Ext.Calls.con : ∀ {S : File} {f n k : Nat} {V : Tm → Prop} {c : Ctor} {τ : Ty}, Calls S f n k V (Tm.con c τ)
+  YUP.Ext.Calls.name : ∀ {S : File} {f n k : Nat} {V : Tm → Prop} {g : Nat} {τ : Ty},
+  S.sig g ≠ none → g ≠ f → Calls S f n k V (Tm.cn g τ)
+  YUP.Ext.Calls.app : ∀ {S : File} {f n k : Nat} {V : Tm → Prop} {t u : Tm},
+  Calls S f n k V t → Calls S f n k V u → Calls S f n k V (t.app u)
+  YUP.Ext.Calls.call : ∀ {S : File} {f n k : Nat} {V : Tm → Prop} {τ : Ty} {ts : List Tm} {t : Tm},
+  ts.length = n →
+    ts[k]? = some t → V t → (∀ (t : Tm), t ∈ ts → Calls S f n k V t) → Calls S f n k V (apps (Tm.cn f τ) ts)
+rules YUP.Ext.Chk : File → List (Nat × UT) → List UT → St → Raw → ETm → UT → St → Prop
+  YUP.Ext.Chk.infer : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st st₁ : St} {t : Raw} {e : ETm} {τ τ' : UT}
+  {θ₂ : Sol}, Inf S ψ Δ st t e τ' st₁ → Uni st₁.θ τ' τ θ₂ → Chk S ψ Δ st t e τ { θ := θ₂, next := st₁.next }
+  YUP.Ext.Chk.constructor : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st st' : St} {c : Ctor} {ts : List Raw}
+  {es : List ETm} {τ : UT} {θ₀ : Sol} (m : Nat),
+  c.snd < (S.dt c.fst).ctors.length →
+    m ≤ ar S.dt c →
+      Uni st.θ
+          (uarrows (List.drop m (List.map (argU c.fst st.next (S.dt c.fst).params) ((S.dt c.fst).args c.snd)))
+            (UT.data c.fst (news st.next (S.dt c.fst).params)))
+          τ θ₀ →
+        ChkL S ψ Δ { θ := θ₀, next := st.next + (S.dt c.fst).params } ts
+            (List.take m (List.map (argU c.fst st.next (S.dt c.fst).params) ((S.dt c.fst).args c.snd))) es st' →
+          Chk S ψ Δ st (rapps (Raw.con c) ts)
+            (eapps
+              (ETm.con c
+                (uarrows (List.map (argU c.fst st.next (S.dt c.fst).params) ((S.dt c.fst).args c.snd))
+                  (UT.data c.fst (news st.next (S.dt c.fst).params))))
+              es)
+            τ st'
+rules YUP.Ext.ChkL : File → List (Nat × UT) → List UT → St → List Raw → List UT → List ETm → St → Prop
+  YUP.Ext.ChkL.nil : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St}, ChkL S ψ Δ st [] [] [] st
+  YUP.Ext.ChkL.cons : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st st₁ st₂ : St} {t : Raw} {ts : List Raw}
+  {τ : UT} {τs : List UT} {e : ETm} {es : List ETm},
+  Chk S ψ Δ st t e τ st₁ → ChkL S ψ Δ st₁ ts τs es st₂ → ChkL S ψ Δ st (t :: ts) (τ :: τs) (e :: es) st₂
+rules YUP.Ext.ChkP : File → List (Nat × UT) → List Nat → List UT → Nat → St → RF → EF → St → Prop
+  YUP.Ext.ChkP.top : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st : St},
+  ChkP S ψ φ Δ m st RF.top EF.top st
+  YUP.Ext.ChkP.bot : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st : St},
+  ChkP S ψ φ Δ m st RF.bot EF.bot st
+  YUP.Ext.ChkP.and : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ st₂ : St}
+  {a b : RF} {a' b' : EF},
+  ChkP S ψ φ Δ m st a a' st₁ → ChkP S ψ φ Δ m st₁ b b' st₂ → ChkP S ψ φ Δ m st (a.and b) (a'.and b') st₂
+  YUP.Ext.ChkP.or : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ st₂ : St}
+  {a b : RF} {a' b' : EF},
+  ChkP S ψ φ Δ m st a a' st₁ → ChkP S ψ φ Δ m st₁ b b' st₂ → ChkP S ψ φ Δ m st (a.or b) (a'.or b') st₂
+  YUP.Ext.ChkP.imp : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ st₂ : St}
+  {a b : RF} {a' b' : EF},
+  ChkP S ψ φ Δ m st a a' st₁ → ChkP S ψ φ Δ m st₁ b b' st₂ → ChkP S ψ φ Δ m st (a.imp b) (a'.imp b') st₂
+  YUP.Ext.ChkP.eq : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ st₂ : St}
+  {t u : Raw} {e f : ETm} {τ : Ty},
+  S.type τ →
+    Chk S ψ Δ st t e (up τ) st₁ → Chk S ψ Δ st₁ u f (up τ) st₂ → ChkP S ψ φ Δ m st (RF.eq t u τ) (EF.eq e f (up τ)) st₂
+  YUP.Ext.ChkP.all : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ : St} {τ : Ty}
+  {a : RF} {a' : EF},
+  S.type τ → ChkP S ψ φ (up τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (RF.all τ a) (EF.all (up τ) a') st₁
+  YUP.Ext.ChkP.ex : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ : St} {τ : Ty}
+  {a : RF} {a' : EF},
+  S.type τ → ChkP S ψ φ (up τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (RF.ex τ a) (EF.ex (up τ) a') st₁
+  YUP.Ext.ChkP.pv : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st : St} {P : Nat},
+  P ∈ φ ∨ S.sigP P → ChkP S ψ φ Δ m st (RF.pv P) (EF.pv P) st
+  YUP.Ext.ChkP.pb : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st : St} {i : Nat},
+  i < m → ChkP S ψ φ Δ m st (RF.pb i) (EF.pb i) st
+  YUP.Ext.ChkP.allP : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ : St} {a : RF}
+  {a' : EF}, ChkP S ψ φ Δ (m + 1) st a a' st₁ → ChkP S ψ φ Δ m st a.allP a'.allP st₁
+  YUP.Ext.ChkP.tp : ∀ {S : File} {ψ : List (Nat × UT)} {φ : List Nat} {Δ : List UT} {m : Nat} {st st₁ : St} {t : Raw}
+  {e : ETm}, Chk S ψ Δ st t e (up Ty.prop) st₁ → ChkP S ψ φ Δ m st (RF.tp t) (EF.tp e) st₁
+rules YUP.Ext.Cited : Type
+  YUP.Ext.Cited.entry : F → Cited
+  YUP.Ext.Cited.hyp : F → Cited
+  YUP.Ext.Cited.ann : F → Cited
+definition YUP.Ext.CitedE #696864391
+rules YUP.Ext.Cites : File → (Nat → Prop) → (Nat → Ty → Prop) → F → F → Prop
+  YUP.Ext.Cites.cite : ∀ {S : File} {used : Nat → Prop} {N : Nat → Ty → Prop} {a b : F},
+  InC S used N a b → Cites S used N a b
+  YUP.Ext.Cites.none : ∀ {S : File} {used : Nat → Prop} {N : Nat → Ty → Prop} {a : F} {β : Nat → Ty},
+  (¬∃ b, InC S used N a b) → NewTys used β → Cites S used N a (EF.fill β (F.at UT.uk a))
+definition YUP.Ext.Closed #104383663
+definition YUP.Ext.ConAt #706255499
+definition YUP.Ext.ConOK #280348792
+definition YUP.Ext.Ctor #456446308
+rules YUP.Ext.CtxOK : File → List (Nat × Ty) → List Nat → List F → Prop
+  YUP.Ext.CtxOK.mk : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F},
+  (∀ (p : Nat × Ty), p ∈ ψ → S.type p.snd) → (∀ (g : F), g ∈ Γ → Prp S ψ φ [] 0 g) → CtxOK S ψ φ Γ
+definition YUP.Ext.DS #730727926
+rules YUP.Ext.Decl : Type
+  YUP.Ext.Decl.mk : Nat →
+  (ctors : List (List Arg)) →
+    (∃ i, i < ctors.length ∧ ∀ (j : Nat), j < (ctors.getD i []).length → (ctors.getD i [])[j]? ≠ some Arg.self) → Decl
+definition YUP.Ext.DeclOK #837782818
+rules YUP.Ext.Dom : Type 1
+  YUP.Ext.Dom.mk : (U : Type) →
+  (ty : U → Ty) →
+    (app : U → U → U) →
+      (∀ (τ : Ty), ∃ v, ty v = τ) →
+        (∀ {v x : U} {a b : Ty}, ty v = a.arrow b → ty x = a → ty (app v x) = b) →
+          (∀ (a b : Ty) (g : U → U),
+              (∀ (x : U), ty x = a → ty (g x) = b) → ∃ v, ty v = a.arrow b ∧ ∀ (x : U), ty x = a → app v x = g x) →
+            (size : U → Nat) →
+              (arity : Ctor → Nat) →
+                (con : Ctor → Ty → U) →
+                  (∀ (c : Ctor) (τ : Ty), ty (con c τ) = τ) →
+                    (conOK : Ctor → Ty → Prop) →
+                      (∀ {c c' : Ctor} {ts ts' : List Ty} {ρ : Ty} {vs vs' : List U},
+                          conOK c (arrows ts ρ) →
+                            conOK c' (arrows ts' ρ) →
+                              ts.length = arity c →
+                                ts'.length = arity c' →
+                                  Typed ty vs ts →
+                                    Typed ty vs' ts' →
+                                      List.foldl app (con c (arrows ts ρ)) vs =
+                                          List.foldl app (con c' (arrows ts' ρ)) vs' →
+                                        c = c' ∧ vs = vs') →
+                        (∀ {c : Ctor} {ts : List Ty} {ρ : Ty} {vs : List U} {v : U},
+                            conOK c (arrows ts ρ) →
+                              ts.length = arity c →
+                                Typed ty vs ts → v ∈ vs → size v < size (List.foldl app (con c (arrows ts ρ)) vs)) →
+                          Dom
+rules YUP.Ext.Dv : File → List (Nat × Ty) → List Nat → List F → F → Prop
+  YUP.Ext.Dv.topR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F}, Dv S ψ φ Γ F.top
+  YUP.Ext.Dv.botL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {c : F}, Hyp S Γ F.bot → Dv S ψ φ Γ c
+  YUP.Ext.Dv.andR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b : F},
+  Dv S ψ φ Γ a → Dv S ψ φ Γ b → Dv S ψ φ Γ (a.and b)
+  YUP.Ext.Dv.andL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b c : F},
+  Hyp S Γ (a.and b) → Dv S ψ φ (a :: b :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.orR1 : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b : F},
+  Dv S ψ φ Γ a → Dv S ψ φ Γ (a.or b)
+  YUP.Ext.Dv.orR2 : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b : F},
+  Dv S ψ φ Γ b → Dv S ψ φ Γ (a.or b)
+  YUP.Ext.Dv.orL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b c : F},
+  Hyp S Γ (a.or b) → Dv S ψ φ (a :: Γ) c → Dv S ψ φ (b :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.impR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b : F},
+  Dv S ψ φ (a :: Γ) b → Dv S ψ φ Γ (a.imp b)
+  YUP.Ext.Dv.impL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a b c : F},
+  Hyp S Γ (a.imp b) → Dv S ψ φ Γ a → Dv S ψ φ (b :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.byH : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F}, Hyp S Γ a → Dv S ψ φ Γ a
+  YUP.Ext.Dv.exR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F} {τ : Ty} {t : Tm},
+  Tp S ψ [] t τ → Dv S ψ φ Γ (a.openT 0 t) → Dv S ψ φ Γ (F.ex τ a)
+  YUP.Ext.Dv.exL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a c : F} {τ : Ty} (y : Nat),
+  Hyp S Γ (F.ex τ a) →
+    Fresh S (F.ex τ a :: c :: Γ) y → Dv S ((y, τ) :: ψ) φ (a.openT 0 (Tm.cn y τ) :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.allR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F} {τ : Ty} (y : Nat),
+  Fresh S (F.all τ a :: Γ) y → Dv S ((y, τ) :: ψ) φ Γ (a.openT 0 (Tm.cn y τ)) → Dv S ψ φ Γ (F.all τ a)
+  YUP.Ext.Dv.allL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a c : F} {τ : Ty} {t : Tm},
+  Hyp S Γ (F.all τ a) → Tp S ψ [] t τ → Dv S ψ φ (a.openT 0 t :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.ind : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F} {d : Nat} {p : Ty}
+  (xs : Nat → List Nat),
+  p.len (S.dt d).params →
+    (∀ (i : Nat),
+        i < (S.dt d).ctors.length →
+          (xs i).length = ar S.dt (d, i) ∧
+            (xs i).Nodup ∧ ∀ (x : Nat), x ∈ xs i → Fresh S (F.all (Ty.data d p) a :: Γ) x) →
+      (∀ (i : Nat),
+          i < (S.dt d).ctors.length →
+            Dv S ((xs i).zip (cargs S.dt d i p) ++ ψ) φ (ihs a (Ty.data d p) (xs i) ((S.dt d).args i) ++ Γ)
+              (a.openT 0 (apps (ctor S.dt d i p) (List.zipWith Tm.cn (xs i) (cargs S.dt d i p))))) →
+        Dv S ψ φ Γ (F.all (Ty.data d p) a)
+  YUP.Ext.Dv.byEq : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {t u : Tm} {τ : Ty}
+  (E : List (Tm × Tm)),
+  (∀ (p : Tm × Tm), p ∈ E → EqHyp S ψ Γ p.fst p.snd) →
+    Tp S ψ [] t τ →
+      Tp S ψ [] u τ →
+        Entails (List.map (fun p => (p.fst.erase, p.snd.erase)) E) t.erase u.erase → Dv S ψ φ Γ (F.eq t u τ)
+  YUP.Ext.Dv.byEval : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {t u : Tm} {τ : Ty} {t' u' : Tm}
+  (E : List ((Tm × Tm) × Tm × Tm)),
+  (∀ (p : (Tm × Tm) × Tm × Tm),
+      p ∈ E → EqHyp S ψ Γ p.fst.fst p.fst.snd ∧ Nf S ψ p.fst.fst p.snd.fst ∧ Nf S ψ p.fst.snd p.snd.snd) →
+    Tp S ψ [] t τ →
+      Tp S ψ [] u τ →
+        Nf S ψ t t' →
+          Nf S ψ u u' →
+            Entails (List.map (fun p => (p.snd.fst.erase, p.snd.snd.erase)) E) t'.erase u'.erase →
+              Dv S ψ φ Γ (F.eq t u τ)
+  YUP.Ext.Dv.label : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a c : F},
+  Prp S ψ φ [] 0 a → Dv S ψ φ Γ a → Dv S ψ φ (a :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.spine : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a c : F},
+  Hyp S Γ a → Spine S ψ Γ a c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.allPR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a : F} (P : Nat),
+  FreshP S (a.allP :: Γ) P → Dv S ψ (P :: φ) Γ (a.openP 0 (F.pv P)) → Dv S ψ φ Γ a.allP
+  YUP.Ext.Dv.allPL : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {a a' c : F},
+  Hyp S Γ a → Ins S ψ φ a a' → Dv S ψ φ (a' :: Γ) c → Dv S ψ φ Γ c
+  YUP.Ext.Dv.distinct : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {c d : Ctor} {τc τd τ : Ty}
+  {ts us : List Tm},
+  c ≠ d →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt d →
+        Tp S ψ [] (apps (Tm.con c τc) ts) τ →
+          Tp S ψ [] (apps (Tm.con d τd) us) τ →
+            Dv S ψ φ Γ ((F.eq (apps (Tm.con c τc) ts) (apps (Tm.con d τd) us) τ).imp F.bot)
+  YUP.Ext.Dv.inject : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {c : Ctor} {tys : List Ty} {τ : Ty}
+  {ts us : List Tm} {C : F},
+  tys.length = ar S.dt c →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt c →
+        Tp S ψ [] (apps (Tm.con c (arrows tys τ)) ts) τ →
+          Tp S ψ [] (apps (Tm.con c (arrows tys τ)) us) τ →
+            Eqs ts us tys C →
+              Dv S ψ φ Γ ((F.eq (apps (Tm.con c (arrows tys τ)) ts) (apps (Tm.con c (arrows tys τ)) us) τ).imp C)
+rules YUP.Ext.EF : Type
+  YUP.Ext.EF.top : EF
+  YUP.Ext.EF.bot : EF
+  YUP.Ext.EF.and : EF → EF → EF
+  YUP.Ext.EF.or : EF → EF → EF
+  YUP.Ext.EF.imp : EF → EF → EF
+  YUP.Ext.EF.eq : ETm → ETm → UT → EF
+  YUP.Ext.EF.all : UT → EF → EF
+  YUP.Ext.EF.ex : UT → EF → EF
+  YUP.Ext.EF.pv : Nat → EF
+  YUP.Ext.EF.pb : Nat → EF
+  YUP.Ext.EF.allP : EF → EF
+  YUP.Ext.EF.tp : ETm → EF
+rules YUP.Ext.ETm : Type
+  YUP.Ext.ETm.bv : Nat → ETm
+  YUP.Ext.ETm.cn : Nat → UT → ETm
+  YUP.Ext.ETm.con : Ctor → UT → ETm
+  YUP.Ext.ETm.app : ETm → ETm → ETm
+definition YUP.Ext.Entails #824678852
+rules YUP.Ext.Entry : Type
+  YUP.Ext.Entry.mk : Nat → List Ty → List Pat → Tm → Entry
+definition YUP.Ext.EntsOK #146992621
+definition YUP.Ext.EnvOK #298310411
+definition YUP.Ext.EqHyp #335164231
+definition YUP.Ext.EqSet #392731860
+definition YUP.Ext.Eqs #841112746
+rules YUP.Ext.Eqv : List (UTm × UTm) → UTm → UTm → Prop
+  YUP.Ext.Eqv.hyp : ∀ {E : List (UTm × UTm)} {t t' : UTm}, (t, t') ∈ E → Eqv E t t'
+  YUP.Ext.Eqv.refl : ∀ {E : List (UTm × UTm)} {t : UTm}, Eqv E t t
+  YUP.Ext.Eqv.sym : ∀ {E : List (UTm × UTm)} {t t' : UTm}, Eqv E t t' → Eqv E t' t
+  YUP.Ext.Eqv.trans : ∀ {E : List (UTm × UTm)} {t t' t'' : UTm}, Eqv E t t' → Eqv E t' t'' → Eqv E t t''
+  YUP.Ext.Eqv.cong : ∀ {E : List (UTm × UTm)} {t t' e e' : UTm}, Eqv E t t' → Eqv E e e' → Eqv E (t.app e) (t'.app e')
+rules YUP.Ext.EvStep : File → List (Nat × Ty) → Tm → Tm → Prop
+  YUP.Ext.EvStep.rule : ∀ {S : File} {ψ : List (Nat × Ty)} {j : Nat} {en : Entry} (θ : Nat → Ty) (s : Nat → Tm),
+  S.E j en →
+    S.Checked en.f →
+      (∀ (i : Nat), S.type (θ i)) →
+        (∀ (i : Nat) (τ : Ty), en.Δ[i]? = some τ → Tp S ψ [] (s i) (Ty.subst θ τ)) →
+          EvStep S ψ (Tm.sub s (Tm.inst θ (Entry.lhs S en))) (Tm.sub s (Tm.inst θ en.rhs))
+  YUP.Ext.EvStep.appL : ∀ {S : File} {ψ : List (Nat × Ty)} {t t' u : Tm},
+  EvStep S ψ t t' → EvStep S ψ (t.app u) (t'.app u)
+  YUP.Ext.EvStep.appR : ∀ {S : File} {ψ : List (Nat × Ty)} {t u u' : Tm},
+  EvStep S ψ u u' → EvStep S ψ (t.app u) (t.app u')
+rules YUP.Ext.EvSteps : File → List (Nat × Ty) → Tm → Tm → Prop
+  YUP.Ext.EvSteps.refl : ∀ {S : File} {ψ : List (Nat × Ty)} {t : Tm}, EvSteps S ψ t t
+  YUP.Ext.EvSteps.step : ∀ {S : File} {ψ : List (Nat × Ty)} {t t' u : Tm},
+  EvStep S ψ t t' → EvSteps S ψ t' u → EvSteps S ψ t u
+definition YUP.Ext.E₀ #888466914
+rules YUP.Ext.F : Type
+  YUP.Ext.F.top : F
+  YUP.Ext.F.bot : F
+  YUP.Ext.F.and : F → F → F
+  YUP.Ext.F.or : F → F → F
+  YUP.Ext.F.imp : F → F → F
+  YUP.Ext.F.eq : Tm → Tm → Ty → F
+  YUP.Ext.F.all : Ty → F → F
+  YUP.Ext.F.ex : Ty → F → F
+  YUP.Ext.F.pv : Nat → F
+  YUP.Ext.F.pb : Nat → F
+  YUP.Ext.F.allP : F → F
+  YUP.Ext.F.tp : Tm → F
+rules YUP.Ext.File : Type
+  YUP.Ext.File.mk : (Nat → Decl) → (Nat → Option Ty) → (Nat → Prop) → List Item → File
+definition YUP.Ext.FixC #992776373
+definition YUP.Ext.Fresh #379136955
+definition YUP.Ext.FreshP #559174540
+rules YUP.Ext.Good : Nat → Nat → Nat → (Nat → Prop) → (Tm → Prop) → Tm → Prop
+  YUP.Ext.Good.bv : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {i : Nat}, Good f n k ok S (Tm.bv i)
+  YUP.Ext.Good.con : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {c : Ctor} {τ : Ty}, Good f n k ok S (Tm.con c τ)
+  YUP.Ext.Good.cn : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {x : Nat} {τ : Ty},
+  x ≠ f → ok x → Good f n k ok S (Tm.cn x τ)
+  YUP.Ext.Good.app : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {a b : Tm},
+  Good f n k ok S a → Good f n k ok S b → Good f n k ok S (a.app b)
+  YUP.Ext.Good.call : ∀ {f n k : Nat} {ok : Nat → Prop} {S : Tm → Prop} {τ : Ty} {as : List Tm} {t : Tm},
+  as.length = n →
+    (∀ (a : Tm), a ∈ as → Good f n k ok S a) → as[k]? = some t → S t → Good f n k ok S (apps (Tm.cn f τ) as)
+definition YUP.Ext.Good' #18394238
+definition YUP.Ext.HRef #899458960
+definition YUP.Ext.Has #502524642
+rules YUP.Ext.Hyp : File → List F → F → Prop
+  YUP.Ext.Hyp.entry : ∀ {S : File} {Γ : List F} {it : Item} (σ : Nat → Ty),
+  it ∈ S.ents → (∀ (i : Nat), S.type (σ i)) → Hyp S Γ (F.inst σ it.a)
+  YUP.Ext.Hyp.hypothesis : ∀ {S : File} {Γ : List F} {a : F}, a ∈ Γ → Hyp S Γ a
+definition YUP.Ext.Hyps #771372464
+definition YUP.Ext.InC #149347928
+rules YUP.Ext.Inf : File → List (Nat × UT) → List UT → St → Raw → ETm → UT → St → Prop
+  YUP.Ext.Inf.bv : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {i : Nat} {τ : UT},
+  Δ[i]? = some τ → Inf S ψ Δ st (Raw.bv i) (ETm.bv i) τ st
+  YUP.Ext.Inf.var : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {x : Nat} {τ : UT},
+  (x, τ) ∈ ψ → Inf S ψ Δ st (Raw.nm x) (ETm.cn x τ) τ st
+  YUP.Ext.Inf.instance : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st : St} {x : Nat} {τ : Ty},
+  S.sig x = some τ →
+    Inf S ψ Δ st (Raw.nm x) (ETm.cn x (Ty.at (fun i => UT.uk (st.next + i)) τ)) (Ty.at (fun i => UT.uk (st.next + i)) τ)
+      { θ := st.θ, next := st.next + τ.top }
+  YUP.Ext.Inf.app : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st st₁ st₃ : St} {t u : Raw} {e f : ETm} {τ : UT}
+  {θ₂ : Sol},
+  Inf S ψ Δ st t e τ st₁ →
+    Uni st₁.θ τ ((UT.uk st₁.next).arrow (UT.uk (st₁.next + 1))) θ₂ →
+      Chk S ψ Δ { θ := θ₂, next := st₁.next + 2 } u f (UT.uk st₁.next) st₃ →
+        Inf S ψ Δ st (t.app u) (e.app f) (UT.uk (st₁.next + 1)) st₃
+  YUP.Ext.Inf.con : ∀ {S : File} {ψ : List (Nat × UT)} {Δ : List UT} {st st' : St} {c : Ctor} {ts : List Raw}
+  {es : List ETm},
+  c.snd < (S.dt c.fst).ctors.length →
+    (S.dt c.fst).params = 0 →
+      ChkL S ψ Δ st ts (List.map (argU c.fst st.next 0) ((S.dt c.fst).args c.snd)) es st' →
+        Inf S ψ Δ st (rapps (Raw.con c) ts)
+          (eapps
+            (ETm.con c (uarrows (List.map (argU c.fst st.next 0) ((S.dt c.fst).args c.snd)) (UT.data c.fst UT.tnil)))
+            es)
+          (UT.data c.fst UT.tnil) st'
+rules YUP.Ext.Ins : File → List (Nat × Ty) → List Nat → F → F → Prop
+  YUP.Ext.Ins.id : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {a : F}, Ins S ψ φ a a
+  YUP.Ext.Ins.step : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {a d : F} (B : F),
+  Prp S ψ φ [] 0 B → Ins S ψ φ (a.openP 0 B) d → Ins S ψ φ a.allP d
+rules YUP.Ext.Item : Type
+  YUP.Ext.Item.mk : F → Bool → Item
+rules YUP.Ext.Look : File → List F → St → EF → St → Prop
+  YUP.Ext.Look.entry : ∀ {S : File} {Γ : List F} {st : St} {it : Item},
+  it ∈ S.ents → Look S Γ st (F.at (fun i => UT.uk (st.next + i)) it.a) { θ := st.θ, next := st.next + it.a.sup }
+  YUP.Ext.Look.hypothesis : ∀ {S : File} {Γ : List F} {st : St} {a : F}, a ∈ Γ → Look S Γ st (F.at UT.tv a) st
+rules YUP.Ext.NF : Type
+  YUP.Ext.NF.top : NF
+  YUP.Ext.NF.bot : NF
+  YUP.Ext.NF.and : NF → NF → NF
+  YUP.Ext.NF.or : NF → NF → NF
+  YUP.Ext.NF.imp : NF → NF → NF
+  YUP.Ext.NF.eq : NTm → NTm → Ty → NF
+  YUP.Ext.NF.all : Nat → Ty → NF → NF
+  YUP.Ext.NF.ex : Nat → Ty → NF → NF
+  YUP.Ext.NF.pv : Nat → NF
+  YUP.Ext.NF.allP : Nat → NF → NF
+  YUP.Ext.NF.tp : NTm → NF
+rules YUP.Ext.NFile : Type
+  YUP.Ext.NFile.mk : (Nat → Decl) → (Nat → Option Ty) → (Nat → Prop) → List NItem → NFile
+definition YUP.Ext.NFresh #781653656
+definition YUP.Ext.NFreshP #387148260
+rules YUP.Ext.NHyp : NFile → List (Nat × Ty) → List Nat → List (Nat × NF) → HRef → NF → Prop
+  YUP.Ext.NHyp.entry : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat} {a : NF}
+  (σ : Nat → Ty),
+  Newest H a S.hyps →
+    (∀ (g : Nat × NF), g ∈ Γ → g.fst ≠ H) →
+      H ≠ 0 → (∀ (i : Nat), S.tr.type (σ i)) → NHyp S ψ φ Γ (H, none) (NF.instT σ a)
+  YUP.Ext.NHyp.hypothesis : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat} {a : NF},
+  Newest H a Γ → H ≠ 0 → NHyp S ψ φ Γ (H, none) a
+  YUP.Ext.NHyp.annotation : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat}
+  {a b : NF}, NHyp S ψ φ Γ (H, none) a → NPrp S ψ φ b → Aeq a b → NHyp S ψ φ Γ (H, some b) b
+rules YUP.Ext.NIns : NFile → List (Nat × Ty) → List Nat → List (Nat × NF) → NF → NF → Prop
+  YUP.Ext.NIns.id : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {a : NF}, NIns S ψ φ [] a a
+  YUP.Ext.NIns.step : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {P : Nat} {b : NF} {ins : List (Nat × NF)}
+  {a a' c : NF}, NPrp S ψ φ b → SubP P b a a' → NIns S ψ φ ins a' c → NIns S ψ φ ((P, b) :: ins) (NF.allP P a) c
+rules YUP.Ext.NItem : Type
+  YUP.Ext.NItem.mk : Nat → NF → Bool → NItem
+rules YUP.Ext.NOk : NFile → List NItem → Prop
+  YUP.Ext.NOk.nil : ∀ {S : NFile}, NOk S []
+  YUP.Ext.NOk.definition : ∀ {S : NFile} {l : List NItem} {H : Nat} {a : NF},
+  NOk S l →
+    NPrp { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] a →
+      NOk S (l ++ [{ name := H, a := a, thm := false }])
+  YUP.Ext.NOk.theorem : ∀ {S : NFile} {l : List NItem} {H : Nat} {a : NF} {p : Pr},
+  NOk S l →
+    NPrp { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] a →
+      Pf { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] p a →
+        NOk S (l ++ [{ name := H, a := a, thm := true }])
+rules YUP.Ext.NPrp : NFile → List (Nat × Ty) → List Nat → NF → Prop
+  YUP.Ext.NPrp.top : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat}, NPrp S ψ φ NF.top
+  YUP.Ext.NPrp.bot : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat}, NPrp S ψ φ NF.bot
+  YUP.Ext.NPrp.and : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {a b : NF},
+  NPrp S ψ φ a → NPrp S ψ φ b → NPrp S ψ φ (a.and b)
+  YUP.Ext.NPrp.or : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {a b : NF},
+  NPrp S ψ φ a → NPrp S ψ φ b → NPrp S ψ φ (a.or b)
+  YUP.Ext.NPrp.imp : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {a b : NF},
+  NPrp S ψ φ a → NPrp S ψ φ b → NPrp S ψ φ (a.imp b)
+  YUP.Ext.NPrp.eq : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {t t' : NTm} {τ : Ty},
+  S.tr.type τ → NTp S ψ t τ → NTp S ψ t' τ → NPrp S ψ φ (NF.eq t t' τ)
+  YUP.Ext.NPrp.all : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {x : Nat} {τ : Ty} {a : NF},
+  S.tr.type τ → NPrp S ((x, τ) :: ψ) φ a → NPrp S ψ φ (NF.all x τ a)
+  YUP.Ext.NPrp.ex : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {x : Nat} {τ : Ty} {a : NF},
+  S.tr.type τ → NPrp S ((x, τ) :: ψ) φ a → NPrp S ψ φ (NF.ex x τ a)
+  YUP.Ext.NPrp.pv : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {P : Nat},
+  P ∈ φ ∨ S.sigP P → NPrp S ψ φ (NF.pv P)
+  YUP.Ext.NPrp.allP : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {P : Nat} {a : NF},
+  NPrp S ψ (P :: φ) a → NPrp S ψ φ (NF.allP P a)
+  YUP.Ext.NPrp.tp : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {t : NTm},
+  NTp S ψ t Ty.prop → NPrp S ψ φ (NF.tp t)
+rules YUP.Ext.NSpine : NFile → List (Nat × Ty) → List Nat → List (Nat × NF) → List SArg → NF → NF → Prop
+  YUP.Ext.NSpine.id : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {a : NF},
+  NSpine S ψ φ Γ [] a a
+  YUP.Ext.NSpine.imp : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef}
+  {s : List SArg} {a a' b c : NF},
+  NHyp S ψ φ Γ H a' → NSpine S ψ φ Γ s b c → Aeq a a' → NSpine S ψ φ Γ (SArg.h H :: s) (a.imp b) c
+  YUP.Ext.NSpine.all : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {t : NTm}
+  {s : List SArg} {x : Nat} {τ : Ty} {a a' c : NF},
+  NTp S ψ t τ → YUP.Ext.Sub x t a a' → NSpine S ψ φ Γ s a' c → NSpine S ψ φ Γ (SArg.t t :: s) (NF.all x τ a) c
+rules YUP.Ext.NTm : Type
+  YUP.Ext.NTm.var : Nat → NTm
+  YUP.Ext.NTm.inst : Nat → Ty → NTm
+  YUP.Ext.NTm.con : Ctor → Ty → NTm
+  YUP.Ext.NTm.app : NTm → NTm → NTm
+rules YUP.Ext.NTp : NFile → List (Nat × Ty) → NTm → Ty → Prop
+  YUP.Ext.NTp.var : ∀ {S : NFile} {ψ : List (Nat × Ty)} {x : Nat} {τ : Ty}, Newest x τ ψ → NTp S ψ (NTm.var x) τ
+  YUP.Ext.NTp.inst : ∀ {S : NFile} {ψ : List (Nat × Ty)} {x : Nat} {τ : Ty} (σ : Nat → Ty),
+  S.sig x = some τ → (∀ (i : Nat), S.tr.type (σ i)) → NTp S ψ (NTm.inst x (Ty.subst σ τ)) (Ty.subst σ τ)
+  YUP.Ext.NTp.con : ∀ {S : NFile} {ψ : List (Nat × Ty)} {c : Ctor} {τ : Ty}, ConAt S.dt c τ → NTp S ψ (NTm.con c τ) τ
+  YUP.Ext.NTp.app : ∀ {S : NFile} {ψ : List (Nat × Ty)} {t t' : NTm} {τ τ' : Ty},
+  NTp S ψ t (τ.arrow τ') → NTp S ψ t' τ → NTp S ψ (t.app t') τ'
+definition YUP.Ext.Names #994981310
+definition YUP.Ext.New #378282895
+definition YUP.Ext.NewP #765967223
+definition YUP.Ext.NewTys #76003109
+rules YUP.Ext.Newest : {α : Type} → Nat → α → List (Nat × α) → Prop
+  YUP.Ext.Newest.head : ∀ {α : Type} {x : Nat} {a : α} {Γ : List (Nat × α)}, Newest x a ((x, a) :: Γ)
+  YUP.Ext.Newest.tail : ∀ {α : Type} {x : Nat} {a : α} {Γ : List (Nat × α)} {y : Nat} {b : α},
+  Newest x a Γ → x ≠ y → Newest x a ((y, b) :: Γ)
+definition YUP.Ext.Nf #40131329
+definition YUP.Ext.NotIn #976709271
+definition YUP.Ext.Ns #502157389
+rules YUP.Ext.Ok : File → List Item → Prop
+  YUP.Ext.Ok.nil : ∀ {S : File}, Ok S []
+  YUP.Ext.Ok.definition : ∀ {S : File} {l : List Item} {a : F},
+  Ok S l →
+    Prp { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] 0 a → Ok S (l ++ [{ a := a, thm := false }])
+  YUP.Ext.Ok.theorem : ∀ {S : File} {l : List Item} {a : F},
+  Ok S l →
+    Prp { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] 0 a →
+      Dv { dt := S.dt, sig := S.sig, sigP := S.sigP, ents := l } [] [] [] a → Ok S (l ++ [{ a := a, thm := true }])
+rules YUP.Ext.PT : Dom → List Ty → Pat → Ty → Prop
+  YUP.Ext.PT.var : ∀ {D : Dom} {Δ : List Ty} {i : Nat} {τ : Ty}, Δ[i]? = some τ → PT D Δ (Pat.var i) τ
+  YUP.Ext.PT.con : ∀ {D : Dom} {Δ : List Ty} {c : Ctor} {ts : List Ty} {ρ : Ty} {ps : List Pat},
+  (∀ (θ : Nat → Ty), D.conOK c (Ty.subst θ (arrows ts ρ))) →
+    ts.length = D.arity c → PTL D Δ ps ts → PT D Δ (Pat.con c ts ρ ps) ρ
+rules YUP.Ext.PTL : Dom → List Ty → List Pat → List Ty → Prop
+  YUP.Ext.PTL.nil : ∀ {D : Dom} {Δ : List Ty}, PTL D Δ [] []
+  YUP.Ext.PTL.cons : ∀ {D : Dom} {Δ : List Ty} {p : Pat} {t : Ty} {ps : List Pat} {ts : List Ty},
+  PT D Δ p t → PTL D Δ ps ts → PTL D Δ (p :: ps) (t :: ts)
+rules YUP.Ext.PTy : File → List Ty → Pat → Ty → Prop
+  YUP.Ext.PTy.var : ∀ {S : File} {Δ : List Ty} {i : Nat} {τ : Ty}, Δ[i]? = some τ → PTy S Δ (Pat.var i) τ
+  YUP.Ext.PTy.con : ∀ {S : File} {Δ : List Ty} {c : Ctor} {ts : List Ty} {ρ : Ty} {ps : List Pat},
+  ConAt S.dt c (arrows ts ρ) → ts.length = ar S.dt c → PTyL S Δ ps ts → PTy S Δ (Pat.con c ts ρ ps) ρ
+rules YUP.Ext.PTyL : File → List Ty → List Pat → List Ty → Prop
+  YUP.Ext.PTyL.nil : ∀ {S : File} {Δ : List Ty}, PTyL S Δ [] []
+  YUP.Ext.PTyL.cons : ∀ {S : File} {Δ : List Ty} {p : Pat} {t : Ty} {ps : List Pat} {ts : List Ty},
+  PTy S Δ p t → PTyL S Δ ps ts → PTyL S Δ (p :: ps) (t :: ts)
+rules YUP.Ext.Part : (Nat → Decl) → (D : Dom) → Nat → Nat → Ty → List D.U → List Ty → List Ty → Prop
+  YUP.Ext.Part.mk : ∀ {sg : Nat → Decl} {D : Dom} {d i : Nat} {p : Ty} {vs : List D.U} {ts₁ ts₂ : List Ty},
+  i < (sg d).ctors.length → cargs sg d i p = ts₁ ++ ts₂ → Typed D.ty vs ts₁ → Part sg D d i p vs ts₁ ts₂
+rules YUP.Ext.Pat : Type
+  YUP.Ext.Pat.var : Nat → Pat
+  YUP.Ext.Pat.con : Ctor → List Ty → Ty → List Pat → Pat
+rules YUP.Ext.Pf : NFile → List (Nat × Ty) → List Nat → List (Nat × NF) → Pr → NF → Prop
+  YUP.Ext.Pf.topR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)}, Pf S ψ φ Γ Pr.tt NF.top
+  YUP.Ext.Pf.botL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {c : NF},
+  NHyp S ψ φ Γ H NF.bot → Pf S ψ φ Γ (Pr.absurd H) c
+  YUP.Ext.Pf.andL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' H'' : Nat}
+  {a b : NF} {p : Pr} {c : NF},
+  NHyp S ψ φ Γ H (a.and b) → Pf S ψ φ ((H'', b) :: (H', a) :: Γ) p c → Pf S ψ φ Γ (Pr.letPair H' H'' H p) c
+  YUP.Ext.Pf.andR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {a b : NF} {p q : Pr},
+  Pf S ψ φ Γ p a → Pf S ψ φ Γ q b → Pf S ψ φ Γ (p.pair q) (a.and b)
+  YUP.Ext.Pf.orL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' H'' : Nat}
+  {a b : NF} {p q : Pr} {c : NF},
+  NHyp S ψ φ Γ H (a.or b) →
+    Pf S ψ φ ((H', a) :: Γ) p c → Pf S ψ φ ((H'', b) :: Γ) q c → Pf S ψ φ Γ (Pr.cases H H' p H'' q) c
+  YUP.Ext.Pf.orR1 : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {a b : NF} {p : Pr},
+  Pf S ψ φ Γ p a → Pf S ψ φ Γ p.left (a.or b)
+  YUP.Ext.Pf.orR2 : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {a b : NF} {q : Pr},
+  Pf S ψ φ Γ q b → Pf S ψ φ Γ q.right (a.or b)
+  YUP.Ext.Pf.impL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' : Nat}
+  {a b : NF} {p q : Pr} {c : NF},
+  NHyp S ψ φ Γ H (a.imp b) → Pf S ψ φ Γ p a → Pf S ψ φ ((H', b) :: Γ) q c → Pf S ψ φ Γ (p.via b H' H q) c
+  YUP.Ext.Pf.impR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat} {a b : NF}
+  {p : Pr}, Pf S ψ φ ((H, a) :: Γ) p b → Pf S ψ φ Γ (Pr.assume a H p) (a.imp b)
+  YUP.Ext.Pf.by : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {a : NF},
+  NHyp S ψ φ Γ H a → Pf S ψ φ Γ (Pr.by H) a
+  YUP.Ext.Pf.therefore : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {a : NF} {p : Pr},
+  Pf S ψ φ Γ p a → Pf S ψ φ Γ (p.therefore a) a
+  YUP.Ext.Pf.exR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {x : Nat} {τ : Ty}
+  {a a' : NF} {t : NTm} {p : Pr},
+  NTp S ψ t τ → YUP.Ext.Sub x t a a' → Pf S ψ φ Γ p a' → Pf S ψ φ Γ (Pr.choose t p) (NF.ex x τ a)
+  YUP.Ext.Pf.exL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' x y : Nat}
+  {τ : Ty} {a a' : NF} {p : Pr} {c : NF},
+  NHyp S ψ φ Γ H (NF.ex x τ a) →
+    YUP.Ext.Sub x (NTm.var y) a a' →
+      Pf S ((y, τ) :: ψ) φ ((H', a') :: Γ) p c → NFresh S Γ [NF.ex x τ a, c] y → Pf S ψ φ Γ (Pr.letEx y H' H p) c
+  YUP.Ext.Pf.allR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {x y : Nat} {τ : Ty}
+  {a a' : NF} {p : Pr},
+  YUP.Ext.Sub x (NTm.var y) a a' →
+    Pf S ((y, τ) :: ψ) φ Γ p a' → NFresh S Γ [NF.all x τ a] y → Pf S ψ φ Γ (Pr.assumeVar y τ p) (NF.all x τ a)
+  YUP.Ext.Pf.allL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' x : Nat}
+  {τ : Ty} {a a' : NF} {t : NTm} {p : Pr} {c : NF},
+  NHyp S ψ φ Γ H (NF.all x τ a) →
+    NTp S ψ t τ → YUP.Ext.Sub x t a a' → Pf S ψ φ ((H', a') :: Γ) p c → Pf S ψ φ Γ (Pr.letAll H' H t p) c
+  YUP.Ext.Pf.alpha : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {p : Pr} {a b : NF},
+  Pf S ψ φ Γ p a → Aeq a b → Pf S ψ φ Γ p b
+  YUP.Ext.Pf.annotationNew : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat}
+  {a b : NF} {p : Pr} {c : NF}, Pf S ψ φ ((H, b) :: Γ) p c → NPrp S ψ φ b → Aeq a b → Pf S ψ φ ((H, a) :: Γ) p c
+  YUP.Ext.Pf.ind : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {y d : Nat} {q : Ty}
+  {c : NF} {xs Hs : Nat → List Nat} {ps : Nat → Pr} (cs : Nat → NF) (ih : Nat → Nat → NF),
+  (∀ (i : Nat),
+      i < (S.dt d).ctors.length →
+        (xs i).length = ar S.dt (d, i) ∧
+          (Hs i).length = (recs (xs i) ((S.dt d).args i)).length ∧
+            YUP.Ext.Sub y (napps (NTm.con (d, i) (arrows (cargs S.dt d i q) (Ty.data d q))) (List.map NTm.var (xs i))) c
+                (cs i) ∧
+              (∀ (x : Nat), x ∈ recs (xs i) ((S.dt d).args i) → YUP.Ext.Sub y (NTm.var x) c (ih i x)) ∧
+                (xs i).Nodup ∧ ∀ (x : Nat), x ∈ xs i → NFresh S Γ [NF.all y (Ty.data d q) c] x) →
+    (∀ (i : Nat),
+        i < (S.dt d).ctors.length →
+          Pf S ((xs i).zip (cargs S.dt d i q) ++ ψ) φ
+            (((Hs i).zip (List.map (ih i) (recs (xs i) ((S.dt d).args i)))).reverse ++ Γ) (ps i) (cs i)) →
+      Pf S ψ φ Γ (Pr.ind xs Hs ps) (NF.all y (Ty.data d q) c)
+  YUP.Ext.Pf.byEq : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {Hs : List HRef}
+  {t u : NTm} {τ : Ty} (E : List (NTm × NTm)),
+  (∀ (H : HRef), H ∈ Hs → ∃ p, p ∈ E ∧ ∃ τ', NHyp S ψ φ Γ H (NF.eq p.fst p.snd τ')) →
+    (∀ (p : NTm × NTm), p ∈ E → ∃ H, H ∈ Hs ∧ ∃ τ', NHyp S ψ φ Γ H (NF.eq p.fst p.snd τ')) →
+      Eqv (List.map (fun p => (NTm.er ψ p.fst, NTm.er ψ p.snd)) E) (NTm.er ψ t) (NTm.er ψ u) →
+        Pf S ψ φ Γ (Pr.eq Hs) (NF.eq t u τ)
+  YUP.Ext.Pf.byEval : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {Hs : List HRef}
+  {t u : NTm} {τ : Ty} {t' u' : Tm} (E : List ((NTm × NTm) × Tm × Tm)),
+  (∀ (H : HRef), H ∈ Hs → ∃ p, p ∈ E ∧ ∃ τ', NHyp S ψ φ Γ H (NF.eq p.fst.fst p.fst.snd τ')) →
+    (∀ (p : (NTm × NTm) × Tm × Tm),
+        p ∈ E →
+          (∃ H, H ∈ Hs ∧ ∃ τ', NHyp S ψ φ Γ H (NF.eq p.fst.fst p.fst.snd τ')) ∧
+            Nf S.tr ψ (NTm.tr (tyOf ψ) p.fst.fst) p.snd.fst ∧ Nf S.tr ψ (NTm.tr (tyOf ψ) p.fst.snd) p.snd.snd) →
+      Nf S.tr ψ (NTm.tr (tyOf ψ) t) t' →
+        Nf S.tr ψ (NTm.tr (tyOf ψ) u) u' →
+          Eqv (List.map (fun p => (p.snd.fst.erase, p.snd.snd.erase)) E) t'.erase u'.erase →
+            Pf S ψ φ Γ (Pr.eval Hs) (NF.eq t u τ)
+  YUP.Ext.Pf.label : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : Nat} {a : NF}
+  {spf p : Pr} {c : NF},
+  NPrp S ψ φ a → spf.simple → Pf S ψ φ Γ spf a → Pf S ψ φ ((H, a) :: Γ) p c → Pf S ψ φ Γ (Pr.label H a spf p) c
+  YUP.Ext.Pf.spine : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {s : List SArg}
+  {a b c : NF}, NHyp S ψ φ Γ H a → NSpine S ψ φ Γ s a b → Aeq b c → Pf S ψ φ Γ (Pr.withS H s) c
+  YUP.Ext.Pf.allPR : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {P : Nat} {p : Pr}
+  {a : NF}, Pf S ψ (P :: φ) Γ p a → NFreshP S Γ [NF.allP P a] P → Pf S ψ φ Γ (Pr.assumeProp P p) (NF.allP P a)
+  YUP.Ext.Pf.allPL : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {H : HRef} {H' : Nat}
+  {ins : List (Nat × NF)} {a a' : NF} {p : Pr} {c : NF},
+  NHyp S ψ φ Γ H a → NIns S ψ φ ins a a' → Pf S ψ φ ((H', a') :: Γ) p c → Pf S ψ φ Γ (Pr.get H' H ins p) c
+  YUP.Ext.Pf.distinct : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {c d : Ctor}
+  {τc τd τ : Ty} {ts us : List NTm},
+  c ≠ d →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt d →
+        NTp S ψ (napps (NTm.con c τc) ts) τ →
+          NTp S ψ (napps (NTm.con d τd) us) τ →
+            Pf S ψ φ Γ Pr.distinct ((NF.eq (napps (NTm.con c τc) ts) (napps (NTm.con d τd) us) τ).imp NF.bot)
+  YUP.Ext.Pf.inject : ∀ {S : NFile} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List (Nat × NF)} {c : Ctor}
+  {tys : List Ty} {τ : Ty} {ts us : List NTm} {b : NF},
+  tys.length = ar S.dt c →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt c →
+        NTp S ψ (napps (NTm.con c (arrows tys τ)) ts) τ →
+          NTp S ψ (napps (NTm.con c (arrows tys τ)) us) τ →
+            Eqs (List.map (NTm.tr (tyOf ψ)) ts) (List.map (NTm.tr (tyOf ψ)) us) tys (NF.tr (tyOf ψ) b) →
+              Pf S ψ φ Γ Pr.inject
+                ((NF.eq (napps (NTm.con c (arrows tys τ)) ts) (napps (NTm.con c (arrows tys τ)) us) τ).imp b)
+rules YUP.Ext.Pr : Type
+  YUP.Ext.Pr.tt : Pr
+  YUP.Ext.Pr.absurd : HRef → Pr
+  YUP.Ext.Pr.pair : Pr → Pr → Pr
+  YUP.Ext.Pr.letPair : Nat → Nat → HRef → Pr → Pr
+  YUP.Ext.Pr.left : Pr → Pr
+  YUP.Ext.Pr.right : Pr → Pr
+  YUP.Ext.Pr.cases : HRef → Nat → Pr → Nat → Pr → Pr
+  YUP.Ext.Pr.assume : NF → Nat → Pr → Pr
+  YUP.Ext.Pr.via : Pr → NF → Nat → HRef → Pr → Pr
+  YUP.Ext.Pr.by : HRef → Pr
+  YUP.Ext.Pr.therefore : Pr → NF → Pr
+  YUP.Ext.Pr.choose : NTm → Pr → Pr
+  YUP.Ext.Pr.letEx : Nat → Nat → HRef → Pr → Pr
+  YUP.Ext.Pr.assumeVar : Nat → Ty → Pr → Pr
+  YUP.Ext.Pr.letAll : Nat → HRef → NTm → Pr → Pr
+  YUP.Ext.Pr.ind : (Nat → List Nat) → (Nat → List Nat) → (Nat → Pr) → Pr
+  YUP.Ext.Pr.eq : List HRef → Pr
+  YUP.Ext.Pr.eval : List HRef → Pr
+  YUP.Ext.Pr.label : Nat → NF → Pr → Pr → Pr
+  YUP.Ext.Pr.withS : HRef → List SArg → Pr
+  YUP.Ext.Pr.assumeProp : Nat → Pr → Pr
+  YUP.Ext.Pr.get : Nat → HRef → List (Nat × NF) → Pr → Pr
+  YUP.Ext.Pr.distinct : Pr
+  YUP.Ext.Pr.inject : Pr
+rules YUP.Ext.Prp : File → List (Nat × Ty) → List Nat → List Ty → Nat → F → Prop
+  YUP.Ext.Prp.top : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat}, Prp S ψ φ Δ m F.top
+  YUP.Ext.Prp.bot : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat}, Prp S ψ φ Δ m F.bot
+  YUP.Ext.Prp.and : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {a b : F},
+  Prp S ψ φ Δ m a → Prp S ψ φ Δ m b → Prp S ψ φ Δ m (a.and b)
+  YUP.Ext.Prp.or : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {a b : F},
+  Prp S ψ φ Δ m a → Prp S ψ φ Δ m b → Prp S ψ φ Δ m (a.or b)
+  YUP.Ext.Prp.imp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {a b : F},
+  Prp S ψ φ Δ m a → Prp S ψ φ Δ m b → Prp S ψ φ Δ m (a.imp b)
+  YUP.Ext.Prp.eq : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {t u : Tm} {τ : Ty},
+  S.type τ → Tp S ψ Δ t τ → Tp S ψ Δ u τ → Prp S ψ φ Δ m (F.eq t u τ)
+  YUP.Ext.Prp.all : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {τ : Ty} {a : F},
+  S.type τ → Prp S ψ φ (τ :: Δ) m a → Prp S ψ φ Δ m (F.all τ a)
+  YUP.Ext.Prp.ex : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {τ : Ty} {a : F},
+  S.type τ → Prp S ψ φ (τ :: Δ) m a → Prp S ψ φ Δ m (F.ex τ a)
+  YUP.Ext.Prp.pv : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m P : Nat},
+  P ∈ φ ∨ S.sigP P → Prp S ψ φ Δ m (F.pv P)
+  YUP.Ext.Prp.pb : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m i : Nat},
+  i < m → Prp S ψ φ Δ m (F.pb i)
+  YUP.Ext.Prp.allP : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {a : F},
+  Prp S ψ φ Δ (m + 1) a → Prp S ψ φ Δ m a.allP
+  YUP.Ext.Prp.tp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Δ : List Ty} {m : Nat} {t : Tm},
+  Tp S ψ Δ t Ty.prop → Prp S ψ φ Δ m (F.tp t)
+rules YUP.Ext.RF : Type
+  YUP.Ext.RF.top : RF
+  YUP.Ext.RF.bot : RF
+  YUP.Ext.RF.and : RF → RF → RF
+  YUP.Ext.RF.or : RF → RF → RF
+  YUP.Ext.RF.imp : RF → RF → RF
+  YUP.Ext.RF.eq : Raw → Raw → Ty → RF
+  YUP.Ext.RF.all : Ty → RF → RF
+  YUP.Ext.RF.ex : Ty → RF → RF
+  YUP.Ext.RF.pv : Nat → RF
+  YUP.Ext.RF.pb : Nat → RF
+  YUP.Ext.RF.allP : RF → RF
+  YUP.Ext.RF.tp : Raw → RF
+rules YUP.Ext.Ranked : Dom → (Nat → List Ty) → (Nat → Ty) → List Entry → (Nat → Nat) → (Nat → Nat) → Prop
+  YUP.Ext.Ranked.mk : ∀ {D : Dom} {args : Nat → List Ty} {res : Nat → Ty} {defs : List Entry} {rank kf : Nat → Nat},
+  (∀ (en : Entry), en ∈ defs → PTL D en.Δ en.ps (args en.f)) →
+    (∀ (en : Entry), en ∈ defs → Typ D.conOK en.Δ en.rhs (res en.f)) →
+      (∀ (en : Entry), en ∈ defs → ∀ (i : Nat), i < en.Δ.length → i ∈ Pat.varsL en.ps) →
+        (∀ (en : Entry),
+            en ∈ defs → ∀ (en' : Entry), en' ∈ defs → en.f = en'.f → Pat.overlapL en.ps en'.ps → en = en') →
+          (∀ (en : Entry),
+              en ∈ defs →
+                Good en.f (args en.f).length (kf en.f) (fun x => (∃ en', en' ∈ defs ∧ en'.f = x) → rank x < rank en.f)
+                  (Smaller en.ps (kf en.f)) en.rhs) →
+            (∀ (en : Entry),
+                en ∈ defs →
+                  ∀ (i : Nat), Tm.hasTV i en.rhs ∨ Pat.hasTVL i en.ps → Ty.has i (arrows (args en.f) (res en.f))) →
+              Ranked D args res defs rank kf
+rules YUP.Ext.Raw : Type
+  YUP.Ext.Raw.bv : Nat → Raw
+  YUP.Ext.Raw.nm : Nat → Raw
+  YUP.Ext.Raw.con : Ctor → Raw
+  YUP.Ext.Raw.app : Raw → Raw → Raw
+rules YUP.Ext.Rw : EqSet → UTm → UTm → Prop
+  YUP.Ext.Rw.refl : ∀ {R : EqSet} (t : UTm), Rw R t t
+  YUP.Ext.Rw.step : ∀ {R : EqSet} {t u : UTm} (l r : UTm), (l, r) ∈ R → Rw R (t.repl l r) u → Rw R t u
+rules YUP.Ext.SArg : Type
+  YUP.Ext.SArg.h : HRef → SArg
+  YUP.Ext.SArg.t : NTm → SArg
+rules YUP.Ext.STy : Type 1
+  YUP.Ext.STy.mk : (T : Type) → (T → Nat) → Nonempty T → STy
+definition YUP.Ext.Sarg #478919375
+definition YUP.Ext.Sat #582614652
+definition YUP.Ext.Sem #76473532
+rules YUP.Ext.Sim : (Nat → Decl) → (D : Dom) → D.U → D.U → Prop
+  YUP.Ext.Sim.refl : ∀ {sg : Nat → Decl} {D : Dom} (x : D.U), Sim sg D x x
+  YUP.Ext.Sim.con : ∀ {sg : Nat → Decl} {D : Dom} {d i : Nat} {p p' : Ty} {vs vs' : List D.U}
+  {ts₁ ts₂ ts₁' ts₂' : List Ty},
+  Part sg D d i p vs ts₁ ts₂ →
+    Part sg D d i p' vs' ts₁' ts₂' → Sims sg D vs vs' → Sim sg D (cv sg D d i p vs) (cv sg D d i p' vs')
+rules YUP.Ext.Sims : (Nat → Decl) → (D : Dom) → List D.U → List D.U → Prop
+  YUP.Ext.Sims.nil : ∀ {sg : Nat → Decl} {D : Dom}, Sims sg D [] []
+  YUP.Ext.Sims.cons : ∀ {sg : Nat → Decl} {D : Dom} {x y : D.U} {xs ys : List D.U},
+  Sim sg D x y → Sims sg D xs ys → Sims sg D (x :: xs) (y :: ys)
+definition YUP.Ext.Smaller #571560990
+definition YUP.Ext.Sol #567182701
+rules YUP.Ext.SolOK : Sol → Prop
+  YUP.Ext.SolOK.nil : SolOK []
+  YUP.Ext.SolOK.cons : ∀ {θ : Sol} {α : Nat} {σ : UT},
+  SolOK θ → ¬θ.dom α → ¬UT.U α σ → (∀ (β : Nat), UT.U β σ → ¬θ.dom β) → SolOK ((α, σ) :: θ)
+definition YUP.Ext.SolTy #174517185
+rules YUP.Ext.Spine : File → List (Nat × Ty) → List F → F → F → Prop
+  YUP.Ext.Spine.id : ∀ {S : File} {ψ : List (Nat × Ty)} {Γ : List F} {a : F}, Spine S ψ Γ a a
+  YUP.Ext.Spine.imp : ∀ {S : File} {ψ : List (Nat × Ty)} {Γ : List F} {b c d : F},
+  Hyp S Γ b → Spine S ψ Γ c d → Spine S ψ Γ (b.imp c) d
+  YUP.Ext.Spine.all : ∀ {S : File} {ψ : List (Nat × Ty)} {Γ : List F} {t : Tm} {τ : Ty} {a d : F},
+  Tp S ψ [] t τ → Spine S ψ Γ (a.openT 0 t) d → Spine S ψ Γ (F.all τ a) d
+rules YUP.Ext.St : Type
+  YUP.Ext.St.mk : Sol → Nat → St
+rules YUP.Ext.StOK : File → Sol → Prop
+  YUP.Ext.StOK.mk : ∀ {S : File} {θ : Sol}, SolOK θ → SolTy S θ → StOK S θ
+rules YUP.Ext.Std : (Nat → Decl) → Dom → Prop
+  YUP.Ext.Std.mk : ∀ {sg : Nat → Decl} {D : Dom},
+  D.conOK = ConOK sg →
+    (∀ (c : Ctor), D.arity c = ((sg c.fst).args c.snd).length) →
+      (∀ (d : Nat) (p : Ty) (x : D.U),
+          D.ty x = Ty.data d p →
+            ∃ i,
+              i < (sg d).ctors.length ∧
+                ∃ vs,
+                  Typed D.ty vs (cargs sg d i p) ∧
+                    x = D.apps (D.con (d, i) (arrows (cargs sg d i p) (Ty.data d p))) vs) →
+        Std sg D
+rules YUP.Ext.Step : (Nat → Prop) → EqSet × EqSet → EqSet × EqSet → Prop
+  YUP.Ext.Step.ext : ∀ {G : Nat → Prop} {E R E' : EqSet} (l : UTm) (c : Nat) (τ : Ty),
+  ¬G c → NotIn c E → NotIn c R → ¬UTm.occ c l → E' = replAll E l (UTm.cn c τ) → Step G (E, R) (E', (l, UTm.cn c τ) :: R)
+  YUP.Ext.Step.sim : ∀ {G : Nat → Prop} {E R E' : EqSet} (l r : UTm),
+  (l, r) ∈ R → E' = replAll E l r → Step G (E, R) (E', R)
+  YUP.Ext.Step.ori : ∀ {G : Nat → Prop} {E R E' : EqSet} (a b : UTm),
+  (a, b) ∈ E → (∀ (p : UTm × UTm), p ∈ E' → p ∈ E) → Step G (E, R) (E', (a, b) :: R)
+  YUP.Ext.Step.ori' : ∀ {G : Nat → Prop} {E R E' : EqSet} (a b : UTm),
+  (a, b) ∈ E → (∀ (p : UTm × UTm), p ∈ E' → p ∈ E) → Step G (E, R) (E', (b, a) :: R)
+  YUP.Ext.Step.del : ∀ {G : Nat → Prop} {E R E' : EqSet}, (∀ (p : UTm × UTm), p ∈ E' → p ∈ E) → Step G (E, R) (E', R)
+  YUP.Ext.Step.ded : ∀ {G : Nat → Prop} {E R R' : EqSet} (l c d : UTm),
+  (l, c) ∈ R → (l, d) ∈ R → (∀ (p : UTm × UTm), p ∈ R' → p ∈ R) → Step G (E, R) ((c, d) :: E, R')
+  YUP.Ext.Step.col : ∀ {G : Nat → Prop} {E R R' : EqSet} (c d s c' : UTm),
+  (c, d) ∈ R → (s, c') ∈ R → (∀ (p : UTm × UTm), p ∈ R' → p ∈ R) → Step G (E, R) (E, (s.repl c d, c') :: R')
+  YUP.Ext.Step.com : ∀ {G : Nat → Prop} {E R R' : EqSet} (l c d : UTm),
+  (l, c) ∈ R → (c, d) ∈ R → (∀ (p : UTm × UTm), p ∈ R' → p ∈ R) → Step G (E, R) (E, (l, d) :: R')
+rules YUP.Ext.Steps : (Nat → Prop) → EqSet × EqSet → EqSet × EqSet → Prop
+  YUP.Ext.Steps.refl : ∀ {G : Nat → Prop} (s : EqSet × EqSet), Steps G s s
+  YUP.Ext.Steps.step : ∀ {G : Nat → Prop} {s s' s'' : EqSet × EqSet}, Step G s s' → Steps G s' s'' → Steps G s s''
+rules YUP.Ext.Sub : Nat → NTm → NF → NF → Prop
+  YUP.Ext.Sub.top : ∀ {x : Nat} {t : NTm}, YUP.Ext.Sub x t NF.top NF.top
+  YUP.Ext.Sub.bot : ∀ {x : Nat} {t : NTm}, YUP.Ext.Sub x t NF.bot NF.bot
+  YUP.Ext.Sub.and : ∀ {x : Nat} {t : NTm} {a b a' b' : NF},
+  YUP.Ext.Sub x t a a' → YUP.Ext.Sub x t b b' → YUP.Ext.Sub x t (a.and b) (a'.and b')
+  YUP.Ext.Sub.or : ∀ {x : Nat} {t : NTm} {a b a' b' : NF},
+  YUP.Ext.Sub x t a a' → YUP.Ext.Sub x t b b' → YUP.Ext.Sub x t (a.or b) (a'.or b')
+  YUP.Ext.Sub.imp : ∀ {x : Nat} {t : NTm} {a b a' b' : NF},
+  YUP.Ext.Sub x t a a' → YUP.Ext.Sub x t b b' → YUP.Ext.Sub x t (a.imp b) (a'.imp b')
+  YUP.Ext.Sub.eq : ∀ {x : Nat} {t e e' : NTm} {τ : Ty},
+  YUP.Ext.Sub x t (NF.eq e e' τ) (NF.eq (NTm.sub x t e) (NTm.sub x t e') τ)
+  YUP.Ext.Sub.allx : ∀ {x : Nat} {t : NTm} {τ : Ty} {a : NF}, YUP.Ext.Sub x t (NF.all x τ a) (NF.all x τ a)
+  YUP.Ext.Sub.exx : ∀ {x : Nat} {t : NTm} {τ : Ty} {a : NF}, YUP.Ext.Sub x t (NF.ex x τ a) (NF.ex x τ a)
+  YUP.Ext.Sub.all : ∀ {x : Nat} {t : NTm} {y : Nat} {τ : Ty} {a a' : NF} (z : Nat),
+  y ≠ x →
+    z ≠ x →
+      ¬NTm.FV z t →
+        ¬NF.FV z (NF.all y τ a) → YUP.Ext.Sub x t (NF.swap y z a) a' → YUP.Ext.Sub x t (NF.all y τ a) (NF.all z τ a')
+  YUP.Ext.Sub.ex : ∀ {x : Nat} {t : NTm} {y : Nat} {τ : Ty} {a a' : NF} (z : Nat),
+  y ≠ x →
+    z ≠ x →
+      ¬NTm.FV z t →
+        ¬NF.FV z (NF.ex y τ a) → YUP.Ext.Sub x t (NF.swap y z a) a' → YUP.Ext.Sub x t (NF.ex y τ a) (NF.ex z τ a')
+  YUP.Ext.Sub.pv : ∀ {x : Nat} {t : NTm} {P : Nat}, YUP.Ext.Sub x t (NF.pv P) (NF.pv P)
+  YUP.Ext.Sub.allP : ∀ {x : Nat} {t : NTm} {P : Nat} {a a' : NF},
+  YUP.Ext.Sub x t a a' → YUP.Ext.Sub x t (NF.allP P a) (NF.allP P a')
+  YUP.Ext.Sub.tp : ∀ {x : Nat} {t e : NTm}, YUP.Ext.Sub x t (NF.tp e) (NF.tp (NTm.sub x t e))
+rules YUP.Ext.SubP : Nat → NF → NF → NF → Prop
+  YUP.Ext.SubP.pvP : ∀ {P : Nat} {B : NF}, SubP P B (NF.pv P) B
+  YUP.Ext.SubP.pv : ∀ {P : Nat} {B : NF} {Q : Nat}, Q ≠ P → SubP P B (NF.pv Q) (NF.pv Q)
+  YUP.Ext.SubP.top : ∀ {P : Nat} {B : NF}, SubP P B NF.top NF.top
+  YUP.Ext.SubP.bot : ∀ {P : Nat} {B : NF}, SubP P B NF.bot NF.bot
+  YUP.Ext.SubP.and : ∀ {P : Nat} {B a b a' b' : NF}, SubP P B a a' → SubP P B b b' → SubP P B (a.and b) (a'.and b')
+  YUP.Ext.SubP.or : ∀ {P : Nat} {B a b a' b' : NF}, SubP P B a a' → SubP P B b b' → SubP P B (a.or b) (a'.or b')
+  YUP.Ext.SubP.imp : ∀ {P : Nat} {B a b a' b' : NF}, SubP P B a a' → SubP P B b b' → SubP P B (a.imp b) (a'.imp b')
+  YUP.Ext.SubP.eq : ∀ {P : Nat} {B : NF} {t t' : NTm} {τ : Ty}, SubP P B (NF.eq t t' τ) (NF.eq t t' τ)
+  YUP.Ext.SubP.tp : ∀ {P : Nat} {B : NF} {t : NTm}, SubP P B (NF.tp t) (NF.tp t)
+  YUP.Ext.SubP.all : ∀ {P : Nat} {B : NF} {x : Nat} {τ : Ty} {a a' : NF} (z : Nat),
+  ¬NF.FV z B → ¬NF.FV z (NF.all x τ a) → SubP P B (NF.swap x z a) a' → SubP P B (NF.all x τ a) (NF.all z τ a')
+  YUP.Ext.SubP.ex : ∀ {P : Nat} {B : NF} {x : Nat} {τ : Ty} {a a' : NF} (z : Nat),
+  ¬NF.FV z B → ¬NF.FV z (NF.ex x τ a) → SubP P B (NF.swap x z a) a' → SubP P B (NF.ex x τ a) (NF.ex z τ a')
+  YUP.Ext.SubP.allPP : ∀ {P : Nat} {B a : NF}, SubP P B (NF.allP P a) (NF.allP P a)
+  YUP.Ext.SubP.allP : ∀ {P : Nat} {B : NF} {Q : Nat} {a a' : NF} (R : Nat),
+  Q ≠ P →
+    R ≠ P → ¬NF.FVP R B → ¬NF.FVP R (NF.allP Q a) → SubP P B (NF.swapP Q R a) a' → SubP P B (NF.allP Q a) (NF.allP R a')
+rules YUP.Ext.TAeq : NTm → NTm → Prop
+  YUP.Ext.TAeq.var : ∀ {x : Nat}, TAeq (NTm.var x) (NTm.var x)
+  YUP.Ext.TAeq.inst : ∀ {x : Nat} {τ : Ty}, TAeq (NTm.inst x τ) (NTm.inst x τ)
+  YUP.Ext.TAeq.con : ∀ {c : Ctor} {τ : Ty}, TAeq (NTm.con c τ) (NTm.con c τ)
+  YUP.Ext.TAeq.app : ∀ {e v e' v' : NTm}, TAeq e e' → TAeq v v' → TAeq (e.app v) (e'.app v')
+rules YUP.Ext.TEq : Sol → ETm → ETm → Sol → Prop
+  YUP.Ext.TEq.bv : ∀ {θ : Sol} {i : Nat}, TEq θ (ETm.bv i) (ETm.bv i) θ
+  YUP.Ext.TEq.cn : ∀ {θ : Sol} {x : Nat} {τ τ' : UT} {θ' : Sol}, Uni θ τ τ' θ' → TEq θ (ETm.cn x τ) (ETm.cn x τ') θ'
+  YUP.Ext.TEq.con : ∀ {θ : Sol} {c : Ctor} {τ τ' : UT}, TEq θ (ETm.con c τ) (ETm.con c τ') θ
+  YUP.Ext.TEq.app : ∀ {θ θ₁ θ₂ : Sol} {a b a' b' : ETm}, TEq θ a a' θ₁ → TEq θ₁ b b' θ₂ → TEq θ (a.app b) (a'.app b') θ₂
+rules YUP.Ext.Tm : Type
+  YUP.Ext.Tm.bv : Nat → Tm
+  YUP.Ext.Tm.cn : Nat → Ty → Tm
+  YUP.Ext.Tm.con : Ctor → Ty → Tm
+  YUP.Ext.Tm.app : Tm → Tm → Tm
+rules YUP.Ext.Tp : File → List (Nat × Ty) → List Ty → Tm → Ty → Prop
+  YUP.Ext.Tp.bv : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {i : Nat} {τ : Ty},
+  Δ[i]? = some τ → Tp S ψ Δ (Tm.bv i) τ
+  YUP.Ext.Tp.var : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {x : Nat} {τ : Ty},
+  (x, τ) ∈ ψ → Tp S ψ Δ (Tm.cn x τ) τ
+  YUP.Ext.Tp.inst : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {x : Nat} {τ : Ty} (σ : Nat → Ty),
+  S.sig x = some τ → (∀ (i : Nat), S.type (σ i)) → Tp S ψ Δ (Tm.cn x (Ty.subst σ τ)) (Ty.subst σ τ)
+  YUP.Ext.Tp.con : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {c : Ctor} {τ : Ty},
+  ConAt S.dt c τ → Tp S ψ Δ (Tm.con c τ) τ
+  YUP.Ext.Tp.app : ∀ {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty} {a b : Tm} {s t : Ty},
+  Tp S ψ Δ a (s.arrow t) → Tp S ψ Δ b s → Tp S ψ Δ (a.app b) t
+rules YUP.Ext.Ty : Type
+  YUP.Ext.Ty.tv : Nat → Ty
+  YUP.Ext.Ty.abs : Nat → Ty
+  YUP.Ext.Ty.arrow : Ty → Ty → Ty
+  YUP.Ext.Ty.data : Nat → Ty → Ty
+  YUP.Ext.Ty.tnil : Ty
+  YUP.Ext.Ty.tcons : Ty → Ty → Ty
+rules YUP.Ext.TyOK : (Nat → Decl) → (Nat → Prop) → (Nat → Prop) → Ty → Prop
+  YUP.Ext.TyOK.abs : ∀ {dt : Nat → Decl} {old A : Nat → Prop} {i : Nat}, TyOK dt old A (Ty.abs i)
+  YUP.Ext.TyOK.tv : ∀ {dt : Nat → Decl} {old A : Nat → Prop} {i : Nat}, A i → TyOK dt old A (Ty.tv i)
+  YUP.Ext.TyOK.arrow : ∀ {dt : Nat → Decl} {old A : Nat → Prop} {a b : Ty},
+  TyOK dt old A a → TyOK dt old A b → TyOK dt old A (a.arrow b)
+  YUP.Ext.TyOK.data : ∀ {dt : Nat → Decl} {old A : Nat → Prop} {d : Nat} {p : Ty},
+  old d → TysOK dt old A p (dt d).params → TyOK dt old A (Ty.data d p)
+rules YUP.Ext.Typ : (Ctor → Ty → Prop) → List Ty → Tm → Ty → Prop
+  YUP.Ext.Typ.bv : ∀ {con : Ctor → Ty → Prop} {Δ : List Ty} {i : Nat} {τ : Ty}, Δ[i]? = some τ → Typ con Δ (Tm.bv i) τ
+  YUP.Ext.Typ.cn : ∀ {con : Ctor → Ty → Prop} {Δ : List Ty} {x : Nat} {τ : Ty}, Typ con Δ (Tm.cn x τ) τ
+  YUP.Ext.Typ.con : ∀ {con : Ctor → Ty → Prop} {Δ : List Ty} {c : Ctor} {τ : Ty},
+  (∀ (θ : Nat → Ty), con c (Ty.subst θ τ)) → Typ con Δ (Tm.con c τ) τ
+  YUP.Ext.Typ.app : ∀ {con : Ctor → Ty → Prop} {Δ : List Ty} {a b : Tm} {s t : Ty},
+  Typ con Δ a (s.arrow t) → Typ con Δ b s → Typ con Δ (a.app b) t
+rules YUP.Ext.Typed : {U : Type} → (U → Ty) → List U → List Ty → Prop
+  YUP.Ext.Typed.nil : ∀ {U : Type} {ty : U → Ty}, Typed ty [] []
+  YUP.Ext.Typed.cons : ∀ {U : Type} {ty : U → Ty} {v : U} {t : Ty} {vs : List U} {ts : List Ty},
+  ty v = t → Typed ty vs ts → Typed ty (v :: vs) (t :: ts)
+definition YUP.Ext.Tys #754666683
+rules YUP.Ext.TysOK : (Nat → Decl) → (Nat → Prop) → (Nat → Prop) → Ty → Nat → Prop
+  YUP.Ext.TysOK.nil : ∀ {dt : Nat → Decl} {old A : Nat → Prop}, TysOK dt old A Ty.tnil 0
+  YUP.Ext.TysOK.cons : ∀ {dt : Nat → Decl} {old A : Nat → Prop} {p q : Ty} {n : Nat},
+  TyOK dt old A p → TysOK dt old A q n → TysOK dt old A (p.tcons q) (n + 1)
+rules YUP.Ext.UHyp : File → List (Nat × Ty) → List Nat → List F → St → EF → St → Prop
+  YUP.Ext.UHyp.plain : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ : St} {a : EF},
+  Look S Γ st a st₁ → UHyp S ψ φ Γ st a st₁
+  YUP.Ext.UHyp.annotated : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st₂ : St} {r : RF}
+  {a b : EF} {θ' : Sol},
+  Look S Γ st b st₁ →
+    ChkP S (upC ψ) φ [] 0 st₁ r a st₂ → AEq st₂.θ a b θ' → UHyp S ψ φ Γ st a { θ := θ', next := st₂.next }
+rules YUP.Ext.UPf : File → List (Nat × Ty) → List Nat → List F → St → EF → St → Prop
+  YUP.Ext.UPf.topR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St}, UPf S ψ φ Γ st EF.top st
+  YUP.Ext.UPf.andR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st₂ : St} {a b : EF},
+  UPf S ψ φ Γ st a st₁ → UPf S ψ φ Γ st₁ b st₂ → UPf S ψ φ Γ st (a.and b) st₂
+  YUP.Ext.UPf.orR1 : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ : St} {a b : EF},
+  UPf S ψ φ Γ st a st₁ → UPf S ψ φ Γ st (a.or b) st₁
+  YUP.Ext.UPf.orR2 : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ : St} {a b : EF},
+  UPf S ψ φ Γ st b st₁ → UPf S ψ φ Γ st (a.or b) st₁
+  YUP.Ext.UPf.exR : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st' : St} {r : Raw} {e : ETm}
+  {τ : UT} {a : EF}, Chk S (upC ψ) [] st r e τ st₁ → UPf S ψ φ Γ st₁ (a.openT 0 e) st' → UPf S ψ φ Γ st (EF.ex τ a) st'
+  YUP.Ext.UPf.byH : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ : St} {a b : EF} {θ' : Sol},
+  UHyp S ψ φ Γ st b st₁ → AEq st₁.θ b a θ' → UPf S ψ φ Γ st a { θ := θ', next := st₁.next }
+  YUP.Ext.UPf.therefore : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st' : St} {r : RF}
+  {a a' : EF} {θ₂ : Sol},
+  ChkP S (upC ψ) φ [] 0 st r a' st₁ →
+    AEq st₁.θ a' a θ₂ → UPf S ψ φ Γ { θ := θ₂, next := st₁.next } a st' → UPf S ψ φ Γ st a st'
+  YUP.Ext.UPf.spine : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st₂ : St} {a b d : EF}
+  {θ' : Sol},
+  UHyp S ψ φ Γ st b st₁ → USpine S ψ φ Γ st₁ b d st₂ → AEq st₂.θ d a θ' → UPf S ψ φ Γ st a { θ := θ', next := st₂.next }
+  YUP.Ext.UPf.byEq : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St} {t u : ETm} {τ : UT}
+  {b : Nat → Ty} {hs : List Cited} {used : Nat → Prop} (L : List (Tm × Tm)),
+  NewTys (Used st.θ ψ Γ t u τ) b →
+    (∀ (c : Cited), c ∈ hs → Cited.In S Γ c) →
+      (∀ (p : Tm × Tm),
+          p ∈ L →
+            ∃ σ,
+              CitedE S used hs (F.eq (ETm.fill (solve st.θ b) t) (ETm.fill (solve st.θ b) u) (UT.fill (solve st.θ b) τ))
+                (F.eq p.fst p.snd σ)) →
+        Entails (List.map (fun p => (p.fst.erase, p.snd.erase)) L) (ETm.fill (solve st.θ b) t).erase
+            (ETm.fill (solve st.θ b) u).erase →
+          UPf S ψ φ Γ st (EF.eq t u τ) st
+  YUP.Ext.UPf.byEval : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St} {t u : ETm} {τ : UT}
+  {b : Nat → Ty} {hs : List Cited} {used : Nat → Prop} {t' u' : Tm} (L : List ((Tm × Tm) × Tm × Tm)),
+  NewTys (Used st.θ ψ Γ t u τ) b →
+    (∀ (c : Cited), c ∈ hs → Cited.In S Γ c) →
+      (∀ (p : (Tm × Tm) × Tm × Tm),
+          p ∈ L →
+            (∃ σ,
+                CitedE S used hs
+                  (F.eq (ETm.fill (solve st.θ b) t) (ETm.fill (solve st.θ b) u) (UT.fill (solve st.θ b) τ))
+                  (F.eq p.fst.fst p.fst.snd σ)) ∧
+              Nf S ψ p.fst.fst p.snd.fst ∧ Nf S ψ p.fst.snd p.snd.snd) →
+        Nf S ψ (ETm.fill (solve st.θ b) t) t' →
+          Nf S ψ (ETm.fill (solve st.θ b) u) u' →
+            Entails (List.map (fun p => (p.snd.fst.erase, p.snd.snd.erase)) L) t'.erase u'.erase →
+              UPf S ψ φ Γ st (EF.eq t u τ) st
+  YUP.Ext.UPf.distinct : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St} {c d : Ctor}
+  {τc τd τ : UT} {ts us : List ETm},
+  c ≠ d →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt d →
+        UPf S ψ φ Γ st ((EF.eq (eapps (ETm.con c τc) ts) (eapps (ETm.con d τd) us) τ).imp EF.bot) st
+  YUP.Ext.UPf.inject : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St} {c : Ctor}
+  {tys : List UT} {τ : UT} {ts us : List ETm} {C E : EF} {θ' : Sol},
+  tys.length = ar S.dt c →
+    ts.length = ar S.dt c →
+      us.length = ar S.dt c →
+        E ∈ ueqL ts us tys ∨ uconj E = ueqL ts us tys →
+          AEq st.θ E C θ' →
+            UPf S ψ φ Γ st
+              ((EF.eq (eapps (ETm.con c (uarrows tys τ)) ts) (eapps (ETm.con c (uarrows tys τ)) us) τ).imp C)
+              { θ := θ', next := st.next }
+rules YUP.Ext.USpine : File → List (Nat × Ty) → List Nat → List F → St → EF → EF → St → Prop
+  YUP.Ext.USpine.id : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st : St} {a : EF},
+  USpine S ψ φ Γ st a a st
+  YUP.Ext.USpine.imp : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st' : St} {b b' c d : EF}
+  {θ₂ : Sol},
+  UHyp S ψ φ Γ st b' st₁ →
+    AEq st₁.θ b b' θ₂ → USpine S ψ φ Γ { θ := θ₂, next := st₁.next } c d st' → USpine S ψ φ Γ st (b.imp c) d st'
+  YUP.Ext.USpine.all : ∀ {S : File} {ψ : List (Nat × Ty)} {φ : List Nat} {Γ : List F} {st st₁ st' : St} {r : Raw}
+  {e : ETm} {τ : UT} {a d : EF},
+  Chk S (upC ψ) [] st r e τ st₁ → USpine S ψ φ Γ st₁ (a.openT 0 e) d st' → USpine S ψ φ Γ st (EF.all τ a) d st'
+rules YUP.Ext.UT : Type
+  YUP.Ext.UT.uk : Nat → UT
+  YUP.Ext.UT.tv : Nat → UT
+  YUP.Ext.UT.abs : Nat → UT
+  YUP.Ext.UT.arrow : UT → UT → UT
+  YUP.Ext.UT.data : Nat → UT → UT
+  YUP.Ext.UT.tnil : UT
+  YUP.Ext.UT.tcons : UT → UT → UT
+rules YUP.Ext.UTm : Type
+  YUP.Ext.UTm.bv : Nat → UTm
+  YUP.Ext.UTm.cn : Nat → Ty → UTm
+  YUP.Ext.UTm.con : Ctor → UTm
+  YUP.Ext.UTm.app : UTm → UTm → UTm
+rules YUP.Ext.Uni : Sol → UT → UT → Sol → Prop
+  YUP.Ext.Uni.same : ∀ {θ : Sol} {τ τ' : UT}, θ.app τ = θ.app τ' → (θ.app τ).atom → Uni θ τ τ' θ
+  YUP.Ext.Uni.solveL : ∀ {θ : Sol} {τ τ' : UT} {α : Nat},
+  θ.app τ = UT.uk α → ¬UT.U α (θ.app τ') → Uni θ τ τ' ((α, θ.app τ') :: θ)
+  YUP.Ext.Uni.solveR : ∀ {θ : Sol} {τ τ' : UT} {α : Nat},
+  θ.app τ' = UT.uk α → ¬UT.U α (θ.app τ) → Uni θ τ τ' ((α, θ.app τ) :: θ)
+  YUP.Ext.Uni.arrow : ∀ {θ θ₁ θ₂ : Sol} {τ τ' a b a' b' : UT},
+  θ.app τ = a.arrow b → θ.app τ' = a'.arrow b' → Uni θ a a' θ₁ → Uni θ₁ b b' θ₂ → Uni θ τ τ' θ₂
+  YUP.Ext.Uni.data : ∀ {θ θ' : Sol} {τ τ' : UT} {d : Nat} {p p' : UT},
+  θ.app τ = UT.data d p → θ.app τ' = UT.data d p' → Uni θ p p' θ' → Uni θ τ τ' θ'
+  YUP.Ext.Uni.cons : ∀ {θ θ₁ θ₂ : Sol} {τ τ' a b a' b' : UT},
+  θ.app τ = a.tcons b → θ.app τ' = a'.tcons b' → Uni θ a a' θ₁ → Uni θ₁ b b' θ₂ → Uni θ τ τ' θ₂
+definition YUP.Ext.Used #185318100
+definition YUP.Ext.Val #235917266
+definition YUP.Ext.Valid #712247595
+rules YUP.Ext.W : (Nat → List Arg) → Nat → (Arg → STy) → Type
+  YUP.Ext.W.mk : {as : Nat → List Arg} →
+  {m : Nat} →
+    {S : Arg → STy} →
+      (i : Nat) →
+        i < m →
+          ((j : Fin (as i).length) → (S (as i)[j]).T) →
+            ((j : Fin (as i).length) → isSelf (as i)[j] = true → W as m S) → W as m S
+definition YUP.Ext.WF #859720334
+definition YUP.Ext.WfC #863163359
+definition YUP.Ext.WfE #972463914
+definition YUP.Ext.Wty #388911546
+definition YUP.Ext.alg #463009515
+definition YUP.Ext.alls #309833935
+definition YUP.Ext.apps #779307678
+definition YUP.Ext.ar #551152583
+definition YUP.Ext.argS #583738541
+definition YUP.Ext.argTy #221507732
+definition YUP.Ext.argU #88880750
+definition YUP.Ext.arrows #20781865
+definition YUP.Ext.bind #121423281
+definition YUP.Ext.bindP #882030753
+definition YUP.Ext.bool #85543996
+definition YUP.Ext.call1 #496757788
+definition YUP.Ext.call2 #847740982
+definition YUP.Ext.cargs #157185748
+definition YUP.Ext.cls #741195316
+definition YUP.Ext.conj #43105298
+definition YUP.Ext.cons #965854485
+definition YUP.Ext.consP #401161445
+definition YUP.Ext.ctor #916477058
+definition YUP.Ext.ctxF #972972186
+definition YUP.Ext.cv #318274486
+definition YUP.Ext.defFile #336575579
+definition YUP.Ext.eapps #450172664
+definition YUP.Ext.eqL #231329180
+definition YUP.Ext.exFile #431861544
+definition YUP.Ext.exSig #778766983
+definition YUP.Ext.fibDefs #995578806
+definition YUP.Ext.fibSig #61574162
+definition YUP.Ext.fillC #33514469
+definition YUP.Ext.free #877609088
+definition YUP.Ext.ihs #915478928
+definition YUP.Ext.instDecidableEqTy #535517880
+definition YUP.Ext.isSelf #475998337
+definition YUP.Ext.lastDefs #747458454
+definition YUP.Ext.lastSig #743007645
+definition YUP.Ext.lenFile #66637661
+definition YUP.Ext.lenNat #439544080
+definition YUP.Ext.list #868948288
+definition YUP.Ext.mk #578582877
+definition YUP.Ext.napps #146053258
+definition YUP.Ext.nat #263463948
+definition YUP.Ext.news #464919085
+definition YUP.Ext.nil #258952538
+definition YUP.Ext.nilP #31508081
+definition YUP.Ext.oneSig #749617541
+definition YUP.Ext.pair #237498592
+definition YUP.Ext.prDefs #101607957
+definition YUP.Ext.prFile #62355408
+definition YUP.Ext.rapps #523741209
+definition YUP.Ext.recs #776455489
+definition YUP.Ext.renTy #679984074
+definition YUP.Ext.replAll #152138551
+definition YUP.Ext.sem #232021360
+definition YUP.Ext.simS #758438372
+definition YUP.Ext.solve #352383134
+definition YUP.Ext.sortedDefs #147312238
+definition YUP.Ext.sortedSig #142153258
+definition YUP.Ext.std #163987849
+definition YUP.Ext.suc #128831694
+definition YUP.Ext.sucP #807075586
+definition YUP.Ext.sumFin #149839694
+definition YUP.Ext.sw #859448573
+definition YUP.Ext.tree #702637636
+definition YUP.Ext.tt #152496402
+definition YUP.Ext.two #309284930
+definition YUP.Ext.twoDom #350342018
+definition YUP.Ext.twoSig #998854152
+definition YUP.Ext.tyOf #269653022
+definition YUP.Ext.uarrows #561525329
+definition YUP.Ext.uconj #104500992
+definition YUP.Ext.ueqL #412894453
+definition YUP.Ext.up #358256348
+definition YUP.Ext.upC #252175696
+definition YUP.Ext.zero #937727784
+definition YUP.Ext.zeroP #313273789
+definition YUP.F.eval #600573139
+definition YUP.F.fvsP #520901396
+definition YUP.F.fvsT #517561869
+definition YUP.F.lcP #712284455
+definition YUP.F.lcT #684690776
+definition YUP.F.openP #614657080
+definition YUP.F.openT #74806629
+definition YUP.Model.app #584740604
+definition YUP.Model.has #323933426
+definition YUP.Model.sig #139253280
+definition YUP.Model.tv #683076073
+definition YUP.Sig.WF #47771568
+definition YUP.Sig.args #699012111
+definition YUP.Sig.decl #267361020
+definition YUP.Tm.eval #274695902
+definition YUP.Tm.fvs #640609495
+definition YUP.Tm.lc #654429231
+definition YUP.Tm.openT #927278373
+definition YUP.Tm.repl #700404071
+definition YUP.Ty.earlier #535948506
+definition YUP.Ty.nth #520806582
+definition YUP.Ty.subst #256980277
+definition YUP.apps._f #101676334
+definition YUP.apps.match_1 #293096611
+definition YUP.arrows._f #63470327
+definition YUP.arrows.match_1 #697473526
+definition YUP.ctxOf._f #431076852
+definition YUP.ctxOf._sparseCasesOn_1 #68162469
+definition YUP.ctxOf.match_1 #620342191
+definition YUP.dataSem._unary #177625433
+definition YUP.fvsE._f #991337733
+definition YUP.fvsE.match_1 #730291692
+definition YUP.fvsPL._f #879882085
+definition YUP.fvsTL._f #773703965
+definition YUP.fvsTL.match_1 #257430061
+definition YUP.hasWith._f #491922582
+definition YUP.hasWith.match_1 #769060435
+definition YUP.hasWithL._f #834860578
+definition YUP.hasWithL._sparseCasesOn_1 #521201165
+definition YUP.hasWithL.match_1 #86922951
+definition YUP.ihs._f #85585086
+definition YUP.ihs.match_1 #339011171
+definition YUP.instDecidableEqTm.decEq #855916736
+definition YUP.lookup._f #65275229
+definition YUP.lookup.match_1 #347836269
+definition YUP.ofList._f #423420882
+definition YUP.ofList.match_1 #578690985
+definition YUP.scons.match_1 #223559938
+definition YUP.sucV._sparseCasesOn_1 #886603188
+definition YUP.sucV.match_1 #656064054
+definition YUP.Arg.type.match_1 #174906868
+definition YUP.Ext.Alg.T #106753198
+definition YUP.Ext.Alg.app #333143173
+definition YUP.Ext.Alg.bv #30480934
+definition YUP.Ext.Alg.cn #375146709
+definition YUP.Ext.Alg.con #388044401
+definition YUP.Ext.Cited.In #311271912
+definition YUP.Ext.DS._unary #590583752
+definition YUP.Ext.Decl.args #261062516
+definition YUP.Ext.Decl.ctors #486283526
+definition YUP.Ext.Decl.params #482262900
+definition YUP.Ext.Dom.U #988873120
+definition YUP.Ext.Dom.app #643820475
+definition YUP.Ext.Dom.apps #135154403
+definition YUP.Ext.Dom.arity #306030562
+definition YUP.Ext.Dom.con #92420705
+definition YUP.Ext.Dom.conOK #217086718
+definition YUP.Ext.Dom.ty #129878881
+definition YUP.Ext.EF.N #311418039
+definition YUP.Ext.EF.fill #847091072
+definition YUP.Ext.EF.ok #559695947
+definition YUP.Ext.EF.openT #203829581
+definition YUP.Ext.ETm.N #98482238
+definition YUP.Ext.ETm.fill #260076100
+definition YUP.Ext.ETm.hasTV #56984302
+definition YUP.Ext.ETm.ok #90217847
+definition YUP.Ext.ETm.openT #566013845
+definition YUP.Ext.Entry.Holds #118875016
+definition YUP.Ext.Entry.f #84049786
+definition YUP.Ext.Entry.lhs #215777945
+definition YUP.Ext.Entry.prop #354412228
+definition YUP.Ext.Entry.ps #251769166
+definition YUP.Ext.Entry.rhs #479892019
+definition YUP.Ext.Entry.Δ #237174017
+definition YUP.Ext.F.N #307845099
+definition YUP.Ext.F.at #731657239
+definition YUP.Ext.F.eval #611370926
+definition YUP.Ext.F.hasTV #447477580
+definition YUP.Ext.F.inst #457553798
+definition YUP.Ext.F.occ #986192871
+definition YUP.Ext.F.occP #76605495
+definition YUP.Ext.F.openP #973229227
+definition YUP.Ext.F.openT #4453101
+definition YUP.Ext.F.sup #330193872
+definition YUP.Ext.F.upP #707670993
+definition YUP.Ext.File.Assm #257304798
+rules YUP.Ext.File.Checked : File → Nat → Prop
+  YUP.Ext.File.Checked.mk : ∀ {S : File} {f : Nat},
+  (∃ j en, S.E j en ∧ en.f = f) →
+    (∀ (j : Nat) (en : Entry), S.E j en → en.f = f → ∀ (i : Nat), i < en.Δ.length → Pat.countL i en.ps = 1) →
+      (∀ (j : Nat) (en : Entry) (j' : Nat) (en' : Entry),
+          S.E j en → en.f = f → S.E j' en' → en'.f = f → j ≠ j' → ¬Pat.overlapL en.ps en'.ps) →
+        (∃ k, ∀ (j : Nat) (en : Entry), S.E j en → en.f = f → Calls S f (S.args f).length k (Smaller en.ps k) en.rhs) →
+          ¬Relation.TransGen S.Rhd f f →
+            (∀ (j : Nat) (en : Entry),
+                S.E j en →
+                  en.f = f → ∀ (i : Nat), F.hasTV i (Entry.prop S en) → Ty.has i (arrows (S.args f) (S.res f))) →
+              S.Checked f
+definition YUP.Ext.File.E #22847556
+definition YUP.Ext.File.InD #46472224
+rules YUP.Ext.File.OK : File → Prop
+  YUP.Ext.File.OK.mk : ∀ {S : File},
+  (∀ (d : Nat), DeclOK S.dt d) → (∀ (x : Nat) (τ : Ty), S.sig x = some τ → S.type τ) → Ok S S.ents → S.OK
+definition YUP.Ext.File.ProvesFalsity #133628717
+definition YUP.Ext.File.Rhd #142379895
+rules YUP.Ext.File.SigOK : File → Prop
+  YUP.Ext.File.SigOK.mk : ∀ {S : File},
+  (∀ (d : Nat), DeclOK S.dt d) → (∀ (x : Nat) (τ : Ty), S.sig x = some τ → S.type τ) → S.SigOK
+rules YUP.Ext.File.Typed : File → Prop
+  YUP.Ext.File.Typed.mk : ∀ {S : File}, S.SigOK → (∀ (it : Item), it ∈ S.ents → Prp S [] [] [] 0 it.a) → S.Typed
+definition YUP.Ext.File.args #699142741
+definition YUP.Ext.File.defs #278139522
+definition YUP.Ext.File.dlist #156145777
+definition YUP.Ext.File.dt #255857299
+definition YUP.Ext.File.ents #571528420
+definition YUP.Ext.File.kf #823871524
+definition YUP.Ext.File.pick #204712018
+definition YUP.Ext.File.rank #709077243
+definition YUP.Ext.File.res #551775680
+definition YUP.Ext.File.sig #22141499
+definition YUP.Ext.File.sigP #273381749
+definition YUP.Ext.File.type #176179835
+definition YUP.Ext.Item.a #750838579
+definition YUP.Ext.Item.thm #746172829
+definition YUP.Ext.NF.FV #958514328
+definition YUP.Ext.NF.FVP #677241235
+definition YUP.Ext.NF.body #953600345
+definition YUP.Ext.NF.bodyP #791824288
+definition YUP.Ext.NF.fvar #547798041
+definition YUP.Ext.NF.ins #236733862
+definition YUP.Ext.NF.instT #579438354
+definition YUP.Ext.NF.swap #116097469
+definition YUP.Ext.NF.swapP #196538365
+definition YUP.Ext.NF.tr #53035837
+definition YUP.Ext.NF.trE #806676062
+rules YUP.Ext.NFile.OK : NFile → Prop
+  YUP.Ext.NFile.OK.mk : ∀ {S : NFile},
+  (∀ (d : Nat), DeclOK S.dt d) → (∀ (x : Nat) (τ : Ty), S.sig x = some τ → S.tr.type τ) → NOk S S.ents → S.OK
+definition YUP.Ext.NFile.dt #585142182
+definition YUP.Ext.NFile.ents #506109503
+definition YUP.Ext.NFile.hyps #94172079
+definition YUP.Ext.NFile.sig #879105863
+definition YUP.Ext.NFile.sigP #308015676
+definition YUP.Ext.NFile.tr #359647637
+definition YUP.Ext.NItem.a #13778168
+definition YUP.Ext.NItem.name #495792850
+definition YUP.Ext.NItem.thm #619949611
+definition YUP.Ext.NItem.tr #24472431
+definition YUP.Ext.NTm.FV #311924052
+definition YUP.Ext.NTm.er #461985384
+definition YUP.Ext.NTm.fvar #987327770
+definition YUP.Ext.NTm.ins #868710794
+definition YUP.Ext.NTm.instT #432522173
+definition YUP.Ext.NTm.sub #528650836
+definition YUP.Ext.NTm.swap #202608254
+definition YUP.Ext.NTm.tr #120517504
+definition YUP.Ext.NTm.trE #281730437
+definition YUP.Ext.Pat.below_1 #620911334
+definition YUP.Ext.Pat.brecOn_1 #266972242
+definition YUP.Ext.Pat.countL #797779389
+definition YUP.Ext.Pat.fullL #227700810
+definition YUP.Ext.Pat.hasTVL #217566290
+definition YUP.Ext.Pat.overlapL #109827399
+definition YUP.Ext.Pat.sub #952930011
+definition YUP.Ext.Pat.tm #242398282
+definition YUP.Ext.Pat.tmL #312609546
+definition YUP.Ext.Pat.valL #737416413
+definition YUP.Ext.Pat.varsL #701138572
+definition YUP.Ext.Pr.simple #380830616
+definition YUP.Ext.STy.T #20891936
+definition YUP.Ext.STy.fn #534196769
+definition YUP.Ext.STy.size #621134297
+definition YUP.Ext.STy.unit #191684951
+definition YUP.Ext.Sol.app #326123374
+definition YUP.Ext.Sol.dom #230492678
+definition YUP.Ext.St.next #674180640
+definition YUP.Ext.St.θ #898582846
+definition YUP.Ext.Tm.at #306639878
+definition YUP.Ext.Tm.erase #692280013
+definition YUP.Ext.Tm.eval #39623689
+definition YUP.Ext.Tm.hasTV #861617021
+definition YUP.Ext.Tm.inst #595876788
+definition YUP.Ext.Tm.occ #202753276
+definition YUP.Ext.Tm.openT #466655012
+definition YUP.Ext.Tm.raw #404935735
+definition YUP.Ext.Tm.sub #264944597
+definition YUP.Ext.Tm.sup #171354152
+definition YUP.Ext.Tm.up #75823041
+definition YUP.Ext.Ty.args #245241876
+definition YUP.Ext.Ty.at #457968191
+definition YUP.Ext.Ty.has #340051698
+definition YUP.Ext.Ty.len #706886984
+definition YUP.Ext.Ty.nth #556734042
+definition YUP.Ext.Ty.ok #474790333
+definition YUP.Ext.Ty.prop #953764884
+definition YUP.Ext.Ty.res #316590503
+definition YUP.Ext.Ty.subst #588012742
+definition YUP.Ext.Ty.top #624277011
+definition YUP.Ext.UT.U #549504238
+definition YUP.Ext.UT.atom #330857574
+definition YUP.Ext.UT.fill #936928788
+definition YUP.Ext.UT.has #592651051
+definition YUP.Ext.UT.ok #638461909
+definition YUP.Ext.UT.set #543420063
+definition YUP.Ext.UTm.eval #113251928
+definition YUP.Ext.UTm.occ #233694867
+definition YUP.Ext.UTm.repl #382414036
+definition YUP.Ext.Val.app #461739477
+definition YUP.Ext.Val.size #297238491
+definition YUP.Ext.Val.to #184022794
+definition YUP.Ext.Val.ty #594914099
+definition YUP.Ext.W.size #157382732
+definition YUP.Ext.alls._f #468911994
+definition YUP.Ext.alls.match_1 #494575211
+definition YUP.Ext.argU.match_1 #808942970
+definition YUP.Ext.arrows._f #89105737
+definition YUP.Ext.arrows.match_1 #976400810
+definition YUP.Ext.conj._f #428015594
+definition YUP.Ext.conj._sparseCasesOn_1 #759075433
+definition YUP.Ext.conj.match_1 #501548065
+definition YUP.Ext.exSig.match_1 #948545440
+definition YUP.Ext.fibSig.match_1 #384613025
+definition YUP.Ext.instDecidableEqTy.decEq #875168604
+definition YUP.Ext.isSelf.match_1 #808942970
+definition YUP.Ext.lastSig.match_1 #867330911
+definition YUP.Ext.news._f #619729011
+definition YUP.Ext.news.match_1 #223559938
+definition YUP.Ext.sem._f #424833728
+definition YUP.Ext.sem.match_1 #223559938
+definition YUP.Ext.sem.match_3 #680640845
+definition YUP.Ext.solve._f #23434487
+definition YUP.Ext.solve.match_1 #473221337
+definition YUP.Ext.sortedSig.match_1 #643522180
+definition YUP.Ext.sumFin._f #429673292
+definition YUP.Ext.sumFin.match_1 #806798838
+definition YUP.Ext.tyOf._f #173619284
+definition YUP.Ext.tyOf.match_1 #620220416
+definition YUP.Ext.uarrows._f #194509721
+definition YUP.Ext.uarrows.match_1 #149929950
+definition YUP.Ext.uconj._f #384073516
+definition YUP.Ext.uconj._sparseCasesOn_1 #671689901
+definition YUP.Ext.uconj.match_1 #686882265
+definition YUP.Ext.up._f #506074226
+definition YUP.Ext.up.match_1 #680640845
+definition YUP.F.eval._f #862975206
+definition YUP.F.eval.match_1 #275762259
+definition YUP.F.fvsP._f #426054725
+definition YUP.F.fvsP._sparseCasesOn_1 #167705655
+definition YUP.F.fvsP.match_1 #990856847
+definition YUP.F.fvsT._f #670112413
+definition YUP.F.lcP._f #35137155
+definition YUP.F.lcP._sparseCasesOn_1 #713755148
+definition YUP.F.lcP.match_1 #7819872
+definition YUP.F.lcT._f #62940110
+definition YUP.F.lcT._sparseCasesOn_1 #788462686
+definition YUP.F.lcT.match_1 #186597842
+definition YUP.F.openP._f #107032611
+definition YUP.F.openP.match_1 #749215833
+definition YUP.F.openT._f #482150092
+definition YUP.F.openT.match_1 #640260229
+definition YUP.Model.app_con._autoParam #766798886
+definition YUP.Tm.eval._f #933196733
+definition YUP.Tm.eval.match_1 #646059013
+definition YUP.Tm.fvs._f #682246611
+definition YUP.Tm.fvs._sparseCasesOn_1 #408694188
+definition YUP.Tm.fvs.match_1 #989841743
+definition YUP.Tm.lc._f #43074915
+definition YUP.Tm.lc._sparseCasesOn_1 #856672525
+definition YUP.Tm.lc.match_1 #358333092
+definition YUP.Tm.openT._f #74374792
+definition YUP.Tm.openT.match_1 #756665289
+definition YUP.Tm.repl._f #531089150
+definition YUP.Tm.repl._sparseCasesOn_1 #87019378
+definition YUP.Tm.repl.match_1 #697233057
+definition YUP.Ty.earlier._f #28020852
+definition YUP.Ty.earlier._sparseCasesOn_1 #682674329
+definition YUP.Ty.earlier.match_1 #440417608
+definition YUP.Ty.nth._f #298101505
+definition YUP.Ty.nth._sparseCasesOn_1 #521201165
+definition YUP.Ty.nth.match_1 #390332790
+definition YUP.Ty.subst._f #414306481
+definition YUP.Ty.subst._sparseCasesOn_1 #427626134
+definition YUP.Ty.subst.match_1 #623388575
+definition YUP.Ty.substL._f #937896425
+definition YUP.Ty.substL.match_1 #346113810
+definition YUP.instDecidableEqTm.decEq._f #242853943
+definition YUP.instDecidableEqTm.decEq.match_1 #651333199
+definition YUP.Ext.Cited.In.match_1 #261085233
+definition YUP.Ext.EF.N._f #43887051
+definition YUP.Ext.EF.N._sparseCasesOn_1 #808162451
+definition YUP.Ext.EF.N.match_1 #485395660
+definition YUP.Ext.EF.fill._f #941557001
+definition YUP.Ext.EF.fill.match_1 #231706305
+definition YUP.Ext.EF.ok._f #714735628
+definition YUP.Ext.EF.ok._sparseCasesOn_1 #808162451
+definition YUP.Ext.EF.ok.match_1 #314279938
+definition YUP.Ext.EF.openT._f #379756004
+definition YUP.Ext.EF.openT.match_1 #25017164
+definition YUP.Ext.ETm.N._f #275345111
+definition YUP.Ext.ETm.N._sparseCasesOn_1 #345373446
+definition YUP.Ext.ETm.N.match_1 #166211898
+definition YUP.Ext.ETm.fill._f #798844119
+definition YUP.Ext.ETm.fill.match_1 #587698313
+definition YUP.Ext.ETm.hasTV._f #901884812
+definition YUP.Ext.ETm.hasTV._sparseCasesOn_1 #797349840
+definition YUP.Ext.ETm.hasTV.match_1 #569564974
+definition YUP.Ext.ETm.ok._f #130381841
+definition YUP.Ext.ETm.ok._sparseCasesOn_1 #797349840
+definition YUP.Ext.ETm.ok.match_1 #884671956
+definition YUP.Ext.ETm.openT._f #294405639
+definition YUP.Ext.ETm.openT._sparseCasesOn_1 #129642362
+definition YUP.Ext.ETm.openT.match_1 #412523570
+definition YUP.Ext.F.at._f #404846004
+definition YUP.Ext.F.at.match_1 #478475068
+definition YUP.Ext.F.eval._f #402285698
+definition YUP.Ext.F.eval.match_1 #725998930
+definition YUP.Ext.F.hasTV._f #234719080
+definition YUP.Ext.F.hasTV._sparseCasesOn_1 #766431226
+definition YUP.Ext.F.hasTV.match_1 #981266158
+definition YUP.Ext.F.inst._f #78848935
+definition YUP.Ext.F.inst.match_1 #613392964
+definition YUP.Ext.F.occ._f #384927128
+definition YUP.Ext.F.occP._f #488699701
+definition YUP.Ext.F.occP._sparseCasesOn_1 #10200749
+definition YUP.Ext.F.occP.match_1 #17872259
+definition YUP.Ext.F.openP._f #978872779
+definition YUP.Ext.F.openP._sparseCasesOn_1 #491708449
+definition YUP.Ext.F.openP.match_1 #487695706
+definition YUP.Ext.F.openT._f #28686643
+definition YUP.Ext.F.openT._sparseCasesOn_1 #766431226
+definition YUP.Ext.F.openT.match_1 #711388534
+definition YUP.Ext.F.sup._f #516210714
+definition YUP.Ext.F.sup._sparseCasesOn_1 #766431226
+definition YUP.Ext.F.sup.match_1 #566163003
+definition YUP.Ext.F.upP._sparseCasesOn_1 #999545580
+definition YUP.Ext.F.upP.match_1 #339706299
+definition YUP.Ext.File.args.match_1 #395338918
+definition YUP.Ext.NF.FVP._f #221827177
+definition YUP.Ext.NF.FVP._sparseCasesOn_1 #986883284
+definition YUP.Ext.NF.FVP.match_1 #164272545
+definition YUP.Ext.NF.fvar._f #225501829
+definition YUP.Ext.NF.fvar._sparseCasesOn_1 #218922281
+definition YUP.Ext.NF.fvar.match_1 #182657934
+definition YUP.Ext.NF.ins._f #206322695
+definition YUP.Ext.NF.instT._f #976063930
+definition YUP.Ext.NF.instT._sparseCasesOn_1 #218922281
+definition YUP.Ext.NF.instT.match_1 #768452302
+definition YUP.Ext.NF.swap._f #608369382
+definition YUP.Ext.NF.swapP._f #912748095
+definition YUP.Ext.NF.trE._f #464396424
+definition YUP.Ext.NF.trE.match_1 #478515953
+definition YUP.Ext.NTm.fvar._f #829155479
+definition YUP.Ext.NTm.fvar._sparseCasesOn_1 #117136721
+definition YUP.Ext.NTm.fvar.match_1 #545350135
+definition YUP.Ext.NTm.ins._f #732343719
+definition YUP.Ext.NTm.ins._sparseCasesOn_1 #619718673
+definition YUP.Ext.NTm.ins.match_1 #611314326
+definition YUP.Ext.NTm.instT._f #596886287
+definition YUP.Ext.NTm.instT.match_1 #742885959
+definition YUP.Ext.NTm.sub._f #957764771
+definition YUP.Ext.NTm.swap._f #682916132
+definition YUP.Ext.NTm.trE._f #661494195
+definition YUP.Ext.NTm.trE.match_1 #742885959
+definition YUP.Ext.Pat.count._f #265313149
+definition YUP.Ext.Pat.count.match_1 #242777138
+definition YUP.Ext.Pat.countL._f #653085292
+definition YUP.Ext.Pat.countL.match_1 #115390312
+definition YUP.Ext.Pat.full._f #733000709
+definition YUP.Ext.Pat.full.match_1 #242777138
+definition YUP.Ext.Pat.fullL._f #48634675
+definition YUP.Ext.Pat.fullL.match_1 #115390312
+definition YUP.Ext.Pat.hasTV._f #710107105
+definition YUP.Ext.Pat.hasTVL._f #333806793
+definition YUP.Ext.Pat.overlap._f #431081961
+definition YUP.Ext.Pat.overlap.match_1 #784471327
+definition YUP.Ext.Pat.overlapL._f #118670299
+definition YUP.Ext.Pat.overlapL._sparseCasesOn_1 #68162469
+definition YUP.Ext.Pat.overlapL.match_1 #567721873
+definition YUP.Ext.Pat.sub._f #56384413
+definition YUP.Ext.Pat.subL._f #442992864
+definition YUP.Ext.Pat.tm._f #11822422
+definition YUP.Ext.Pat.tmL._f #844133232
+definition YUP.Ext.Pat.val._f #157182440
+definition YUP.Ext.Pat.val.match_1 #242777138
+definition YUP.Ext.Pat.valL._f #625439955
+definition YUP.Ext.Pat.valL.match_1 #115390312
+definition YUP.Ext.Pat.vars._f #90582810
+definition YUP.Ext.Pat.varsL._f #43572924
+definition YUP.Ext.Pr.simple._f #918368660
+definition YUP.Ext.Pr.simple._sparseCasesOn_1 #377568528
+definition YUP.Ext.Pr.simple.match_1 #76063199
+definition YUP.Ext.Sol.app._f #864761172
+definition YUP.Ext.Sol.app.match_1 #224712485
+definition YUP.Ext.Tm.at._f #257302410
+definition YUP.Ext.Tm.erase._f #280402121
+definition YUP.Ext.Tm.eval._f #76431744
+definition YUP.Ext.Tm.eval.match_1 #278692772
+definition YUP.Ext.Tm.hasTV._f #379748862
+definition YUP.Ext.Tm.inst._f #61989000
+definition YUP.Ext.Tm.inst.match_1 #278692772
+definition YUP.Ext.Tm.occ._f #602674225
+definition YUP.Ext.Tm.occ._sparseCasesOn_1 #639732904
+definition YUP.Ext.Tm.occ.match_1 #159197435
+definition YUP.Ext.Tm.openT._f #210662135
+definition YUP.Ext.Tm.openT._sparseCasesOn_1 #591800576
+definition YUP.Ext.Tm.openT.match_1 #672081360
+definition YUP.Ext.Tm.raw._f #888733424
+definition YUP.Ext.Tm.raw.match_1 #278692772
+definition YUP.Ext.Tm.sub._f #554937812
+definition YUP.Ext.Tm.sub._sparseCasesOn_1 #591800576
+definition YUP.Ext.Tm.sub.match_1 #599514172
+definition YUP.Ext.Tm.sup._f #459271531
+definition YUP.Ext.Tm.sup._sparseCasesOn_1 #852859051
+definition YUP.Ext.Tm.sup.match_1 #40098279
+definition YUP.Ext.Tm.up._f #690898083
+definition YUP.Ext.Tm.up._sparseCasesOn_1 #591800576
+definition YUP.Ext.Tm.up.match_1 #816351038
+definition YUP.Ext.Ty.args._f #871220890
+definition YUP.Ext.Ty.args._sparseCasesOn_1 #947995830
+definition YUP.Ext.Ty.args.match_1 #569756555
+definition YUP.Ext.Ty.at._f #21220691
+definition YUP.Ext.Ty.has._f #506262129
+definition YUP.Ext.Ty.len._f #1975699
+definition YUP.Ext.Ty.len._sparseCasesOn_1 #430087348
+definition YUP.Ext.Ty.len._sparseCasesOn_2 #982655200
+definition YUP.Ext.Ty.len.match_1 #473393289
+definition YUP.Ext.Ty.nth._f #355580631
+definition YUP.Ext.Ty.nth._sparseCasesOn_1 #15054063
+definition YUP.Ext.Ty.nth.match_1 #137826823
+definition YUP.Ext.Ty.ok._f #68822867
+definition YUP.Ext.Ty.okL._f #448601897
+definition YUP.Ext.Ty.okL._sparseCasesOn_1 #430087348
+definition YUP.Ext.Ty.okL.match_1 #913660966
+definition YUP.Ext.Ty.res._f #85361650
+definition YUP.Ext.Ty.subst._f #296029359
+definition YUP.Ext.Ty.subst.match_1 #680640845
+definition YUP.Ext.Ty.top._f #257428019
+definition YUP.Ext.Ty.top._sparseCasesOn_1 #222831171
+definition YUP.Ext.Ty.top.match_1 #745861301
+definition YUP.Ext.UT.U._f #652102170
+definition YUP.Ext.UT.U._sparseCasesOn_1 #652115924
+definition YUP.Ext.UT.U.match_1 #274746430
+definition YUP.Ext.UT.atom._sparseCasesOn_1 #866489396
+definition YUP.Ext.UT.atom.match_1 #79430507
+definition YUP.Ext.UT.fill._f #81361981
+definition YUP.Ext.UT.fill.match_1 #977203306
+definition YUP.Ext.UT.has._f #607574089
+definition YUP.Ext.UT.has._sparseCasesOn_1 #932919171
+definition YUP.Ext.UT.has.match_1 #718403000
+definition YUP.Ext.UT.set._f #933458459
+definition YUP.Ext.UT.set._sparseCasesOn_1 #320336376
+definition YUP.Ext.UT.set.match_1 #111451655
+definition YUP.Ext.UTm.eval._f #898120346
+definition YUP.Ext.UTm.eval.match_1 #771464535
+definition YUP.Ext.UTm.occ._f #935306324
+definition YUP.Ext.UTm.occ._sparseCasesOn_1 #767781585
+definition YUP.Ext.UTm.occ.match_1 #110357282
+definition YUP.Ext.UTm.repl._f #160782361
+definition YUP.Ext.UTm.repl._sparseCasesOn_1 #293987688
+definition YUP.Ext.UTm.repl.match_1 #334720042
+definition YUP.Ext.Val.app._sparseCasesOn_1 #947995830
+definition YUP.Ext.Val.app.match_1 #158574103
+definition YUP.Ext.W.size._f #904840006
+definition YUP.Ext.W.size.match_1 #24778129
+definition YUP.Ext.instDecidableEqTy.decEq._f #873125127
+definition YUP.Ext.instDecidableEqTy.decEq.match_1 #998601743
+axioms of all of YUP: [propext, Classical.choice, Quot.sound]
+axioms added by YUP: []

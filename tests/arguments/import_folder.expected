@@ -1,0 +1,8 @@
+
+    ***Opening file: arguments/import_folder.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [IMPORT ERROR]: 
+Library 'folder' is not a file: 'arguments/folder.proof' is a folder.  
+    (line 2 , col 9) to (line 2 , col 15)  
+
+exit: 1

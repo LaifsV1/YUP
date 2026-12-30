@@ -3,9 +3,9 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-Could not prove term '(lenb c)' entails term 
-'(lenb nil)' in proof by equality. 
-Encountered while evaluating 'by equality' clause. 
+Could not prove that '(lenb c)' and 
+'(lenb nil)' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
 Encountered while evaluating '=>' introduction.  
     (line 8 , col 44) to (line 8 , col 61)  
 

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_wf_propvar.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'P' is not in scope (missing variable).  
+    (line 2 , col 13) to (line 2 , col 14)  
+
+exit: 1

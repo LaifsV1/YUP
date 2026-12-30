@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_capture_with_all.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall x : nat . (x = y : nat))'  is not an equivalent proposition to 
+'(forall y : nat . (y = y : nat))'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating '=>' introduction.  
+    (line 3 , col 39) to (line 3 , col 51)  
+
+exit: 1

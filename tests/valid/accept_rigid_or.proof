@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . (x = x : 'a or x = x : 'a) => x = x : 'a
+  Proof: assume x : 'a . assume [h] . since [h] : x = x : 'a or x = x : 'a then either : case on the left : [a] : x = x : 'a . by [a] case on the right : [b] : x = x : 'a . by [b]
+QED.

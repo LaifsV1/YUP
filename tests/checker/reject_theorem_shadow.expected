@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/reject_theorem_shadow.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: hypothesis [h] was already defined as '(Truth and Truth)', 
+from here on it means 'Truth'. 
+    (line 3 , col 13) to (line 3 , col 18)  
+    ***[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to '(Truth and Truth)'. 
+Encountered while evaluating 'by' clause.  
+    (line 8 , col 9) to (line 8 , col 15)  
+
+exit: 1

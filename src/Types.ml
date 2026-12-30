@@ -126,10 +126,11 @@ let tag_of (x : var) :((var * tp) option) = try Some (Hashtbl.find tags x) with 
 
 let base (x : var) :(var) = match tag_of x with Some (b,_) -> b | None -> x
 
-(* undoes the bindings of a failed attempt *)
-let attempt (f : unit -> bool) :(bool) =
+(* runs f and forgets what it solved *)
+let forget (f : unit -> 'a) :('a) =
   let saved = !metas in
-  if f () then true else (metas := saved; false)
+  let v = f () in
+  metas := saved; v
 
 let rec map_term (f : var -> var) ((p,t) : term) :(term) =
   (p,match t with

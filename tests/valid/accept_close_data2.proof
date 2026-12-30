@@ -1,0 +1,7 @@
+Types: 'a tree = leaf | nd of 'a tree * 'a ;
+Signatures: size : 'a tree -> nat ; q : nat ;
+Definitions: [n] : size leaf = q : nat ;
+Theorem [t] :
+  Statement: forall a : nat tree . forall b : bool tree . a = leaf : nat tree => b = leaf : bool tree => size a = size b : nat
+  Proof: assume a : nat tree . assume b : bool tree . assume [a] . assume [b] . equality on ([a] ; [b] ; [n])
+QED.

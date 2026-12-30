@@ -1,0 +1,6 @@
+Types: a ; b ;
+Signatures: f : 'c -> nat ;
+Theorem [t] :
+  Statement: forall x : a . forall y : b . f x = f y : nat
+  Proof: assume x : a . assume y : b . by evaluation
+QED.

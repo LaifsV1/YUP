@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_type_cons_tail2.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type '(nat list)' but got term 'zero' of type 'nat'.  
+    (line 3 , col 22) to (line 3 , col 26)  
+
+exit: 1

@@ -1,0 +1,5 @@
+Signatures: f : bool -> nat ;
+Theorem [t] :
+  Statement: f true = zero : nat => f false = zero : nat
+  Proof: assume [a] . by [a]
+QED.

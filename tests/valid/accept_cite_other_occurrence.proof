@@ -1,0 +1,6 @@
+Signatures: e : 'a list ; f : 'a list -> 'a list ; g : 'a list -> 'a list ;
+Definitions: [m1] : f e = e : 'a list ; [m2] : g e = f e : 'a list ;
+Theorem [t] :
+  Statement: forall b : bool list . b = e : bool list => g b = b : bool list
+  Proof: assume b : bool list . assume [b] . equality on ([b] ; [m1] ; [m2])
+QED.

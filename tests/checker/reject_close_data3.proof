@@ -1,0 +1,7 @@
+Types: 'a tree = leaf | nd of 'a tree * 'a ;
+Signatures: r : 'a tree -> prop ;
+Definitions: [n] : {r leaf} ; [u] : forall l : nat tree . {r l} => Falsity ;
+Theorem [t] :
+  Statement: Falsity
+  Proof: we know [x] : {r leaf} because by [n] . [u] with (leaf ; [x])
+QED.

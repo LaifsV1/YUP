@@ -2,11 +2,12 @@
   YUP formalisation: whole files, with checked definitions, assumptions and theorems (notes, Sections 15.4 and 17.6).
 
   `falsity_from_assumptions`: take any standard model M. The names in dom(D) can be given values that make every
-  checked definition true, at every type, and then, if a theorem of the file is Falsity, an assumption is false.
+  checked definition true, and then, if a theorem of the file is Falsity, an assumption is false.
   `conservative`: a file with assumptions that hold in some standard model and do not mention the names in dom(D)
   does not prove Falsity.
   `checked_file_consistent`: nor does a file without assumptions.
   `classical_true`, `ext_true`: the assumptions of the libraries hold in every standard model.
+  True is M ⊨ A of Section 17.6 (`Valid`): at all types without type parameters.
 -/
 import YUP.Checks
 import YUP.SoundPoly
@@ -15,10 +16,10 @@ namespace YUP.Ext
 
 variable {S : File} {D : Dom}
 
-/-- where the `Definitions` entries are true, so are the theorems, all at every type -/
+/-- where the `Definitions` entries are true, so are the theorems, all at every type without type parameters -/
 theorem file_sound (ok : S.OK) (hD : Std S.dt D) {π : Names D} (hπ : Good' π) {tr v}
-    (h : ∀ a ∈ S.defs, Valid D π tr v a) : ∀ it ∈ S.ents, Valid D π tr v it.a := by
-  have key : ∀ l, Ok S l → (∀ it ∈ l, it.thm = false → Valid D π tr v it.a) → ∀ it ∈ l, Valid D π tr v it.a := by
+    (h : ∀ a ∈ S.defs, Valid S.dt D π tr v a) : ∀ it ∈ S.ents, Valid S.dt D π tr v it.a := by
+  have key : ∀ l, Ok S l → (∀ it ∈ l, it.thm = false → Valid S.dt D π tr v it.a) → ∀ it ∈ l, Valid S.dt D π tr v it.a := by
     intro l hl
     induction hl with
     | nil => intro _ it hit; simp at hit
@@ -33,8 +34,8 @@ theorem file_sound (ok : S.OK) (hD : Std S.dt D) {π : Names D} (hπ : Good' π)
       rcases List.mem_append.mp hit with h1 | h1
       · exact hl it h1
       · cases List.mem_singleton.mp h1
-        intro θ e ep
-        exact sound (S := { S with ents := l }) (wf_of ok.decls) hD d π hπ θ v e ep hl (fun g hg => by simp at hg)
+        intro θ hθ e ep
+        exact sound (S := { S with ents := l }) (wf_of ok.decls) hD d π hπ θ hθ v e ep hl (fun g hg => by simp at hg)
   refine key S.ents ok.ents (fun it hit ht => h _ (mem_defs.mpr ?_))
   obtain ⟨a, t⟩ := it; cases ht; exact hit
 
@@ -42,19 +43,19 @@ theorem file_sound (ok : S.OK) (hD : Std S.dt D) {π : Names D} (hπ : Good' π)
 def File.ProvesFalsity (S : File) : Prop := (⟨.bot, true⟩ : Item) ∈ S.ents
 
 /-- **Falsity only comes from the assumptions.** In any standard model, with any values π₀ for the names, the
-    names in dom(D) can be given values that make D true at every type, changing no other name; and if the file
+    names in dom(D) can be given values that make D true, changing no other name; and if the file
     proves Falsity, an assumption A ∈ Γ \ D is false there. -/
 theorem falsity_from_assumptions (ok : S.OK) (hD : Std S.dt D) (π₀ : Names D) (h₀ : Good' π₀) (tr v) :
     ∃ π : Names D, Good' π ∧ (∀ x, ¬ S.Checked x → π x = π₀ x) ∧
-      (∀ j a, S.InD j → S.defs[j]? = some a → Valid D π tr v a) ∧
-      (S.ProvesFalsity → ∃ j a, S.Assm j a ∧ ¬ Valid D π tr v a) := by
+      (∀ j a, S.InD j → S.defs[j]? = some a → Valid S.dt D π tr v a) ∧
+      (S.ProvesFalsity → ∃ j a, S.Assm j a ∧ ¬ Valid S.dt D π tr v a) := by
   obtain ⟨π, h1, h2, h3⟩ := checked_extends (ranked (wf_of ok.decls) hD) π₀ h₀
-  have hd : ∀ j a, S.InD j → S.defs[j]? = some a → Valid D π tr v a := by
+  have hd : ∀ j a, S.InD j → S.defs[j]? = some a → Valid S.dt D π tr v a := by
     intro j a hj ha
     obtain ⟨en, h⟩ := inD_pick hj
     obtain ⟨⟨r, _, hr⟩, _⟩ := (pick_spec h).1
     cases Option.some.inj (ha.symm.trans hr)
-    exact ((h3 en (mem_dlist.mpr ⟨j, h⟩)).valid tr v).inst _
+    exact ((h3 en (mem_dlist.mpr ⟨j, h⟩)).valid tr v).inst _ fun _ => .tv trivial
   refine ⟨π, h1, fun x hx => h2 x fun h => hx (dom_D.mp h), hd, fun hbot => ?_⟩
   apply Classical.byContradiction
   intro hno
@@ -63,12 +64,12 @@ theorem falsity_from_assumptions (ok : S.OK) (hD : Std S.dt D) (π₀ : Names D)
     by_cases h : S.InD j
     · exact hd j a h hj
     · exact Classical.byContradiction fun hv => hno ⟨j, a, ⟨hj, h⟩, hv⟩) _ hbot
-  exact this (fun _ => .tnil) (fun _ => (D.inh .tnil).choose) (fun _ => True)
+  exact this _ (closed_abs _) (fun _ => (D.inh .tnil).choose) (fun _ => True)
 
 /-- an assumption that does not mention the names in dom(D) is as true as before they were defined -/
 theorem valid_same {π π₀ : Names D} {tr v a} (h : ∀ x, ¬ S.Checked x → π x = π₀ x) (ha : ∀ x, a.occ x → ¬ S.Checked x)
-    (hv : Valid D π₀ tr v a) : Valid D π tr v a :=
-  fun θ e ep => (F.eval_names a e ep fun x hx => h x (ha x hx)).mpr (hv θ e ep)
+    (hv : Valid S.dt D π₀ tr v a) : Valid S.dt D π tr v a :=
+  fun θ hθ e ep => (F.eval_names a e ep fun x hx => h x (ha x hx)).mpr (hv θ hθ e ep)
 
 /-- a value of its type for every name -/
 theorem names_exist (D : Dom) : ∃ π : Names D, Good' π :=
@@ -77,7 +78,7 @@ theorem names_exist (D : Dom) : ∃ π : Names D, Good' π :=
 /-- **Checked definitions add nothing false.** If the assumptions of a file hold in some standard model,
     and do not mention the names in dom(D), the file does not prove Falsity. -/
 theorem conservative (ok : S.OK) (hD : Std S.dt D) (π₀ : Names D) (h₀ : Good' π₀) (tr v)
-    (hass : ∀ j a, S.Assm j a → Valid D π₀ tr v a ∧ ∀ x, a.occ x → ¬ S.Checked x) : ¬ S.ProvesFalsity := by
+    (hass : ∀ j a, S.Assm j a → Valid S.dt D π₀ tr v a ∧ ∀ x, a.occ x → ¬ S.Checked x) : ¬ S.ProvesFalsity := by
   intro hbot
   obtain ⟨π, _, h2, _, h⟩ := falsity_from_assumptions ok hD π₀ h₀ tr v
   obtain ⟨j, a, ha, hv⟩ := h hbot
@@ -92,14 +93,14 @@ theorem checked_file_consistent (ok : S.OK) (h : ∀ j, j < S.defs.length → S.
 /-! ## The assumptions of the libraries -/
 
 /-- [DNE] : ∀P : prop . ((P ⊃ Falsity) ⊃ Falsity) ⊃ P -/
-theorem classical_true (π : Names D) (tr v) :
-    Valid D π tr v (.allP (.imp (.imp (.imp (.pb 0) .bot) .bot) (.pb 0))) :=
-  fun _ _ _ _ h => Classical.byContradiction h
+theorem classical_true {dt : Nat → Decl} (π : Names D) (tr v) :
+    Valid dt D π tr v (.allP (.imp (.imp (.imp (.pb 0) .bot) .bot) (.pb 0))) :=
+  fun _ _ _ _ _ h => Classical.byContradiction h
 
 /-- [ext] : ∀ f : 'a -> 'b . ∀ g : 'a -> 'b . (∀ x : 'a . f x = g x) ⊃ f = g -/
 theorem ext_true {A : Nat → STy} (π : Names (std sg A)) (tr v) :
-    Valid (std sg A) π tr v (.all (.arrow (.tv 0) (.tv 1)) (.all (.arrow (.tv 0) (.tv 1))
+    Valid sg (std sg A) π tr v (.all (.arrow (.tv 0) (.tv 1)) (.all (.arrow (.tv 0) (.tv 1))
       (.imp (.all (.tv 0) (.eq (.app (.bv 2) (.bv 0)) (.app (.bv 1) (.bv 0)) (.tv 1)))
         (.eq (.bv 1) (.bv 0) (.arrow (.tv 0) (.tv 1)))))) :=
-  fun _ _ _ _ hf _ hg h => std_ext hf hg h
+  fun _ _ _ _ _ hf _ hg h => std_ext hf hg h
 end YUP.Ext

@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall x : nat . forall y : nat . (forall P : prop . x = y : nat)
+  Proof: assume x : nat . assume x : nat . assume P : prop . by evaluation
+QED.

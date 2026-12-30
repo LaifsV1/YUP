@@ -1,0 +1,6 @@
+Signatures: k : 'a list -> nat ; r : 'a list -> prop ; q : nat ;
+Definitions: [e] : exists n : nat . k [] = n : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . a = [] : nat list => b = [] : bool list => k a = k b : nat
+  Proof: assume a : nat list . assume b : bool list . assume [a] . assume [b] . we know [h] : k [] = n : nat with n because [e] . equality on ([a] ; [b] ; [h])
+QED.

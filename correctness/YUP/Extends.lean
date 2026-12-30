@@ -131,6 +131,7 @@ inductive Tm where
   | cn (x : Nat) (τ : Ty)
   | con (c : Ctor) (τ : Ty)
   | app (a b : Tm)
+  deriving DecidableEq
 
 inductive Pat where
   | var (i : Nat)
@@ -171,6 +172,16 @@ def Pat.vars : Pat → List Nat
 def Pat.varsL : List Pat → List Nat
   | [] => []
   | p :: ps => p.vars ++ Pat.varsL ps
+end
+
+mutual
+/-- sub(p): the smaller parts of a pattern -/
+def Pat.sub : Pat → List Pat
+  | .var _ => []
+  | .con _ _ _ ps => ps ++ Pat.subL ps
+def Pat.subL : List Pat → List Pat
+  | [] => []
+  | p :: ps => p.sub ++ Pat.subL ps
 end
 
 mutual
@@ -220,19 +231,28 @@ end
 
 def apps (h : Tm) (as : List Tm) : Tm := as.foldl .app h
 
+mutual
+/-- a pattern is a term; its constructors keep their types -/
+def Pat.tm : Pat → Tm
+  | .var i => .bv i
+  | .con c ts ρ ps => apps (.con c (arrows ts ρ)) (Pat.tmL ps)
+def Pat.tmL : List Pat → List Tm
+  | [] => []
+  | p :: ps => p.tm :: Pat.tmL ps
+end
+
 /-- names other than f are allowed when `ok`; every call of f has at least n arguments, and its
-    k-th argument is a variable in S. The call can be at any instance, and have more arguments. -/
-inductive Good (f n k : Nat) (ok : Nat → Prop) (S : Nat → Prop) : Tm → Prop where
+    k-th argument is in S. The call can be at any instance, and have more arguments. -/
+inductive Good (f n k : Nat) (ok : Nat → Prop) (S : Tm → Prop) : Tm → Prop where
   | bv {i} : Good f n k ok S (.bv i)
   | con {c τ} : Good f n k ok S (.con c τ)
   | cn {x τ} : x ≠ f → ok x → Good f n k ok S (.cn x τ)
   | app {a b} : Good f n k ok S a → Good f n k ok S b → Good f n k ok S (.app a b)
-  | call {τ as i} : as.length = n → (∀ a ∈ as, Good f n k ok S a) → as[k]? = some (.bv i) → S i →
+  | call {τ as t} : as.length = n → (∀ a ∈ as, Good f n k ok S a) → as[k]? = some t → S t →
       Good f n k ok S (apps (.cn f τ) as)
 
-/-- the variables strictly inside the k-th pattern -/
-def Smaller (ps : List Pat) (k i : Nat) : Prop :=
-  ∃ c ts ρ qs, ps[k]? = some (.con c ts ρ qs) ∧ i ∈ Pat.varsL qs
+/-- t ∈ sub(p_k); there is no such t when there is no p_k -/
+def Smaller (ps : List Pat) (k : Nat) (t : Tm) : Prop := ∃ p, ps[k]? = some p ∧ ∃ q ∈ p.sub, t = q.tm
 
 /-- what the proof needs of definitions: conditions 1 to 5 of the notes (Notes.lean) give it (Checks.lean).
     args and res give the type of each name, kf the decreasing position of each function, and rank an
@@ -340,29 +360,33 @@ theorem matchL_uniq {θ θ' : Nat → Ty} {Δ} {e e' : Nat → D.U} (he : EnvOK 
     exact hi.elim (match_uniq he he' p h hv.1 i) (matchL_uniq he he' ps hs hv.2 i)
 end
 
+theorem mem_valL (θ : Nat → Ty) (e : Nat → D.U) : ∀ (ps : List Pat) {q}, q ∈ ps → q.val D θ e ∈ Pat.valL D θ e ps
+  | p :: ps, q, h => by
+    simp only [Pat.valL, List.mem_cons] at h ⊢
+    exact h.imp (fun h => by rw [h]) (mem_valL θ e ps)
+
 mutual
-theorem var_le {θ : Nat → Ty} {Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) :
-    ∀ (p : Pat) {τ}, PT D Δ p τ → ∀ i ∈ p.vars, D.size (e i) ≤ D.size (p.val D θ e)
-  | .var j, _, _, i, hi => by simp only [Pat.vars, List.mem_singleton] at hi; subst hi; exact Nat.le_refl _
-  | .con c ts ρ ps, _, h, i, hi => by
-    simp only [Pat.vars] at hi
-    cases h with | con hok hl hps => exact Nat.le_of_lt (con_lt he hok hl hps (varL_le he ps hps i hi))
-theorem varL_le {θ : Nat → Ty} {Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) :
-    ∀ (ps : List Pat) {ts}, PTL D Δ ps ts → ∀ i ∈ Pat.varsL ps, ∃ v ∈ Pat.valL D θ e ps, D.size (e i) ≤ D.size v
-  | [], _, _, i, hi => by simp [Pat.varsL] at hi
-  | p :: ps, _, .cons h hs, i, hi => by
-    simp only [Pat.varsL, List.mem_append] at hi
+/-- the value of a smaller part is smaller: it is an argument of a constructor, or inside one (`con_size`) -/
+theorem sub_lt {θ : Nat → Ty} {Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) :
+    ∀ (p : Pat) {τ}, PT D Δ p τ → ∀ q ∈ p.sub, D.size (q.val D θ e) < D.size (p.val D θ e)
+  | .var _, _, _, q, hq => by simp [Pat.sub] at hq
+  | .con c ts ρ ps, _, h, q, hq => by
+    cases h with | con hok hl hps =>
+    have o := hok θ
+    have lt : ∀ v ∈ Pat.valL D θ e ps, D.size v < D.size ((Pat.con c ts ρ ps).val D θ e) := fun v hv => by
+      simp only [Pat.val]; rw [subst_arrows] at o ⊢
+      exact D.con_size o (by simpa using hl) (patL_ty he hps) hv
+    rcases List.mem_append.mp hq with hq | hq
+    · exact lt _ (mem_valL θ e ps hq)
+    · obtain ⟨v, hv, hl⟩ := subL_lt he ps hps q hq; exact Nat.lt_trans hl (lt v hv)
+theorem subL_lt {θ : Nat → Ty} {Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) :
+    ∀ (ps : List Pat) {ts}, PTL D Δ ps ts → ∀ q ∈ Pat.subL ps, ∃ v ∈ Pat.valL D θ e ps, D.size (q.val D θ e) < D.size v
+  | [], _, _, q, hq => by simp [Pat.subL] at hq
+  | p :: ps, _, .cons h hs, q, hq => by
     simp only [Pat.valL, List.mem_cons]
-    rcases hi with hi | hi
-    · exact ⟨_, .inl rfl, var_le he p h i hi⟩
-    · obtain ⟨v, hv, hl⟩ := varL_le he ps hs i hi; exact ⟨v, .inr hv, hl⟩
-theorem con_lt {θ : Nat → Ty} {Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) {c ts ρ ps n}
-    (hok : ∀ θ, D.conOK c ((arrows ts ρ).subst θ)) (hl : ts.length = D.arity c) (hps : PTL D Δ ps ts)
-    (h : ∃ v ∈ Pat.valL D θ e ps, n ≤ D.size v) : n < D.size ((Pat.con c ts ρ ps).val D θ e) := by
-  obtain ⟨v, hv, hn⟩ := h
-  have o := hok θ
-  simp only [Pat.val]; rw [subst_arrows] at o ⊢
-  exact Nat.lt_of_le_of_lt hn (D.con_size o (by simpa using hl) (patL_ty he hps) hv)
+    rcases List.mem_append.mp hq with hq | hq
+    · exact ⟨_, .inl rfl, sub_lt he p h q hq⟩
+    · obtain ⟨v, hv, hl⟩ := subL_lt he ps hs q hq; exact ⟨v, .inr hv, hl⟩
 end
 
 /-! ## Evaluation -/
@@ -371,6 +395,15 @@ theorem eval_apps (π : Names D) (θ e) : ∀ (as : List Tm) (h : Tm),
     (apps h as).eval D π θ e = D.apps (h.eval D π θ e) (as.map (Tm.eval D π θ e))
   | [], _ => rfl
   | a :: as, h => eval_apps π θ e as (.app h a)
+
+mutual
+theorem Pat.tm_eval (π : Names D) (θ e) : ∀ p : Pat, p.tm.eval D π θ e = p.val D θ e
+  | .var _ => rfl
+  | .con c ts ρ ps => by simp only [Pat.tm, Pat.val, eval_apps, Pat.tmL_eval π θ e ps]; rfl
+theorem Pat.tmL_eval (π : Names D) (θ e) : ∀ ps : List Pat, (Pat.tmL ps).map (Tm.eval D π θ e) = Pat.valL D θ e ps
+  | [] => rfl
+  | p :: ps => by simp only [Pat.tmL, Pat.valL, List.map_cons, Pat.tm_eval π θ e p, Pat.tmL_eval π θ e ps]
+end
 
 theorem typ_apps {Δ} : ∀ (as : List Tm) (h : Tm) (σ : Ty), Typ D.conOK Δ (apps h as) σ →
     ∃ ts, Typ D.conOK Δ h (arrows ts σ) ∧ ts.length = as.length ∧
@@ -395,7 +428,7 @@ theorem eval_congr {π : Names D} {Δ} {θ θ' : Nat → Ty} {e e' : Nat → D.U
 
 /-- two choices of values that agree on the calls a right side makes give it the same value -/
 theorem eval_agree {f n k ok S} {Δ θ} {e : Nat → D.U} {π π' : Names D} (hπ : ∀ x τ, D.ty (π x τ) = τ)
-    (he : EnvOK θ Δ e) (P : D.U → Prop) (hS : ∀ i, S i → P (e i))
+    (he : EnvOK θ Δ e) (P : D.U → Prop) (hS : ∀ t, S t → P (t.eval D π θ e))
     (hx : ∀ x, x ≠ f → ok x → ∀ τ, π x τ = π' x τ)
     (hf : ∀ ts ρ vs v, ts.length = n → Typed D.ty vs ts → vs[k]? = some v → P v →
       D.apps (π f (arrows ts ρ)) vs = D.apps (π' f (arrows ts ρ)) vs) :
@@ -408,7 +441,7 @@ theorem eval_agree {f n k ok S} {Δ θ} {e : Nat → D.U} {π π' : Names D} (h�
   | cn h1 h2 => intro _; exact hx _ h1 h2 _
   | app _ _ iha ihb =>
     intro h; cases h with | app ha hb => simp only [Tm.eval]; rw [iha ha, ihb hb]
-  | @call σ as i hl _ hk hi ih =>
+  | @call σ as t hl _ hk ht ih =>
     intro h
     obtain ⟨ts, h1, hl', h2⟩ := typ_apps as _ _ h
     have hargs : as.map (Tm.eval D π θ e) = as.map (Tm.eval D π' θ e) := by
@@ -418,7 +451,7 @@ theorem eval_agree {f n k ok S} {Δ θ} {e : Nat → D.U} {π π' : Names D} (h�
     cases h1
     rw [eval_apps, eval_apps, ← hargs]
     simp only [Tm.eval, subst_arrows]
-    exact hf _ _ _ (e i) (by simp [hl', hl]) (h2 π θ e hπ he) (by simp [hk, Tm.eval]) (hS i hi)
+    exact hf _ _ _ (t.eval D π θ e) (by simp [hl', hl]) (h2 π θ e hπ he) (by simp [hk]) (hS t ht)
 where
   typ_arg {Δ} : ∀ (as : List Tm) (h : Tm) (σ : Ty), Typ D.conOK Δ (apps h as) σ → ∀ a ∈ as, ∃ σ', Typ D.conOK Δ a σ'
     | [], _, _, _, a, ha => by simp at ha
@@ -562,15 +595,15 @@ theorem ptl_get {Δ} : ∀ {ps : List Pat} {ts : List Ty}, PTL D Δ ps ts → �
   | _, _, .cons hp _, 0, _, h => by simp at h; subst h; exact ⟨_, hp⟩
   | _, _, .cons _ hs, k + 1, p, h => ptl_get hs k p (by simpa using h)
 
-/-- condition 3: the variable of a recursive call is smaller than the argument it came from,
+/-- condition 3: the k-th argument of a recursive call is smaller than the k-th argument it came from,
     whatever instance the call is at -/
-theorem smaller_lt {θ Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) {ps ts k i} (h : PTL D Δ ps ts) (hs : Smaller ps k i) :
-    D.size (e i) < szk (Pat.valL D θ e ps) k := by
-  obtain ⟨c, us, ρ, qs, hk, hi⟩ := hs
+theorem smaller_lt {θ Δ} {e : Nat → D.U} (he : EnvOK θ Δ e) (π : Names D) {ps ts k t} (h : PTL D Δ ps ts)
+    (hs : Smaller ps k t) : D.size (t.eval D π θ e) < szk (Pat.valL D θ e ps) k := by
+  obtain ⟨p, hk, q, hq, rfl⟩ := hs
   obtain ⟨τ, hp⟩ := ptl_get h k _ hk
-  have : szk (Pat.valL D θ e ps) k = D.size ((Pat.con c us ρ qs).val D θ e) := by simp [szk, valL_get ps k _ hk]
-  rw [this]
-  cases hp with | con hok hl hps => exact con_lt he hok hl hps (varL_le he qs hps i hi)
+  have : szk (Pat.valL D θ e ps) k = D.size (p.val D θ e) := by simp [szk, valL_get ps k _ hk]
+  rw [this, Pat.tm_eval]
+  exact sub_lt he p hp q hq
 
 theorem names_ok {r f : Nat} (hr : rank f = r) {x} (h : (∃ en' ∈ defs, en'.f = x) → rank x < rank f) :
     (∃ en ∈ defs, en.f = x) → rank x ≠ r := fun hx => by have := h hx; omega
@@ -593,7 +626,7 @@ theorem stage_stable (hc : Ranked D args res defs rank kf) {base : Names D} (hb 
       subst hff
       refine eval_agree (stage_ty hb s) he (fun v => D.size v < szk vs (kf en.f)) ?_ ?_ ?_
         (hc.calls _ m) (hc.rhs _ m)
-      · intro i hi; rw [← hv]; exact smaller_lt he (hc.pats _ m) hi
+      · intro t ht; rw [← hv]; exact smaller_lt he _ (hc.pats _ m) ht
       · intro x _ hx τ; rw [stage_other (names_ok rfl hx), stage_other (names_ok rfl hx)]
       · intro ts' ρ' vs' v hl' hvs' hk hlt
         have : szk vs' (kf en.f) = D.size v := by simp [szk, hk]
@@ -661,7 +694,7 @@ theorem extend_rank (hc : Ranked D args res defs rank kf) (π₀ : Names D) (h�
         rw [step_apps hc (stage_ty hb _) hf (by simp) hvs, out_eq hc _ hfire]
         refine eval_agree (stage_ty hb _) he (fun v => D.size v < szk (Pat.valL D θ e en.ps) (kf en.f)) ?_ ?_ ?_
           (hc.calls _ m) (hc.rhs _ m)
-        · intro i hi; exact smaller_lt he (hc.pats _ m) hi
+        · intro t ht; exact smaller_lt he _ (hc.pats _ m) ht
         · intro x _ hx τ; rw [stage_other (names_ok rfl hx), hsame x (names_ok rfl hx)]
         · intro ts ρ vs v hl hv hk hlt
           have : szk vs (kf en.f) = D.size v := by simp [szk, hk]

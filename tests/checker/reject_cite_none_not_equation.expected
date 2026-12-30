@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_cite_none_not_equation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 't=t:nat' but '[m]' points to proposition 
+'(forall x : '_1 . (x = x : '_1))'. 
+Encountered while evaluating 'equality on' clause.  
+    (line 4 , col 9) to (line 4 , col 26)  
+
+exit: 1

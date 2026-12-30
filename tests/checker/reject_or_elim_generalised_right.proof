@@ -1,0 +1,6 @@
+Signatures: k : 'a list -> nat ; r : 'a list -> prop ; q : nat ;
+Definitions: [o] : Falsity or k [] = q : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . a = [] : nat list => b = [] : bool list => k a = k b : nat
+  Proof: assume a : nat list . assume b : bool list . assume [a] . assume [b] . since [o] then either : case on the left : [h] . by absurdity of [h] case on the right : [h] . equality on ([a] ; [b] ; [h])
+QED.

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_declared_types_mixed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'b' but got term 'x' of type 'a'.  
+    (line 3 , col 42) to (line 3 , col 43)  
+
+exit: 1

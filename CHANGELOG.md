@@ -1,6 +1,26 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.2] - 2026-12-30
+### Features
+- **A function can call itself on any smaller part of its pattern**, not only on a variable: `fib (suc (suc n)) = plus (fib (suc n)) (fib n)`, `sorted` and `last` are checked definitions.
+- **`choose` leaves the types of its term open** until a simple proof is checked, and can be used after `because`.
+- The cases of an induction on `nat`, `list` and `bool` can be in any order, as for declared types.
+### Changes
+- **Citing an equation no longer decides a type that is unknown in the goal** of `equality on` and `evaluation on`. The order of the cited equations does not matter any more; a few proofs that depended on it are rejected.
+- When a name is given to two hypotheses at once, as in `we know ([A] , [A]) because [H]`, the second one is meant. It was the first.
+- A name with a capital letter in `Signatures` must have type `prop`: `P : nat -> prop` was accepted, but could not be used.
+### Fixes
+- Errors: a missing argument of `with` is named, renamed variables are readable (`x1`, not `_var_1_`), proofs are printed as they are written, and `since`, an unclosed `[`, two equations with the same name, an imported folder and a capitalised predicate have better messages.
+- `TODO` warnings are in the order of the proof, and the parts of a proof are checked in that order.
+- `equality on` is fast with many equations: a chain of 120 took 8 s, and takes 0.05 s.
+- The library is found when YUP is started through a symbolic link, and a byte order mark at the start of a file is skipped.
+### Extras
+- **The notes**: alpha-equivalence of `forall` and `exists` swapped the wrong variable; the first version of the induction rules, without new variables, is removed; pattern variables of a definition must be from its `forall`s. Free variables, substitution, swapping, entailment, `{ t }`, annotations, all simple proofs, and unknown types in proofs have rules. `TODO` has none. (⊃L) and (∀L) are marked as not used.
+- **Lean has the rules as the notes write them**, with names (`Names.lean`, `Written.lean`), and proves that they are sound. Alpha-equivalence, substitution, the new rule for definitions, and unknown types in proofs (`Fixed.lean`, `Found.lean`) are proven right. `M |= A` is about the types that the notes say.
+- **`make test`** notices a changed rule or definition in Lean, an axiom anywhere in the proof, and a deleted test. There are 302 more test proofs, after 250 of 1276 planted mistakes in the checker were not noticed (`tests/README.md`).
+- The manual is corrected, and its quick reference has a grammar of proofs.
+
 ## [0.12.1.1] - 2026-12-30
 ### Fixes
 - **An annotation says at which types a polymorphic `exists` is opened**: `we know [h] : y = y : nat with y because [e]` is accepted for `[e] : exists x : 'a . x = x : 'a`. The types were fixed before the annotation was looked at.

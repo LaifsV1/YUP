@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_declared_types_differ.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(f x)' and '(f y)', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 5 , col 39) to (line 5 , col 52)  
+
+exit: 1

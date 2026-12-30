@@ -54,7 +54,7 @@ theorem E_f {j en en'} (h : S.E j en) (h' : S.E j en') : en.f = en'.f := by
 mutual
 theorem PTy.pt (hwf : WF S.dt) (hD : Std S.dt D) {Δ} : ∀ {p τ}, PTy S Δ p τ → PT D Δ p τ
   | _, _, .var h => .var h
-  | _, _, .con h hl hs => .con (fun θ => by rw [hD.conOK]; exact (h.subst θ).conOK hwf) (by rw [hD.arity]; exact hl)
+  | _, _, .con h hl hs => .con (fun θ => by rw [hD.conOK]; exact h.conOK hwf θ) (by rw [hD.arity]; exact hl)
       (hs.pt hwf hD)
 theorem PTyL.pt (hwf : WF S.dt) (hD : Std S.dt D) {Δ} : ∀ {ps ts}, PTyL S Δ ps ts → PTL D Δ ps ts
   | _, _, .nil => .nil
@@ -73,6 +73,20 @@ theorem Pat.countL_vars (i : Nat) : ∀ ps : List Pat, Pat.countL i ps ≠ 0 →
     · exact .inr (Pat.countL_vars i ps (by omega))
     · exact .inl (Pat.count_vars i p h1)
 end
+
+mutual
+theorem PTy.vars_lt {Δ} : ∀ {p τ}, PTy S Δ p τ → ∀ i ∈ p.vars, i < Δ.length
+  | _, _, .var h, i, hi => by
+    simp only [Pat.vars, List.mem_singleton] at hi; subst hi; exact (List.getElem?_eq_some_iff.mp h).1
+  | _, _, .con _ _ hs, i, hi => by simp only [Pat.vars] at hi; exact hs.vars_lt i hi
+theorem PTyL.vars_lt {Δ} : ∀ {ps ts}, PTyL S Δ ps ts → ∀ i ∈ Pat.varsL ps, i < Δ.length
+  | _, _, .nil, i, hi => by simp [Pat.varsL] at hi
+  | _, _, .cons h hs, i, hi => by
+    simp only [Pat.varsL, List.mem_append] at hi; exact hi.elim (h.vars_lt i) (hs.vars_lt i)
+end
+
+/-- V(p̄) ⊆ x̄ in E_f -/
+theorem E_vars {j en} (h : S.E j en) : ∀ i ∈ Pat.varsL en.ps, i < en.Δ.length := h.2.2.1.vars_lt
 
 theorem hasTV_apps (i : Nat) : ∀ (as : List Tm) (h : Tm), (h.hasTV i ∨ ∃ a ∈ as, a.hasTV i) → (apps h as).hasTV i
   | [], h, H => by simpa [apps] using H
@@ -166,16 +180,16 @@ theorem dom_D {f} : (∃ en ∈ S.dlist, en.f = f) ↔ S.Checked f := by
     obtain ⟨en', h'⟩ := inD_pick ⟨en, hE, h⟩
     exact ⟨en', mem_dlist.mpr ⟨j, h'⟩, E_f (pick_spec h').1 hE⟩
 
-theorem Calls.good {f n k V} {ok : Nat → Prop} {V' : Nat → Prop} (hV : ∀ x, V x → V' x) {t} (h : Calls S f n k V t) :
-    (∀ g, t.occ g → g ≠ f → ok g) → Good f n k ok V' t := by
+theorem Calls.good {f n k V} {ok : Nat → Prop} {t} (h : Calls S f n k V t) :
+    (∀ g, t.occ g → g ≠ f → ok g) → Good f n k ok V t := by
   induction h with
   | var => intro _; exact .bv
   | con => intro _; exact .con
   | name _ hg => intro H; exact .cn hg (H _ rfl hg)
   | app _ _ iha ihb => intro H; exact .app (iha fun g hg => H g (.inl hg)) (ihb fun g hg => H g (.inr hg))
-  | @call τ ts x hl hk hx _ ih =>
+  | @call τ ts t hl hk ht _ ih =>
     intro H
-    exact .call hl (fun a ha => ih a ha fun g hg => H g (occ_apps ts _ (.inr ⟨a, ha, hg⟩))) hk (hV _ hx)
+    exact .call hl (fun a ha => ih a ha fun g hg => H g (occ_apps ts _ (.inr ⟨a, ha, hg⟩))) hk ht
 where
   occ_apps {g : Nat} : ∀ (as : List Tm) (h : Tm), (h.occ g ∨ ∃ a ∈ as, a.occ g) → (apps h as).occ g
     | [], h, H => by simpa [apps] using H
@@ -211,14 +225,9 @@ theorem ranked (hwf : WF S.dt) (hD : Std S.dt D) : Ranked D S.args S.res S.dlist
     obtain ⟨h1, h2⟩ := pick_spec h
     have hk : S.kf en.f = h2.c3.choose := dite_eq_left h2
     rw [hk]
-    refine (h2.c3.choose_spec j en h1 rfl).good ?_ ?_
-    · rintro x ⟨p, hp, hx, hne⟩
-      cases p with
-      | var i => simp [Pat.vars] at hx; subst hx; exact (hne rfl).elim
-      | con c ts ρ qs => exact ⟨c, ts, ρ, qs, hp, hx⟩
-    · intro g hg hne hd
-      have hc := dom_D.mp hd
-      exact rank_lt ⟨j, en, h1, rfl, hg, hne, hc.ne⟩ hc
+    refine (h2.c3.choose_spec j en h1 rfl).good fun g hg hne hd => ?_
+    have hc := dom_D.mp hd
+    exact rank_lt ⟨j, en, h1, rfl, hg, hne, hc.ne⟩ hc
   tvs en h i hi := by
     obtain ⟨j, h⟩ := mem_dlist.mp h
     obtain ⟨h1, h2⟩ := pick_spec h

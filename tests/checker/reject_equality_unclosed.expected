@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/reject_equality_unclosed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for ((len (zero :: nil)) = (len nil) : nat) 
+    (line 5 , col 97) to (line 5 , col 101)  
+    ***[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(len (nil :: nil))' and 
+'q' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause.  
+    (line 5 , col 104) to (line 5 , col 121)  
+
+exit: 1

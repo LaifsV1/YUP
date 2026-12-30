@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (forall P : prop . (P and P) or (P => P)) => forall Q : prop . (Q and Q) or (Q => Q)
+  Proof: assume [a] . by [a]
+QED.

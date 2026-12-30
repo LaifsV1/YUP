@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: Falsity
+  Proof: we know [k] : Falsity because tt . by [k]
+QED.

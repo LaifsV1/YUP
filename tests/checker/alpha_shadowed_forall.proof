@@ -1,0 +1,6 @@
+(* fails: the inner forall hides x, so these are different propositions *)
+Signatures: r : nat -> prop ;
+Theorem [t] :
+    Statement: (exists x : nat . forall x : nat . {r x}) => exists x : nat . forall y : nat . {r x}
+    Proof: assume [h] . by [h]
+QED.

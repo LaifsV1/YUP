@@ -1,0 +1,4 @@
+(* an equation that overlaps one of a library with the same name *)
+Imports: nat_arith ;
+Definitions:
+  [plus zero] : forall n : nat . plus zero n = suc n : nat ;

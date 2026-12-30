@@ -1,0 +1,2 @@
+Signatures: f : nat -> nat ; p : nat -> 'a ;
+Definitions: [a] : forall n : nat . p (suc n) = p n : 'a ; [b] : forall n : nat . f (suc n) = p n n : nat ;

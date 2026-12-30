@@ -1,0 +1,2 @@
+﻿(* a file that starts with a byte order mark *)
+Theorem [t] : Statement: Truth Proof: tt QED.

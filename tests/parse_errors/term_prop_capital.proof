@@ -1,0 +1,3 @@
+(* the names in '{ t }' start with a lower case letter *)
+Signatures: a : nat ;
+Theorem [t] : Statement: {P a} Proof: TODO QED.

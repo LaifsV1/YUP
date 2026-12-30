@@ -1,0 +1,5 @@
+Types: t = l | s of t ;
+Theorem [t] :
+  Statement: forall x : t . x = x : t
+  Proof: by induction on t : case l : by evaluation case s x : [IH] : l = l : t . by evaluation
+QED.

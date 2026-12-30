@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/with_other_conclusion.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall n : nat . {(p n)})'  is not an equivalent proposition to 
+'{(q zero)}'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 6 , col 22) to (line 6 , col 38)  
+
+exit: 1

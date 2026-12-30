@@ -463,7 +463,7 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 
 ## The order of the cited equations changes the result
 
-**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -485,11 +485,13 @@ What is accepted is still right: only valid proofs are lost.
 
 **Also.** `we know [k] : f [] = q : nat because equality on ([m])` is accepted for `[m] : f [] = q : nat` with `f : 'a list -> nat`, since citing `[m]` decides the type of `[]` in the goal. The rules do not allow it: they do not say what happens to unknown types of the goal in (eq) and (evaluation). It is a valid proof, so the notes have to say it.
 
+**Fix (0.12.2).** The unknown types of the goal are fixed types while equations are cited, and stay unknown afterwards: rule (fixed) in section 17.7 of the notes, `Fixed.lean`. The order does not matter; the example is rejected in both orders, and `[m]` is accepted.
+
 ---
 
 ## `choose` decides unknown types too early
 
-**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -508,11 +510,13 @@ The error is that the two propositions `are written alike, but use a polymorphic
 
 **Proposed fix.** Leave the types of the term open until the rest of the proof is checked.
 
+**Fix (0.12.2).** As proposed, until a simple proof is checked: (∃R) in section 17.7, `UPf.exR` and `choose_example` in Lean, `tests/valid/choose_open_types.proof`.
+
 ---
 
 ## The notes: three rules allow more than they should
 
-**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. The checker is right in all three.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. The checker is right in all three.
 
 **The problem.**
 
@@ -522,11 +526,13 @@ The error is that the two propositions `are written alike, but use a polymorphic
 
 **Proposed fix.** Swap `(y z)` in B'; remove section 7.1, since 7.2 has the same rules in full; add the condition to E_f.
 
+**Fix (0.12.2).** As proposed. Lean now has these rules with names, and `old_rule` shows that the old rule for `forall` was wrong.
+
 ---
 
 ## The notes: rules that are missing or not complete
 
-**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. Each is implemented.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. Each is implemented.
 
 **The problem.**
 
@@ -543,11 +549,13 @@ The error is that the two propositions `are written alike, but use a polymorphic
 
 **Proposed fix.** Add the rules, and remove what cannot be written.
 
+**Fix (0.12.2).** As proposed, each with its counterpart in Lean. (⊃L) and (∀L) are kept, and marked as not used.
+
 ---
 
 ## The manual: statements that are not true
 
-**Status: Open.** Found in 0.12.1.1, by testing the statements of the manual.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by testing the statements of the manual.
 
 **The problem.**
 
@@ -560,11 +568,13 @@ The error is that the two propositions `are written alike, but use a polymorphic
 
 **Proposed fix.** Correct them.
 
+**Fix (0.12.2).** As proposed.
+
 ---
 
 ## Fibonacci, `sorted` and `last` are not accepted as definitions
 
-**Status: Open.** Found in 0.12.1.1, by writing an exercise sheet.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by writing an exercise sheet.
 
 **Since:** 0.12.0, which added the checks of definitions.
 
@@ -580,21 +590,25 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Allow any proper part of the pattern: notes, then Lean, then the checker.
 
+**Fix (0.12.2).** As proposed: sub(p) in section 15.2, `fib_checked`, `sorted_checked` and `last_checked` in Lean, `tests/strict/def_smaller_parts.proof`. On 7500 random definitions, every accepted one stopped on the values that were tried.
+
 ---
 
 ## `equality on` is slow with many equations
 
-**Status: Open.** Found in 0.12.1.1. A chain `a0 = a1`, `a1 = a2`, ... of 40 equations takes 0.3 s, of 80 takes 2.7 s, and of 120 takes 10 s. Exercises are not affected.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1. A chain `a0 = a1`, `a1 = a2`, ... of 40 equations takes 0.3 s, of 80 takes 2.7 s, and of 120 takes 10 s. Exercises are not affected.
 
 **Cause.** `CongruenceClosure.ml` searches its lists again at every step.
 
 **Proposed fix.** A faster data structure for the same rules (section 8 of the notes).
 
+**Fix (0.12.2).** Hash tables, with the same rules: 0.007 s, 0.045 s for 40 and 120 equations. The same answers and messages on 36000 random problems.
+
 ---
 
 ## Errors that are wrong or do not help
 
-**Status: Open.** Found in 0.12.1.1, by making the mistakes that students make.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by making the mistakes that students make.
 
 **The problem.**
 
@@ -610,11 +624,13 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Correct each of them, and say `[all] still needs an argument for 'forall n : nat'` in the first.
 
+**Fix (0.12.2).** As proposed, except that the error for two equations with the same name does not say which one is from the library.
+
 ---
 
 ## Warnings about `TODO` are in the wrong order
 
-**Status: Open.** Found in 0.12.1.1.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1.
 
 **The problem.** In an induction, a pair or a `since`, the warning for the last `TODO` is printed first. When a file has a `TODO` and then an error, the line `***[error]***` is printed as `.....[error]***`.
 
@@ -622,11 +638,13 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Check the cases in the order in which they are written.
 
+**Fix (0.12.2).** As proposed.
+
 ---
 
 ## The manual: more that is wrong or missing
 
-**Status: Open.** Found in 0.12.1.1, by using the manual to write an exercise sheet.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by using the manual to write an exercise sheet.
 
 **The problem.**
 
@@ -638,11 +656,13 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Correct them, and allow any order of cases for the built-in types too.
 
+**Fix (0.12.2).** As proposed. That `{q (append xs [])}` needs an assumption is in the manual now; it is still a limitation.
+
 ---
 
 ## The tests do not notice that basic rules are broken
 
-**Status: Open.** Found in 0.12.1.1, by planting 1276 mistakes in the checker: 250 pass all proof tests. The checker itself is right: it rejects every proof below.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1, by planting 1276 mistakes in the checker: 250 pass all proof tests. The checker itself is right: it rejects every proof below.
 
 **The problem.** Each of these mistakes passes all proof tests, and the checker with it accepts a proof of `Falsity`:
 
@@ -655,21 +675,25 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 **Proposed fix.** Add a proof for each mistake that is not noticed (the review wrote 220 proofs, which catch 137 of the 250), look at those that are left, and correct the README.
 
+**Fix (0.12.2).** As proposed. Of the 250 mistakes, 129 are noticed now, 40 are in code that was replaced, and 81 are left; by reading, those do not change what is accepted (`tests/README.md`).
+
 ---
 
 ## `make test` does not notice a changed rule or a new axiom in Lean
 
-**Status: Open.** Found in 0.12.1.1. The Lean proof itself is complete, and uses only the axioms of Lean.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1. The Lean proof itself is complete, and uses only the axioms of Lean.
 
 **The problem.** `tests/lean/theorems.expected` has the statements of the main theorems, but not the definitions that they are about. After changing `Nf` in `Notes.lean` so that the rule (evaluation) can never be used, and adding `axiom cheat : False` with a false theorem, `make test` still passes. Deleting tests is not noticed either. The changelog of 0.12.0.4 and an entry above say that an added axiom and a deleted test are noticed, which is only true for the theorems in the list, and not for tests.
 
 **Proposed fix.** Print the rules as well, check the axioms of all theorems, and keep the number of tests.
 
+**Fix (0.12.2).** As proposed: `tests/lean/theorems.lean` writes out the rules and a number for every definition that the theorems are about, and checks the axioms of everything. Each of the three changes above now fails.
+
 ---
 
 ## Lean: where it does not cover the notes or the checker
 
-**Status: Open.** Found in 0.12.1.1.
+**Status: Fixed (0.12.2).** Found in 0.12.1.1.
 
 **The problem.**
 
@@ -680,3 +704,5 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 - Alpha-equivalence, substitution and free variables have no rules in Lean, which uses indices for bound variables.
 
 **Proposed fix.** Extend the Lean proof to each of them.
+
+**Fix (0.12.2).** As proposed: `Infer.lean`, `Found.lean`, `Fixed.lean`, `Names.lean`, `Written.lean`, and `Valid` in `Typing.lean`.

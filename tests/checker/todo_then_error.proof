@@ -1,0 +1,5 @@
+(* the TODO is before the error, and the line of the error is as after a warning *)
+Theorem [t] :
+  Statement: Truth and Falsity
+  Proof: (TODO , tt)
+QED.

@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_missing_unchecked_mention.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [b], the call (g (f n)) is not on a smaller argument, 
+so the checker cannot tell that g terminates; 
+the equations for g are accepted unchecked. 
+    (line 2 , col 47) to (line 2 , col 89)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

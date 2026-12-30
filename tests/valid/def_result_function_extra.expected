@@ -1,0 +1,13 @@
+
+    ***Opening file: valid/def_result_function_extra.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for p do not cover (p zero). 
+    (line 2 , col 19) to (line 2 , col 56)  
+
+[warning]: the equations for f do not cover (f zero). 
+    (line 2 , col 65) to (line 2 , col 105)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

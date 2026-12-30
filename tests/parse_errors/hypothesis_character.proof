@@ -1,0 +1,2 @@
+(* a character that the name of a hypothesis cannot have *)
+Theorem [a-é] : Statement: Truth Proof: tt QED.

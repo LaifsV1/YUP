@@ -1,0 +1,5 @@
+(* fails: the inner forall hides P, so these are different propositions, although both are true *)
+Theorem [u] :
+    Statement: (forall P : prop . forall P : prop . P => P) => forall P : prop . forall Q : prop . P => P
+    Proof: assume [h] . by [h]
+QED.

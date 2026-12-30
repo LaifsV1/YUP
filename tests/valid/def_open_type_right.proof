@@ -1,0 +1,2 @@
+Signatures: p : 'a list -> nat ; k : nat -> nat -> nat ; c : nat ;
+Definitions: [c] : c = k zero (p []) : nat ;

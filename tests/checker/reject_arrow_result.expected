@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_arrow_result.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type '(nat -> nat)' but got term 
+'f' of type '(nat -> bool)'.  
+    (line 3 , col 15) to (line 3 , col 16)  
+
+exit: 1

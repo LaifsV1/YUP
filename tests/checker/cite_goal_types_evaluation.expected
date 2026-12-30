@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/cite_goal_types_evaluation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(k ((q d) nil))' and '(k true)', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'evaluation on' clause. 
+Encountered while evaluating 'we know [h] because' clause.  
+    (line 5 , col 59) to (line 5 , col 78)  
+
+exit: 1

@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/accept_cite_name_only_second.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [m], sz is used at a type that the type of len does not fix, 
+so len could have a different value at each type; 
+the equations for len are accepted unchecked. 
+    (line 2 , col 19) to (line 2 , col 39)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

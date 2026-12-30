@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (forall x : nat . x = x : nat) => exists x : nat . x = x : nat
+  Proof: assume [a] . by [a]
+QED.

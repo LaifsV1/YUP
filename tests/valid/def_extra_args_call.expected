@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_extra_args_call.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [a], p is used without all its arguments, 
+so the checker cannot tell that p terminates; 
+the equations for p are accepted unchecked. 
+    (line 2 , col 61) to (line 2 , col 124)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

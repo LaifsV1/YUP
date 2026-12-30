@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: [] = [] : nat list => [] = [] : bool list
+  Proof: assume [a] . by [a]
+QED.

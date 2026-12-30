@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "with" 
-error parsing proposition: expected a term after '{', term proposition must be of form '{ t }' 
+error parsing proposition: expected a term after '{', term proposition must be of form '{ t }', and the names in it start with a lower case letter, e.g. '{p x}' 
     (line 2 , col 21) to (line 2 , col 26)  
 
 exit: 1

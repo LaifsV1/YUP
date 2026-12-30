@@ -1,0 +1,11 @@
+
+    ***Opening file: strict/def_part_other_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+in [f], the call (f nil) is not on a smaller argument, 
+so the checker cannot tell that f terminates; 
+the equations for f are rejected.  
+    (line 3 , col 19) to (line 3 , col 72)  
+
+exit: 1

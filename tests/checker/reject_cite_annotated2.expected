@@ -1,0 +1,17 @@
+
+    ***Opening file: checker/reject_cite_annotated2.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for k do not cover (k (_ :: _)). 
+    (line 2 , col 19) to (line 2 , col 33)  
+    ***[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(k a)' and '(k b)' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 5 , col 80) to (line 5 , col 126)  
+
+exit: 1

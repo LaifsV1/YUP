@@ -1,0 +1,16 @@
+
+    ***Opening file: imports/def_same_name.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: hypothesis [plus zero] was already defined as 
+'(forall n : nat . (((plus zero) n) = n : nat))', from here on it means 
+'(forall n : nat . (((plus zero) n) = (suc n) : nat))'. 
+    (line 4 , col 16) to (line 4 , col 58)  
+
+[warning]: two entries with the name [plus zero] both apply to ((plus zero) n); 
+the equations for plus are accepted unchecked. 
+    (line 4 , col 16) to (line 4 , col 58)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

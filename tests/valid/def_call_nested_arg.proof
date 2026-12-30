@@ -1,0 +1,2 @@
+Signatures: f : nat -> nat ;
+Definitions: [z] : f zero = zero : nat ; [a] : forall n : nat . f (suc n) = f (f n) : nat ;

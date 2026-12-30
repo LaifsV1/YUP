@@ -21,7 +21,8 @@
 #   parser_states/*.proof            one parse error per parser error state, made by generate_state_tests.sh
 #   imports/*.proof, imports/*/*.proof  files importing libraries, and the libraries they import
 #   strict/*.proof                   definitions checked with --strict-definitions
-#   arguments/*.expected             command-line arguments other than one proof file, and --strict-definitions
+#   arguments/*.expected             command-line arguments other than one proof file, --strict-definitions,
+#                                    a library that is a folder, and YUP started through a symbolic link
 
 cd "$(dirname "$0")" || exit 1
 YUP=../src/yup.exe
@@ -81,6 +82,10 @@ run_one "no arguments"       arguments/no_arguments.expected
 run_one "two proof files"    arguments/two_files.expected valid/constructs.proof checker/nil_as_function.proof
 run_one "--version"          arguments/version.expected --version
 run_one "missing proof file" arguments/missing_file.expected arguments/does_not_exist.proof
+run_one "a library that is a folder" arguments/import_folder.expected arguments/import_folder.proof
+real=$YUP; YUP=$BUILD/yup.exe; ln -s "$(pwd)/$real" "$YUP"
+run_one "started through a symbolic link" arguments/symbolic_link.expected imports/uses_standard_library.proof
+YUP=$real
 run_one "--strict-definitions, checked"   arguments/strict_checked.expected --strict-definitions valid/def_checked.proof
 run_one "--strict-definitions, unchecked" arguments/strict_unchecked.expected --strict-definitions valid/def_not_smaller.proof
 run_one "--strict-definitions, missing case" arguments/strict_missing_case.expected --strict-definitions valid/def_not_exhaustive.proof
@@ -89,6 +94,14 @@ run_one "--strict-definitions, polymorphic recursion" arguments/strict_poly_recu
 run_one "--strict-definitions, shadowed binder" arguments/strict_shadowed_binder.expected --strict-definitions valid/def_shadowed_binder.proof
 run_one "--strict-definitions, instance overlap" arguments/strict_instance_overlap.expected --strict-definitions valid/def_instance_overlap.proof
 run_one "--strict-definitions, instance without overlap" arguments/strict_instance_no_overlap.expected --strict-definitions valid/def_instance_no_overlap.proof
+
+# a deleted test: fewer proofs than there were
+total=$(wc -l < "$BUILD/used" | tr -d ' ')
+if [ $update = 1 ]; then echo "$total" > number_of_proofs
+elif [ "$total" != "$(cat number_of_proofs)" ]; then
+  fail=$((fail+1))
+  echo "[FAIL] there are $total proofs, and there were $(cat number_of_proofs): run with --update if this is intended"
+fi
 
 # an expected output that no test uses: its proof was deleted or renamed
 for expected in */*.expected imports/*/*.expected; do
@@ -130,7 +143,7 @@ for t in $RANDOM_TESTS; do
 done
 
 # 4. the Lean proof: it compiles, without a gap ('sorry', a warning), every file is part of it, and the main
-#    theorems are those in lean/theorems.expected and use only the axioms listed there
+#    theorems, the rules they are about, and the axioms of all theorems are those in lean/theorems.expected
 lean_proof () {
   cd ../correctness || return 1
   for f in YUP/*.lean; do
@@ -139,7 +152,7 @@ lean_proof () {
   done
   lake build && lake env lean ../tests/lean/theorems.lean > "$BUILD/theorems" 2>&1
   if ! cmp -s "$BUILD/theorems" ../tests/lean/theorems.expected; then
-    echo "the main theorems or their axioms changed:"; diff ../tests/lean/theorems.expected "$BUILD/theorems"; return 1
+    echo "the main theorems, the rules or the axioms changed:"; diff ../tests/lean/theorems.expected "$BUILD/theorems"; return 1
   fi
 }
 if ! command -v lake >/dev/null 2>&1; then

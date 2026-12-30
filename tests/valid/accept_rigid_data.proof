@@ -1,0 +1,5 @@
+Types: 'a t = l | n of 'a t * 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . forall z : 'a t . x = x : 'a
+  Proof: assume x : 'a . by induction on t : case l : by evaluation case n u v : [IH] : x = x : 'a . by [IH] : x = x : 'a
+QED.

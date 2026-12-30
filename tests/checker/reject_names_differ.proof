@@ -1,0 +1,5 @@
+Signatures: f : 'a -> nat ; g : 'a -> nat ;
+Theorem [t] :
+  Statement: f zero = f zero : nat => g zero = f zero : nat
+  Proof: assume [a] . by [a]
+QED.

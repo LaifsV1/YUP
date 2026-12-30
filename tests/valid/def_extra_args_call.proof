@@ -1,0 +1,2 @@
+Signatures: p : nat -> 'a -> 'a ;
+Definitions: [z] : forall x : 'a . p zero x = x : 'a ; [a] : forall n : nat . forall x : 'a . p (suc n) x = p n (p n) x : 'a ;

@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/reject_or_elim_generalised.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(k a)' and '(k b)' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
+Encountered while evaluating 'since' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 5 , col 129) to (line 5 , col 158)  
+
+exit: 1

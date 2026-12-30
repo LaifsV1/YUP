@@ -18,7 +18,7 @@ let line_sprintf p1 p2 = sprintf "(%sline %d , col %d) to (line %d , col %d)"
 
 (*all proof sprintf formatted functions*)
 let proof_sf_TruthR      = "tt"
-let proof_sf_FalsityL    = sprintf "@[absurd %s @]"
+let proof_sf_FalsityL    = sprintf "@[by absurdity of %s @]"
 let proof_sf_AndL        = sprintf "@[we know ( %s , %s ) because %s . @,%s @]"
 let proof_sf_AndR        = sprintf "@[( %s , @,%s )@]"
 let proof_sf_OrL         = sprintf "@[since %s then either : @, case on the left : @[%s .@, %s @] @, case on the right : @[ %s .@, %s @] @]"
@@ -88,6 +88,29 @@ let rec to_string_npterm (t : npTerm) :(string) =
   | Cons (x,xs)   -> sprintf "(%s :: %s)" (to_string_npterm x) (to_string_npterm xs)
   | Pair (v,v')   -> sprintf "(%s , %s)" (to_string_npterm v) (to_string_npterm v')
 
+(* applies f to each name in s *)
+let map_names (f : string -> string) (s : string) :(string) =
+  let name c = match c with 'A'..'Z' | 'a'..'z' | '0'..'9' | '_' | '\'' -> true | _ -> false in
+  let n = String.length s in
+  let rec stop i = if i < n && name s.[i] then stop (i+1) else i in
+  let rec go i =
+    if i >= n then []
+    else if name s.[i] then let j = stop i in f (String.sub s i (j-i)) :: go j
+    else String.make 1 s.[i] :: go (i+1) in
+  String.concat "" (go 0)
+
+(* a bound variable that YUP renamed (_var_n_) is printed as base, or base1 , base2 , ... : the first that
+   is not in the printed proposition s after the quantifier *)
+let readable (base : var) (x : var) (s : string) :(var * string) =
+  if x.[0] <> '_' then (x,s)
+  else
+    let used = ref [] in
+    let _ = map_names (fun y -> used := y :: !used; y) s in
+    let rec first i = let y = if i = 0 then base else base ^ string_of_int i in
+                      if List.mem y !used then first (i+1) else y in
+    let y = first 0 in
+    (y,map_names (fun z -> if z = x then y else z) s)
+
 let rec to_string_prop ((p,a) : prop) :(string) =
   match a with
   |Truth -> "Truth"
@@ -96,10 +119,10 @@ let rec to_string_prop ((p,a) : prop) :(string) =
   | Or  (a,b) -> sprintf "(%s or %s)" (to_string_prop a) (to_string_prop b)
   | Implies (a,b) -> sprintf "(%s => %s)" (to_string_prop a) (to_string_prop b)
   | Eq   (t,e,tau) -> sprintf "(%s = %s : %s)" (to_string_term t) (to_string_term e) (to_string_tp tau)
-  | Forall (x,tau,a) -> sprintf "(forall %s : %s . %s)" x (to_string_tp tau) (to_string_prop a)
-  | Exists (x,tau,a) -> sprintf "(exists %s : %s . %s)" x (to_string_tp tau) (to_string_prop a)
+  | Forall (x,tau,a) -> let (x,s) = readable "x" x (to_string_prop a) in sprintf "(forall %s : %s . %s)" x (to_string_tp tau) s
+  | Exists (x,tau,a) -> let (x,s) = readable "x" x (to_string_prop a) in sprintf "(exists %s : %s . %s)" x (to_string_tp tau) s
   | PropVar x -> x
-  | ForallProp (x,a) -> sprintf "(forall %s : prop . %s)" x (to_string_prop a)
+  | ForallProp (x,a) -> let (x,s) = readable "P" x (to_string_prop a) in sprintf "(forall %s : prop . %s)" x s
   | TermProp t -> sprintf "{%s}" (to_string_term t)
 
 let to_string_hvar ((h,a) : hvar) :(string) =
@@ -126,6 +149,7 @@ let rec to_string_spine (sp : spine) =
 let rec to_string_prop_instance (xs : prop_instance) :(string) =
   match xs with
   | []        -> ""
+  | (x,a)::[] ->  sprintf "%s is %s" x (to_string_prop a)
   | (x,a)::xs ->  sprintf "%s is %s ; %s" x (to_string_prop a) (to_string_prop_instance xs)
 
 (*highest number of inputs is 5 so I had to add empty arguments*)
@@ -137,16 +161,16 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                             (to_string_hvar h) (to_string_pf p)
   | AndR (p,q)             -> proof_sf_AndR (to_string_pf p) (to_string_pf q)
   | OrL (h,(h1,p),(h2,q))  -> proof_sf_OrL (to_string_hvar h)
-                                           (to_string_hvar h1) (to_string_pf p)
+                                           (to_string_hvar h1) (to_string_case p)
                                            (to_string_hvar h2) (to_string_pf q)
-  | OrR1 p                 -> proof_sf_OrR1 (to_string_pf p)
-  | OrR2 q                 -> proof_sf_OrR2 (to_string_pf q)
+  | OrR1 p                 -> proof_sf_OrR1 (to_string_pf_brackets p)
+  | OrR2 q                 -> proof_sf_OrR2 (to_string_pf_brackets q)
   | ImpliesL (p,(h1,h2),q) -> proof_sf_ImpliesL (to_string_pf p)
                                                 (to_string_hvar h1) (to_string_hvar h2)
                                                 (to_string_pf q)
   | ImpliesR (h,p)         -> proof_sf_ImpliesR (to_string_hvar h) (to_string_pf p)
   | By h                   -> proof_sf_By (to_string_hvar h)
-  | Therefore (p,a)        -> proof_sf_Therefore (to_string_pf p) (to_string_prop a)
+  | Therefore (p,a)        -> proof_sf_Therefore (to_string_pf_brackets p) (to_string_prop a)
   | ExistsR (t,p)          -> proof_sf_ExistsR (to_string_term t) (to_string_pf p)
   | ExistsL ((x,h'),h,p)   -> proof_sf_ExistsL (to_string_hvar h') x
                                                (to_string_hvar h)
@@ -157,11 +181,11 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                (to_string_hvar h)
                                                (to_string_term t)
                                                (to_string_pf p)
-  | ByIndNat  (p,(n,h,q))      -> proof_sf_ByIndNat (to_string_pf p)
+  | ByIndNat  (p,(n,h,q))      -> proof_sf_ByIndNat (to_string_case p)
                                                     n (to_string_hvar h) (to_string_pf q)
-  | ByIndList (p,((x,xs),h,q)) -> proof_sf_ByIndList (to_string_pf p)
+  | ByIndList (p,((x,xs),h,q)) -> proof_sf_ByIndList (to_string_case p)
                                                      x xs (to_string_hvar h) (to_string_pf q)
-  | ByIndBool (p,q)            -> proof_sf_ByIndBool (to_string_pf p) (to_string_pf q)
+  | ByIndBool (p,q)            -> proof_sf_ByIndBool (to_string_case p) (to_string_pf q)
   | ByIndData (n,cases)        -> sprintf "@[by induction on %s : %s@]" n
                                     (String.concat ""
                                        (List.map (fun (_,c,xs,hs,p) ->
@@ -169,7 +193,7 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                     (if c = "," then String.concat " , " xs else String.concat " " (c::xs))
                                                     (if hs = [] then ""
                                                      else String.concat " , " (List.map to_string_hvar hs) ^ " . ")
-                                                    (to_string_pf p)) cases))
+                                                    (to_string_case p)) cases))
   | ByEq hs                    -> proof_sf_ByEq (to_string_hs hs)
   | ByEval []                  -> "by evaluation"
   | ByEval hs                  -> proof_sf_ByEval (to_string_hs hs)
@@ -177,13 +201,25 @@ let rec to_string_pf ((_,p) : pf) :(string) =
                                                     (to_string_pf p)
                                                     (to_string_pf q)
   | SpineApp (h,sp)            -> proof_sf_SpineApp (to_string_hvar h) (to_string_spine sp)
-  | Instantiate (h',a,h,xs,p)  -> proof_sf_Instantiate (to_string_hvar h) (to_string_prop a)
+  | Instantiate (h',a,h,xs,p)  -> proof_sf_Instantiate h' (to_string_prop a)
                                                        (to_string_hvar h)
                                                        (to_string_prop_instance xs)
                                                        (to_string_pf p)
   | Distinctness -> "by distinctness"
   | Injectivity -> "by injectivity"
   | Todo -> proof_sf_Todo
+
+(* in brackets if it ends with the rest of a proof or with a case, to which the text after it would belong *)
+and to_string_pf_brackets (p : pf) :(string) =
+  match snd p with
+  | AndL _ | OrL _ | ImpliesL _ | ImpliesR _ | ExistsR _ | ExistsL _ | ForallR _ | ForallPropR _ | ForallL _
+  | ByIndNat _ | ByIndList _ | ByIndBool _ | ByIndData _ | HypLabel _ | Instantiate _ -> sprintf "(%s)" (to_string_pf p)
+  | _ -> to_string_pf p
+
+and to_string_case (p : pf) :(string) =
+  match snd p with
+  | ByIndData _ -> to_string_pf_brackets p                        (*it would also take the cases after it*)
+  | _ -> to_string_pf p
 
 
 (**********************)
@@ -207,7 +243,7 @@ let hyp_not_found (h : hvar) :(string) =
   sprintf "@[Hypothesis @,'%s' @,is not in scope (missing hypothesis).@]" (to_string_hvar h)
 
 let etails_error ((t,t') : (npTerm * npTerm)) :(string) =
-  sprintf "@[Could not prove term @,'%s' entails term @,'%s' in proof by equality.@]" (to_string_npterm t) (to_string_npterm t')
+  sprintf "@[Could not prove that @,'%s' and @,'%s' are equal with 'equality on'.@]" (to_string_npterm t) (to_string_npterm t')
 
 let evaluation_not_equal ((t,t') : (npTerm * npTerm)) (unchecked : var list) :(string) =
   let msg = if to_string_npterm t = to_string_npterm t'
@@ -249,6 +285,13 @@ let apply_spine_error (sarg : spine_arg) (a : prop) :(string) =
   | SpineT t -> sprintf "@[Expected universal quantifier (forall) to use term '%s' but got proposition '%s'.@]"
                         (to_string_term t) (to_string_prop a)
 
+
+let argument_missing_error (h : hvar) (a : prop) (goal : prop) :(string) =
+  let missing = match snd a with
+    | Forall (x,tau,b) -> sprintf "an argument for @,'forall %s : %s'" (fst (readable "x" x (to_string_prop b))) (to_string_tp tau)
+    | Implies (b,_)    -> sprintf "a hypothesis for @,'%s'" (to_string_prop b)
+    | _                -> "an argument" in
+  sprintf "@['%s' @,still needs %s, @,so far it gives @,'%s', @,and the goal is @,'%s'.@]" (fst h) missing (to_string_prop a) (to_string_prop goal)
 
 let not_simple_proof (p : pf) :(string) =
   sprintf "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
@@ -386,12 +429,18 @@ let number_types (msg : string) :(string) =
   go 0 0;
   Buffer.contents out
 
+let signature_capital (x : var) (tau : tp) :(string) =
+  sprintf "@['%s' @,starts with a capital letter, so it is a proposition, and its type must be 'prop'. @,A name of type @,'%s' @,starts with a lower case letter: @,write '%s'.@]" x (to_string_tp tau) (String.uncapitalize_ascii x)
+
 let signature_redeclared (x : var) (old : tp) (tau : tp) :(string) =
   sprintf "@[Variable @,'%s' @,is already declared, of type '%s', @,and cannot be declared again (here of type '%s'). @,If two libraries need the same function, declare it in one library that both import.@]"
           x (to_string_tp old) (to_string_tp tau)
 
 let import_not_found (name : var) (places : string list) :(string) =
   sprintf "@[Library @,'%s' @,not found, looked for @,%s.@]" name (String.concat " and " (List.map (fun p -> "'" ^ p ^ "'") places))
+
+let import_folder (name : var) (place : string) :(string) =
+  sprintf "@[Library @,'%s' @,is not a file: @,'%s' is a folder.@]" name place
 
 let import_cycle (chain : string list) :(string) =
   sprintf "@[Libraries import each other in a cycle: @,%s.@]" (String.concat " imports " chain)
@@ -418,7 +467,8 @@ let definition_open_type (h : var) (g : var) (f : var) (ending : string) :(strin
   sprintf "@[in %s, @,%s is used at a type that the type of %s does not fix, @,so %s could have a different value at each type; @,%s.@]" h g f f ending
 
 let definition_overlap (h : var) (h' : var) (call : string) (ending : string) :(string) =
-  sprintf "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
+  if h = h' then sprintf "@[two entries with the name %s both apply to %s; @,%s.@]" h call ending
+  else sprintf "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
 
 let definition_unapplied (h : var) (f : var) (ending : string) :(string) =
   sprintf "@[in %s, @,%s is used without all its arguments, @,so the checker cannot tell that %s terminates; @,%s.@]" h f f ending

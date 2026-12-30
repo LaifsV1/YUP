@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_mismatch_8.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(true = false : bool)'  is not an equivalent proposition to 
+'(b = b : bool)'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 28)  
+
+exit: 1

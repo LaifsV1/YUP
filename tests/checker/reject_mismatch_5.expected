@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_mismatch_5.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall P : prop . P)'  is not an equivalent proposition to 
+'(forall x : nat . Truth)'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 28)  
+
+exit: 1

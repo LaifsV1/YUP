@@ -1,0 +1,5 @@
+Definitions: [m] : forall x : 'a . x = x : 'a ;
+Theorem [t] :
+  Statement: zero = zero : nat
+  Proof: equality on ([m])
+QED.

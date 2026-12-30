@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_nat_annotation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(n = n : nat)'  is not an equivalent proposition to '(zero = zero : nat)'. 
+Encountered while evaluating 'by induction on nat'.  
+    (line 3 , col 77) to (line 3 , col 94)  
+
+exit: 1

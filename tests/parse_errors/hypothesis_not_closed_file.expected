@@ -1,0 +1,8 @@
+
+    ***Opening file: parse_errors/hypothesis_not_closed_file.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ error lexing '[t': expected ']' but got the end of the file, the name of a hypothesis can only have letters, digits, spaces, underscores, apostrophes and parentheses  
+    (line 2 , col 41) to (line 2 , col 43)  
+
+exit: 1

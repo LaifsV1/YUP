@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: Truth => Truth
+  Proof: assume [a] : Falsity . tt
+QED.

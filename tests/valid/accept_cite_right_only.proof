@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; q : nat ;
+Definitions: [m] : len [] = q : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . a = [] : nat list => q = len a : nat
+  Proof: assume a : nat list . assume [a] . equality on ([a] ; [m])
+QED.

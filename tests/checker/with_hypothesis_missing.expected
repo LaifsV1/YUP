@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/with_hypothesis_missing.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'[step]' still needs a hypothesis for 
+'{(p zero)}', so far it gives 
+'({(p zero)} => {(p (suc zero))})', and the goal is '{(p (suc zero))}'. 
+Encountered while evaluating 'with' clause.  
+    (line 7 , col 9) to (line 7 , col 27)  
+
+exit: 1

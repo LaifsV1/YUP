@@ -1,0 +1,10 @@
+
+    ***Opening file: parser_states/state_383.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ 'A' 
+starts with a capital letter, so it is a proposition, and its type must be 'prop'. 
+A name of type 'bool' starts with a lower case letter: write 'a'.  
+    (line 2 , col 13) to (line 2 , col 23)  
+
+exit: 1

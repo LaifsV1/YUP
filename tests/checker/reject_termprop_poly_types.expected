@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_termprop_poly_types.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'{(r a)}'  is not an equivalent proposition to '{(r b)}'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 4 , col 67) to (line 4 , col 73)  
+
+exit: 1

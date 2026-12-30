@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_nat_zero.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type '(exists m : nat . (zero = (suc m) : nat))', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'by induction on nat'.  
+    (line 3 , col 43) to (line 3 , col 45)  
+
+exit: 1

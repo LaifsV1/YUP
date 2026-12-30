@@ -1,0 +1,5 @@
+Signatures: h : nat * nat -> nat ;
+Theorem [t] :
+  Statement: forall p : nat * bool . h p = zero : nat
+  Proof: assume p : nat * bool . TODO
+QED.

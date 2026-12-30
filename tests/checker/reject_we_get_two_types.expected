@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_we_get_two_types.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for 
+(forall a : (nat list) . (forall b : (bool list) . Truth)) 
+    (line 5 , col 9) to (line 5 , col 13)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
+
+exit: 1

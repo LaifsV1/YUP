@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/since_not_or.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 'A or B' but '[a]' points to proposition 'Truth'. 
+Encountered while evaluating 'since' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 102)  
+
+exit: 1

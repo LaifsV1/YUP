@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/with_term_missing.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'[all]' still needs an argument for 
+'forall x : nat', so far it gives 
+'(forall x : nat . {((r n) x)})', and the goal is '{((r n) n)}'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating 'forall' introduction.  
+    (line 6 , col 26) to (line 6 , col 40)  
+
+exit: 1

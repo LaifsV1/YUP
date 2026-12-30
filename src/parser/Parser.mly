@@ -151,7 +151,8 @@ signatures:
 | signature            { $1::[] }
 signature:
 | VAR  COLON complex_type SEMICOLON { (($startpos , $endpos),$1,$3) }
-| PVAR COLON complex_type SEMICOLON { (($startpos , $endpos),$1,$3) }
+| PVAR COLON complex_type SEMICOLON { if $3 = Prop then (($startpos , $endpos),$1,$3)
+                                      else raise (SyntaxError (signature_capital $1 $3,($startpos , $endpos))) }
 
 type_decls:
 | type_decl type_decls { $1::$2 }
@@ -275,13 +276,27 @@ proof:
   Case_PROOF Zero_TERM COLON proof
   Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON
   h_var DOT proof                                             { ($startpos , $endpos) , ByIndNat ($8,($12,$15,$17)) }
+| By_PROOF Induction_PROOF Nat_TYPE COLON
+  Case_PROOF Suc_TERM_OP VAR COLON h_var DOT proof
+  Case_PROOF Zero_TERM COLON proof                            { ($startpos , $endpos) , ByIndNat ($15,($7,$9,$11)) }
+| By_PROOF Induction_PROOF Nat_TYPE COLON
+  Case_PROOF OPEN_PAREN Suc_TERM_OP VAR CLOSE_PAREN COLON
+  h_var DOT proof
+  Case_PROOF Zero_TERM COLON proof                            { ($startpos , $endpos) , ByIndNat ($17,($8,$11,$13)) }
 | By_PROOF Induction_PROOF List_TYPE_OP COLON
   Case_PROOF Nil_TERM COLON proof
   Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN
   COLON h_var DOT proof                                       { ($startpos , $endpos) , ByIndList ($8,(($11,$13),$16,$18)) }
+| By_PROOF Induction_PROOF List_TYPE_OP COLON
+  Case_PROOF OPEN_PAREN VAR Cons_TERM_OP VAR CLOSE_PAREN
+  COLON h_var DOT proof
+  Case_PROOF Nil_TERM COLON proof                             { ($startpos , $endpos) , ByIndList ($18,(($7,$9),$12,$14)) }
 | By_PROOF Induction_PROOF Bool_TYPE COLON
   Case_PROOF True_TERM COLON proof
   Case_PROOF False_TERM COLON proof                           { ($startpos , $endpos) , ByIndBool ($8,$12) }
+| By_PROOF Induction_PROOF Bool_TYPE COLON
+  Case_PROOF False_TERM COLON proof
+  Case_PROOF True_TERM COLON proof                            { ($startpos , $endpos) , ByIndBool ($12,$8) }
 | By_PROOF Induction_PROOF VAR COLON ind_cases                 { ($startpos , $endpos) , ByIndData ($3,$5) }
 | WeKnow_PROOF HVAR COLON prop Because_PROOF proof DOT proof  { ($startpos , $endpos) , HypLabel ($2,$4,$6,$8) }
 | WeGet_PROOF HVAR COLON prop Instan_PROOF h_var

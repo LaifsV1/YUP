@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_type_pair_fst.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 3 , col 15) to (line 3 , col 19)  
+
+exit: 1

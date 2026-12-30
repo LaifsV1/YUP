@@ -1,0 +1,6 @@
+Signatures: f : nat * bool -> nat ;
+Definitions: [a] : forall x : nat . forall b : bool . f (x , b) = x : nat ;
+Theorem [t] :
+  Statement: f (suc zero , true) = suc zero : nat
+  Proof: by evaluation
+QED.

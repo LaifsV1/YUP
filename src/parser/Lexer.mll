@@ -29,7 +29,9 @@
 }
 
 let var = ['a'-'z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
-let hvar = '['['A'-'Z' 'a'-'z' '0'-'9' '_' ' ' '(' ')' '\'']*']'
+let hchar = ['A'-'Z' 'a'-'z' '0'-'9' '_' ' ' '(' ')' '\'']
+let hvar = '[' hchar* ']'
+let not_hchar = [^ 'A'-'Z' 'a'-'z' '0'-'9' '_' ' ' '(' ')' '\'' ']'] ['\128'-'\191']*      (* also a character of several bytes *)
 let pvar = ['A'-'Z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
 let tpvar = '_'['a'-'z' '0'-'9' '_' '\'']*
 let typaram = '\''['a'-'z']['A'-'Z' 'a'-'z' '0'-'9' '_' '\'']*
@@ -107,6 +109,14 @@ rule read = parse
   | "QED"           { QED }
   | "Qed"           { QED }
   | hvar as x       { HVAR x }
+  | ('[' hchar*) as x (not_hchar as c)?
+                    { let p = lexeme_start_p lexbuf in
+                      let got = match c with
+                        | None -> "the end of the file" | Some ("\n" | "\r") -> "the end of the line" | Some "\t" -> "a tab"
+                        | Some c -> "'"^c^"'" in
+                      raise (lex_failure ("'"^x^"': expected ']' but got "^got^", the name of a hypothesis can only have letters, "
+                                          ^"digits, spaces, underscores, apostrophes and parentheses")
+                               p { p with pos_cnum = p.pos_cnum + String.length x }) }
   | tpvar as x      { let n = String.sub x 1 (String.length x - 1) in
                       let n = if n <> "" && n.[0] >= 'a' && n.[0] <= 'z' then n else "t" in
                       raise (lex_failure ("'"^x^"' is not a type: declare it with 'Types: "^n^" ;' for one fixed type, "
@@ -116,6 +126,10 @@ rule read = parse
   | pvar as x       { PVAR x }
   | var as x        { VAR x }
   | eof             { EOF }
+  | "\239\187\191"  { if lexeme_start lexbuf > 0 then raise (lex_failure "unexpected byte order mark" (lexeme_start_p lexbuf) (lexeme_end_p lexbuf));
+                      (* the byte order mark that some editors write at the start of a file; it is not a column *)
+                      lexbuf.lex_curr_p <- { lexbuf.lex_curr_p with pos_bol = lexbuf.lex_curr_p.pos_cnum };
+                      read lexbuf }
   | open_comment    { comment (lexeme_start_p lexbuf) (lexeme_end_p lexbuf) lexbuf }
   | _               { raise (lex_failure ("unknown symbol '"^(lexeme lexbuf)^"'") (lexeme_start_p lexbuf) (lexeme_end_p lexbuf)) }
 (* p1 and p2 are where the comment starts *)

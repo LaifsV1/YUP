@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_list_annotation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(xs = xs : (nat list))'  is not an equivalent proposition to 
+'(x = x : nat)'. 
+Encountered while evaluating 'by induction on list'.  
+    (line 3 , col 80) to (line 3 , col 91)  
+
+exit: 1

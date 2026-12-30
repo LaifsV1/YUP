@@ -1,0 +1,5 @@
+Signatures: f : nat -> nat ;
+Theorem [t] :
+  Statement: (zero zero = zero : nat) => Truth
+  Proof: assume [_] . tt
+QED.

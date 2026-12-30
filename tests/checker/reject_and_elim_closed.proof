@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; q : nat ;
+Definitions: [n] : len [] = q : nat and Truth ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . (len [] = q : nat and Truth) => Truth
+  Proof: TODO
+QED.

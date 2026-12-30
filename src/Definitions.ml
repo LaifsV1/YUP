@@ -99,8 +99,22 @@ let defining (psi : ctx) ((h,a) : var * prop) :((var * entry) option) =
 let names (a : prop) :(var list) =
   List.map Types.base (AlphaEquivalence.freevars a @ AlphaEquivalence.freevars_propvar a)
 
-(* the arguments of every occurrence of f in t, None when f is not applied to all of its n arguments *)
-let rec calls (f : var) (n : int) (t : term) :(term list list option) =
+(* the smaller parts of a pattern of type tau, each with its type *)
+let rec parts ((p,tau) : pat * tp) :((pat * tp) list) =
+  match p with
+  | PVar _ -> []
+  | PCon (c,ps) ->
+     let tys = (match constructors_of tau with Some cs -> List.assoc c cs | None -> []) in
+     let qs = List.combine ps tys in
+     qs @ List.concat (List.map parts qs)
+
+(* the type of the k-th argument of f, at this instance g of f *)
+let argument_type (psi : ctx) (g : var) (k : int) :(tp) =
+  let tau = (match Types.tag_of g with Some (_,tau) -> Types.resolve tau | None -> List.assoc g psi) in
+  List.nth (arg_types tau) k
+
+(* the instance and the arguments of every occurrence of f in t, None when f is not applied to all of its n arguments *)
+let rec calls (f : var) (n : int) (t : term) :((var * term list) list option) =
   let all rs = List.fold_left (fun r r' -> match r , r' with
                                            | Some xs , Some ys -> Some (xs @ ys)
                                            | _ -> None) (Some []) rs in
@@ -108,7 +122,7 @@ let rec calls (f : var) (n : int) (t : term) :(term list list option) =
   let inner = all (List.map (calls f n) args) in
   match snd h with
   | Var g when Types.base g = f -> if List.length args >= n
-                        then (match inner with Some xs -> Some (args :: xs) | None -> None)
+                        then (match inner with Some xs -> Some ((g,args) :: xs) | None -> None)
                         else None
   | Suc a -> all [inner; calls f n a]
   | Cons (a,b) | Pair (a,b) -> all [inner; calls f n a; calls f n b]
@@ -169,7 +183,7 @@ let rec missing (rows : pat list list) (tys : tp list) :(pat list option) =
        | _ -> (match missing rest ts with Some w -> Some (PVar "_" :: w) | None -> None)
 
 (* the first problem with the equations of f, if there is one *)
-let check_function (strict : bool) (f : var) (tys : tp list) (es : entry list) :((string * pos_range) option) =
+let check_function (strict : bool) (psi : ctx) (f : var) (tys : tp list) (es : entry list) :((string * pos_range) option) =
   let n = List.length tys in
   let ending = definition_ending strict ("the equations for " ^ f) in
   let rec twice xs =
@@ -192,10 +206,11 @@ let check_function (strict : bool) (f : var) (tys : tp list) (es : entry list) :
     | e :: es' -> (match List.filter (fun e' -> List.for_all2 overlap e.pats e'.pats) es' with
                    | e' :: _ -> Some (definition_overlap e.name e'.name (call_string f (List.map2 meet e.pats e'.pats)) ending,e'.pos)
                    | [] -> overlaps es') in
-  let smaller k e args =
-    match List.nth e.pats k , (snd (List.nth args k) : term') with
-    | PCon _ as p , Var x -> List.mem x (pattern_vars p)
-    | _ -> false in
+  let smaller k e (g,args) =                          (* the k-th argument is a part of the k-th pattern, at the same type *)
+    let tau = argument_type psi g k in
+    match to_pattern e.bound (List.nth args k) tau with
+    | Some q -> List.mem (q,tau) (parts (List.nth e.pats k,argument_type psi e.head k))
+    | None -> false in
   let first r f = List.fold_left (fun r x -> match r with Some _ -> r | None -> f x) r in
   let opened e =
     let ps = match Types.tag_of e.head with Some (_,tau) -> Types.params (Types.resolve tau) | None -> [] in
@@ -216,14 +231,14 @@ let check_function (strict : bool) (f : var) (tys : tp list) (es : entry list) :
      | (e,_) :: _ -> Some (definition_unapplied e.name f ending,e.pos)
      | [] ->
         let cs = List.concat (List.map (fun (e,c) -> match c with
-                                                     | Some xs -> List.map (fun args -> (e,args)) xs
+                                                     | Some xs -> List.map (fun call -> (e,call)) xs
                                                      | None -> []) cs) in
-        let failing k = List.filter (fun (e,args) -> not (smaller k e args)) cs in
+        let failing k = List.filter (fun (e,call) -> not (smaller k e call)) cs in
         let ks = List.init n (fun k -> failing k) in
         if cs = [] || List.exists (fun l -> l = []) ks then None
         else
           let best = List.fold_left (fun a b -> if List.length b < List.length a then b else a) cs ks in
-          let (e,args) = List.hd best in
+          let (e,(_,args)) = List.hd best in
           let call = List.fold_left (fun g a -> App (g,Helper.depos_term a)) (Var f) args in
           Some (definition_not_smaller e.name f (to_string_npterm call) ending,e.pos)
 
@@ -256,7 +271,7 @@ let check_definitions (strict : bool) (psi : ctx) (hs : hyps) :((string * pos_ra
   let cyclic = List.concat cs in
   let cycle_warnings = List.map (fun c -> let e = List.hd (List.assoc (List.hd c) defs) in
                                           (definition_cycle c (definition_ending strict "their equations"),e.pos)) cs in
-  let results = List.map (fun (f,es) -> (f,es,check_function strict f (arg_types (List.assoc f psi)) es))
+  let results = List.map (fun (f,es) -> (f,es,check_function strict psi f (arg_types (List.assoc f psi)) es))
                          (List.filter (fun (f,_) -> not (List.mem f cyclic)) defs) in
   let failures = List.concat (List.map (fun (_,_,r) -> match r with Some w -> [w] | None -> []) results) in
   let checked = List.filter (fun (_,_,r) -> r = None) results in
@@ -274,7 +289,7 @@ let check_definitions (strict : bool) (psi : ctx) (hs : hyps) :((string * pos_ra
 let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
   let (defs,cs) = analyse psi hs in
   List.concat (List.map (fun (f,es) ->
-                 if List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) es <> None then []
+                 if List.mem f (List.concat cs) || check_function false psi f (arg_types (List.assoc f psi)) es <> None then []
                  else List.map (fun e -> (e.bound,
                                           List.fold_left (fun g p -> App (g,pattern_term p)) (Var (canon_name e.head)) e.pats,
                                           canon e.rhs)) es) defs)
@@ -282,5 +297,5 @@ let rules (psi : ctx) (hs : hyps) :((var list * npTerm * npTerm) list) =
 (* the functions with entries that define them, but unchecked *)
 let unchecked_functions (psi : ctx) (hs : hyps) :(var list) =
   let (defs,cs) = analyse psi hs in
-  List.filter (fun f -> List.mem f (List.concat cs) || check_function false f (arg_types (List.assoc f psi)) (List.assoc f defs) <> None)
+  List.filter (fun f -> List.mem f (List.concat cs) || check_function false psi f (arg_types (List.assoc f psi)) (List.assoc f defs) <> None)
               (List.map fst defs)

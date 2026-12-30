@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_distinct_partial_arrow.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected a constructor of '(nat -> t)' applied to all its arguments, but got 
+'b'. 
+Encountered while evaluating 'by distinctness'.  
+    (line 4 , col 9) to (line 4 , col 24)  
+
+exit: 1

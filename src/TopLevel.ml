@@ -84,8 +84,14 @@ let rec check_file (((types,axioms),proof) : proof_pair) :(unit result) =
 exception ImportError of string * pos_range                 (* a library that is missing or in a cycle *)
 exception FileParseError of string * string * pos_range     (* last token matched, message, position *)
 
+(* the file that a symbolic link leads to *)
+let rec follow_links (path : string) :(string) =
+  match (try Some (Unix.readlink path) with Unix.Unix_error _ -> None) with
+  | Some p -> follow_links (if Filename.is_relative p then Filename.concat (Filename.dirname path) p else p)
+  | None   -> path
+
 (* libraries are looked for next to the importing file, then in the library folder of YUP *)
-let library_dir = Filename.concat (Filename.concat (Filename.dirname Sys.executable_name) Filename.parent_dir_name)
+let library_dir = Filename.concat (Filename.concat (Filename.dirname (follow_links Sys.executable_name)) Filename.parent_dir_name)
                                   (Filename.concat "extra" "library")
 
 (* an absolute path without '.' and '..', to tell whether two paths are the same file *)
@@ -130,7 +136,8 @@ let rec expand (path : string) (shown : string) (in_progress : string list) (sho
              let found, found_shown =
                if Sys.file_exists local then local, Filename.concat (Filename.dirname (if shown = "" then path else shown)) file
                else if Sys.file_exists lib then lib, Filename.concat (Filename.concat "extra" "library") file
-               else raise (ImportError (import_not_found name [local; Filename.concat "extra/library" file],p)) in
+               else raise (ImportError (import_not_found name [local; lib],p)) in
+             if Sys.is_directory found then raise (ImportError (import_folder name found_shown,p));
              let c = canonical found in
              if List.mem c in_progress then raise (ImportError (import_cycle (List.rev (found_shown :: shown_chain)),p))
              else if List.mem c !done_files then []
@@ -198,7 +205,7 @@ let _ =
                     print_newline ();
                     print_newline ();
                     exit i
-         | Wrong (msg,(p1,p2)) -> if !warned then printf "    ***[error]***" else printf ".....[error]***@]";
+         | Wrong (msg,(p1,p2)) -> if !warned || !success > 0 then printf "    ***[error]***" else printf ".....[error]***@]";
                                   print_newline ();
                                   printf "    @[[VALIDATION FAILURE]:@] @.";
                                   printf "@[%s @] @." (number_types msg);

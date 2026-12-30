@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; q : nat ;
+Definitions: [n] : forall l : nat list . len l = q : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . len a = len a : nat => len [] = q : nat
+  Proof: assume a : nat list . assume [_] . we know [x] : len [] = len [] : nat because by evaluation . we know [y] : len a = len a : nat because by [x] . TODO
+QED.

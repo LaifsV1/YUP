@@ -1,0 +1,2 @@
+Signatures: i : nat -> 'a ;
+Definitions: [a] : forall n : nat . i (suc n) = i n n : 'a ;

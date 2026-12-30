@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/todo_then_error.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for Truth 
+    (line 4 , col 10) to (line 4 , col 14)  
+    ***[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type 'Falsity', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'and' introduction.  
+    (line 4 , col 17) to (line 4 , col 19)  
+
+exit: 1

@@ -1,0 +1,5 @@
+Signatures: k : 'a list -> nat ; r : 'a list -> prop ; q : nat ;
+Theorem [t] :
+  Statement: zero = suc (k []) : nat => Falsity
+  Proof: by distinctness
+QED.

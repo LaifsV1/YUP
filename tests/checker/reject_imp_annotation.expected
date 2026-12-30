@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_imp_annotation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating '=>' introduction.  
+    (line 3 , col 22) to (line 3 , col 29)  
+
+exit: 1

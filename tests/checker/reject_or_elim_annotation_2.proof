@@ -1,0 +1,5 @@
+Definitions: [h] : Truth or Truth ;
+Theorem [t] :
+  Statement: Truth
+  Proof: since [h] then either : case on the left : [a] . tt case on the right : [b] : Falsity . tt
+QED.

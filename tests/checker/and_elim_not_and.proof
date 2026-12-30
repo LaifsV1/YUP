@@ -1,0 +1,5 @@
+(* 'we know (_ , _) because' with a hypothesis that is not 'A and B' *)
+Theorem [t] :
+  Statement: Truth => Truth
+  Proof: assume [a] . we know ([b] , [c]) because [a] . tt
+QED.

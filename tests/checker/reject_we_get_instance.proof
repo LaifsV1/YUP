@@ -1,0 +1,5 @@
+Definitions: [d] : forall P : prop . P => P ;
+Theorem [t] :
+  Statement: Truth
+  Proof: we get [k] : Falsity instantiating [d] with (P is Falsity) . by absurdity of [k]
+QED.

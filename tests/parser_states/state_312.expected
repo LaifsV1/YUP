@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing proof: expected '.', 'on the left', 'on the right' or 'therefore', hypothesis labelling must be of form 'we know [H] : A because p . q' 
-    (line 2 , col 87) to (line 2 , col 92)  
+error parsing proof: expected '(' after 'case', induction on list must be of form 'by induction on list : case [] : p case (x :: xs) : [IH] . q' 
+    (line 2 , col 95) to (line 2 , col 100)  
 
 exit: 1

@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_with_term_result.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(n = n : nat)'  is not an equivalent proposition to '(n = zero : nat)'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating 'forall' introduction.  
+    (line 4 , col 26) to (line 4 , col 38)  
+
+exit: 1

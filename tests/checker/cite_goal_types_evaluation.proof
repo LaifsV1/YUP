@@ -1,0 +1,6 @@
+(* fails: citing an equation does not decide the type of d in the goal, also in evaluation on *)
+Signatures: d : 'a ; k : 'a -> nat ; q : 'a -> 'b list -> 'a ;
+Definitions: [g] : q d [] = true : bool ;
+Theorem [t] : Statement: Truth
+    Proof: we know [h] : k (q d []) = k true : nat because evaluation on ([g]) . tt
+QED.

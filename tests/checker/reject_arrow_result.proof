@@ -1,0 +1,5 @@
+Signatures: f : nat -> bool ; h : (nat -> nat) -> nat ;
+Theorem [t] :
+  Statement: h f = zero : nat
+  Proof: TODO
+QED.

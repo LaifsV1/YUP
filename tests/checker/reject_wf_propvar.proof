@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: P => P
+  Proof: assume [a] . by [a]
+QED.

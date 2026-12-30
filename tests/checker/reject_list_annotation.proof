@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall l : nat list . l = l : nat list
+  Proof: by induction on list : case [] : by evaluation case (x :: xs) : [IH] : x = x : nat . by evaluation
+QED.

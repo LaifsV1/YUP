@@ -1,0 +1,5 @@
+Definitions: [a] : Truth and Truth ;
+Theorem [t] :
+  Statement: Truth
+  Proof: we know [k] : Truth because (we know ([x] , [y]) because [a] . by [x]) therefore Truth . tt
+QED.

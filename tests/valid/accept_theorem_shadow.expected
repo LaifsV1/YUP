@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/accept_theorem_shadow.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: hypothesis [h] was already defined as '(Truth and Truth)', 
+from here on it means 'Truth'. 
+    (line 3 , col 13) to (line 3 , col 18)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_nat_suc.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(n = zero : nat)'  is not an equivalent proposition to 
+'((suc n) = zero : nat)'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating 'by induction on nat'.  
+    (line 3 , col 77) to (line 3 , col 84)  
+
+exit: 1

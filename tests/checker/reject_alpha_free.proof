@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall z : nat . (forall x : nat . x = z : nat) => forall x : nat . x = x : nat
+  Proof: assume z : nat . assume [a] . by [a]
+QED.

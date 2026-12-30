@@ -1,0 +1,2 @@
+(* the name of a hypothesis without ']' at the end of the file *)
+Theorem [t] : Statement: Truth Proof: by [t

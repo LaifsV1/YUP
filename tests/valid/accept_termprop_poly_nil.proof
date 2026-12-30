@@ -1,0 +1,6 @@
+Signatures: p : nat -> prop ; r : 'a list -> prop ; c : prop ;
+Definitions: [d] : {r []} ;
+Theorem [t] :
+  Statement: (Truth => {r []}) and Truth
+  Proof: (assume [_] . by [d] , tt)
+QED.

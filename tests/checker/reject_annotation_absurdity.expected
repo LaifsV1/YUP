@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_annotation_absurdity.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Falsity'  is not an equivalent proposition to 'Truth'. 
+Encountered while evaluating 'Falsity' elimination.  
+    (line 4 , col 32) to (line 4 , col 39)  
+
+exit: 1

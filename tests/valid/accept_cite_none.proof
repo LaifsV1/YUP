@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; q : nat ; z : nat ;
+Definitions: [m] : len [] = q : nat ;
+Theorem [t] :
+  Statement: len [] = len [] : nat
+  Proof: equality on ([m])
+QED.

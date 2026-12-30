@@ -1,0 +1,5 @@
+Definitions: [h] : Truth => Truth ; [p] : Truth ;
+Theorem [t] :
+  Statement: Falsity
+  Proof: [h] with ([p])
+QED.

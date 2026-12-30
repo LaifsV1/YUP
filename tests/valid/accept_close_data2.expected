@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/accept_close_data2.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for size do not cover (size ((nd _) _)). 
+    (line 3 , col 19) to (line 3 , col 38)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

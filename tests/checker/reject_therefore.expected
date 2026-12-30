@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_therefore.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Falsity'  is not an equivalent proposition to 'Truth'. 
+Encountered while evaluating 'therefore' clause.  
+    (line 3 , col 22) to (line 3 , col 29)  
+
+exit: 1

@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: Falsity => zero = true : nat
+  Proof: assume [a] . by absurdity of [a]
+QED.

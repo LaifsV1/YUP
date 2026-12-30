@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/error_then_todo.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'A'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating 'since' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 5 , col 71) to (line 5 , col 77)  
+
+exit: 1

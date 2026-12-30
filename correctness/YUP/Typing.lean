@@ -23,6 +23,33 @@ theorem TysOK.ok {dt A d} : ∀ {τ : Ty} {n}, TysOK dt (· < d) A τ n → τ.o
   | _, _, .cons h hs => ⟨h.ok, hs.ok⟩
 end
 
+mutual
+/-- a type with well-formed types for its type parameters is well formed -/
+theorem TyOK.subst' {dt : Nat → Decl} {old old' A B : Nat → Prop} {θ : Nat → Ty} (ho : ∀ d, old d → old' d)
+    (h : ∀ i, A i → TyOK dt old' B (θ i)) : ∀ {τ : Ty}, TyOK dt old A τ → TyOK dt old' B (τ.subst θ)
+  | _, .abs => .abs
+  | _, .tv hi => h _ hi
+  | _, .arrow ha hb => .arrow (ha.subst' ho h) (hb.subst' ho h)
+  | _, .data hd hs => .data (ho _ hd) (hs.subst' ho h)
+theorem TysOK.subst' {dt : Nat → Decl} {old old' A B : Nat → Prop} {θ : Nat → Ty} (ho : ∀ d, old d → old' d)
+    (h : ∀ i, A i → TyOK dt old' B (θ i)) : ∀ {τ : Ty} {n}, TysOK dt old A τ n → TysOK dt old' B (τ.subst θ) n
+  | _, _, .nil => .nil
+  | _, _, .cons ha hs => .cons (ha.subst' ho h) (hs.subst' ho h)
+end
+
+theorem TyOK.subst {dt : Nat → Decl} {old A B : Nat → Prop} {θ : Nat → Ty} (h : ∀ i, A i → TyOK dt old B (θ i)) {τ : Ty}
+    (ht : TyOK dt old A τ) : TyOK dt old B (τ.subst θ) := ht.subst' (fun _ h => h) h
+
+/-- σ̄ are types with TP(σ̄) = ∅, for the declarations dt -/
+def Closed (dt : Nat → Decl) (θ : Nat → Ty) : Prop := ∀ i, TyOK dt (fun _ => True) (fun _ => False) (θ i)
+
+/-- there are such types: an abstract type is one -/
+theorem closed_abs (dt : Nat → Decl) : Closed dt fun _ => .abs 0 := fun _ => .abs
+
+theorem Closed.comp {dt : Nat → Decl} {θ σ : Nat → Ty} (hθ : Closed dt θ)
+    (hσ : ∀ i, TyOK dt (fun _ => True) (fun _ => True) (σ i)) : Closed dt fun i => (σ i).subst θ :=
+  fun i => (hσ i).subst fun i _ => hθ i
+
 theorem wf_of {dt : Nat → Decl} (h : ∀ d, DeclOK dt d) : WF dt := fun d i τ hm => (h d i τ hm).ok
 
 theorem Ty.len.isL : ∀ {p : Ty} {n}, p.len n → p.isL
@@ -33,12 +60,38 @@ theorem Ty.len.subst (θ : Nat → Ty) : ∀ {p : Ty} {n}, p.len n → (p.subst 
   | .tnil, 0, _ => trivial
   | .tcons _ q, _ + 1, h => Ty.len.subst θ (p := q) h
 
-theorem ConAt.subst {dt c τ} (θ : Nat → Ty) (h : ConAt dt c τ) : ConAt dt c (τ.subst θ) := by
-  obtain ⟨hi, p, hp, rfl⟩ := h
-  exact ⟨hi, p.subst θ, hp.subst θ, by rw [subst_arrows, cargs_subst θ _ _ hp.isL]; rfl⟩
+theorem TysOK.len {dt old A} : ∀ {p : Ty} {n}, TysOK dt old A p n → p.len n
+  | _, _, .nil => trivial
+  | _, _, .cons _ h => h.len
 
-theorem ConAt.conOK {dt c τ} (hwf : WF dt) (h : ConAt dt c τ) : ConOK dt c τ := by
-  obtain ⟨hi, p, _, rfl⟩ := h; exact ⟨hi, hwf c.1 c.2, p, rfl⟩
+theorem ConAt.subst {dt c τ} {θ : Nat → Ty} (hθ : ∀ i, TyOK dt (fun _ => True) (fun _ => True) (θ i)) (h : ConAt dt c τ) :
+    ConAt dt c (τ.subst θ) := by
+  obtain ⟨hi, p, hp, rfl⟩ := h
+  exact ⟨hi, p.subst θ, hp.subst' (fun _ h => h) fun i _ => hθ i, by rw [subst_arrows, cargs_subst θ _ _ hp.len.isL]; rfl⟩
+
+/-- in the model, c has a value at any types θ, also at those that are not well formed -/
+theorem ConAt.conOK {dt c τ} (hwf : WF dt) (h : ConAt dt c τ) (θ : Nat → Ty) : ConOK dt c (τ.subst θ) := by
+  obtain ⟨hi, p, hp, rfl⟩ := h
+  exact ⟨hi, hwf c.1 c.2, p.subst θ, by rw [subst_arrows, cargs_subst θ _ _ hp.len.isL]; rfl⟩
+
+theorem TysOK.nth {dt old A} : ∀ {p : Ty} {n}, TysOK dt old A p n → ∀ i, i < n → TyOK dt old A (p.nth i)
+  | _, _, .nil, _, h => absurd h (Nat.not_lt_zero _)
+  | _, _, .cons h _, 0, _ => h
+  | _, _, .cons _ hs, i + 1, h => hs.nth i (Nat.lt_of_succ_lt_succ h)
+
+/-- the type of a constructor is well formed -/
+theorem ConAt.type {dt c τ} (hd : ∀ d, DeclOK dt d) (h : ConAt dt c τ) : TyOK dt (fun _ => True) (fun _ => True) τ := by
+  obtain ⟨_, p, hp, rfl⟩ := h
+  have : ∀ ts : List Ty, (∀ t ∈ ts, TyOK dt (fun _ => True) (fun _ => True) t) →
+      TyOK dt (fun _ => True) (fun _ => True) (arrows ts (.data c.1 p)) := by
+    intro ts; induction ts with
+    | nil => exact fun _ => .data trivial hp
+    | cons t ts ih => exact fun h => .arrow (h t (.head _)) (ih fun u hu => h u (.tail _ hu))
+  refine this _ fun t ht => ?_
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp ht
+  cases a with
+  | self => exact .data trivial hp
+  | ty σ => exact (hd c.1 c.2 σ ha).subst' (fun _ _ => trivial) fun i hi => hp.nth i hi
 
 /-! ## Typed terms -/
 
@@ -46,8 +99,8 @@ theorem Tp.typ (hwf : WF S.dt) {ψ Δ t τ} (h : Tp S ψ Δ t τ) : Typ (ConOK S
   induction h with
   | bv h => exact .bv h
   | var _ => exact .cn
-  | inst _ _ => exact .cn
-  | con h => exact .con fun θ => (h.subst θ).conOK hwf
+  | inst _ _ _ => exact .cn
+  | con h => exact .con (h.conOK hwf)
   | app _ _ iha ihb => exact .app iha ihb
 
 theorem Tp.has (hwf : WF S.dt) {ψ t τ} (h : Tp S ψ [] t τ) : Has S.dt t τ := h.typ hwf
@@ -72,7 +125,7 @@ theorem Tp.uniq {ψ Δ t τ τ'} (h : Tp S ψ Δ t τ) (h' : Tp S ψ Δ t τ') :
   induction h generalizing τ' with
   | bv h => cases h' with | bv h' => exact Option.some.inj (h.symm.trans h')
   | var _ => cases h' <;> rfl
-  | inst σ _ =>
+  | inst σ _ _ =>
     generalize hu : Tm.cn _ _ = u at h'
     cases h' <;> simp at hu <;> simp [hu]
   | con _ => cases h'; rfl
@@ -81,12 +134,12 @@ theorem Tp.uniq {ψ Δ t τ τ'} (h : Tp S ψ Δ t τ) (h' : Tp S ψ Δ t τ') :
 theorem Tp.cn_ty {ψ Δ x τ τ'} (h : Tp S ψ Δ (.cn x τ) τ') : τ' = τ := by
   cases h <;> rfl
 
-theorem Tp.inst_ty {ψ Δ t τ} (θ : Nat → Ty) (h : Tp S [] Δ t τ) : Tp S ψ (Δ.map (Ty.subst θ)) (t.inst θ) (τ.subst θ) := by
+theorem Tp.inst_ty {ψ Δ t τ} (θ : Nat → Ty) (hθ : ∀ i, S.type (θ i)) (h : Tp S [] Δ t τ) : Tp S ψ (Δ.map (Ty.subst θ)) (t.inst θ) (τ.subst θ) := by
   induction h with
   | bv h => exact .bv (by simp [h])
   | var h => simp at h
-  | inst σ h => simp only [Tm.inst, subst_subst]; exact .inst _ h
-  | con h => exact .con (h.subst θ)
+  | inst σ h hσ => simp only [Tm.inst, subst_subst]; exact .inst _ h fun i => (hσ i).subst fun i _ => hθ i
+  | con h => exact .con (h.subst hθ)
   | app _ _ iha ihb => exact .app iha ihb
 
 theorem Tp.sub {ψ Δ t τ} {s : Nat → Tm} (hs : ∀ i τ, Δ[i]? = some τ → Tp S ψ [] (s i) τ) (h : Tp S ψ Δ t τ) :
@@ -94,7 +147,7 @@ theorem Tp.sub {ψ Δ t τ} {s : Nat → Tm} (hs : ∀ i τ, Δ[i]? = some τ �
   induction h with
   | bv h => exact hs _ _ h
   | var h => exact .var h
-  | inst σ h => exact .inst σ h
+  | inst σ h hσ => exact .inst σ h hσ
   | con h => exact .con h
   | app _ _ iha ihb => exact .app iha ihb
 
@@ -125,10 +178,10 @@ theorem tmL_map : ∀ ps : List Pat, Pat.tmL ps = ps.map Pat.tm
 
 theorem EvStep.keeps {ψ t t'} (s : EvStep S ψ t t') : ∀ {τ}, Tp S ψ [] t τ → Tp S ψ [] t' τ := by
   induction s with
-  | @rule j en θ s hE _ hs =>
+  | @rule j en θ s hE _ hθ hs =>
     intro τ h
     obtain ⟨_, _, hp, hr⟩ := hE
-    have hr' := (hr.inst_ty (ψ := ψ) θ).sub (s := s) (by
+    have hr' := (hr.inst_ty (ψ := ψ) θ hθ).sub (s := s) (by
       intro i τ h; simp only [List.getElem?_map, Option.map_eq_some_iff] at h
       obtain ⟨σ, h1, rfl⟩ := h; exact hs i σ h1)
     simp only [Entry.lhs, inst_apps, sub_apps, Tm.inst, Tm.sub] at h
@@ -147,15 +200,6 @@ theorem EvSteps.keeps {ψ t t' τ} (s : EvSteps S ψ t t') (h : Tp S ψ [] t τ)
   | step h1 _ ih => exact ih (h1.keeps h)
 
 /-! ## Entries as propositions -/
-
-mutual
-theorem Pat.tm_eval (π : Names D) (θ e) : ∀ p : Pat, p.tm.eval D π θ e = p.val D θ e
-  | .var _ => rfl
-  | .con c ts ρ ps => by simp only [Pat.tm, Pat.val, eval_apps, Pat.tmL_eval π θ e ps]; rfl
-theorem Pat.tmL_eval (π : Names D) (θ e) : ∀ ps : List Pat, (Pat.tmL ps).map (Tm.eval D π θ e) = Pat.valL D θ e ps
-  | [] => rfl
-  | p :: ps => by simp only [Pat.tmL, Pat.valL, List.map_cons, Pat.tm_eval π θ e p, Pat.tmL_eval π θ e ps]
-end
 
 theorem alls_eval {π : Names D} {θ tr v} {ep : Nat → Prop} : ∀ (Δ : List Ty) (a : F) (e : Nat → D.U),
     (∀ e', EnvOK θ Δ e' → a.eval D π θ tr v e' ep) →
@@ -177,35 +221,38 @@ theorem alls_inv {π : Names D} {θ tr v} {ep : Nat → Prop} : ∀ (Δ : List T
     have hs : scons (e' 0) (fun i => e' (i + 1)) = e' := by funext i; cases i <;> rfl
     rwa [hs] at this
 
-/-- true at every choice of types for its type parameters -/
-def Valid (D : Dom) (π : Names D) (tr : D.U → Prop) (v : Nat → Prop) (a : F) : Prop :=
-  ∀ θ e ep, a.eval D π θ tr v e ep
+/-- M ⊨ A (Section 17.6): A is true at all types σ̄ with TP(σ̄) = ∅ for its type parameters -/
+def Valid (dt : Nat → Decl) (D : Dom) (π : Names D) (tr : D.U → Prop) (v : Nat → Prop) (a : F) : Prop :=
+  ∀ θ, Closed dt θ → ∀ e ep, a.eval D π θ tr v e ep
 
-theorem Valid.inst {π : Names D} {tr v a} (h : Valid D π tr v a) (σ : Nat → Ty) : Valid D π tr v (a.inst σ) :=
-  fun _ e ep => (F.eval_inst σ a e ep).mpr (h _ e ep)
+theorem Valid.inst {dt} {π : Names D} {tr v a} (h : Valid dt D π tr v a) (σ : Nat → Ty)
+    (hσ : ∀ i, TyOK dt (fun _ => True) (fun _ => True) (σ i)) : Valid dt D π tr v (a.inst σ) :=
+  fun _ hθ e ep => (F.eval_inst σ a e ep).mpr (h _ (hθ.comp hσ) e ep)
 
-theorem Valid.unrename {π : Names D} {tr v a} {r : Nat → Nat} (hr : ∀ i i', r i = r i' → i = i')
-    (h : Valid D π tr v (a.inst (renTy r))) : Valid D π tr v a := by
-  intro θ e ep
+theorem Valid.unrename {dt} {π : Names D} {tr v a} {r : Nat → Nat} (hr : ∀ i i', r i = r i' → i = i')
+    (h : Valid dt D π tr v (a.inst (renTy r))) : Valid dt D π tr v a := by
+  intro θ hθ e ep
   classical
-  have := (F.eval_inst (renTy r) a e ep).mp (h (fun i => if hi : ∃ j, r j = i then θ hi.choose else .tnil) e ep)
-  have hs : (fun i => (renTy r i).subst (fun i => if hi : ∃ j, r j = i then θ hi.choose else .tnil)) = θ := by
+  have := (F.eval_inst (renTy r) a e ep).mp (h (fun i => if hi : ∃ j, r j = i then θ hi.choose else .abs 0)
+    (fun i => by dsimp only; split <;> first | exact hθ _ | exact .abs) e ep)
+  have hs : (fun i => (renTy r i).subst (fun i => if hi : ∃ j, r j = i then θ hi.choose else .abs 0)) = θ := by
     funext i
     have hi : ∃ j, r j = r i := ⟨i, rfl⟩
     simp only [renTy, Ty.subst, hi, dite_true]
     rw [hr _ _ hi.choose_spec]
   rwa [hs] at this
 
-/-- the entry is true at every choice of types and values -/
-theorem holds_of_valid {π : Names D} {tr v} {en : Entry} (h : Valid D π tr v (en.prop S)) : en.Holds S.args S.res π := by
-  intro θ e he
-  have := alls_inv en.Δ _ e (fun e' => h θ e' (fun _ => True)) he
+/-- the entry is true at every choice of closed types and values -/
+theorem holds_of_valid {dt} {π : Names D} {tr v} {en : Entry} (h : Valid dt D π tr v (en.prop S)) {θ : Nat → Ty}
+    (hθ : Closed dt θ) {e : Nat → D.U} (he : EnvOK θ en.Δ e) :
+    D.apps (π en.f ((arrows (S.args en.f) (S.res en.f)).subst θ)) (Pat.valL D θ e en.ps) = en.rhs.eval D π θ e := by
+  have := alls_inv en.Δ _ e (fun e' => h θ hθ e' (fun _ => True)) he
   simp only [F.eval, Entry.lhs, eval_apps, Pat.tmL_eval] at this
   exact this
 
-theorem Entry.Holds.valid {π : Names D} {en : Entry} (h : en.Holds S.args S.res π) (tr v) :
-    Valid D π tr v (en.prop S) := by
-  intro θ e ep
+theorem Entry.Holds.valid {dt} {π : Names D} {en : Entry} (h : en.Holds S.args S.res π) (tr v) :
+    Valid dt D π tr v (en.prop S) := by
+  intro θ _ e ep
   refine alls_eval _ _ _ (fun e' he' => ?_)
   show _ = _
   rw [Entry.lhs, eval_apps, Pat.tmL_eval]; exact h θ e' he'
@@ -224,13 +271,13 @@ theorem Tm.eval_sub {π : Names D} {θ} (s : Nat → Tm) (e) : ∀ t : Tm,
   | .app a b => by simp only [Tm.sub, Tm.eval, Tm.eval_sub s e a, Tm.eval_sub s e b]
 
 theorem EvStep.val (hwf : WF S.dt) (hD : Std S.dt D) {π : Names D} (hπ : Good' π) {tr v}
-    (hv : ∀ it ∈ S.ents, Valid D π tr v it.a) {ψ t t'} (s : EvStep S ψ t t') (θ e) :
+    (hv : ∀ it ∈ S.ents, Valid S.dt D π tr v it.a) {ψ t t'} (s : EvStep S ψ t t') {θ} (hθ : Closed S.dt θ) (e) :
     t.eval D π θ e = t'.eval D π θ e := by
   induction s with
-  | @rule j en θ₀ s hE _ hs =>
+  | @rule j en θ₀ s hE _ hθ₀ hs =>
     obtain ⟨⟨r, hr, hj⟩, _⟩ := hE
     have h := holds_of_valid (Valid.unrename hr (hv _ (mem_defs.mp (List.mem_of_getElem? hj))))
-      (fun i => (θ₀ i).subst θ) (fun i => (s i).eval D π θ e) (by
+      (hθ.comp hθ₀) (e := fun i => (s i).eval D π θ e) (by
         intro i τ hi
         have h1 : Typ D.conOK [] (s i) (τ.subst θ₀) := by rw [hD.conOK]; exact (hs i τ hi).has hwf
         rw [← subst_subst]; exact eval_ty hπ (by intro i τ hi; simp at hi) h1)
@@ -240,9 +287,9 @@ theorem EvStep.val (hwf : WF S.dt) (hD : Std S.dt D) {π : Names D} (hπ : Good'
   | appR _ ih => simp only [Tm.eval, ih]
 
 theorem EvSteps.val (hwf : WF S.dt) (hD : Std S.dt D) {π : Names D} (hπ : Good' π) {tr v}
-    (hv : ∀ it ∈ S.ents, Valid D π tr v it.a) {ψ t t'} (s : EvSteps S ψ t t') (θ e) :
+    (hv : ∀ it ∈ S.ents, Valid S.dt D π tr v it.a) {ψ t t'} (s : EvSteps S ψ t t') {θ} (hθ : Closed S.dt θ) (e) :
     t.eval D π θ e = t'.eval D π θ e := by
   induction s with
   | refl => rfl
-  | step h _ ih => exact (h.val hwf hD hπ hv θ e).trans ih
+  | step h _ ih => exact (h.val hwf hD hπ hv hθ e).trans ih
 end YUP.Ext

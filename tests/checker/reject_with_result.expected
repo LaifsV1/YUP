@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_with_result.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating 'with' clause.  
+    (line 4 , col 9) to (line 4 , col 23)  
+
+exit: 1

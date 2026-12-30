@@ -1,0 +1,5 @@
+(* 'since' with a hypothesis that is not 'A or B' *)
+Theorem [t] :
+  Statement: Truth => Truth
+  Proof: assume [a] . since [a] then either : case on the left : [b] . tt case on the right : [b] . tt
+QED.

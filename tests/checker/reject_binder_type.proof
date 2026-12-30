@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (forall x : nat . Truth) => forall x : bool . Truth
+  Proof: assume [a] . by [a]
+QED.

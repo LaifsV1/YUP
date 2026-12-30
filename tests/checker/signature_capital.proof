@@ -1,0 +1,8 @@
+(* a name with a capital letter can only be a proposition: the error is at the signature, not where P is used *)
+Signatures:
+  a : nat ;
+  P : nat -> prop ;
+Theorem [t] :
+  Statement: {P a} => {P a}
+  Proof: assume [h] . by [h]
+QED.

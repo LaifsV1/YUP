@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_open_type_left.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [c], p is used at a type that the type of c does not fix, 
+so c could have a different value at each type; 
+the equations for c are accepted unchecked. 
+    (line 2 , col 19) to (line 2 , col 38)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -1,0 +1,2 @@
+Signatures: f : nat * bool -> nat ;
+Definitions: [a] : forall b : bool . f (zero , b) = zero : nat ;

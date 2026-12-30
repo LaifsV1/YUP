@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/def_missing_bool.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for f do not cover (f false). 
+    (line 2 , col 19) to (line 2 , col 38)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

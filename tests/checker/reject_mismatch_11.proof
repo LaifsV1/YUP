@@ -1,0 +1,5 @@
+Signatures: f : nat -> nat ; p : nat -> prop ; b : bool ; v : nat * nat ; p2 : nat list -> prop ;
+Theorem [t] :
+  Statement: ((zero , zero) = v : nat * nat) => (v = v : nat * nat)
+  Proof: assume [a] . by [a]
+QED.

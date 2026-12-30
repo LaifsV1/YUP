@@ -1,0 +1,5 @@
+Signatures: f : nat -> nat ; p : nat -> prop ; b : bool ; v : nat * nat ; p2 : nat list -> prop ;
+Theorem [t] :
+  Statement: ({p2 []}) => ({p2 (zero :: [])})
+  Proof: assume [a] . by [a]
+QED.

@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_allp_subst.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall P : prop . (P => (zero = zero : nat)))' 
+ is not an equivalent proposition to 
+'(forall P : prop . (P => ((suc zero) = zero : nat)))'. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 3 , col 22) to (line 3 , col 37)  
+
+exit: 1

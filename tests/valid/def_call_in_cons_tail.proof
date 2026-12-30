@@ -1,0 +1,2 @@
+Signatures: f : nat -> nat list ;
+Definitions: [a] : forall n : nat . f n = n :: f n : nat list ;

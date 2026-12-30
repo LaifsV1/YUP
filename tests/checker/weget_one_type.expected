@@ -1,0 +1,14 @@
+
+    ***Opening file: checker/weget_one_type.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(((k nil) = c : nat) => ((k nil) = c : nat))' 
+ is not an equivalent proposition to 
+'(((k nil) = c : nat) => ((k nil) = c : nat))': they are written alike, 
+but use a polymorphic name at different types. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating 'and' introduction.  
+    (line 11 , col 9) to (line 11 , col 28)  
+
+exit: 1

@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_we_know_proof.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type 'Falsity', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'we know [k] because' clause.  
+    (line 3 , col 39) to (line 3 , col 41)  
+
+exit: 1

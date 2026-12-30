@@ -1,0 +1,3 @@
+Types: t = n of nat * nat | m ;
+Signatures: f : t -> nat ;
+Definitions: [a] : forall x : nat . f (n x zero) = zero : nat ; [b] : forall x : nat . forall y : nat . f (n x (suc y)) = zero : nat ; [c] : f m = zero : nat ;

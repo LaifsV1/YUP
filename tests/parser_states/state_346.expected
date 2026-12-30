@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing imports: expected the name of the next library, or the end of the imports, e.g. 'Types:', 'Signatures:', 'Definitions:' or 'Theorem'. Each library ends with ';' 
-    (line 2 , col 13) to (line 2 , col 18)  
+error parsing proof: expected 'case', 'on the left', 'on the right' or 'therefore', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 106) to (line 2 , col 111)  
 
 exit: 1

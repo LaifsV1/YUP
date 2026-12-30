@@ -1,0 +1,6 @@
+(* the first part has the error, so the TODO in the second is not reported *)
+Signatures: A : prop ; B : prop ;
+Theorem [t] :
+  Statement: (A or B) => Falsity
+  Proof: assume [h] . since [h] then either : case on the left : [a] . by [a] case on the right : [b] . TODO
+QED.

@@ -1,0 +1,8 @@
+
+    ***Opening file: parse_errors/hypothesis_character.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ error lexing '[a': expected ']' but got '-', the name of a hypothesis can only have letters, digits, spaces, underscores, apostrophes and parentheses  
+    (line 2 , col 8) to (line 2 , col 10)  
+
+exit: 1

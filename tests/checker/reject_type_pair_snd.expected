@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_type_pair_snd.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 3 , col 22) to (line 3 , col 26)  
+
+exit: 1

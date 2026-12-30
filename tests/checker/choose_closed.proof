@@ -1,0 +1,6 @@
+(* fails: the type of [] is not known, and after assume it is one fixed type, not nat *)
+Signatures: len : 'a list -> nat ; P : prop ;
+Theorem [t] :
+    Statement: (forall xs : nat list . len xs = zero : nat => P) => exists n : nat . (n = zero : nat => P)
+    Proof: assume [u] . choose (len []) . assume [h] . [u] with ([] ; [h])
+QED.

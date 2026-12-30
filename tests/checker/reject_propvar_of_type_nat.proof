@@ -1,0 +1,6 @@
+(* P is not a proposition, which its signature already gives an error for *)
+Signatures: P : nat ;
+Theorem [t] :
+  Statement: P => P
+  Proof: assume [a] . by [a]
+QED.

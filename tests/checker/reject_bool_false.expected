@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_bool_false.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives 'false' and 'true', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause. 
+Encountered while evaluating 'by induction on bool'.  
+    (line 3 , col 71) to (line 3 , col 84)  
+
+exit: 1

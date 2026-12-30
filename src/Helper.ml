@@ -13,12 +13,6 @@ let and_also r r' =
   | Some () , Some () -> Some ()
   | _                 -> None
 
-(* returns Some x for first function that succeeds *)
-let or_else f g =
-  match f with
-  | None   -> g
-  | Some s -> Some s
-
 (******************** ERROR HANDLING FUNCTIONS ********************)
 (* gets an arbitrary position *)
 let somepos = dummy_pos , dummy_pos

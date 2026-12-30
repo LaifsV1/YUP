@@ -1,0 +1,12 @@
+(* fails: the type of [] in A is one type that is not known, so [e] is about neither nat list nor bool list *)
+Signatures: k : 'a list -> nat ; c : nat ;
+Definitions:
+    [id] : forall A : prop . A => A ;
+    [u] : forall xs : nat list . (k xs = c : nat => k xs = c : nat) => Truth ;
+    [v] : forall xs : bool list . (k xs = c : nat => k xs = c : nat) => Truth ;
+Theorem [t] :
+    Statement: Truth and Truth
+    Proof:
+        we get [e] : k [] = c : nat => k [] = c : nat instantiating [id] with (A is k [] = c : nat) .
+        ([u] with ([] ; [e]) , [v] with ([] ; [e]))
+QED.

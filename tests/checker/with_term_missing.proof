@@ -1,0 +1,7 @@
+(* the error says which argument of 'with' is missing; the variable that YUP renames is printed as x *)
+Signatures: r : nat -> nat -> prop ;
+Definitions: [all] : forall m : nat . forall n : nat . {r m n} ;
+Theorem [t] :
+  Statement: forall n : nat . {r n n}
+  Proof: assume n : nat . [all] with (n)
+QED.

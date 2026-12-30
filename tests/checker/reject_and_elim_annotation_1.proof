@@ -1,0 +1,5 @@
+Definitions: [h] : Truth and (Truth or Truth) ;
+Theorem [t] :
+  Statement: Falsity
+  Proof: we know ([a] : Falsity , [b]) because [h] . by [a]
+QED.

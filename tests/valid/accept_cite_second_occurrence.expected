@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/accept_cite_second_occurrence.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [m], f is used at a type that the type of q does not fix, 
+so q could have a different value at each type; 
+the equations for q are accepted unchecked. 
+    (line 2 , col 19) to (line 2 , col 37)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

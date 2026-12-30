@@ -1,0 +1,6 @@
+Signatures: f : nat -> nat ; h : nat -> nat ;
+Definitions: [a] : forall x : nat . f x = suc x : nat ;
+Theorem [t] :
+  Statement: forall n : nat . h (f n) = zero : nat => h (suc n) = zero : nat
+  Proof: assume n : nat . assume [e] . evaluation on ([e])
+QED.

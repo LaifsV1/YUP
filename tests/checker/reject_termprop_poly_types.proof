@@ -1,0 +1,5 @@
+Signatures: p : nat -> prop ; r : 'a list -> prop ; c : prop ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . {r a} => {r b}
+  Proof: assume a : nat list . assume b : bool list . assume [a] . by [a]
+QED.

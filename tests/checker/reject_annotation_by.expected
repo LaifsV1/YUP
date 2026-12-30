@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_annotation_by.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Falsity'  is not an equivalent proposition to 'Truth'. 
+Encountered while evaluating 'by' clause.  
+    (line 4 , col 18) to (line 4 , col 25)  
+
+exit: 1

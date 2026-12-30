@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/accept_cite_right_only.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for len do not cover (len (_ :: _)). 
+    (line 2 , col 19) to (line 2 , col 35)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

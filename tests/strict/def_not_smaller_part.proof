@@ -1,0 +1,3 @@
+(* fails: suc n is the whole pattern, not a smaller part of it *)
+Signatures: f : nat -> nat ;
+Definitions: [f zero] : f zero = zero : nat ; [f] : forall n : nat . f (suc n) = f (suc n) : nat ;

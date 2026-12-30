@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_names_differ.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'((f zero) = (f zero) : nat)'  is not an equivalent proposition to 
+'((g zero) = (f zero) : nat)'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 28)  
+
+exit: 1

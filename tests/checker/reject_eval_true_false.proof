@@ -1,0 +1,6 @@
+Signatures: f : bool -> nat ;
+Definitions: [a] : f true = zero : nat ; [b] : f false = suc zero : nat ;
+Theorem [t] :
+  Statement: f false = zero : nat
+  Proof: by evaluation
+QED.

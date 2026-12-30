@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/reject_we_know_closed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(len nil)' on both sides, 
+but the two use a polymorphic name at different types, 
+so they are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause. 
+Encountered while evaluating 'we know [x] because' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 5 , col 88) to (line 5 , col 101)  
+
+exit: 1

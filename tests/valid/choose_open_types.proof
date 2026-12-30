@@ -1,0 +1,22 @@
+(* choose leaves the type of a term open until a simple proof is checked *)
+Signatures: len : 'a list -> nat ;
+Theorem [t] : Statement: (forall xs : nat list . len xs = zero : nat) => exists n : nat . n = zero : nat
+ Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . by [k] QED.
+Theorem [nested] : Statement: (forall xs : nat list . len xs = zero : nat) => exists m : nat . exists n : nat . m = n : nat
+    Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . choose zero . by [k]
+QED.
+Theorem [closed] : Statement: exists n : nat . zero = zero : nat => n = n : nat
+    Proof: choose (len []) . assume [h] . by evaluation
+QED.
+Theorem [both] : Statement: (forall xs : nat list . len xs = zero : nat) => exists n : nat . n = n : nat and n = zero : nat
+    Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . (by evaluation , by [k])
+QED.
+Theorem [because] : Statement: Truth
+    Proof: we know [k] : exists n : nat . n = zero : nat because choose zero . by evaluation . tt
+QED.
+Theorem [both with equality] : Statement: (forall xs : nat list . len xs = zero : nat) => exists n : nat . n = n : nat and n = zero : nat
+    Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . (equality on ([k]) , by [k])
+QED.
+Theorem [other order] : Statement: (forall xs : nat list . len xs = zero : nat) => exists n : nat . n = zero : nat and n = n : nat
+    Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . (by [k] , equality on ([k]))
+QED.

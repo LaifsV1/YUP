@@ -1,0 +1,6 @@
+Signatures: r : 'a list -> prop ; s : 'a list -> 'a -> prop ;
+Definitions: [n] : {r []} ; [u] : forall x : 'a . {r []} => {s [] x} ;
+Theorem [t] :
+  Statement: {s [] zero} and {s [] true}
+  Proof: we know [x] : {r []} because by [n] . (tt , tt)
+QED.

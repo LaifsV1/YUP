@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_we_get_instance.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Falsity'  is not an equivalent proposition to '(Falsity => Falsity)'. 
+Encountered while evaluating 'we get [k] instantiating [d]' clause.  
+    (line 4 , col 22) to (line 4 , col 29)  
+
+exit: 1

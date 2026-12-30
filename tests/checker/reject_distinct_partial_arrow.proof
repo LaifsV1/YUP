@@ -1,0 +1,5 @@
+Types: t = a | b of nat | c of nat ;
+Theorem [t] :
+  Statement: (b = c : (nat -> t)) => Falsity
+  Proof: by distinctness
+QED.

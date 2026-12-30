@@ -1,0 +1,5 @@
+Definitions: [d] : forall x : nat . x = x : nat ;
+Theorem [t] :
+  Statement: true = true : bool
+  Proof: [d] with (true)
+QED.

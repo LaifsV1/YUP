@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/reject_inject_repeat.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected one of '(x = y : nat)', '(y = z : nat)', '(z = x : nat)', 
+or all of them joined by 'and' in this order, but got 
+'(((x = y : nat) and (x = y : nat)) and (x = y : nat))'. 
+Encountered while evaluating 'by injectivity'. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction. 
+Encountered while evaluating 'forall' introduction.  
+    (line 4 , col 60) to (line 4 , col 74)  
+
+exit: 1

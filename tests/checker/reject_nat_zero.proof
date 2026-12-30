@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall n : nat . exists m : nat . n = suc m : nat
+  Proof: by induction on nat : case zero : tt case suc n : [_] . choose n . by evaluation
+QED.

@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/alpha_shadowed_forall.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(exists x : nat . (forall x : nat . {(r x)}))' 
+ is not an equivalent proposition to 
+'(exists x : nat . (forall y : nat . {(r x)}))'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 5 , col 24) to (line 5 , col 30)  
+
+exit: 1

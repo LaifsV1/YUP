@@ -1,0 +1,2 @@
+Signatures: f : nat -> nat ; k : nat -> nat ;
+Definitions: [a] : f (suc (k zero)) = zero : nat ; [b] : f (suc zero) = zero : nat ;

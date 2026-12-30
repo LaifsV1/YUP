@@ -1,0 +1,6 @@
+Types: ('a , 'b) t = mt of 'a * 'b ;
+Signatures: pr : 'a -> (nat , 'a) t ; w : ('a -> 'a) -> nat ;
+Theorem [t] :
+  Statement: w pr = zero : nat
+  Proof: TODO
+QED.

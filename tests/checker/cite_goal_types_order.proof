@@ -1,0 +1,5 @@
+(* fails, as with the equations in the other order *)
+Signatures: d : 'a ; k : 'a -> nat ; q : 'a -> 'b list -> 'a ;
+Definitions: [g] : q d [] = true : bool ; [n] : q d [] = zero : nat ;
+Theorem [t] : Statement: Truth
+ Proof: we know [h] : k (q d []) = k true : nat because equality on ([n] ; [g]) . tt QED.

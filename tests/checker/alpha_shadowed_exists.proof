@@ -1,0 +1,6 @@
+(* fails: the inner exists hides x: from 'some x is r' it does not follow that every x is *)
+Signatures: r : nat -> prop ;
+Theorem [t] :
+    Statement: (forall x : nat . exists x : nat . {r x}) => forall x : nat . exists y : nat . {r x}
+    Proof: assume [h] . by [h]
+QED.

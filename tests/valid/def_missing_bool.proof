@@ -1,0 +1,2 @@
+Signatures: f : bool -> nat ;
+Definitions: [a] : f true = zero : nat ;

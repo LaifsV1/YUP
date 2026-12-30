@@ -1,0 +1,28 @@
+(* the cases of an induction on nat, list and bool can be in any order *)
+Imports: lists ;
+Theorem [plus zero right] :
+  Statement: forall n : nat . plus n zero = n : nat
+  Proof: by induction on nat :
+         case (suc n) : [IH] . evaluation on ([IH])
+         case zero : by evaluation
+QED.
+Theorem [plus zero right 2] :
+  Statement: forall n : nat . plus n zero = n : nat
+  Proof: by induction on nat :
+         case suc n : [IH] : plus n zero = n : nat . evaluation on ([IH])
+         case zero : by evaluation
+QED.
+Theorem [append nil right] :
+  Statement: forall xs : 'a list . append xs [] = xs : 'a list
+  Proof: by induction on list :
+         case (x :: xs) : [IH] . evaluation on ([IH])
+         case [] : by evaluation
+QED.
+Theorem [two bools] :
+  Statement: forall a : bool . forall b : bool . a = a : bool and b = b : bool
+  Proof: by induction on bool :
+         case false :
+           by induction on bool : case true : (by evaluation , by evaluation) case false : (by evaluation , by evaluation)
+         case true :
+           by induction on bool : case false : (by evaluation , by evaluation) case true : (by evaluation , by evaluation)
+QED.

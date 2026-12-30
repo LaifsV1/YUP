@@ -2,8 +2,8 @@
     ***Opening file: parse_errors/pf_ind_nat.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "suc" 
-error parsing proof: expected 'zero' after 'case', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
-    (line 7 , col 37) to (line 7 , col 41)  
+    (last token matched): "QED" 
+error parsing proof: expected a variable after 'suc', induction on nat must be of form 'by induction on nat : case zero : p case (suc n) : [IH] . q' 
+    (line 7 , col 41) to (line 8 , col 3)  
 
 exit: 1

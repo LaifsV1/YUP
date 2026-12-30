@@ -1,0 +1,5 @@
+Definitions: [m] : [] = [] : 'a list ;
+Theorem [t] :
+  Statement: zero = zero : nat
+  Proof: equality on ([m])
+QED.

@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (forall P : prop . exists x : nat . P) => forall R : prop . forall Q : prop . exists x : nat . R
+  Proof: assume [a] . assume R : prop . by [a]
+QED.

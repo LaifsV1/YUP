@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_or_elim_annotation_1.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating 'since' clause.  
+    (line 4 , col 58) to (line 4 , col 65)  
+
+exit: 1

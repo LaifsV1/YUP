@@ -1,0 +1,55 @@
+
+    ***Opening file: valid/todo_order.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: incomplete proof for A 
+    (line 3 , col 44) to (line 3 , col 48)  
+
+[warning]: incomplete proof for B 
+    (line 3 , col 51) to (line 3 , col 55)  
+
+[warning]: incomplete proof for Truth 
+    (line 5 , col 71) to (line 5 , col 75)  
+
+[warning]: incomplete proof for Truth 
+    (line 5 , col 102) to (line 5 , col 106)  
+
+[warning]: incomplete proof for {(p zero)} 
+    (line 8 , col 43) to (line 8 , col 47)  
+
+[warning]: incomplete proof for {(p (suc n))} 
+    (line 8 , col 70) to (line 8 , col 74)  
+
+[warning]: incomplete proof for {(p (suc n))} 
+    (line 11 , col 53) to (line 11 , col 57)  
+
+[warning]: incomplete proof for {(p zero)} 
+    (line 11 , col 70) to (line 11 , col 74)  
+
+[warning]: incomplete proof for {(r nil)} 
+    (line 14 , col 42) to (line 14 , col 46)  
+
+[warning]: incomplete proof for {(r (x :: xs))} 
+    (line 14 , col 71) to (line 14 , col 75)  
+
+[warning]: incomplete proof for {(r (x :: xs))} 
+    (line 17 , col 56) to (line 17 , col 60)  
+
+[warning]: incomplete proof for {(r nil)} 
+    (line 17 , col 71) to (line 17 , col 75)  
+
+[warning]: incomplete proof for {(q true)} 
+    (line 20 , col 44) to (line 20 , col 48)  
+
+[warning]: incomplete proof for {(q false)} 
+    (line 20 , col 62) to (line 20 , col 66)  
+
+[warning]: incomplete proof for {(q false)} 
+    (line 23 , col 45) to (line 23 , col 49)  
+
+[warning]: incomplete proof for {(q true)} 
+    (line 23 , col 62) to (line 23 , col 66)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL---INCOMPLETE PROOF(S) FOUND****
+
+exit: 1

@@ -1,0 +1,3 @@
+(* fails: [] is a part of ([] :: xs) at nat list, but the call is on [] at nat list list *)
+Signatures: f : nat list list -> nat ;
+Definitions: [f] : forall xs : nat list list . f ([] :: xs) = f [] : nat ;

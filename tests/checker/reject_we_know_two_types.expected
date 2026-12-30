@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/reject_we_know_two_types.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type '{((s nil) zero)}', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'and' introduction.  
+    (line 5 , col 48) to (line 5 , col 50)  
+
+exit: 1

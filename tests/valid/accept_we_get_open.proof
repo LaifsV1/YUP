@@ -1,0 +1,6 @@
+Signatures: r : 'a list -> prop ;
+Definitions: [d] : forall P : prop . {r []} => P => P ; [n] : {r []} ;
+Theorem [t] :
+  Statement: {r []} => Truth => Truth
+  Proof: we get [k] : {r []} => Truth => Truth instantiating [d] with (P is Truth) . assume [_] . assume [t] . by [t]
+QED.

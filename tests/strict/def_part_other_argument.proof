@@ -1,0 +1,3 @@
+(* fails: suc n is a part of the first pattern, but the call has it as the second argument, and the first is not smaller *)
+Signatures: f : nat -> nat -> nat ;
+Definitions: [f] : forall n : nat . forall m : nat . f (suc (suc n)) m = f (suc (suc m)) (suc n) : nat ;

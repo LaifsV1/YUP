@@ -1,0 +1,9 @@
+Definitions: [h] : Truth and Truth ;
+Theorem [h] :
+  Statement: Truth
+  Proof: tt
+QED.
+Theorem [u] :
+  Statement: Truth
+  Proof: by [h]
+QED.

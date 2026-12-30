@@ -4,12 +4,14 @@
   Terms are written without types. The rules here find them: ?α is an unknown (`UT.uk`), θ the solutions found so
   far (`Sol`), and each rule passes θ on. The rules have the names of the notes.
   - `Uni.sound`: a solution of θ' solves θ, and makes the two types equal.
-  - `Uni.wf`, `solve_sat`: there is a solution, whatever types are given to the unknowns that are left.
+  - `Uni.wf`, `solve_sat`: there is a solution, whatever types are given to the unknowns that are left; `Uni.ty`,
+    `solve_ty`: the types in it are well formed.
   - `found_types`, `found_prop`: what the rules accept is typed by the rules of Section 17.2 (`Tp`, `Prp`), and
-    `found_same`: it is the term that was written.
+    `found_same`: it is the term that was written. ψ, Δ and the expected type can have unknowns.
   - `aeq_sound`: propositions that are equal when their types are compared with ≐ are equal.
   - `entry_fill`, `cites_hyp`, `annotated_hyp`: every instance that is found, or written in an annotation, is one
-    that (entry) allows. `open_entry`: also when an entry ∃x . A is opened.
+    that (entry) allows. `open_entry`, `open_annotated`: also when an entry ∃x . A is opened, with an annotation.
+  Found.lean goes on from these rules to proofs, and Fixed.lean has (fixed).
   That the rules find types whenever there are some, and that they stop, is not proven.
 
   Where this is written differently from the notes: "?α new" is a counter (`St.next`); zero, suc, true and false are
@@ -288,13 +290,13 @@ structure St where
   next : Nat
 
 section
-variable (S : File) (ψ : List (Nat × Ty)) (Δ : List Ty)
+variable (S : File) (ψ : List (Nat × UT)) (Δ : List UT)
 
 mutual
 /-- ψ ; θ ⊢ t ⇒ τ ⊣ θ' , where e is t with the types that are found -/
 inductive Inf : St → Raw → ETm → UT → St → Prop where
-  | bv {st i τ} : Δ[i]? = some τ → Inf st (.bv i) (.bv i) (up τ) st
-  | var {st x τ} : (x, τ) ∈ ψ → Inf st (.nm x) (.cn x (up τ)) (up τ) st
+  | bv {st i τ} : Δ[i]? = some τ → Inf st (.bv i) (.bv i) τ st
+  | var {st x τ} : (x, τ) ∈ ψ → Inf st (.nm x) (.cn x τ) τ st
   | instance {st x τ} : S.sig x = some τ →
       Inf st (.nm x) (.cn x (τ.at fun i => .uk (st.next + i))) (τ.at fun i => .uk (st.next + i)) ⟨st.θ, st.next + τ.top⟩
   | app {st st₁ st₃ t u e f τ θ₂} : Inf st t e τ st₁ →
@@ -324,15 +326,127 @@ inductive ChkL : St → List Raw → List UT → List ETm → St → Prop where
 end
 end
 
+/-! ## Well-formed types with unknowns -/
+
+/-- s gives well-formed types to the unknowns -/
+abbrev Tys (S : File) (s : Nat → Ty) : Prop := ∀ i, S.type (s i)
+
+/-- τ type, with any well-formed types for its unknowns, and the same for a list of n types -/
+def UT.ok (S : File) (τ : UT) : Prop := ∀ s, Tys S s → S.type (τ.fill s)
+def UT.okL (S : File) (n : Nat) (τ : UT) : Prop := ∀ s, Tys S s → TysOK S.dt (fun _ => True) (fun _ => True) (τ.fill s) n
+
+/-- the solutions are types -/
+def SolTy (S : File) (θ : Sol) : Prop := ∀ p ∈ θ, p.2.ok S
+
+/-- Δ and Σ are well formed -/
+structure File.SigOK (S : File) : Prop where
+  decls : ∀ d, DeclOK S.dt d
+  sig   : ∀ x τ, S.sig x = some τ → S.type τ
+
+theorem File.OK.sigOK {S : File} (h : S.OK) : S.SigOK := ⟨h.decls, h.sig⟩
+
+variable {S : File}
+
+theorem ok_up {τ : Ty} (h : S.type τ) : (up τ).ok S := fun s _ => by rw [fill_up]; exact h
+theorem ok_uk (n) : (UT.uk n).ok S := fun _ hs => hs n
+
+theorem ok_at {f : Nat → UT} (hf : ∀ i, (f i).ok S) {τ : Ty} (h : S.type τ) : (τ.at f).ok S := fun s hs => by
+  rw [fill_at]; exact h.subst fun i _ => hf i s hs
+
+theorem fill_set_eq (s : Nat → Ty) (α : Nat) (σ : UT) :
+    ∀ τ : UT, (τ.set α σ).fill s = τ.fill fun n => if n = α then σ.fill s else s n
+  | .uk n => by by_cases e : n = α <;> simp [UT.set, e, UT.fill]
+  | .tv _ | .abs _ | .tnil => rfl
+  | .arrow a b | .tcons a b => by simp only [UT.set, UT.fill, fill_set_eq s α σ a, fill_set_eq s α σ b]
+  | .data d p => by simp only [UT.set, UT.fill, fill_set_eq s α σ p]
+
+theorem Tys.set {s : Nat → Ty} (hs : Tys S s) {α} {σ : UT} (h : σ.ok S) : Tys S fun n => if n = α then σ.fill s else s n := by
+  intro i; dsimp only; split
+  · exact h s hs
+  · exact hs i
+
+theorem app_ok : ∀ {θ : Sol}, SolTy S θ → ∀ s, Tys S s → ∃ s', Tys S s' ∧ ∀ τ, (θ.app τ).fill s = τ.fill s'
+  | [], _, s, hs => ⟨s, hs, fun _ => rfl⟩
+  | (α, σ) :: θ, h, s, hs => by
+    obtain ⟨s', h', e⟩ := app_ok (θ := θ) (fun p hp => h p (.tail _ hp)) _ (hs.set (α := α) (h (α, σ) (.head _)))
+    exact ⟨s', h', fun τ => by rw [Sol.app, fill_set_eq, e]⟩
+
+theorem solve_ty : ∀ {θ : Sol}, SolTy S θ → ∀ {b}, Tys S b → Tys S (solve θ b)
+  | [], _, _, hb => hb
+  | (α, σ) :: _, h, _, hb => solve_ty (fun p hp => h p (.tail _ hp)) (hb.set (α := α) (h (α, σ) (.head _)))
+
+/-- the solutions of an equation between types are types -/
+theorem Uni.ty {θ τ τ' θ'} (h : Uni θ τ τ' θ') : SolTy S θ → (τ.ok S ∧ τ'.ok S) ∨ (∃ n, τ.okL S n ∧ τ'.okL S n) → SolTy S θ' := by
+  have abs : Tys S fun _ => .abs 0 := fun _ => .abs
+  have ap : ∀ {θ : Sol} {τ : UT}, SolTy S θ → τ.ok S → (θ.app τ).ok S := fun h ht s hs => by
+    obtain ⟨s', h', e⟩ := app_ok h s hs; rw [e]; exact ht s' h'
+  have apL : ∀ {θ : Sol} {τ : UT} {n}, SolTy S θ → τ.okL S n → (θ.app τ).okL S n := fun h ht s hs => by
+    obtain ⟨s', h', e⟩ := app_ok h s hs; rw [e]; exact ht s' h'
+  have cons : ∀ {θ : Sol} {α σ}, SolTy S θ → σ.ok S → SolTy S ((α, σ) :: θ) := fun h hs p hp => by
+    rcases List.mem_cons.mp hp with rfl | hp
+    · exact hs
+    · exact h p hp
+  induction h with
+  | same => exact fun h _ => h
+  | solveL e _ =>
+    rintro H (⟨_, h'⟩ | ⟨n, h, _⟩)
+    · exact cons H (ap H h')
+    · have := apL H h _ abs; rw [e] at this; cases this
+  | solveR e _ =>
+    rintro H (⟨h, _⟩ | ⟨n, _, h⟩)
+    · exact cons H (ap H h)
+    · have := apL H h _ abs; rw [e] at this; cases this
+  | arrow e e' _ _ ih1 ih2 =>
+    rintro H (⟨h, h'⟩ | ⟨n, h, _⟩)
+    · have h := ap H h; have h' := ap H h'; rw [e] at h; rw [e'] at h'
+      exact ih2 (ih1 H (.inl ⟨fun s hs => by cases h s hs; assumption, fun s hs => by cases h' s hs; assumption⟩))
+        (.inl ⟨fun s hs => by cases h s hs; assumption, fun s hs => by cases h' s hs; assumption⟩)
+    · have := apL H h _ abs; rw [e] at this; cases this
+  | data e e' _ ih =>
+    rintro H (⟨h, h'⟩ | ⟨n, h, _⟩)
+    · have h := ap H h; have h' := ap H h'; rw [e] at h; rw [e'] at h'
+      exact ih H (.inr ⟨_, fun s hs => by cases h s hs; assumption, fun s hs => by cases h' s hs; assumption⟩)
+    · have := apL H h _ abs; rw [e] at this; cases this
+  | cons e e' _ _ ih1 ih2 =>
+    rintro H (⟨h, _⟩ | ⟨n, h, h'⟩)
+    · have := ap H h _ abs; rw [e] at this; cases this
+    · have h := apL H h; have h' := apL H h'; rw [e] at h; rw [e'] at h'
+      cases n with
+      | zero => cases h _ abs
+      | succ n =>
+        exact ih2 (ih1 H (.inl ⟨fun s hs => by cases h s hs; assumption, fun s hs => by cases h' s hs; assumption⟩))
+          (.inr ⟨n, fun s hs => by cases h s hs; assumption, fun s hs => by cases h' s hs; assumption⟩)
+
+theorem news_ty : ∀ k n, (news n k).okL S k
+  | 0, _ => fun _ _ => .nil
+  | k + 1, n => fun s hs => .cons (hs n) (news_ty k (n + 1) s hs)
+
+theorem uarrows_ty : ∀ {ts : List UT} {r : UT}, (∀ t ∈ ts, t.ok S) → r.ok S → (uarrows ts r).ok S
+  | [], _, _, h => h
+  | t :: _, _, h, hr => fun s hs => .arrow (h t (.head _) s hs) (uarrows_ty (fun u hu => h u (.tail _ hu)) hr s hs)
+
+theorem argU_ty (hS : S.SigOK) (c : Ctor) (n : Nat) :
+    ∀ τ ∈ ((S.dt c.1).args c.2).map (argU c.1 n (S.dt c.1).params), τ.ok S := by
+  intro τ hτ s hs
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hτ
+  cases a with
+  | self => exact .data trivial (news_ty _ _ s hs)
+  | ty τ =>
+    simp only [argU, fill_at]
+    exact (hS.decls c.1 c.2 τ ha).subst' (fun _ _ => trivial) fun i hi => by simp only [hi, ite_true]; exact hs _
+
 /-! ## What is accepted is typed -/
 
-variable {S : File} {ψ : List (Nat × Ty)} {Δ : List Ty}
+/-- θ(ψ) -/
+abbrev fillC (s : Nat → Ty) (ψ : List (Nat × UT)) : List (Nat × Ty) := ψ.map fun p => (p.1, p.2.fill s)
+
+variable {ψ : List (Nat × UT)} {Δ : List UT}
 
 inductive TpL (S : File) (ψ : List (Nat × Ty)) (Δ : List Ty) : List Tm → List Ty → Prop where
   | nil : TpL S ψ Δ [] []
   | cons {t τ ts τs} : Tp S ψ Δ t τ → TpL S ψ Δ ts τs → TpL S ψ Δ (t :: ts) (τ :: τs)
 
-theorem tp_apps : ∀ {ts τs ρ} {h : Tm}, Tp S ψ Δ h (arrows τs ρ) → TpL S ψ Δ ts τs → Tp S ψ Δ (apps h ts) ρ
+theorem tp_apps {ψ : List (Nat × Ty)} {Δ : List Ty} : ∀ {ts τs ρ} {h : Tm}, Tp S ψ Δ h (arrows τs ρ) → TpL S ψ Δ ts τs → Tp S ψ Δ (apps h ts) ρ
   | [], _, _, _, h, .nil => h
   | t :: _, _ :: _, _, f, h, .cons ht hs => tp_apps (h := .app f t) (.app (by simpa only [arrows] using h) ht) hs
 
@@ -343,10 +457,6 @@ theorem fill_eapps (s) : ∀ (es : List ETm) (h : ETm), (eapps h es).fill s = ap
 theorem fill_uarrows (s) : ∀ ts r, (uarrows ts r).fill s = arrows (ts.map (UT.fill s)) (r.fill s)
   | [], _ => rfl
   | t :: ts, r => by simp only [uarrows, UT.fill, arrows, List.map, fill_uarrows s ts r]
-
-theorem news_len (s) : ∀ k n, ((news n k).fill s).len k
-  | 0, _ => trivial
-  | k + 1, n => news_len s k (n + 1)
 
 theorem news_nth (s) : ∀ k n i, ((news n k).fill s).nth i = if i < k then s (n + i) else .tnil
   | 0, _, i => by cases i <;> rfl
@@ -370,32 +480,32 @@ theorem arrows_split (ts : List Ty) (m : Nat) (ρ : Ty) : arrows ts ρ = arrows 
   rw [← arrows_append, List.take_append_drop]
 
 mutual
-theorem Inf.sound : ∀ {st r e τ st'}, Inf S ψ Δ st r e τ st' → ∀ {s}, Sat s st'.θ →
-    Sat s st.θ ∧ Tp S ψ Δ (e.fill s) (τ.fill s)
-  | _, _, _, _, _, .bv h, s, hs => ⟨hs, by rw [fill_up]; exact .bv h⟩
-  | _, _, _, _, _, .var h, s, hs => ⟨hs, by simp only [ETm.fill, fill_up]; exact .var h⟩
-  | _, _, _, _, _, .instance h, s, hs => ⟨hs, by simp only [ETm.fill, fill_at]; exact .inst _ h⟩
-  | _, _, _, _, _, .app h1 hu h2, s, hs => by
-    obtain ⟨a2, t2⟩ := h2.sound hs
+theorem Inf.sound : ∀ {st r e τ st'}, Inf S ψ Δ st r e τ st' → ∀ {s : Nat → Ty}, Tys S s → Sat s st'.θ →
+    Sat s st.θ ∧ Tp S (fillC s ψ) (Δ.map (UT.fill s)) (e.fill s) (τ.fill s)
+  | _, _, _, _, _, .bv h, s, ht, hs => ⟨hs, .bv (by simp [h])⟩
+  | _, _, _, _, _, .var h, s, ht, hs => ⟨hs, .var (List.mem_map.mpr ⟨_, h, rfl⟩)⟩
+  | _, _, _, _, _, .instance h, s, ht, hs => ⟨hs, by simp only [ETm.fill, fill_at]; exact .inst _ h fun _ => ht _⟩
+  | _, _, _, _, _, .app h1 hu h2, s, ht, hs => by
+    obtain ⟨a2, t2⟩ := h2.sound ht hs
     obtain ⟨a1, e⟩ := hu.sound a2
-    obtain ⟨a0, t1⟩ := h1.sound a1
+    obtain ⟨a0, t1⟩ := h1.sound ht a1
     rw [e] at t1
     exact ⟨a0, .app t1 t2⟩
-  | st, _, _, _, _, .con (c := c) hc hp hl, s, hs => by
-    obtain ⟨a0, hl⟩ := hl.sound hs
+  | st, _, _, _, _, .con (c := c) hc hp hl, s, ht, hs => by
+    obtain ⟨a0, hl⟩ := hl.sound ht hs
     refine ⟨a0, ?_⟩
     rw [fill_eapps]
     refine tp_apps (τs := (((S.dt c.1).args c.2).map (argU c.1 st.next 0)).map (UT.fill s)) ?_ hl
     simp only [ETm.fill]; rw [fill_uarrows, fill_args]; refine .con ?_
-    exact ⟨hc, _, by rw [hp]; exact news_len s 0 st.next, rfl⟩
-theorem Chk.sound : ∀ {st r e τ st'}, Chk S ψ Δ st r e τ st' → ∀ {s}, Sat s st'.θ →
-    Sat s st.θ ∧ Tp S ψ Δ (e.fill s) (τ.fill s)
-  | _, _, _, _, _, .infer h hu, s, hs => by
+    exact ⟨hc, _, by rw [hp]; exact news_ty 0 st.next s ht, rfl⟩
+theorem Chk.sound : ∀ {st r e τ st'}, Chk S ψ Δ st r e τ st' → ∀ {s : Nat → Ty}, Tys S s → Sat s st'.θ →
+    Sat s st.θ ∧ Tp S (fillC s ψ) (Δ.map (UT.fill s)) (e.fill s) (τ.fill s)
+  | _, _, _, _, _, .infer h hu, s, ht, hs => by
     obtain ⟨a1, e⟩ := hu.sound hs
-    obtain ⟨a0, t⟩ := h.sound a1
+    obtain ⟨a0, t⟩ := h.sound ht a1
     exact ⟨a0, e ▸ t⟩
-  | st, _, _, _, _, .constructor (c := c) (τ := τ) m hc _ hu hl, s, hs => by
-    obtain ⟨a1, hl⟩ := hl.sound hs
+  | st, _, _, _, _, .constructor (c := c) (τ := τ) m hc _ hu hl, s, ht, hs => by
+    obtain ⟨a1, hl⟩ := hl.sound ht hs
     obtain ⟨a0, e⟩ := hu.sound a1
     refine ⟨a0, ?_⟩
     rw [fill_eapps, ← e, fill_uarrows, List.map_drop]
@@ -403,13 +513,13 @@ theorem Chk.sound : ∀ {st r e τ st'}, Chk S ψ Δ st r e τ st' → ∀ {s}, 
       (by rw [← List.map_take]; exact hl)
     rw [← arrows_split]
     simp only [ETm.fill]; rw [fill_uarrows, fill_args]; refine .con ?_
-    exact ⟨hc, _, news_len s _ _, rfl⟩
-theorem ChkL.sound : ∀ {st rs τs es st'}, ChkL S ψ Δ st rs τs es st' → ∀ {s}, Sat s st'.θ →
-    Sat s st.θ ∧ TpL S ψ Δ (es.map (ETm.fill s)) (τs.map (UT.fill s))
-  | _, _, _, _, _, .nil, s, hs => ⟨hs, .nil⟩
-  | _, _, _, _, _, .cons h hl, s, hs => by
-    obtain ⟨a1, l⟩ := hl.sound hs
-    obtain ⟨a0, t⟩ := h.sound a1
+    exact ⟨hc, _, news_ty _ _ s ht, rfl⟩
+theorem ChkL.sound : ∀ {st rs τs es st'}, ChkL S ψ Δ st rs τs es st' → ∀ {s : Nat → Ty}, Tys S s → Sat s st'.θ →
+    Sat s st.θ ∧ TpL S (fillC s ψ) (Δ.map (UT.fill s)) (es.map (ETm.fill s)) (τs.map (UT.fill s))
+  | _, _, _, _, _, .nil, s, ht, hs => ⟨hs, .nil⟩
+  | _, _, _, _, _, .cons h hl, s, ht, hs => by
+    obtain ⟨a1, l⟩ := hl.sound ht hs
+    obtain ⟨a0, t⟩ := h.sound ht a1
     exact ⟨a0, .cons t l⟩
 end
 
@@ -424,6 +534,36 @@ theorem Chk.wf : ∀ {st r e τ st'}, Chk S ψ Δ st r e τ st' → SolOK st.θ 
 theorem ChkL.wf : ∀ {st rs τs es st'}, ChkL S ψ Δ st rs τs es st' → SolOK st.θ → SolOK st'.θ
   | _, _, _, _, _, .nil, H => H
   | _, _, _, _, _, .cons h hl, H => hl.wf (h.wf H)
+end
+
+mutual
+/-- the solutions that are found are types -/
+theorem Inf.ty (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) (hΔ : ∀ τ ∈ Δ, τ.ok S) : ∀ {st r e τ st'}, Inf S ψ Δ st r e τ st' →
+    SolTy S st.θ → SolTy S st'.θ ∧ τ.ok S
+  | _, _, _, _, _, .bv h, H => ⟨H, hΔ _ (List.mem_of_getElem? h)⟩
+  | _, _, _, _, _, .var h, H => ⟨H, hψ _ h⟩
+  | _, _, _, _, _, .instance h, H => ⟨H, ok_at (fun _ => ok_uk _) (hS.sig _ _ h)⟩
+  | _, _, _, _, _, .app h1 hu h2, H => by
+    obtain ⟨H1, t1⟩ := h1.ty hS hψ hΔ H
+    exact ⟨h2.ty hS hψ hΔ (hu.ty H1 (.inl ⟨t1, fun s hs => .arrow (hs _) (hs _)⟩)) (ok_uk _), ok_uk _⟩
+  | st, _, _, _, _, .con (c := c) _ hp hl, H => by
+    refine ⟨hl.ty hS hψ hΔ H ?_, fun s hs => .data trivial (by rw [hp]; exact .nil)⟩
+    have := argU_ty hS c st.next; rwa [hp] at this
+theorem Chk.ty (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) (hΔ : ∀ τ ∈ Δ, τ.ok S) : ∀ {st r e τ st'}, Chk S ψ Δ st r e τ st' →
+    SolTy S st.θ → τ.ok S → SolTy S st'.θ
+  | _, _, _, _, _, .infer h hu, H, ht => by
+    obtain ⟨H1, t1⟩ := h.ty hS hψ hΔ H
+    exact hu.ty H1 (.inl ⟨t1, ht⟩)
+  | st, _, _, _, _, .constructor (c := c) m _ _ hu hl, H, ht => by
+    have ha := argU_ty hS c st.next
+    refine hl.ty hS hψ hΔ (hu.ty H (.inl ⟨uarrows_ty (fun t h => ha t (List.mem_of_mem_drop h)) ?_, ht⟩))
+      fun t h => ha t (List.mem_of_mem_take h)
+    exact fun s hs => .data trivial (news_ty _ _ s hs)
+theorem ChkL.ty (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) (hΔ : ∀ τ ∈ Δ, τ.ok S) : ∀ {st rs τs es st'}, ChkL S ψ Δ st rs τs es st' →
+    SolTy S st.θ → (∀ τ ∈ τs, τ.ok S) → SolTy S st'.θ
+  | _, _, _, _, _, .nil, H, _ => H
+  | _, _, _, _, _, .cons h hl, H, ht =>
+    hl.ty hS hψ hΔ (h.ty hS hψ hΔ H (ht _ (.head _))) fun t h => ht t (.tail _ h)
 end
 
 theorem raw_apps : ∀ (as : List Tm) (h : Tm), (apps h as).raw = rapps h.raw (as.map Tm.raw)
@@ -443,12 +583,13 @@ theorem ChkL.same (s) : ∀ {st rs τs es st'}, ChkL S ψ Δ st rs τs es st' �
   | _, _, _, _, _, .cons h hl => by simp only [List.map, Function.comp, h.same s]; exact congrArg _ (hl.same s)
 end
 
-/-- **The types that are found are right.** If t ⇐ τ is accepted, then with any types b for the unknowns that are
-    left, t with the types that were found has the type τ. -/
-theorem found_types {r e τ st'} (h : Chk S ψ Δ ⟨[], 0⟩ r e (up τ) st') (b : Nat → Ty) :
-    Tp S ψ Δ (e.fill (solve st'.θ b)) τ := by
-  have := (h.sound (solve_sat (h.wf .nil) b)).2
-  rwa [fill_up] at this
+/-- **The types that are found are right.** If t ⇐ τ is accepted, where unknowns can be left in ψ, Δ and τ, then with
+    any types b for the unknowns that are left at the end, t with the types that were found has the type τ. -/
+theorem found_types {st r e τ st'} (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) (hΔ : ∀ τ ∈ Δ, τ.ok S) (hτ : τ.ok S)
+    (h0 : SolOK st.θ) (h1 : SolTy S st.θ) (h : Chk S ψ Δ st r e τ st') {b : Nat → Ty} (hb : Tys S b) :
+    let s := solve st'.θ b
+    Tp S (fillC s ψ) (Δ.map (UT.fill s)) (e.fill s) (τ.fill s) :=
+  (h.sound (solve_ty (h.ty hS hψ hΔ h1 hτ) hb) (solve_sat (h.wf h0) b)).2
 
 /-- and it is the term that was written -/
 theorem found_same {st r e τ st'} (h : Chk S ψ Δ st r e τ st') (s : Nat → Ty) : (e.fill s).raw = r := h.same s
@@ -488,7 +629,7 @@ def EF.fill (s : Nat → Ty) : EF → F
   | .tp t => .tp (t.fill s)
 
 /-- ψ ; θ ⊢ A prop ⊣ θ' : the rules of Section 3.4, with θ passed from left to right -/
-inductive ChkP (S : File) (ψ : List (Nat × Ty)) (φ : List Nat) : List Ty → Nat → St → RF → EF → St → Prop where
+inductive ChkP (S : File) (ψ : List (Nat × UT)) (φ : List Nat) : List UT → Nat → St → RF → EF → St → Prop where
   | top {Δ m st} : ChkP S ψ φ Δ m st .top .top st
   | bot {Δ m st} : ChkP S ψ φ Δ m st .bot .bot st
   | and {Δ m st st₁ st₂ a b a' b'} : ChkP S ψ φ Δ m st a a' st₁ → ChkP S ψ φ Δ m st₁ b b' st₂ → ChkP S ψ φ Δ m st (.and a b) (.and a' b') st₂
@@ -496,31 +637,31 @@ inductive ChkP (S : File) (ψ : List (Nat × Ty)) (φ : List Nat) : List Ty → 
   | imp {Δ m st st₁ st₂ a b a' b'} : ChkP S ψ φ Δ m st a a' st₁ → ChkP S ψ φ Δ m st₁ b b' st₂ → ChkP S ψ φ Δ m st (.imp a b) (.imp a' b') st₂
   | eq {Δ m st st₁ st₂ t u e f τ} : S.type τ → Chk S ψ Δ st t e (up τ) st₁ → Chk S ψ Δ st₁ u f (up τ) st₂ →
       ChkP S ψ φ Δ m st (.eq t u τ) (.eq e f (up τ)) st₂
-  | all {Δ m st st₁ τ a a'} : S.type τ → ChkP S ψ φ (τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (.all τ a) (.all (up τ) a') st₁
-  | ex {Δ m st st₁ τ a a'} : S.type τ → ChkP S ψ φ (τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (.ex τ a) (.ex (up τ) a') st₁
+  | all {Δ m st st₁ τ a a'} : S.type τ → ChkP S ψ φ (up τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (.all τ a) (.all (up τ) a') st₁
+  | ex {Δ m st st₁ τ a a'} : S.type τ → ChkP S ψ φ (up τ :: Δ) m st a a' st₁ → ChkP S ψ φ Δ m st (.ex τ a) (.ex (up τ) a') st₁
   | pv {Δ m st P} : P ∈ φ ∨ S.sigP P → ChkP S ψ φ Δ m st (.pv P) (.pv P) st
   | pb {Δ m st i} : i < m → ChkP S ψ φ Δ m st (.pb i) (.pb i) st
   | allP {Δ m st st₁ a a'} : ChkP S ψ φ Δ (m + 1) st a a' st₁ → ChkP S ψ φ Δ m st (.allP a) (.allP a') st₁
   | tp {Δ m st st₁ t e} : Chk S ψ Δ st t e (up .prop) st₁ → ChkP S ψ φ Δ m st (.tp t) (.tp e) st₁
 
 theorem ChkP.sound {φ m st a a' st'} (h : ChkP S ψ φ Δ m st a a' st') :
-    ∀ {s}, Sat s st'.θ → Sat s st.θ ∧ Prp S ψ φ Δ m (a'.fill s) := by
+    ∀ {s}, Tys S s → Sat s st'.θ → Sat s st.θ ∧ Prp S (fillC s ψ) φ (Δ.map (UT.fill s)) m (a'.fill s) := by
   induction h with
-  | top => exact fun hs => ⟨hs, .top⟩
-  | bot => exact fun hs => ⟨hs, .bot⟩
-  | and _ _ ih1 ih2 => intro s hs; obtain ⟨a1, p2⟩ := ih2 hs; obtain ⟨a0, p1⟩ := ih1 a1; exact ⟨a0, .and p1 p2⟩
-  | or _ _ ih1 ih2 => intro s hs; obtain ⟨a1, p2⟩ := ih2 hs; obtain ⟨a0, p1⟩ := ih1 a1; exact ⟨a0, .or p1 p2⟩
-  | imp _ _ ih1 ih2 => intro s hs; obtain ⟨a1, p2⟩ := ih2 hs; obtain ⟨a0, p1⟩ := ih1 a1; exact ⟨a0, .imp p1 p2⟩
+  | top => exact fun _ hs => ⟨hs, .top⟩
+  | bot => exact fun _ hs => ⟨hs, .bot⟩
+  | and _ _ ih1 ih2 => intro s hw hs; obtain ⟨a1, p2⟩ := ih2 hw hs; obtain ⟨a0, p1⟩ := ih1 hw a1; exact ⟨a0, .and p1 p2⟩
+  | or _ _ ih1 ih2 => intro s hw hs; obtain ⟨a1, p2⟩ := ih2 hw hs; obtain ⟨a0, p1⟩ := ih1 hw a1; exact ⟨a0, .or p1 p2⟩
+  | imp _ _ ih1 ih2 => intro s hw hs; obtain ⟨a1, p2⟩ := ih2 hw hs; obtain ⟨a0, p1⟩ := ih1 hw a1; exact ⟨a0, .imp p1 p2⟩
   | eq ht h1 h2 =>
-    intro s hs; obtain ⟨a1, t2⟩ := h2.sound hs; obtain ⟨a0, t1⟩ := h1.sound a1
+    intro s hw hs; obtain ⟨a1, t2⟩ := h2.sound hw hs; obtain ⟨a0, t1⟩ := h1.sound hw a1
     rw [fill_up] at t1 t2
     exact ⟨a0, by simp only [EF.fill, fill_up]; exact .eq ht t1 t2⟩
-  | all ht _ ih => intro s hs; obtain ⟨a0, p⟩ := ih hs; exact ⟨a0, by simp only [EF.fill, fill_up]; exact .all ht p⟩
-  | ex ht _ ih => intro s hs; obtain ⟨a0, p⟩ := ih hs; exact ⟨a0, by simp only [EF.fill, fill_up]; exact .ex ht p⟩
-  | pv h => exact fun hs => ⟨hs, .pv h⟩
-  | pb h => exact fun hs => ⟨hs, .pb h⟩
-  | allP _ ih => intro s hs; obtain ⟨a0, p⟩ := ih hs; exact ⟨a0, .allP p⟩
-  | tp h => intro s hs; obtain ⟨a0, t⟩ := h.sound hs; rw [fill_up] at t; exact ⟨a0, .tp t⟩
+  | all ht _ ih => intro s hw hs; obtain ⟨a0, p⟩ := ih hw hs; simp only [List.map_cons, fill_up] at p; exact ⟨a0, by simp only [EF.fill, fill_up]; exact .all ht p⟩
+  | ex ht _ ih => intro s hw hs; obtain ⟨a0, p⟩ := ih hw hs; simp only [List.map_cons, fill_up] at p; exact ⟨a0, by simp only [EF.fill, fill_up]; exact .ex ht p⟩
+  | pv h => exact fun _ hs => ⟨hs, .pv h⟩
+  | pb h => exact fun _ hs => ⟨hs, .pb h⟩
+  | allP _ ih => intro s hw hs; obtain ⟨a0, p⟩ := ih hw hs; exact ⟨a0, .allP p⟩
+  | tp h => intro s hw hs; obtain ⟨a0, t⟩ := h.sound hw hs; rw [fill_up] at t; exact ⟨a0, .tp t⟩
 
 theorem ChkP.wf {φ m st a a' st'} (h : ChkP S ψ φ Δ m st a a' st') : SolOK st.θ → SolOK st'.θ := by
   induction h with
@@ -530,10 +671,30 @@ theorem ChkP.wf {φ m st a a' st'} (h : ChkP S ψ φ Δ m st a a' st') : SolOK s
   | tp h => exact h.wf
   | _ => exact id
 
+theorem ChkP.ty (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) {φ m st a a' st'} (h : ChkP S ψ φ Δ m st a a' st') :
+    (∀ τ ∈ Δ, τ.ok S) → SolTy S st.θ → SolTy S st'.θ := by
+  have cons : ∀ {τ : Ty} {Δ : List UT}, S.type τ → (∀ τ ∈ Δ, τ.ok S) → ∀ σ ∈ up τ :: Δ, σ.ok S := fun h hΔ σ hσ => by
+    rcases List.mem_cons.mp hσ with rfl | hσ
+    · exact ok_up h
+    · exact hΔ σ hσ
+  induction h with
+  | and _ _ ih1 ih2 | or _ _ ih1 ih2 | imp _ _ ih1 ih2 => exact fun hΔ H => ih2 hΔ (ih1 hΔ H)
+  | eq ht h1 h2 => exact fun hΔ H => h2.ty hS hψ hΔ (h1.ty hS hψ hΔ H (ok_up ht)) (ok_up ht)
+  | all ht _ ih | ex ht _ ih => exact fun hΔ => ih (cons ht hΔ)
+  | allP _ ih => exact ih
+  | tp h => exact fun hΔ H => h.ty hS hψ hΔ H (ok_up .abs)
+  | _ => exact fun _ => id
+
 /-- **A proposition that is accepted is well formed**, with the types that were found and any types b for the
-    unknowns that are left: (close) -/
-theorem found_prop {φ a a' st'} (h : ChkP S ψ φ [] 0 ⟨[], 0⟩ a a' st') (b : Nat → Ty) :
-    Prp S ψ φ [] 0 (a'.fill (solve st'.θ b)) := (h.sound (solve_sat (h.wf .nil) b)).2
+    unknowns that are left: (close). ψ can have unknowns, such as the type of y in an annotation of (∃L) -/
+theorem found_prop {φ st a a' st'} (hS : S.SigOK) (hψ : ∀ p ∈ ψ, p.2.ok S) (h0 : SolOK st.θ) (h1 : SolTy S st.θ)
+    (h : ChkP S ψ φ [] 0 st a a' st') {b : Nat → Ty} (hb : Tys S b) :
+    Prp S (fillC (solve st'.θ b) ψ) φ [] 0 (a'.fill (solve st'.θ b)) :=
+  (h.sound (solve_ty (h.ty hS hψ (by simp) h1) hb) (solve_sat (h.wf h0) b)).2
+
+/-- a context without unknowns -/
+theorem fillC_up (s) (ψ : List (Nat × Ty)) : fillC s (ψ.map fun p => (p.1, up p.2)) = ψ := by
+  simp [fillC, Function.comp_def, fill_up]
 
 /-! ## Comparing propositions: the types of names with ≐, constructors without their types -/
 
@@ -576,7 +737,7 @@ theorem res_arrows : ∀ (ts : List Ty) (ρ : Ty), (arrows ts ρ).res = ρ.res
   | _ :: ts, ρ => res_arrows ts ρ
 
 /-- a typed term is determined by its type and the types of its names: those of its constructors follow -/
-theorem erase_uniq : ∀ {t t' : Tm} {τ τ'}, Tp S ψ Δ t τ → Tp S ψ Δ t' τ' → t.erase = t'.erase →
+theorem erase_uniq {ψ : List (Nat × Ty)} {Δ : List Ty} : ∀ {t t' : Tm} {τ τ'}, Tp S ψ Δ t τ → Tp S ψ Δ t' τ' → t.erase = t'.erase →
     (t.isCon → τ.res = τ'.res) → t = t' ∧ τ = τ'
   | .bv _, .bv _, _, _, h, h', e, _ => by
     simp only [Tm.erase, UTm.bv.injEq] at e; subst e; exact ⟨rfl, h.uniq h'⟩
@@ -602,7 +763,7 @@ theorem erase_uniq : ∀ {t t' : Tm} {τ τ'}, Tp S ψ Δ t τ → Tp S ψ Δ t'
     simp [Tm.erase] at e
 
 /-- **Propositions that are compared as equal are equal**, once the unknowns are filled in -/
-theorem aeq_sound {φ θ a b θ'} (h : AEq θ a b θ') : ∀ {s Δ m}, Sat s θ' →
+theorem aeq_sound {ψ : List (Nat × Ty)} {φ θ a b θ'} (h : AEq θ a b θ') : ∀ {s Δ m}, Sat s θ' →
     Sat s θ ∧ (Prp S ψ φ Δ m (a.fill s) → Prp S ψ φ Δ m (b.fill s) → a.fill s = b.fill s) := by
   induction h with
   | top | bot | pv | pb => exact fun hs => ⟨hs, fun _ _ => rfl⟩
@@ -696,44 +857,151 @@ def EF.N (S : File) (x : Nat) (τ : UT) : EF → Prop
   | .tp t => t.N S x τ
   | _ => False
 
-/-- B ∈ Cᵢ , for the entry A and the instances N; β are the types given to the unknowns that are left -/
-def InC (S : File) (N : Nat → Ty → Prop) (a b : F) : Prop :=
-  ∃ x τ τ' θ β, (a.at .uk).N S x τ ∧ N x τ' ∧ Uni [] τ (up τ') θ ∧ b = (a.at .uk).fill (solve θ β)
+/-- x_τ ∈ N(A), for A without unknowns -/
+def F.N (S : File) (x : Nat) (τ : Ty) (a : F) : Prop := (a.at .tv).N S x (up τ)
+
+/-- b̄ new in (close): different type parameters for the unknowns, and none that is in use (`used`) -/
+def NewTys (used : Nat → Prop) (b : Nat → Ty) : Prop :=
+  ∃ r : Nat → Nat, (∀ i i', r i = r i' → i = i') ∧ (∀ i, ¬ used (r i)) ∧ b = fun i => .tv (r i)
+
+theorem NewTys.ty {used b} (h : NewTys used b) : Tys S b := by obtain ⟨r, _, _, rfl⟩ := h; exact fun _ => .tv trivial
+
+/-- B ∈ Cᵢ , for the entry A and the instances N -/
+def InC (S : File) (used : Nat → Prop) (N : Nat → Ty → Prop) (a b : F) : Prop :=
+  ∃ x τ τ' θ β, (a.at .uk).N S x τ ∧ N x τ' ∧ Uni [] τ (up τ') θ ∧ NewTys used β ∧ b = (a.at .uk).fill (solve θ β)
 
 /-- [Hᵢ] cites B, for the entry A -/
-inductive Cites (S : File) (N : Nat → Ty → Prop) (a : F) : F → Prop where
-  | cite {b} : InC S N a b → Cites S N a b
-  | none {β} : (¬ ∃ b, InC S N a b) → Cites S N a ((a.at .uk).fill β)
+inductive Cites (S : File) (used : Nat → Prop) (N : Nat → Ty → Prop) (a : F) : F → Prop where
+  | cite {b} : InC S used N a b → Cites S used N a b
+  | none {β} : (¬ ∃ b, InC S used N a b) → NewTys used β → Cites S used N a ((a.at .uk).fill β)
+
+/-- the types of the names in a proposition are types -/
+theorem Tp.N_ty {ψ : List (Nat × Ty)} {Δ : List Ty} (hS : S.SigOK) (hψ : ∀ p ∈ ψ, S.type p.2) {t τ} (h : Tp S ψ Δ t τ) {f : Nat → UT}
+    (hf : ∀ i, (f i).ok S) {x σ} (hx : (t.at f).N S x σ) : σ.ok S := by
+  induction h with
+  | bv | con => exact hx.elim
+  | var h => obtain ⟨_, rfl, _⟩ := hx; exact ok_at hf (hψ _ h)
+  | inst σ h hσ => obtain ⟨_, rfl, _⟩ := hx; exact ok_at hf ((hS.sig _ _ h).subst fun i _ => hσ i)
+  | app _ _ iha ihb => exact hx.elim iha ihb
+
+theorem Prp.N_ty {ψ : List (Nat × Ty)} {Δ : List Ty} (hS : S.SigOK) (hψ : ∀ p ∈ ψ, S.type p.2) {φ m a} (h : Prp S ψ φ Δ m a)
+    {f : Nat → UT} (hf : ∀ i, (f i).ok S) {x σ} (hx : (a.at f).N S x σ) : σ.ok S := by
+  induction h with
+  | and _ _ iha ihb | or _ _ iha ihb | imp _ _ iha ihb => exact hx.elim iha ihb
+  | eq _ h h' => exact hx.elim (h.N_ty hS hψ hf) (h'.N_ty hS hψ hf)
+  | all _ _ ih | ex _ _ ih | allP _ ih => exact ih hx
+  | tp h => exact h.N_ty hS hψ hf hx
+  | _ => exact hx.elim
 
 /-- the propositions that `equality on` and `evaluation on` use are ones that (entry) allows -/
-theorem cites_hyp {N : Nat → Ty → Prop} {it : Item} {b Γ} (hm : it ∈ S.ents) (h : Cites S N it.a b) : Hyp S Γ b := by
+theorem cites_hyp {used} {N : Nat → Ty → Prop} {it : Item} {b Γ} (hS : S.SigOK) (hm : it ∈ S.ents) (ha : Prp S [] [] [] 0 it.a)
+    (hN : ∀ x τ, N x τ → S.type τ) (h : Cites S used N it.a b) : Hyp S Γ b := by
   cases h with
-  | cite h => obtain ⟨_, _, _, _, _, _, _, _, rfl⟩ := h; rw [entry_fill]; exact .entry _ hm
-  | none _ => rw [entry_fill]; exact .entry _ hm
+  | cite h =>
+    obtain ⟨_, _, _, _, _, hx, hn, hu, hβ, rfl⟩ := h
+    rw [entry_fill]
+    refine .entry _ hm (solve_ty (hu.ty (fun _ h => by simp at h) (.inl ⟨?_, ok_up (hN _ _ hn)⟩)) hβ.ty)
+    exact ha.N_ty hS (by simp) ok_uk hx
+  | none _ hβ => rw [entry_fill]; exact .entry _ hm hβ.ty
 
 /-- an annotated [Hᵢ] : B gives B ∈ E₀: if B is accepted as an instance of the entry A, comparing the two with ≐,
     it is one that (entry) allows, once the unknowns are filled in -/
-theorem annotated_hyp {φ θ θ' f s} {it : Item} {b : EF} {Γ} (hm : it ∈ S.ents) (h : AEq θ b (it.a.at f) θ') (hs : Sat s θ')
+theorem annotated_hyp {ψ : List (Nat × Ty)} {φ θ θ' f s} {it : Item} {b : EF} {Γ} (hm : it ∈ S.ents) (h : AEq θ b (it.a.at f) θ')
+    (hf : ∀ i, (f i).ok S) (hw : Tys S s) (hs : Sat s θ')
     (hb : Prp S ψ φ [] 0 (b.fill s)) (ha : Prp S ψ φ [] 0 (it.a.inst fun i => (f i).fill s)) : Hyp S Γ (b.fill s) := by
   rw [(aeq_sound h hs).2 hb (by rw [entry_fill]; exact ha), entry_fill]
-  exact .entry _ hm
+  exact .entry _ hm fun i => hf i s hw
+
+/-! ## (∃L) with an entry, also with an annotation -/
 
 /-- (∃L) with an entry ∃x : τ . A: whatever the unknowns turn out to be, also after an annotation is compared with it,
     opening it gives y : τ and [x ↦ y] A at the same types, as the rule asks -/
-theorem open_entry {it : Item} {φ Γ C τ a} (hm : it ∈ S.ents) (he : it.a = .ex τ a) (f : Nat → UT) (s : Nat → Ty) (y : Nat)
+theorem open_entry {ψ : List (Nat × Ty)} {it : Item} {φ Γ C τ a} (hm : it ∈ S.ents) (he : it.a = .ex τ a) {f : Nat → UT}
+    (hf : ∀ i, (f i).ok S) {s : Nat → Ty} (hw : Tys S s) (y : Nat)
     (hy : Fresh S (.ex ((τ.at f).fill s) ((a.at f).fill s) :: C :: Γ) y)
     (h : Dv S ((y, (τ.at f).fill s) :: ψ) φ (((a.at f).fill s).openT 0 (.cn y ((τ.at f).fill s)) :: Γ) C) : Dv S ψ φ Γ C := by
   refine .exL y ?_ hy h
   have := entry_fill s f it.a
   rw [he] at this
-  exact (show (F.ex ((τ.at f).fill s) ((a.at f).fill s)) = it.a.inst _ by rw [he]; exact this) ▸ .entry _ hm
+  exact (show (F.ex ((τ.at f).fill s) ((a.at f).fill s)) = it.a.inst _ by rw [he]; exact this) ▸
+    .entry _ hm fun i => hf i s hw
 
-/-- the proof that was rejected: from [e] : ∃x : 'a . x = x : 'a , with  [h] : y = y : nat with y because [e] -/
-theorem open_entry_example (S : File) (hm : (⟨.ex (.tv 0) (.eq (.bv 0) (.bv 0) (.tv 0)), false⟩ : Item) ∈ S.ents) (y : Nat)
-    (hy : ∀ it ∈ S.ents, ¬ it.a.occ y) : Dv S [] [] [] (.ex nat (.eq (.bv 0) (.bv 0) nat)) :=
-  open_entry (it := ⟨.ex (.tv 0) (.eq (.bv 0) (.bv 0) (.tv 0)), false⟩) hm rfl .uk (fun _ => nat) y
-    ⟨hy, by intro g hg; simp only [List.mem_cons, List.not_mem_nil, or_false] at hg; rcases hg with rfl | rfl <;> simp [F.occ, Tm.occ, Tm.at, ETm.fill, F.at, EF.fill]⟩
-    (.exR (t := .cn y nat) (.var (.head _)) (.byH (.hypothesis (.head _))))
+def ETm.openT : ETm → Nat → ETm → ETm
+  | .bv i, k, u => if i = k then u else if i < k then .bv i else .bv (i - 1)
+  | .app f a, k, u => .app (f.openT k u) (a.openT k u)
+  | t, _, _ => t
+
+/-- [x ↦ u] A , for propositions with unknowns -/
+def EF.openT : EF → Nat → ETm → EF
+  | .and a b, k, u => .and (a.openT k u) (b.openT k u)
+  | .or a b, k, u => .or (a.openT k u) (b.openT k u)
+  | .imp a b, k, u => .imp (a.openT k u) (b.openT k u)
+  | .eq t s τ, k, u => .eq (t.openT k u) (s.openT k u) τ
+  | .all τ a, k, u => .all τ (a.openT (k + 1) u)
+  | .ex τ a, k, u => .ex τ (a.openT (k + 1) u)
+  | .allP a, k, u => .allP (a.openT k u)
+  | .tp t, k, u => .tp (t.openT k u)
+  | a, _, _ => a
+
+theorem ETm.fill_openT (s u) : ∀ (t : ETm) (k), (t.openT k u).fill s = (t.fill s).openT k (u.fill s)
+  | .bv i, k => by
+    simp only [ETm.openT, ETm.fill, Tm.openT]; split
+    · rfl
+    · split <;> rfl
+  | .cn _ _, _ | .con _ _, _ => rfl
+  | .app a b, k => by simp only [ETm.openT, ETm.fill, Tm.openT, ETm.fill_openT s u a, ETm.fill_openT s u b]
+
+theorem EF.fill_openT (s u) (a : EF) : ∀ k, (a.openT k u).fill s = (a.fill s).openT k (u.fill s) := by
+  induction a with
+  | and a b iha ihb | or a b iha ihb | imp a b iha ihb => intro k; simp only [EF.openT, EF.fill, F.openT, iha, ihb]
+  | eq t v τ => intro k; simp only [EF.openT, EF.fill, F.openT, ETm.fill_openT]
+  | all τ a ih | ex τ a ih | allP a ih => intro k; simp only [EF.openT, EF.fill, F.openT, ih]
+  | tp t => intro k; simp only [EF.openT, EF.fill, F.openT, ETm.fill_openT]
+  | _ => intro; rfl
+
+/-- (∃L) with an annotation b of [x ↦ y] A, checked with y : τ, where τ can have unknowns: the annotation is
+    [x ↦ y] A at the types that were found, so the rule can go on with it -/
+theorem open_annotated {τ : UT} {a : EF} {φ st r b st' θ' Γ C s} (h : ChkP S ((y, τ) :: ψ) φ [] 0 st r b st')
+    (he : AEq st'.θ b (a.openT 0 (.cn y τ)) θ') (hw : Tys S s) (hs : Sat s θ')
+    (ha : Prp S (fillC s ((y, τ) :: ψ)) φ [] 0 ((a.fill s).openT 0 (.cn y (τ.fill s))))
+    (hH : Hyp S Γ (.ex (τ.fill s) (a.fill s))) (hy : Fresh S (.ex (τ.fill s) (a.fill s) :: C :: Γ) y)
+    (hp : Dv S (fillC s ((y, τ) :: ψ)) φ (b.fill s :: Γ) C) : Dv S (fillC s ψ) φ Γ C := by
+  refine .exL y hH hy ?_
+  obtain ⟨h1, e⟩ := aeq_sound (φ := φ) (Δ := []) (m := 0) (ψ := fillC s ((y, τ) :: ψ)) he hs
+  have := e (h.sound hw h1).2 (by rw [EF.fill_openT]; exact ha)
+  rw [EF.fill_openT] at this
+  exact this ▸ hp
+
+/-! From [e] : ∃x : 'a . x = x : 'a , with  [h] : y = y : nat with y because [e] , where y : ?α -/
+
+/-- the annotation is accepted with y : ?α, and gives ?α the type nat -/
+theorem open_annotation (y : Nat) (ht : S.type nat) :
+    ChkP S [(y, .uk 0)] [] [] 0 ⟨[], 1⟩ (.eq (.nm y) (.nm y) nat) (.eq (.cn y (.uk 0)) (.cn y (.uk 0)) (up nat)) ⟨[(0, up nat)], 1⟩ :=
+  .eq ht (.infer (.var (.head _)) (.solveL rfl (by simp [Sol.app, up, nat, UT.U])))
+    (.infer (.var (.head _)) (.data rfl rfl (.same rfl trivial)))
+
+/-- it is the entry at ?α, opened -/
+theorem open_compare (y : Nat) : AEq [(0, up nat)] (.eq (.cn y (.uk 0)) (.cn y (.uk 0)) (up nat))
+    (((F.eq (.bv 0) (.bv 0) (.tv 0)).at .uk).openT 0 (.cn y (.uk 0))) [(0, up nat)] :=
+  .eq (.data rfl rfl (.same rfl trivial)) (.cn (.data rfl rfl (.same rfl trivial))) (.cn (.data rfl rfl (.same rfl trivial)))
+
+/-- the proof that was rejected: the types that are found, whatever is given to the unknowns that are left, give the proof -/
+theorem open_entry_example (S : File) (hm : (⟨.ex (.tv 0) (.eq (.bv 0) (.bv 0) (.tv 0)), false⟩ : Item) ∈ S.ents) (ht : S.type nat)
+    (y : Nat) (hy : ∀ it ∈ S.ents, ¬ it.a.occ y) {b : Nat → Ty} (hb : Tys S b) :
+    (UT.uk 0).fill (solve [(0, up nat)] b) = nat ∧ Dv S [] [] [] (.ex nat (.eq (.bv 0) (.bv 0) nat)) := by
+  have hs : Sat (solve [(0, up nat)] b) [(0, up nat)] := solve_sat ((open_annotation (S := S) y ht).wf .nil) b
+  have hw : Tys S (solve [(0, up nat)] b) := solve_ty (by intro p hp; cases List.mem_singleton.mp hp; exact ok_up ht) hb
+  have e : (UT.uk 0).fill (solve [(0, up nat)] b) = nat := by simp [solve, UT.fill, fill_up]
+  refine ⟨e, open_annotated (ψ := []) (a := (F.eq (.bv 0) (.bv 0) (.tv 0)).at .uk) (open_annotation y ht) (open_compare y) hw hs ?_ ?_ ?_ ?_⟩
+  · have hv : Tp S (fillC (solve [(0, up nat)] b) [(y, .uk 0)]) [] (.cn y nat) nat := .var (by simp only [fillC, List.map, e]; exact .head _)
+    simp only [F.at, Tm.at, Ty.at, EF.fill, ETm.fill, F.openT, Tm.openT, e, ite_true]
+    exact .eq ht hv hv
+  · exact .entry (it := ⟨.ex (.tv 0) (.eq (.bv 0) (.bv 0) (.tv 0)), false⟩) (solve [(0, up nat)] b) hm hw
+  · refine ⟨hy, ?_⟩
+    intro g hg; simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+    rcases hg with rfl | rfl <;> simp [F.occ, Tm.occ, Tm.at, ETm.fill, F.at, EF.fill]
+  · simp only [EF.fill, ETm.fill, fillC, List.map, e, fill_up]
+    exact .exR (t := .cn y nat) (.var (.head _)) (.byH (.hypothesis (.head _)))
 
 /-! ## Examples: with f : 'a list → nat, the term f (true :: []) is at bool list → nat, and ?α ≐ ?α list fails -/
 

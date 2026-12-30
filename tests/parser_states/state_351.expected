@@ -3,7 +3,7 @@
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
     (last token matched): "zero" 
-error parsing definitions: expected a definition such as '[H] : A ;' after ':', must be of form 'Definitions: [H] : A ;' 
-    (line 2 , col 13) to (line 2 , col 18)  
+error parsing proof: expected a proof after '.', or elim must be of form 'since [A or B] then either : case on the left : [A] . p case on the right : [B] . q' 
+    (line 2 , col 132) to (line 2 , col 137)  
 
 exit: 1

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/byte_order_mark_column.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Type 'foo' is not declared, declare it in a 'Types' section first.  
+    (line 1 , col 52) to (line 1 , col 61)  
+
+exit: 1

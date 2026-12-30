@@ -1,0 +1,12 @@
+
+    ***Opening file: valid/def_call_in_cons_head.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: in [a], the call (f n) is not on a smaller argument, 
+so the checker cannot tell that f terminates; 
+the equations for f are accepted unchecked. 
+    (line 2 , col 19) to (line 2 , col 66)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

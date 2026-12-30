@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: Falsity and Truth
+  Proof: (tt , tt)
+QED.

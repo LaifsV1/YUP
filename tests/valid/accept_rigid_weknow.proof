@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . x = x : 'a
+  Proof: assume x : 'a . we know [k] : x = x : 'a because by evaluation . by [k] : x = x : 'a
+QED.

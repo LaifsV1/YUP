@@ -2,15 +2,24 @@
   YUP formalisation: the rules of the notes (notes.tex), Sections 13 to 17, and the rules of Sections 2, 4, 5,
   7, 9 and 11 for polymorphic terms. Each definition says which rule it is; the names are those of the notes.
 
+  Written.lean has the rules for proofs exactly as they are written in the notes, with names and proof terms, and
+  `Pf.dv` there shows that what they prove is proven by the rules `Dv` here, which are easier to reason about.
+
   Where the two differ only in how they are written:
-  - variables bound by quantifiers are indices, so x_i ≠ x_j and f ∉ x̄ hold by themselves;
+  - variables bound by quantifiers are indices, so x_i ≠ x_j and f ∉ x̄ hold by themselves. Names.lean has names, and
+    α-equivalence, FV and substitution as in the notes, and shows that they are this;
   - declared types and constructors are numbers, d and (d , i), so different ones have different names;
   - prop is an abstract type, and proposition variables are kept apart from term variables;
-  - nat, bool, lists and pairs are declared types, so the rules of Section 7.2 are (induction-T);
-  - hypotheses have no names, so H ≠ _ in (entry) and (hypothesis) is left out;
-  - in (eq) and (evaluation), that the equations are well typed (ψ ⊢ A prop) is a premise, and in `File.E`, that the
-    patterns and the right side are;
-  - there are no proof terms, so `p Therefore A`, which only repeats what p proves, has no rule.
+  - there are no proof terms, so (therefore) and (=α), which prove the same proposition again, have no rule;
+  - in (call), t_k ∈ S compares terms where constructors have their types, as c_τ in Section 17.1;
+  - nat, bool, lists and pairs are declared types, so the rules of Section 7 are (induction-T): `indNat`, `indList`,
+    `indBool` and `indPair` (ChecksPoly.lean).
+  Where `Dv` has more premises than the notes, which always hold for well-formed files, hypotheses and goals:
+  - in (eq) and (evaluation), that the equations are well typed (`Pf.dv`), and in (induction-T), that T has all its parameters;
+  - in `File.E`, that the patterns and the right side are (`E_typed`, WellTyped.lean). This gives V(p̄) ⊆ x̄ (`E_vars`, Checks.lean).
+  Where `Dv` has fewer, so that it can prove more than the notes (which is still sound):
+  - hypotheses have no names, so H ≠ _ in (entry) and (hypothesis) is left out, and any hypothesis can be used, not only
+    the newest with its name. The same for x : τ ∈ ψ, where names carry their type.
 -/
 import YUP.Proofs
 namespace YUP.Ext
@@ -53,28 +62,28 @@ def Ty.len : Ty → Nat → Prop
   | .tcons _ q, n + 1 => q.len n
   | _, _ => False
 
-/-- (constructor): c : [ā ↦ σ̄] (τ₁ → ... → τₙ → ā T) -/
+/-- (constructor): c : [ā ↦ σ̄] (τ₁ → ... → τₙ → ā T), where σ̄ are types -/
 def ConAt (dt : Nat → Decl) (c : Ctor) (τ : Ty) : Prop :=
-  c.2 < (dt c.1).ctors.length ∧ ∃ p : Ty, p.len (dt c.1).params ∧ τ = arrows (cargs dt c.1 c.2 p) (.data c.1 p)
+  c.2 < (dt c.1).ctors.length ∧ ∃ p : Ty, TysOK dt (fun _ => True) (fun _ => True) p (dt c.1).params ∧ τ = arrows (cargs dt c.1 c.2 p) (.data c.1 p)
 
 /-- ar(c) -/
 def ar (dt : Nat → Decl) (c : Ctor) : Nat := ((dt c.1).args c.2).length
 
 /-! ## Sections 2, 11 and 17.2: terms and propositions. Δ are the types of the bound variables -/
 
+/-- the types written in a proposition are well formed, with any type parameters -/
+abbrev File.type (S : File) (τ : Ty) : Prop := TyOK S.dt (fun _ => True) (fun _ => True) τ
+
 inductive Tp (S : File) (ψ : List (Nat × Ty)) (Δ : List Ty) : Tm → Ty → Prop where
   | bv {i τ} : Δ[i]? = some τ → Tp S ψ Δ (.bv i) τ
   | var {x τ} : (x, τ) ∈ ψ → Tp S ψ Δ (.cn x τ) τ
   /-- (instance) -/
-  | inst {x τ} (σ : Nat → Ty) : S.sig x = some τ → Tp S ψ Δ (.cn x (τ.subst σ)) (τ.subst σ)
+  | inst {x τ} (σ : Nat → Ty) : S.sig x = some τ → (∀ i, S.type (σ i)) → Tp S ψ Δ (.cn x (τ.subst σ)) (τ.subst σ)
   | con {c τ} : ConAt S.dt c τ → Tp S ψ Δ (.con c τ) τ
   | app {a b s t} : Tp S ψ Δ a (.arrow s t) → Tp S ψ Δ b s → Tp S ψ Δ (.app a b) t
 
 /-- the type prop -/
 abbrev Ty.prop : Ty := .abs 0
-
-/-- the types written in a proposition are well formed, with any type parameters -/
-abbrev File.type (S : File) (τ : Ty) : Prop := TyOK S.dt (fun _ => True) (fun _ => True) τ
 
 /-- ψ ⊢ A prop, under m quantifiers ∀P : prop; φ are the proposition variables of ψ -/
 inductive Prp (S : File) (ψ : List (Nat × Ty)) (φ : List Nat) : List Ty → Nat → F → Prop where
@@ -103,7 +112,8 @@ def conj : F → List F
 /-- C ∈ Eqs(t̄ , ū) -/
 def Eqs (ts us : List Tm) (tys : List Ty) (C : F) : Prop := C ∈ eqL ts us tys ∨ conj C = eqL ts us tys
 
-/-! ## Section 15.2: patterns. V(p) is `Pat.vars` and p ⋈ q is `Pat.overlap` (Extends.lean) -/
+/-! ## Section 15.2: patterns. V(p) is `Pat.vars`, sub(p) is `Pat.sub`, p ⋈ q is `Pat.overlap`, and p as a term, with
+    the types of its constructors, is `Pat.tm` (Extends.lean) -/
 
 mutual
 /-- #ᵢ(p) -/
@@ -113,16 +123,6 @@ def Pat.count (i : Nat) : Pat → Nat
 def Pat.countL (i : Nat) : List Pat → Nat
   | [] => 0
   | p :: ps => p.count i + Pat.countL i ps
-end
-
-mutual
-/-- a pattern is a term -/
-def Pat.tm : Pat → Tm
-  | .var i => .bv i
-  | .con c ts ρ ps => apps (.con c (arrows ts ρ)) (Pat.tmL ps)
-def Pat.tmL : List Pat → List Tm
-  | [] => []
-  | p :: ps => p.tm :: Pat.tmL ps
 end
 
 mutual
@@ -170,13 +170,13 @@ def File.E (S : File) (j : Nat) (en : Entry) : Prop :=
   (∃ r : Nat → Nat, (∀ i i', r i = r i' → i = i') ∧ S.defs[j]? = some ((en.prop S).inst (renTy r))) ∧
   S.sig en.f ≠ none ∧ PTyL S en.Δ en.ps (S.args en.f) ∧ Tp S [] en.Δ en.rhs (S.res en.f)
 
-/-- V ⊢_{f,k} t, where n is the number of arguments of f -/
-inductive Calls (S : File) (f n k : Nat) (V : Nat → Prop) : Tm → Prop where
+/-- V ⊢_{f,k} t, where V is a set of terms and n is the number of arguments of f -/
+inductive Calls (S : File) (f n k : Nat) (V : Tm → Prop) : Tm → Prop where
   | var {i} : Calls S f n k V (.bv i)
   | con {c τ} : Calls S f n k V (.con c τ)
   | name {g τ} : S.sig g ≠ none → g ≠ f → Calls S f n k V (.cn g τ)
   | app {t u} : Calls S f n k V t → Calls S f n k V u → Calls S f n k V (.app t u)
-  | call {τ ts x} : ts.length = n → ts[k]? = some (.bv x) → V x → (∀ t ∈ ts, Calls S f n k V t) →
+  | call {τ ts t} : ts.length = n → ts[k]? = some t → V t → (∀ t ∈ ts, Calls S f n k V t) →
       Calls S f n k V (apps (.cn f τ) ts)
 
 /-- (calls): f ▷ g -/
@@ -198,7 +198,7 @@ structure File.Checked (S : File) (f : Nat) : Prop where
   c1 : ∀ j en, S.E j en → en.f = f → ∀ i, i < en.Δ.length → Pat.countL i en.ps = 1
   c2 : ∀ j en j' en', S.E j en → en.f = f → S.E j' en' → en'.f = f → j ≠ j' → ¬ Pat.overlapL en.ps en'.ps
   c3 : ∃ k, ∀ j en, S.E j en → en.f = f →
-    Calls S f (S.args f).length k (fun x => ∃ p, en.ps[k]? = some p ∧ x ∈ p.vars ∧ p ≠ .var x) en.rhs   -- V(p_k) \ {p_k}
+    Calls S f (S.args f).length k (Smaller en.ps k) en.rhs   -- sub(p_k), which is empty when there is no p_k
   c4 : ¬ Relation.TransGen S.Rhd f f
   c5 : ∀ j en, S.E j en → en.f = f → ∀ i, (en.prop S).hasTV i → (arrows (S.args f) (S.res f)).has i
 
@@ -228,7 +228,7 @@ def Tm.sub (s : Nat → Tm) : Tm → Tm
 
 /-- t →_D t' . An entry is used at any types θ for its type parameters -/
 inductive EvStep (S : File) (ψ : List (Nat × Ty)) : Tm → Tm → Prop where
-  | rule {j en} (θ : Nat → Ty) (s : Nat → Tm) : S.E j en → S.Checked en.f →
+  | rule {j en} (θ : Nat → Ty) (s : Nat → Tm) : S.E j en → S.Checked en.f → (∀ i, S.type (θ i)) →
       (∀ i τ, en.Δ[i]? = some τ → Tp S ψ [] (s i) (τ.subst θ)) →
       EvStep S ψ (((en.lhs S).inst θ).sub s) ((en.rhs.inst θ).sub s)
   | appL {t t' u} : EvStep S ψ t t' → EvStep S ψ (.app t u) (.app t' u)
@@ -246,7 +246,7 @@ def Nf (S : File) (ψ : List (Nat × Ty)) (t t' : Tm) : Prop := EvSteps S ψ t t
 
 /-- Γ₀ ; Γ ⊢ [H] : A -/
 inductive Hyp (S : File) (Γ : List F) : F → Prop where
-  | entry {it} (σ : Nat → Ty) : it ∈ S.ents → Hyp S Γ (it.a.inst σ)
+  | entry {it} (σ : Nat → Ty) : it ∈ S.ents → (∀ i, S.type (σ i)) → Hyp S Γ (it.a.inst σ)
   | hypothesis {a} : a ∈ Γ → Hyp S Γ a
 
 /-- y ∉ FV(Γ₀ , Γ) -/
@@ -287,6 +287,7 @@ inductive Dv (S : File) : List (Nat × Ty) → List Nat → List F → F → Pro
   | orR2 {ψ φ Γ a b} : Dv S ψ φ Γ b → Dv S ψ φ Γ (.or a b)
   | orL {ψ φ Γ a b c} : Hyp S Γ (.or a b) → Dv S ψ φ (a :: Γ) c → Dv S ψ φ (b :: Γ) c → Dv S ψ φ Γ c
   | impR {ψ φ Γ a b} : Dv S ψ φ (a :: Γ) b → Dv S ψ φ Γ (.imp a b)
+  /-- (⊃L), not used: YUP has no syntax for it -/
   | impL {ψ φ Γ a b c} : Hyp S Γ (.imp a b) → Dv S ψ φ Γ a → Dv S ψ φ (b :: Γ) c → Dv S ψ φ Γ c
   | byH {ψ φ Γ a} : Hyp S Γ a → Dv S ψ φ Γ a
   -- Section 5
@@ -295,8 +296,9 @@ inductive Dv (S : File) : List (Nat × Ty) → List Nat → List F → F → Pro
       Dv S ((y, τ) :: ψ) φ (a.openT 0 (.cn y τ) :: Γ) c → Dv S ψ φ Γ c
   | allR {ψ φ Γ a τ} (y : Nat) : Fresh S (.all τ a :: Γ) y →
       Dv S ((y, τ) :: ψ) φ Γ (a.openT 0 (.cn y τ)) → Dv S ψ φ Γ (.all τ a)
+  /-- (∀L), not used: YUP has no syntax for it -/
   | allL {ψ φ Γ a c τ t} : Hyp S Γ (.all τ a) → Tp S ψ [] t τ → Dv S ψ φ (a.openT 0 t :: Γ) c → Dv S ψ φ Γ c
-  /-- Sections 7.2 and 13.5: (induction-T), also for nat, lists, bool and pairs; xs i are the variables x̄ᵢ of case i -/
+  /-- Sections 7 and 13.5: (induction-T), also for nat, lists, bool and pairs; xs i are the variables x̄ᵢ of case i -/
   | ind {ψ φ Γ a d p} (xs : Nat → List Nat) : p.len (S.dt d).params →
       (∀ i, i < (S.dt d).ctors.length → (xs i).length = ar S.dt (d, i) ∧ (xs i).Nodup ∧
         ∀ x ∈ xs i, Fresh S (.all (.data d p) a :: Γ) x) →
@@ -313,7 +315,7 @@ inductive Dv (S : File) : List (Nat × Ty) → List Nat → List F → F → Pro
       Nf S ψ t t' → Nf S ψ u u' →
       Entails (E.map fun p => (p.2.1.erase, p.2.2.erase)) t'.erase u'.erase → Dv S ψ φ Γ (.eq t u τ)
   -- Section 9
-  | label {ψ φ Γ a c} : Dv S ψ φ Γ a → Dv S ψ φ (a :: Γ) c → Dv S ψ φ Γ c
+  | label {ψ φ Γ a c} : Prp S ψ φ [] 0 a → Dv S ψ φ Γ a → Dv S ψ φ (a :: Γ) c → Dv S ψ φ Γ c
   | spine {ψ φ Γ a c} : Hyp S Γ a → Spine S ψ Γ a c → Dv S ψ φ Γ c
   -- Section 11
   | allPR {ψ φ Γ a} (P : Nat) : FreshP S (.allP a :: Γ) P → Dv S ψ (P :: φ) Γ (a.openP 0 (.pv P)) → Dv S ψ φ Γ (.allP a)

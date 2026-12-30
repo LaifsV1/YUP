@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_data_annotation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(x = x : t)'  is not an equivalent proposition to '(l = l : t)'. 
+Encountered while evaluating 'by induction on t'.  
+    (line 4 , col 70) to (line 4 , col 79)  
+
+exit: 1

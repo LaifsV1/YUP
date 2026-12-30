@@ -13,10 +13,15 @@ import YUP.Proofs
 import YUP.Erase
 import YUP.Built
 import YUP.Notes
+import YUP.Names
 import YUP.Typing
 import YUP.Infer
 import YUP.Checks
 import YUP.SoundPoly
 import YUP.Files
+import YUP.WellTyped
+import YUP.Written
 import YUP.CongruencePoly
 import YUP.ChecksPoly
+import YUP.Fixed
+import YUP.Found

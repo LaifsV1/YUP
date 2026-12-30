@@ -1,0 +1,6 @@
+Signatures: p : nat -> prop ; r : 'a list -> prop ; c : prop ;
+Definitions: [d] : {r []} ;
+Theorem [t] :
+  Statement: {r (zero :: [])} => {r (zero :: [])}
+  Proof: assume [a] . by [a]
+QED.

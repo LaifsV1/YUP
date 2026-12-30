@@ -1,0 +1,2 @@
+Signatures: f : nat -> nat ; g : nat -> nat ; k : nat -> nat ;
+Definitions: [a] : forall n : nat . f n = k (g n) : nat ; [b] : forall n : nat . g n = k (f n) : nat ;

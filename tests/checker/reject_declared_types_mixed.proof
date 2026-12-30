@@ -1,0 +1,3 @@
+Types: a ; b ;
+Signatures: g : b -> nat ;
+Theorem [t] : Statement: forall x : a . g x = g x : nat Proof: assume x : a . by evaluation QED.

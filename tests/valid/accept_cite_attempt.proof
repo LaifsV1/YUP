@@ -1,0 +1,6 @@
+Signatures: h : 'a -> 'b -> nat ; g : 'a -> 'a -> nat ; q : nat ;
+Definitions: [m] : h [] [] = q : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool . forall c : bool list . a = [] : nat list => c = [] : bool list => h a c = q : nat
+  Proof: assume a : nat list . assume b : bool . assume c : bool list . assume [a] . assume [c] . equality on ([a] ; [c] ; [m])
+QED.

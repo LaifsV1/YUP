@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . forall n : 'a list . x = x : 'a
+  Proof: assume x : 'a . by induction on list : case [] : by evaluation case (y :: ys) : [IH] : x = x : 'a . by [IH] : x = x : 'a
+QED.

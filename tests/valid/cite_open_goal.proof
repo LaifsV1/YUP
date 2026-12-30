@@ -1,0 +1,5 @@
+(* the type of [] in the goal is not known, and [m] is used at that type *)
+Signatures: f : 'a list -> nat ; q : nat ;
+Definitions: [m] : f [] = q : nat ;
+Theorem [t] : Statement: Truth
+ Proof: we know [k] : f [] = q : nat because equality on ([m]) . tt QED.

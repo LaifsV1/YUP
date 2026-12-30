@@ -1,13 +1,7 @@
 
     ***Opening file: checker/capture_list_induction_head.proof.....[done]***
     ***Lexing and Parsing file..........[done]*** 
-    ***Checking file...............
-[warning]: incomplete proof for ((y :: ys) = (y :: ys) : (nat list)) 
-    (line 9 , col 32) to (line 9 , col 36)  
-
-[warning]: incomplete proof for (nil = nil : (nat list)) 
-    (line 8 , col 18) to (line 8 , col 22)  
-.....[error]***
+    ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Variable 'y' 
 is already used in the goal or a hypothesis (variable not fresh), use a new name. 

@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . x = x : 'a => Falsity or x = x : 'a
+  Proof: assume x : 'a . assume [h] . ((by [h] : x = x : 'a) on the right)
+QED.

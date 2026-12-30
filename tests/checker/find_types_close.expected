@@ -3,8 +3,8 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-Could not prove term '(g x)' entails term 'zero' in proof by equality. 
-Encountered while evaluating 'by equality' clause. 
+Could not prove that '(g x)' and 'zero' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
 Encountered while evaluating '=>' introduction. 
 Encountered while evaluating 'forall' introduction.  
     (line 9 , col 8) to (line 9 , col 31)  

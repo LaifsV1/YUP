@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall l : nat list . exists x : nat . exists m : nat list . l = x :: m : nat list
+  Proof: by induction on list : case [] : tt case (x :: xs) : [_] . choose x . choose xs . by evaluation
+QED.

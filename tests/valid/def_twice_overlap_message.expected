@@ -1,0 +1,11 @@
+
+    ***Opening file: valid/def_twice_overlap_message.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: [a] and [b] both apply to ((f (suc zero)) (suc zero)); 
+the equations for f are accepted unchecked. 
+    (line 2 , col 72) to (line 2 , col 116)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

@@ -57,6 +57,19 @@ def Pat.varsL : List Pat → List Nat
   | p :: ps => p.vars ++ Pat.varsL ps
 end
 
+mutual
+/-- sub(p): the smaller parts of a pattern -/
+def Pat.sub : Pat → List Pat
+  | .suc p      => p :: p.sub
+  | .cons p q   => p :: q :: (p.sub ++ q.sub)
+  | .pair p q   => p :: q :: (p.sub ++ q.sub)
+  | .con _ _ ps => ps ++ Pat.subL ps
+  | _           => []
+def Pat.subL : List Pat → List Pat
+  | []      => []
+  | p :: ps => p.sub ++ Pat.subL ps
+end
+
 abbrev Binds := List (Nat × V)
 
 mutual
@@ -195,8 +208,8 @@ def Tm.head : Tm → Tm
   | .app t _ => t.head
   | t        => t
 
-/-- every call of f is applied to n arguments, the k-th a variable in S -/
-inductive Good (f n k : Nat) (S : Nat → Prop) : Tm → Prop where
+/-- every call of f is applied to n arguments, the k-th in S -/
+inductive Good (f n k : Nat) (S : Tm → Prop) : Tm → Prop where
   | fv {x : Nat} : x ≠ f → Good f n k S (.fv x)
   | bv {i : Nat} : Good f n k S (.bv i)
   | tt : Good f n k S .tt
@@ -210,12 +223,10 @@ inductive Good (f n k : Nat) (S : Nat → Prop) : Tm → Prop where
   | app {t u : Tm} : (Tm.app t u).head ≠ .fv f → Good f n k S t → Good f n k S u →
       Good f n k S (.app t u)
   | call {as : List Tm} : as.length = n → (∀ a ∈ as, Good f n k S a) →
-      (∃ x, as[k]? = some (.bv x) ∧ S x) → Good f n k S (apps (.fv f) as)
+      (∃ t, as[k]? = some t ∧ S t) → Good f n k S (apps (.fv f) as)
 
-/-- p is not a variable, so its variables are strictly inside the value it matches -/
-def Pat.isVar : Pat → Prop
-  | .var _ => True
-  | _      => False
+/-- t ∈ sub(p_k) -/
+def Smaller (ps : List Pat) (k : Nat) (t : Tm) : Prop := ∃ p, ps[k]? = some p ∧ ∃ q ∈ p.sub, t = q.toTm
 
 /-! ## Running definitions -/
 
@@ -603,100 +614,20 @@ theorem Pat.matchL_keys : ∀ (ps : List Pat) (vs : List V) (bs : Binds),
   | _ :: _, [], bs, h => by simp [Pat.matchL] at h
 end
 
-mutual
-theorem Pat.match_size : ∀ (p : Pat) (v : V) (bs : Binds) (iu : Nat × V), p.match v = some bs → iu ∈ bs →
-    sizeOf iu.2 ≤ sizeOf v ∧ (¬ p.isVar → sizeOf iu.2 < sizeOf v)
-  | .var i, v, bs, iu, h, hm => by
-    simp [Pat.match] at h; subst h; simp at hm; subst hm; simp [Pat.isVar]
-  | .zero, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i k; cases k <;> (try simp [Pat.match] at h); subst h; simp at hm
-  | .suc p, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i k; cases k <;> simp [Pat.match] at h
-    have := (Pat.match_size p _ bs iu h hm).1
-    simp at this ⊢; omega
-  | .nil, v, bs, iu, h, hm => by cases v <;> (try simp [Pat.match] at h); subst h; simp at hm
-  | .tt, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i x; cases x <;> (try simp [Pat.match] at h); subst h; simp at hm
-  | .ff, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i x; cases x <;> (try simp [Pat.match] at h); subst h; simp at hm
-  | .cons p q, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i a b
-    cases hp : p.match a <;> cases hq : q.match b <;> simp [hp, hq] at h
-    subst h
-    rcases List.mem_append.mp hm with hm | hm
-    · have := (Pat.match_size p a _ iu hp hm).1; simp; omega
-    · have := (Pat.match_size q b _ iu hq hm).1; simp; omega
-  | .pair p q, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i a b
-    cases hp : p.match a <;> cases hq : q.match b <;> simp [hp, hq] at h
-    subst h
-    rcases List.mem_append.mp hm with hm | hm
-    · have := (Pat.match_size p a _ iu hp hm).1; simp; omega
-    · have := (Pat.match_size q b _ iu hq hm).1; simp; omega
-  | .con d c ps, v, bs, iu, h, hm => by
-    cases v <;> (try simp [Pat.match] at h)
-    rename_i d' c' ws
-    obtain ⟨w, hw, hle⟩ := Pat.matchL_size ps ws bs iu h.2 hm
-    have := List.sizeOf_lt_of_mem hw
-    simp; omega
-theorem Pat.matchL_size : ∀ (ps : List Pat) (vs : List V) (bs : Binds) (iu : Nat × V),
-    Pat.matchL ps vs = some bs → iu ∈ bs → ∃ w ∈ vs, sizeOf iu.2 ≤ sizeOf w
-  | [], [], bs, iu, h, hm => by simp [Pat.matchL] at h; subst h; simp at hm
-  | p :: ps, w :: ws, bs, iu, h, hm => by
+/-- the k-th pattern matches the k-th value, and what it binds is bound -/
+theorem Pat.matchL_get : ∀ (ps : List Pat) (vs : List V) (bs : Binds), Pat.matchL ps vs = some bs →
+    ∀ (k : Nat) (p : Pat), ps[k]? = some p → ∃ v b, vs[k]? = some v ∧ p.match v = some b ∧ ∀ iu ∈ b, iu ∈ bs
+  | [], _, _, _, k, p, hk => by simp at hk
+  | _ :: _, [], bs, h, _, _, _ => by simp [Pat.matchL] at h
+  | p :: ps, w :: ws, bs, h, k, q, hk => by
     simp only [Pat.matchL] at h
     cases hp : p.match w <;> cases hq : Pat.matchL ps ws <;> simp [hp, hq] at h
     subst h
-    rcases List.mem_append.mp hm with hm | hm
-    · exact ⟨w, List.mem_cons_self .., (Pat.match_size p w _ iu hp hm).1⟩
-    · obtain ⟨w', hw', hle⟩ := Pat.matchL_size ps ws _ iu hq hm
-      exact ⟨w', List.mem_cons_of_mem _ hw', hle⟩
-  | [], _ :: _, bs, iu, h, hm => by simp [Pat.matchL] at h
-  | _ :: _, [], bs, iu, h, hm => by simp [Pat.matchL] at h
-end
-
-theorem Pat.varsL_mem : ∀ (ps : List Pat) (k : Nat) (hk : k < ps.length) (i : Nat),
-    i ∈ ps[k].vars → i ∈ Pat.varsL ps
-  | p :: ps, 0, _, i, h => by simp [Pat.varsL]; exact Or.inl h
-  | p :: ps, k + 1, hk, i, h => by
-    simp only [Pat.varsL, List.mem_append]
-    exact Or.inr (Pat.varsL_mem ps k (by simpa using hk) i (by simpa using h))
-
-/-- with linear patterns, a variable of the k-th pattern is bound by matching the k-th value -/
-theorem Pat.matchL_from : ∀ (ps : List Pat) (vs : List V) (bs : Binds), Pat.matchL ps vs = some bs →
-    (Pat.varsL ps).Nodup → ∀ (k : Nat) (hk : k < ps.length) (iu : Nat × V), iu ∈ bs →
-    iu.1 ∈ ps[k].vars → ∃ v b, vs[k]? = some v ∧ ps[k].match v = some b ∧ iu ∈ b
-  | [], [], bs, _, _, k, hk, _, _, _ => by simp at hk
-  | p :: ps, w :: ws, bs, h, hnd, k, hk, iu, hm, hv => by
-    simp only [Pat.matchL] at h
-    cases hp : p.match w <;> cases hq : Pat.matchL ps ws <;> simp [hp, hq] at h
-    subst h
-    rename_i x y
-    have hkx := Pat.match_keys p w x hp
-    have hky := Pat.matchL_keys ps ws y hq
-    simp only [Pat.varsL, List.nodup_append] at hnd
-    rcases List.mem_append.mp hm with hm | hm
-    · cases k with
-      | zero => exact ⟨w, x, rfl, by simpa using hp, hm⟩
-      | succ k =>
-        have h1 : iu.1 ∈ p.vars := by rw [← hkx]; exact List.mem_map_of_mem hm
-        have h2 : iu.1 ∈ Pat.varsL ps := Pat.varsL_mem ps k (by simpa using hk) _ (by simpa using hv)
-        exact absurd rfl (hnd.2.2 _ h1 _ h2)
-    · cases k with
-      | zero =>
-        have h1 : iu.1 ∈ Pat.varsL ps := by rw [← hky]; exact List.mem_map_of_mem hm
-        exact absurd rfl (hnd.2.2 _ (by simpa using hv) _ h1)
-      | succ k =>
-        obtain ⟨v, b, h1, h2, h3⟩ := Pat.matchL_from ps ws y hq hnd.2.1 k (by simpa using hk) iu hm
-          (by simpa using hv)
-        exact ⟨v, b, by simpa using h1, by simpa using h2, h3⟩
-  | [], _ :: _, bs, h, _, _, _, _, _, _ => by simp [Pat.matchL] at h
-  | _ :: _, [], bs, h, _, _, _, _, _, _ => by simp [Pat.matchL] at h
+    cases k with
+    | zero => simp at hk; subst hk; exact ⟨w, _, rfl, hp, fun iu h => List.mem_append_left _ h⟩
+    | succ k =>
+      obtain ⟨v, b, h1, h2, h3⟩ := Pat.matchL_get ps ws _ hq k q (by simpa using hk)
+      exact ⟨v, b, by simpa using h1, h2, fun iu h => List.mem_append_right _ (h3 iu h)⟩
 
 theorem Pat.toTmL_eq : ∀ ps : List Pat, Pat.toTmL ps = ps.map Pat.toTm
   | [] => rfl
@@ -772,6 +703,89 @@ theorem pat_run (hno : NoOverlap defs) (hwf : sg.WF) {Δ : List Ty} {e : Nat →
     · have := run_con_spine hrs [] (.con d c) .con (by simp [hl])
       simpa [Pat.toTm, Pat.toTmL_eq] using this
     · simp [Pat.match, hms]
+
+/-- a pattern that matches v has the value v, where its variables have the values they are bound to; and
+    the values of its smaller parts are smaller than v -/
+theorem match_run {Δ : List Ty} {e : Nat → V} {p : Pat} {τ : Ty} (hp : PT sg Δ p τ) :
+    ∀ {v : V} {bs : Binds}, p.match v = some bs → (∀ iu ∈ bs, iu.2 = e iu.1) →
+      Run sg ψ defs (.ev e p.toTm) v ∧ ∀ q ∈ p.sub, ∃ w, Run sg ψ defs (.ev e q.toTm) w ∧ sizeOf w < sizeOf v := by
+  induction hp with
+  | @var i _ h =>
+    intro v bs hm he
+    simp [Pat.match] at hm; subst hm
+    have : v = e i := he (i, v) (by simp)
+    subst this; exact ⟨.bv, by simp [Pat.sub]⟩
+  | zero | nil | tt | ff =>
+    intro v bs hm _
+    refine ⟨?_, by simp [Pat.sub]⟩
+    unfold Pat.match at hm; split at hm <;> simp_all <;> constructor
+  | suc _ ih =>
+    intro v bs hm he
+    cases v <;> (try simp [Pat.match] at hm)
+    rename_i k; cases k <;> simp [Pat.match] at hm
+    obtain ⟨hr, hs⟩ := ih hm he
+    refine ⟨.suc hr, fun q hq => ?_⟩
+    simp only [Pat.sub, List.mem_cons] at hq
+    rcases hq with rfl | hq
+    · exact ⟨_, hr, by simp⟩
+    · obtain ⟨w, h1, h2⟩ := hs q hq; exact ⟨w, h1, by simp at h2 ⊢; omega⟩
+  | @cons p q _ _ _ ihp ihq | @pair p q _ _ _ _ ihp ihq =>
+    intro v bs hm he
+    cases v <;> (try simp [Pat.match] at hm)
+    rename_i a b
+    cases hp : p.match a <;> cases hq : q.match b <;> simp [hp, hq] at hm
+    subst hm
+    obtain ⟨hr, hs⟩ := ihp hp (fun iu h => he iu (List.mem_append_left _ h))
+    obtain ⟨hr', hs'⟩ := ihq hq (fun iu h => he iu (List.mem_append_right _ h))
+    refine ⟨by constructor <;> assumption, fun q hq => ?_⟩
+    simp only [Pat.sub, List.mem_cons, List.mem_append] at hq
+    rcases hq with rfl | rfl | hq | hq
+    · exact ⟨_, hr, by simp; omega⟩
+    · exact ⟨_, hr', by simp; omega⟩
+    · obtain ⟨w, h1, h2⟩ := hs q hq; exact ⟨w, h1, by simp; omega⟩
+    · obtain ⟨w, h1, h2⟩ := hs' q hq; exact ⟨w, h1, by simp; omega⟩
+  | @con d c ps qs hc hl _ ih =>
+    intro v bs hm he
+    cases v <;> (try simp [Pat.match] at hm)
+    rename_i d' c' ws
+    obtain ⟨⟨rfl, rfl⟩, hm⟩ := hm
+    have go : ∀ {qs : List Pat} {ws : List V} {bs : Binds},
+        (∀ q ∈ qs, ∀ {v : V} {bs : Binds}, q.match v = some bs → (∀ iu ∈ bs, iu.2 = e iu.1) →
+          Run sg ψ defs (.ev e q.toTm) v ∧ ∀ q' ∈ q.sub, ∃ w, Run sg ψ defs (.ev e q'.toTm) w ∧ sizeOf w < sizeOf v) →
+        Pat.matchL qs ws = some bs → (∀ iu ∈ bs, iu.2 = e iu.1) →
+        Forall2 (fun a v => Run sg ψ defs (.ev e a) v) (qs.map Pat.toTm) ws ∧
+          ∀ q' ∈ qs ++ Pat.subL qs, ∃ w, Run sg ψ defs (.ev e q'.toTm) w ∧ ∃ v ∈ ws, sizeOf w ≤ sizeOf v := by
+      intro qs
+      induction qs with
+      | nil => intro ws bs _ hm _; cases ws <;> simp [Pat.matchL] at hm; exact ⟨.nil, by simp [Pat.subL]⟩
+      | cons q qs ih =>
+        intro ws bs hq hm he
+        cases ws with
+        | nil => simp [Pat.matchL] at hm
+        | cons w ws =>
+          simp only [Pat.matchL] at hm
+          cases h1 : q.match w <;> cases h2 : Pat.matchL qs ws <;> simp [h1, h2] at hm
+          subst hm
+          obtain ⟨hr, hs⟩ := hq q (List.mem_cons_self ..) h1 (fun iu h => he iu (List.mem_append_left _ h))
+          obtain ⟨hr', hs'⟩ := ih (fun q h => hq q (List.mem_cons_of_mem _ h)) h2 (fun iu h => he iu (List.mem_append_right _ h))
+          refine ⟨.cons hr hr', fun q' h => ?_⟩
+          simp only [Pat.subL, List.cons_append, List.mem_cons, List.mem_append] at h
+          have tl : q' ∈ qs ++ Pat.subL qs → ∃ w', Run sg ψ defs (.ev e q'.toTm) w' ∧ ∃ v ∈ w :: ws, sizeOf w' ≤ sizeOf v :=
+            fun h => by obtain ⟨x, h1, v, h2, h3⟩ := hs' q' h; exact ⟨x, h1, v, List.mem_cons_of_mem _ h2, h3⟩
+          rcases h with rfl | h | h | h
+          · exact ⟨w, hr, w, List.mem_cons_self .., Nat.le_refl _⟩
+          · exact tl (List.mem_append_left _ h)
+          · obtain ⟨x, h1, h2⟩ := hs q' h; exact ⟨x, h1, w, List.mem_cons_self .., Nat.le_of_lt h2⟩
+          · exact tl (List.mem_append_right _ h)
+    obtain ⟨hr, hs⟩ := go (fun q hq => by
+      obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hq; exact ih i hi (by omega)) hm he
+    constructor
+    · have := run_con_spine hr [] (.con d c) .con (by simp [hl])
+      simpa [Pat.toTm, Pat.toTmL_eq] using this
+    · intro q hq
+      obtain ⟨w, h1, v, h2, h3⟩ := hs q (by simpa [Pat.sub] using hq)
+      have := List.sizeOf_lt_of_mem h2
+      exact ⟨w, h1, by simp; omega⟩
 
 theorem match_typed (hno : NoOverlap defs) (hwf : sg.WF) {Δ : List Ty} {p : Pat} {τ : Ty}
     (hp : PT sg Δ p τ) : ∀ {v : V} {bs : Binds}, (Mdl sg ψ defs hno).has τ v → p.match v = some bs →
@@ -885,12 +899,12 @@ def CallOK (hno : NoOverlap defs) (f : Nat) : Prop :=
   ∀ vs, Forall2 (fun t v => (Mdl sg ψ defs hno).has t v) (tyOf ψ f).args vs →
     ∃ w, Run sg ψ defs (.call f vs) w ∧ (Mdl sg ψ defs hno).has (tyOf ψ f).res w
 
-theorem evT (hno : NoOverlap defs) (hwf : sg.WF) (rank : Nat → Nat) {f k : Nat} {S : Nat → Prop}
+theorem evT (hno : NoOverlap defs) (hwf : sg.WF) (rank : Nat → Nat) {f k : Nat} {S : Tm → Prop}
     {Δ : List Ty} {e : Nat → V}
     (he : ∀ i t, Δ[i]? = some t → (Mdl sg ψ defs hno).has t (e i))
     (hlow : ∀ g, g ≠ f → rank g < rank f → CallOK sg ψ defs hno g)
     (hself : ∀ vs, Forall2 (fun t v => (Mdl sg ψ defs hno).has t v) (tyOf ψ f).args vs →
-      (∃ x, S x ∧ vs.getD k J = e x) →
+      (∃ t, S t ∧ Run sg ψ defs (.ev e t) (vs.getD k J)) →
       ∃ w, Run sg ψ defs (.call f vs) w ∧ (Mdl sg ψ defs hno).has (tyOf ψ f).res w) :
     ∀ {t : Tm}, Good f (ar ψ f) k S t → ∀ {τ : Ty}, TT sg ψ Δ t τ →
       (∀ g ∈ t.fvs, g ≠ f → rank g < rank f) →
@@ -981,17 +995,15 @@ theorem evT (hno : NoOverlap defs) (hwf : sg.WF) (rank : Nat → Nat) {f k : Nat
           exact ⟨v :: vs, .cons hv hvs, .cons htv htvs⟩
       obtain ⟨vs, hvs, htvs⟩ := collect hts (fun a ha => ih a ha)
         (fun a ha g hg => hr g (fvs_apps as (.fv f) g (Or.inr ⟨a, ha, hg⟩)))
-      obtain ⟨x, hkx, hSx⟩ := hk
+      obtain ⟨t, hkx, hSt⟩ := hk
       have hkl : k < as.length := (List.getElem?_eq_some_iff.mp hkx).1
-      have hvk : vs.getD k J = e x := by
+      have hvk : Run sg ψ defs (.ev e t) (vs.getD k J) := by
         have hl' := forall2_length hvs
         have hr' := idx_of_forall2 hvs k hkl (by omega)
-        have : as[k] = .bv x := (List.getElem?_eq_some_iff.mp hkx).2
-        rw [this] at hr'
-        have key : ∀ w, Run sg ψ defs (.ev e (.bv x)) w → w = e x := by intro w h; cases h; rfl
-        simp [List.getD, List.getElem?_eq_getElem (show k < vs.length by omega), key _ hr']
+        rw [(List.getElem?_eq_some_iff.mp hkx).2] at hr'
+        simpa [List.getD, List.getElem?_eq_getElem (show k < vs.length by omega)] using hr'
       obtain ⟨w, hw, htw⟩ := hself vs (by rw [tyOf_some hl, ← hts']; exact htvs)
-        ⟨x, hSx, hvk⟩
+        ⟨t, hSt, hvk⟩
       have hpos : 0 < ar ψ f := by rw [← hlen]; omega
       refine ⟨w, run_spine_full hvs [] (.fv f) (.fvTag hpos) (by intro h; simp [h] at hkl)
         (by simp [hlen]) (by simpa using hw), ?_⟩
@@ -1002,15 +1014,14 @@ theorem evT (hno : NoOverlap defs) (hwf : sg.WF) (rank : Nat → Nat) {f k : Nat
 variable (sg ψ) in
 /-- an equation  ∀ x̄ . f p₁ ... pₙ = r  that passes the checks: f is declared with n arguments, the
     patterns and r are typed, the patterns are linear and bind every variable, every call of f in r
-    has all n arguments with the (kf f)-th a variable strictly inside the (kf f)-th pattern, and
+    has all n arguments with the (kf f)-th a smaller part of the (kf f)-th pattern, and
     every other name in r has a smaller rank -/
 def EntryOK (rank kf : Nat → Nat) (en : Entry) : Prop :=
   ∃ τ, lookup ψ en.f = some τ ∧ en.pats.length = τ.args.length ∧
     (∀ i (h1 : i < en.pats.length) (h2 : i < τ.args.length), PT sg en.vars en.pats[i] τ.args[i]) ∧
     TT sg ψ en.vars en.rhs τ.res ∧
     (Pat.varsL en.pats).Nodup ∧ (∀ i, i < en.vars.length → i ∈ Pat.varsL en.pats) ∧
-    Good en.f τ.args.length (kf en.f)
-      (fun x => ∃ p, en.pats[kf en.f]? = some p ∧ ¬ p.isVar ∧ x ∈ p.vars) en.rhs ∧
+    Good en.f τ.args.length (kf en.f) (Smaller en.pats (kf en.f)) en.rhs ∧
     (∀ g ∈ en.rhs.fvs, g ≠ en.f → rank g < rank en.f)
 
 variable (sg ψ defs) in
@@ -1037,6 +1048,16 @@ theorem lookup_of_key : ∀ (bs : Binds) (i : Nat), i ∈ bs.map Prod.fst → �
 theorem envOf_key {bs : Binds} {i : Nat} (h : i ∈ bs.map Prod.fst) : ∃ u, envOf bs i = u ∧ (i, u) ∈ bs := by
   obtain ⟨u, h1, h2⟩ := lookup_of_key bs i h
   exact ⟨u, by simp [envOf, h1], h2⟩
+
+theorem envOf_mem : ∀ {bs : Binds}, (bs.map Prod.fst).Nodup → ∀ {iu}, iu ∈ bs → envOf bs iu.1 = iu.2
+  | (j, u) :: bs, hnd, iu, h => by
+    simp only [List.map_cons, List.nodup_cons] at hnd
+    rcases List.mem_cons.mp h with rfl | hm
+    · simp [envOf, List.lookup]
+    · have hne : (iu.1 == j) = false := by
+        simp only [beq_eq_false_iff_ne]; rintro rfl; exact hnd.1 (List.mem_map_of_mem hm)
+      have := envOf_mem hnd.2 hm
+      simpa [envOf, List.lookup, hne] using this
 
 theorem dv_rt {τ : Ty} (h : Inh sg τ) : RT sg τ (dv sg τ) := by
   unfold dv; simp only [h, dite_true]; exact Classical.choose_spec h
@@ -1094,25 +1115,22 @@ theorem callOK_all {rank kf : Nat → Nat} (hc : Checked sg ψ defs rank kf) :
               obtain ⟨u, hu, hmem⟩ := envOf_key hk
               obtain ⟨t', ht', hu'⟩ := hbt _ hmem
               rw [hi] at ht'; cases ht'; rw [hu]; exact hu'
-            have hS : ∀ x, (∃ p, en.pats[kf en.f]? = some p ∧ ¬ p.isVar ∧ x ∈ p.vars) →
-                sizeOf (envOf bs x) < B := by
-              intro x ⟨p, hp, hnv, hx⟩
+            have hS : ∀ t, Smaller en.pats (kf en.f) t → ∀ w, Run sg ψ defs (.ev (envOf bs) t) w → sizeOf w < B := by
+              intro t ⟨p, hp, q, hq, ht⟩ w hw
+              subst ht
               have hkl := (List.getElem?_eq_some_iff.mp hp).1
-              have hpk : en.pats[kf en.f] = p := (List.getElem?_eq_some_iff.mp hp).2
-              have hk : x ∈ bs.map Prod.fst := by
-                rw [hkeys]; exact Pat.varsL_mem _ _ hkl x (by rw [hpk]; exact hx)
-              obtain ⟨u, hu, hmem⟩ := envOf_key hk
-              obtain ⟨v, b, hv, hpm, hb⟩ := Pat.matchL_from _ _ _ hmb hnd (kf en.f) hkl (x, u) hmem
-                (by rw [hpk]; exact hx)
-              rw [hpk] at hpm
-              have hlt := (Pat.match_size p v b (x, u) hpm hb).2 hnv
+              obtain ⟨v, b, hv, hpm, hb⟩ := Pat.matchL_get _ _ _ hmb _ _ hp
+              have hpt' : PT sg en.vars p (τ.args[kf en.f]'(by omega)) := by
+                have := hpt (kf en.f) hkl (by omega)
+                rwa [(List.getElem?_eq_some_iff.mp hp).2] at this
+              obtain ⟨w', hw', hlt⟩ := (match_run hpt' hpm
+                (fun iu hiu => (envOf_mem (hkeys ▸ hnd) (hb iu hiu)).symm)).2 q hq
               have hgd : vs.getD (kf en.f) J = v := by simp [List.getD, hv]
-              rw [hu]; rw [hgd] at hsize; simp at hlt; omega
-            have hgood' : Good en.f (ar ψ en.f) (kf en.f)
-                (fun x => ∃ p, en.pats[kf en.f]? = some p ∧ ¬ p.isVar ∧ x ∈ p.vars) en.rhs := by
+              rw [Run.det hno hw hw']; rw [hgd] at hsize; omega
+            have hgood' : Good en.f (ar ψ en.f) (kf en.f) (Smaller en.pats (kf en.f)) en.rhs := by
               rw [ar, hty]; exact hgood
             obtain ⟨w, hw, htw⟩ := evT hno hwf rank he hlow
-              (fun vs h ⟨x, hx, hvx⟩ => ihB vs h (by rw [hvx]; exact hS x hx)) hgood' htt hrank
+              (fun vs h ⟨t, ht, hr⟩ => ihB vs h (hS t ht _ hr)) hgood' htt hrank
             exact ⟨w, .hit hen rfl hmb hw, by rw [hty]; exact htw⟩
           · have hmiss : ∀ en ∈ defs, en.f = f → Pat.matchL en.pats vs = none := by
               intro en hen hef
@@ -1187,8 +1205,7 @@ theorem entry_holds {rank kf : Nat → Nat} (hc : Checked sg ψ defs rank kf) (e
     intro i t hi
     rw [hagree i (List.getElem?_eq_some_iff.mp hi).1]; exact he i t hi
   have hok := callOK_all hc
-  have hgood : Good en.f (ar ψ en.f) (kf en.f)
-      (fun x => ∃ p, en.pats[kf en.f]? = some p ∧ ¬ p.isVar ∧ x ∈ p.vars) en.rhs := by
+  have hgood : Good en.f (ar ψ en.f) (kf en.f) (Smaller en.pats (kf en.f)) en.rhs := by
     rw [ar, hty]; exact hgood0
   obtain ⟨w, hw, _⟩ := evT hno hwf rank he' (fun g _ _ => hok g) (fun vs h _ => hok en.f vs h)
     hgood htt hrank
@@ -1280,7 +1297,7 @@ example : ¬ D [] [(0, .arrow .nat .nat)] (exDefs.map Entry.toF) .bot := by
         simp at h1; subst h1; exact .suc (.var rfl)
       · intro i hi; simp at hi; subst hi; simp [Pat.varsL, Pat.vars]
       · show Good 0 1 0 _ (apps (.fv 0) [.bv 0])
-        exact .call rfl (by simp; exact .bv) ⟨0, rfl, .suc (.var 0), rfl, id, by simp [Pat.vars]⟩
+        exact .call rfl (by simp; exact .bv) ⟨.bv 0, rfl, .suc (.var 0), rfl, .var 0, by simp [Pat.sub], rfl⟩
 
 /-! ## Example: map g [] = [], map g (x :: xs) = g x :: map g xs passes the checks -/
 
@@ -1336,6 +1353,6 @@ example : ¬ D [] [(0, mapTy)] (mapDefs.map Entry.toF) .bot := by
         · omega
       · intro i hi; simp at hi; simp [Pat.varsL, Pat.vars]; omega
       · exact .cons (.app (by simp [Tm.head]) .bv .bv)
-          (.call rfl (by simp; exact ⟨.bv, .bv⟩) ⟨0, rfl, .cons (.var 1) (.var 0), rfl, id, by simp [Pat.vars]⟩)
+          (.call rfl (by simp; exact ⟨.bv, .bv⟩) ⟨.bv 0, rfl, .cons (.var 1) (.var 0), rfl, .var 0, by simp [Pat.sub], rfl⟩)
 
 end YUP

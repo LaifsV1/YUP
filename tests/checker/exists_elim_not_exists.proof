@@ -1,0 +1,5 @@
+(* 'we know ... with x because' with a hypothesis that is not 'exists x : t . A' *)
+Theorem [t] :
+  Statement: Truth => Truth
+  Proof: assume [a] . we know [b] with x because [a] . tt
+QED.

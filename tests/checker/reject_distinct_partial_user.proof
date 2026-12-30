@@ -1,0 +1,6 @@
+Types: t = a | b of nat ; 
+Signatures: h : (nat -> t) -> nat ;
+Theorem [t] :
+  Statement: (a = b : t) => Falsity
+  Proof: by distinctness
+QED.

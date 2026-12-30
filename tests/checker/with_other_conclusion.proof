@@ -1,0 +1,7 @@
+(* no argument of [all] can give the goal, so the error does not say that one is missing *)
+Signatures: p : nat -> prop ; q : nat -> prop ;
+Definitions: [all] : Truth => forall n : nat . {p n} ;
+Theorem [t] :
+  Statement: Truth => {q zero}
+  Proof: assume [a] . [all] with ([a])
+QED.

@@ -112,7 +112,7 @@ Taken:
 - **The checks** (notes, section 15), on all the entries for `f` together, wherever they are in the file and its libraries:
   1. each variable of the `forall`s occurs exactly once in the arguments;
   2. no two entries apply to the same arguments;
-  3. one argument position gets smaller in every recursive call: every call of `f` has all its arguments, and at that position a variable strictly inside that argument's pattern (so `f` is never used without its arguments);
+  3. one argument position gets smaller in every recursive call: every call of `f` has all its arguments, and at that position a smaller part of that argument's pattern (so `f` is never used without its arguments);
   4. no cycles: no functions defined in terms of each other (in any order in the file).
 - **Missing cases** are a separate warning, with an example (`the equations for half do not cover (half (suc zero))`); they leave the function unknown there and cannot make a file inconsistent. Not reported for a function that an assumption mentions (0.12.0.3; before, that has conditional entries).
 - **Warnings, not errors**: a failed check prints a warning ending "the equations for f are accepted unchecked", and the final line is unchanged, since every entry of `Definitions` may be an assumption. `--strict-definitions` rejects the file instead (missing cases stay warnings).

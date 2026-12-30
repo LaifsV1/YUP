@@ -1,0 +1,3 @@
+(* fails: [A] is the second hypothesis, Q *)
+Signatures: P : prop ; Q : prop ;
+Theorem [t] : Statement: P and Q => P Proof: assume [h] . we know ([A] , [A]) because [h] . by [A] QED.

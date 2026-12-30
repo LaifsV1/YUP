@@ -1,0 +1,40 @@
+(* a recursive call on any smaller part of the pattern, not only a variable (notes, section 15) *)
+Imports: nat_arith ;
+Signatures:
+    fib : nat -> nat ;
+    and' : bool -> bool -> bool ;
+    le : nat -> nat -> bool ;
+    sorted : nat list -> bool ;
+    last : 'a -> 'a list -> 'a ;
+    down : nat -> nat ;
+Definitions:
+    [fib zero] : fib zero = zero : nat ;
+    [fib one] : fib (suc zero) = suc zero : nat ;
+    [fib suc] : forall n : nat . fib (suc (suc n)) = plus (fib (suc n)) (fib n) : nat ;
+    [and true] : forall b : bool . and' true b = b : bool ;
+    [and false] : forall b : bool . and' false b = false : bool ;
+    [le zero] : forall n : nat . le zero n = true : bool ;
+    [le suc zero] : forall m : nat . le (suc m) zero = false : bool ;
+    [le suc] : forall m : nat . forall n : nat . le (suc m) (suc n) = le m n : bool ;
+    [sorted nil] : sorted [] = true : bool ;
+    [sorted one] : forall x : nat . sorted (x :: []) = true : bool ;
+    [sorted cons] : forall x : nat . forall y : nat . forall ys : nat list .
+        sorted (x :: y :: ys) = and' (le x y) (sorted (y :: ys)) : bool ;
+    [last nil] : forall d : 'b . last d [] = d : 'b ;
+    [last one] : forall d : 'b . forall x : 'b . last d (x :: []) = x : 'b ;
+    [last cons] : forall d : 'b . forall x : 'b . forall y : 'b . forall xs : 'b list .
+        last d (x :: y :: xs) = last d (y :: xs) : 'b ;
+    [down zero] : down zero = zero : nat ;
+    [down suc] : forall n : nat . down (suc n) = down n : nat ;
+Theorem [fib five] :
+    Statement: fib (suc (suc (suc (suc (suc zero))))) = suc (suc (suc (suc (suc zero)))) : nat
+    Proof: by evaluation
+QED.
+Theorem [sorted] :
+    Statement: sorted (zero :: suc zero :: zero :: []) = false : bool
+    Proof: by evaluation
+QED.
+Theorem [last] :
+    Statement: last zero (zero :: suc zero :: []) = suc zero : nat and last true (false :: []) = false : bool
+    Proof: (by evaluation , by evaluation)
+QED.

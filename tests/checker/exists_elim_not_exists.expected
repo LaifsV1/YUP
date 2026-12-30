@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/exists_elim_not_exists.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 'exists x : t . A' but '[a]' points to proposition 
+'Truth'. 
+Encountered while evaluating 'exists' elimination. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 57)  
+
+exit: 1

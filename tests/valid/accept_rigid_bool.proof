@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . x = x : 'a => forall b : bool . x = x : 'a
+  Proof: assume x : 'a . assume [h] . by induction on bool : case true : by [h] : x = x : 'a case false : by [h] : x = x : 'a
+QED.

@@ -13,7 +13,7 @@ OTHERS_ML = Version.ml Helper.ml Types.ml AlphaEquivalence.ml CongruenceClosure.
 all : $(TARGET)
 
 $(TARGET) : $(ROOTS_CMO) $(PARSER_CMO) $(OTHERS_ML)
-	ocamlc -I $(MENHIRLIB) -I parser/ menhirLib.cma $(ROOTS_CMO) $(PARSER_CMO) $(OTHERS_ML) -o $(TARGET)
+	ocamlc -I $(MENHIRLIB) -I +unix -I parser/ unix.cma menhirLib.cma $(ROOTS_CMO) $(PARSER_CMO) $(OTHERS_ML) -o $(TARGET)
 
 parser/ParserDriver.cmo : $(ROOTS_CMO) parser/Parser.cmo parser/Lexer.cmo parser/ParserMessages.cmo parser/ParserDriver.ml
 	$(OCAMLC) -I $(MENHIRLIB) -I parser/ parser/ParserDriver.ml

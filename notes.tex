@@ -280,7 +280,7 @@ Inference Case:
 \[
 \AxiomC{$\psi \vdash$ t $\Rightarrow \tau$'}
 \AxiomC{$\tau = \tau'$}
-\RightLabel{\quad (app)}
+\RightLabel{\quad (infer)}
 \BinaryInfC{$\psi \vdash$ t $\Leftarrow$ $\tau$}
 \DisplayProof
 \]
@@ -352,20 +352,20 @@ Quantifier Propositions:
 \begin{center}
 \tt
 \begin{tabular} {rl}
-infer_term &: $\psi$ $\rightarrow$ t $\rightarrow$ $\tau$ option
+infer_term &: $\psi$ $\rightarrow$ t $\rightarrow$ $\tau$ result
 \\
-check_term &: $\psi$ $\rightarrow$ t $\rightarrow$ $\tau$ $\rightarrow$ unit option
+check_term &: $\psi$ $\rightarrow$ t $\rightarrow$ $\tau$ $\rightarrow$ unit result
 \\
-check_prop &: $\psi$ $\rightarrow$ A $\rightarrow$ unit option
+check_prop &: $\psi$ $\rightarrow$ A $\rightarrow$ unit result
 \end{tabular}
 
 \begin{tabular} {rll}
 
-&val infer_term &: ctx -> term -> tp option
+&val infer_term &: ctx -> term -> tp result
 \\
-&val check_term &: ctx -> term -> tp -> unit option
+&val check_term &: ctx -> term -> tp -> unit result
 \\
-&val check_prop &: ctx -> prop -> unit option
+&val check_prop &: ctx -> prop -> unit result
 
 \end{tabular}
 \end{center}
@@ -378,14 +378,15 @@ check_prop &: $\psi$ $\rightarrow$ A $\rightarrow$ unit option
 (proofs)& p , q &::=& by H
 \\ &&|& (p , q)
 \\ &&|& let (H',H'') = H in p
-\\ &&|& (p , q ) either
+\\ &&|& tt $\mid$ Absurd H $\mid$ Left p $\mid$ Right q
+\\ &&|& Assume A [ H ] , p
+\\ &&|& p Therefore A
 \\ &&|& match [H] : (A $\vee$ B) with (
 \\ &&&\qquad \qquad | A [H']: p -> C
 \\ &&&\qquad \qquad | B [H'']: q -> C )
 \\
 (hypotheses context)& $\Gamma$ &::=& \quad $\cdot$ \quad
 \\ &&| & $\Gamma$ , H : A
-\\ &&| & Assume A [ H ] , p
 \end{tabular}
 
 \begin{tabular} {rl}
@@ -394,6 +395,19 @@ $\psi ; \Gamma$ &$\vdash$ p : A
 $\psi $ & $\vdash \Gamma$
 \end{tabular}
 \end{center}
+
+The newest hypothesis with a name is the one that is meant, and the same for $x : \tau \in \psi$:
+\[
+\AxiomC{}
+\UnaryInfC{H : A $\in \Gamma ,$ H : A}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{H : A $\in \Gamma$}
+\AxiomC{H $\neq$ H'}
+\BinaryInfC{H : A $\in \Gamma ,$ H' : B}
+\DisplayProof
+\]
 
 \subsection{Rules}
 Truth and Falsity:
@@ -468,6 +482,7 @@ Implication:
 (p, B [ H' ] via [H], q) : C}
 \DisplayProof
 \]
+(not used: YUP has no syntax for it, see (hyp-label) and (spine-app) in section 9)
 
 \[
 \AxiomC{$\psi ; \Gamma$ , H : A $\vdash$ p : B}
@@ -497,7 +512,7 @@ Using hypotheses:
 \begin{center}
 {\tt
 check_proof : $\psi \rightarrow \Gamma \rightarrow $ P
-$\rightarrow$ A $\rightarrow$ unit option
+$\rightarrow$ A $\rightarrow$ unit result
 }
 \end{center}
 
@@ -507,7 +522,7 @@ $\rightarrow$ A $\rightarrow$ unit option
 Existentials:
 
 \[
-\AxiomC{$\psi ; \Gamma \vdash$ t : $\tau$}
+\AxiomC{$\psi \vdash$ t : $\tau$}
 \AxiomC{$\psi ; \Gamma \vdash$ p : [x $\mapsto$ t] A }
 \RightLabel{\quad ($\exists$ R)}
 \BinaryInfC{$\psi ; \Gamma \vdash$ Choose t ; p : $\exists x : \tau . $A}
@@ -533,7 +548,7 @@ Universals:
 \]
 
 \[
-\AxiomC{$\psi ; \Gamma \vdash$ t : $\tau$}
+\AxiomC{$\psi \vdash$ t : $\tau$}
 \AxiomC{$\psi ; \Gamma$ ,
 H : $\forall x : \tau $ . A ,
 H' : [x $\mapsto$ t] A  $\vdash$ p : C}
@@ -542,8 +557,52 @@ H' : [x $\mapsto$ t] A  $\vdash$ p : C}
 let H' = H with t in p : C}
 \DisplayProof
 \]
+(not used: YUP has no syntax for it, see (hyp-label) and (spine-app) in section 9)
+
+\subsection{Free variables}
+
+\begin{center}
+\begin{tabular}{rll}
+FV($x$) &=& $\{ x \}$ \qquad FV(true) = FV(false) = FV(zero) = FV([]) = $\emptyset$
+\\
+FV(t t') &=& FV(t :: t') = FV(t) $\cup$ FV(t') \qquad FV(suc( t )) = FV(t)
+\\
+\\
+FV($\top$) &=& FV($\bot$) = $\emptyset$
+\\
+FV(A $\circ$ B) &=& FV(A) $\cup$ FV(B) \quad ($\circ \in \{\wedge , \vee , \supset\}$)
+\\
+FV(t = t' : $\tau$) &=& FV(t) $\cup$ FV(t')
+\\
+FV($\forall x : \tau$ . A) &=& FV($\exists x : \tau$ . A) = FV(A) $\setminus \{ x \}$
+\end{tabular}
+\end{center}
 
 \subsection{Substituting terms into variables}
+
+\begin{center}
+\begin{tabular}{rll}
+[$x \mapsto$ t] $x$ &=& t
+\\
+{[$x \mapsto$ t]} $y$ &=& $y$ \quad ($y \neq x$)
+\\
+{[$x \mapsto$ t]} (e e') &=& [$x \mapsto$ t] e [$x \mapsto$ t] e' \quad (the same for suc, ::, and the constants)
+\\
+\\
+{[$x \mapsto$ t]} $\top$ &=& $\top$ \qquad [$x \mapsto$ t] $\bot$ = $\bot$
+\\
+{[$x \mapsto$ t]} (A $\circ$ B) &=& [$x \mapsto$ t] A $\circ$ [$x \mapsto$ t] B
+\quad ($\circ \in \{\wedge , \vee , \supset\}$)
+\\
+{[$x \mapsto$ t]} (e = e' : $\tau$) &=& [$x \mapsto$ t] e = [$x \mapsto$ t] e' : $\tau$
+\\
+{[$x \mapsto$ t]} ($Q x : \tau$ . A) &=& $Q x : \tau$ . A
+\quad ($Q \in \{\forall , \exists\}$)
+\\
+{[$x \mapsto$ t]} ($Q y : \tau$ . A) &=& $Q z : \tau$ . [$x \mapsto$ t] ($y$ $z$) A
+\quad ($y \neq x$ , $z \neq x$ , $z \notin$ FV(t , $Q y : \tau$ . A))
+\end{tabular}
+\end{center}
 
 \begin{center}
 {\tt
@@ -556,7 +615,7 @@ subs = $[x \mapsto z]$
 \begin{tabular}{rl}
 subs_term &: $x \rightarrow $ t $ \rightarrow $ t $\rightarrow$ t
 \\
-subs_prop &: $x\rightarrow$ t $\rightarrow$ A $\rightarrow[x]\rightarrow$ A
+subs_prop &: $x\rightarrow$ t $\rightarrow$ A $\rightarrow$ A
 \end{tabular}
 }
 \end{center}
@@ -566,7 +625,7 @@ subs_prop &: $x\rightarrow$ t $\rightarrow$ A $\rightarrow[x]\rightarrow$ A
 \begin{tabular}{rl}
 val subs_term &: var -> term -> term -> term
 \\
-val subs_prop &: var -> term -> prop -> var list -> prop
+val subs_prop &: var -> term -> prop -> prop
 \end{tabular}
 }
 \end{center}
@@ -629,7 +688,7 @@ Application:
 \[
 \AxiomC{e $\overset{\alpha}=$ e'}
 \AxiomC{v $\overset{\alpha}=$ v'}
-\RightLabel{\quad (var$\overset{\alpha}=$)}
+\RightLabel{\quad (app$\overset{\alpha}=$)}
 \BinaryInfC{e v $\overset{\alpha}=$ e' v'}
 \DisplayProof
 \]
@@ -686,7 +745,7 @@ Equality:
 
 Quantifiers:
 \[
-\AxiomC{$\new$ $z$ . $(x$ $z)$ B $\overset{\alpha}=$ $(x$ $z)$ B'}
+\AxiomC{$\new$ $z$ . $(x$ $z)$ B $\overset{\alpha}=$ $(y$ $z)$ B'}
 \AxiomC{$\tau \overset{\alpha}= \tau'$}
 \RightLabel{\quad ($\exists\overset{\alpha}=$)}
 \BinaryInfC{$\exists x : \tau$. B $\overset{\alpha}=$ $\exists y : \tau' $. B' }
@@ -694,14 +753,35 @@ Quantifiers:
 \]
 
 \[
-\AxiomC{$\new$ $z$ . $(x$ $z)$ B $\overset{\alpha}=$ $(x$ $z)$ B'}
+\AxiomC{$\new$ $z$ . $(x$ $z)$ B $\overset{\alpha}=$ $(y$ $z)$ B'}
 \AxiomC{$\tau \overset{\alpha}= \tau'$}
 \RightLabel{\quad ($\forall\overset{\alpha}=$)}
 \BinaryInfC{$\forall x : \tau$. B $\overset{\alpha}=$ $\forall y : \tau' $. B' }
 \DisplayProof
 \]
 
+\[
+\new z . \ \Phi \quad \mathrm{iff} \quad \exists z \notin \{ x , y \} \cup \mathrm{FV}(\mathrm{B} , \mathrm{B'}) . \ \Phi
+\]
+
 \subsection{Swapping variable names}
+
+\begin{center}
+\begin{tabular}{rll}
+($x$ $z$) $x$ &=& $z$ \qquad ($x$ $z$) $z$ = $x$ \qquad ($x$ $z$) $y$ = $y$ \quad ($y \neq x$ , $y \neq z$)
+\\
+($x$ $z$) (e e') &=& ($x$ $z$) e ($x$ $z$) e' \quad (the same for suc, ::, and the constants)
+\\
+\\
+($x$ $z$) $\top$ &=& $\top$ \qquad ($x$ $z$) $\bot$ = $\bot$
+\\
+($x$ $z$) (A $\circ$ B) &=& ($x$ $z$) A $\circ$ ($x$ $z$) B \quad ($\circ \in \{\wedge , \vee , \supset\}$)
+\\
+($x$ $z$) (e = e' : $\tau$) &=& ($x$ $z$) e = ($x$ $z$) e' : $\tau$
+\\
+($x$ $z$) ($Q y : \tau$ . A) &=& $Q$ ($x$ $z$) $y : \tau$ . ($x$ $z$) A \quad ($Q \in \{\forall , \exists\}$)
+\end{tabular}
+\end{center}
 
 \begin{center}
 {\tt
@@ -729,77 +809,17 @@ val swap_prop &: var -> var -> prop -> prop
 }
 \end{center}
 
+\subsection{Proofs}
+
+\[
+\AxiomC{$\psi ; \Gamma \vdash$ p : A}
+\AxiomC{A $\overset{\alpha}=$ B}
+\RightLabel{\quad ($\overset{\alpha}=$)}
+\BinaryInfC{$\psi ; \Gamma \vdash$ p : B}
+\DisplayProof
+\]
+
 \section{Induction in proofs}
-
-\subsection{Rules through predicates}
-
-Natural Numbers:
-\[
-\AxiomC{
-$\psi ; \Gamma \vdash$ p : P(zero)
-}
-\AxiomC{
-$\psi$ , $n$ : nat ; $\Gamma$ , H : P($n$) $\vdash$ q : P(suc($n$))
-}
-\RightLabel{\quad (induction-nat)}
-\BinaryInfC{
-$\psi ; \Gamma$ $\vdash$
-(Induction on nat: case zero : p ; case suc($n$) : [H] , q)
-: ($\forall$ $m$ : nat . P($m$))
-}
-\DisplayProof
-\]
-
-Lists:
-\[
-\AxiomC{
-$\psi ; \Gamma \vdash$ p : P( [] )
-}
-\AxiomC{
-$\psi$ , $x$ : $\tau$ , $xs$ : list $\tau$ ;
-$\Gamma$ , H : P($xs$) $\vdash$ q : P($x$ :: $xs$)
-}
-\RightLabel{\quad (induction-list)}
-\BinaryInfC{
-$\psi ; \Gamma$ $\vdash$
-(Induction on list: case [] : p ; case ($x$ :: $xs$) : [H] , q)
-: ($\forall$ $ys$ : list $\tau$ . P($ys$))
-}
-\DisplayProof
-\]
-
-Booleans:
-\[
-\AxiomC{
-$\psi ; \Gamma \vdash$ p : P( true )
-}
-\AxiomC{
-$\psi ; \Gamma \vdash$ q : P( false )
-}
-\RightLabel{\quad (induction-bool)}
-\BinaryInfC{
-$\psi ; \Gamma \vdash$
-(Induction on bool: case true : p ; case false : q )
-: ($\forall$ $b$ : bool . P( $b$ ))
-}
-\DisplayProof
-\]
-
-Pairs:
-\[
-\AxiomC{
-$\psi$ , $x$ : $\tau_1$ , $y$ : $\tau_2$ ; $\Gamma \vdash$ p : P( $(x , y)$ )
-}
-\RightLabel{\quad (induction-pair)}
-\UnaryInfC{
-$\psi ; \Gamma \vdash$
-(Induction on pair: case $(x , y)$ : p )
-: ($\forall$ $z$ : $\tau_1 \times \tau_2$ . P( $z$ ))
-}
-\DisplayProof
-\]
-
-\subsection{Rules through substitution}
 
 Natural Numbers:
 \[
@@ -930,15 +950,16 @@ Closure Construction:
 \]
 
 \[
-\AxiomC{$(K \cup \{c\},E \cup \{t = c \},R\})$}
+\AxiomC{$(K \cup \{c\},E \cup \{t = c \},R)$}
+\AxiomC{$t \notin K$}
 \LeftLabel{Orientation1: \quad}
 \RightLabel{\quad (Ori1)}
-\UnaryInfC{$(K \cup \{c\},E,R \cup \{t \rightarrow c : D\})$}
+\BinaryInfC{$(K \cup \{c\},E,R \cup \{t \rightarrow c : D\})$}
 \DisplayProof
 \]
 
 \[
-\AxiomC{$(K \cup \{c,d\},E \cup \{c = d \},R\})$}
+\AxiomC{$(K \cup \{c,d\},E \cup \{c = d \},R)$}
 \AxiomC{$c < d$}
 \LeftLabel{Orientation2: \quad}
 \RightLabel{\quad (Ori2)}
@@ -947,19 +968,19 @@ Closure Construction:
 \]
 
 \[
-\AxiomC{$(K \cup \{c,d\},E \cup \{c = d \},R\})$}
+\AxiomC{$(K \cup \{c,d\},E \cup \{c = d \},R)$}
 \AxiomC{$d < c$}
 \LeftLabel{Orientation3: \quad}
-\RightLabel{\quad (Ori2)}
+\RightLabel{\quad (Ori3)}
 \BinaryInfC{$(K \cup \{c,d\},E,R \cup \{d \rightarrow c : C\})$}
 \DisplayProof
 \]
 
 \[
-\AxiomC{$(K,E \cup \{t = t \},R\})$}
+\AxiomC{$(K,E \cup \{t = t \},R)$}
 \LeftLabel{Deletion: \quad}
 \RightLabel{\quad (Del)}
-\UnaryInfC{$(K,E,R\})$}
+\UnaryInfC{$(K,E,R)$}
 \DisplayProof
 \]
 
@@ -997,11 +1018,43 @@ Closure Construction:
 
 \subsection{Equality through congruence}
 
+For $E = \{ t_1 = t_1' , ... , t_n = t_n' \}$:
 \[
-\AxiomC{$\psi~ ;~ \Gamma ~\vdash~$ H$_i$ : $(t_i = t_i ') : \tau_i$}
-\AxiomC{$\forall i \in \{1 ... n\}~ . ~ \overset{\xrightharpoonup{~~~~~~~~}}{t_i = t_i '} ~\vDash~ t = t'$}
+\AxiomC{$t = t' \in E$}
+\RightLabel{\quad (hyp)}
+\UnaryInfC{$E \vDash t = t'$}
+\DisplayProof
+\qquad
+\AxiomC{}
+\RightLabel{\quad (refl)}
+\UnaryInfC{$E \vDash t = t$}
+\DisplayProof
+\qquad
+\AxiomC{$E \vDash t = t'$}
+\RightLabel{\quad (sym)}
+\UnaryInfC{$E \vDash t' = t$}
+\DisplayProof
+\]
+\[
+\AxiomC{$E \vDash t = t'$}
+\AxiomC{$E \vDash t' = t''$}
+\RightLabel{\quad (trans)}
+\BinaryInfC{$E \vDash t = t''$}
+\DisplayProof
+\qquad
+\AxiomC{$E \vDash t = t'$}
+\AxiomC{$E \vDash e = e'$}
+\RightLabel{\quad (cong)}
+\BinaryInfC{$E \vDash t\ e = t'\ e'$}
+\DisplayProof
+\]
+In (cong), suc t is suc applied to t, and the same for :: and pairs.
+
+\[
+\AxiomC{H$_i$ : $(t_i = t_i ' : \tau_i) \in \Gamma$ \quad ($1 \leq i \leq n$)}
+\AxiomC{$\{ t_1 = t_1' , ... , t_n = t_n' \} ~\vDash~ t = t'$}
 \RightLabel{\quad (eq)}
-\BinaryInfC{$\psi~ ;~ \Gamma ~\vdash~$ By Equality ( H$_0$ , ... , H$_n$ ) : ($t = t' : \tau$)}
+\BinaryInfC{$\psi~ ;~ \Gamma ~\vdash~$ By Equality ( H$_1$ , ... , H$_n$ ) : ($t = t' : \tau$)}
 \DisplayProof
 \]
 
@@ -1014,7 +1067,11 @@ Closure Construction:
 
 (simple-proofs) & \quad spf ::=& [H] with s $\mid$ By [H] $\mid$ Left spf $\mid$  Right spf $\mid$ (spf , spf) $\mid$ tt
 \\
-(proofs) & \quad p ::=& ... $\mid$ [H] with s $\mid$ We know [H] : A because spf , p
+& $\mid$ & By Equality ( H$_1$ , ... , H$_n$ ) $\mid$ By Evaluation ( H$_1$ , ... , H$_n$ )
+\\
+& $\mid$ & by distinctness $\mid$ by injectivity $\mid$ spf Therefore A $\mid$ TODO
+\\
+(proofs) & \quad p ::=& ... $\mid$ [H] with s $\mid$ We know [H] : A because spf , p $\mid$ TODO
 \\
 (spines) & \quad s ::=& . $\mid$ [H] , s $\mid$ t , s
 
@@ -1024,17 +1081,18 @@ Closure Construction:
 \begin{center}
 \begin{tabular}{rll}
 
-{\tt check_simple_pf} &:& {\tt spf} $\rightarrow$ {\tt unit option}
+{\tt check_simple_pf} &:& {\tt spf} $\rightarrow$ {\tt unit result}
 
 \end{tabular}
 \end{center}
 
 \[
+\AxiomC{$\psi \vdash$ A prop}
 \AxiomC{$\psi ; \Gamma $ $\vdash$ spf : A}
 \AxiomC{$\psi ; \Gamma ,$ H : A $\vdash$ p : C}
 \LeftLabel{Labelling: \quad}
 \RightLabel{\quad (hyp-label)}
-\BinaryInfC{$\psi ; \Gamma $ $\vdash$ We know [H] : A because spf , p : C}
+\TrinaryInfC{$\psi ; \Gamma $ $\vdash$ We know [H] : A because spf , p : C}
 \DisplayProof
 \]
 
@@ -1047,7 +1105,9 @@ Closure Construction:
 \DisplayProof
 \]
 
-\subsection{Rules for spline application}
+\texttt{TODO} has no rule: a file with it is not a proof.
+
+\subsection{Rules for spine application}
 
 Rules:
 \[
@@ -1069,7 +1129,7 @@ Rules:
 
 \[
 \AxiomC{$\psi \vdash$ t : $\tau$}
-\AxiomC{$\psi ; \Gamma $ $\vdash$ s : [t $\mapsto$ x] A $\gg$ C}
+\AxiomC{$\psi ; \Gamma $ $\vdash$ s : [$x \mapsto$ t] A $\gg$ C}
 \RightLabel{\quad ($\forall$-spine-app)}
 \BinaryInfC{$\psi ; \Gamma $ $\vdash$ t , s : $\forall x :\tau$ . A $\gg$ C}
 \DisplayProof
@@ -1080,9 +1140,9 @@ Function signatures:
 \begin{center}
 \begin{tabular}{rll}
 
-{\tt apply_spine} &:& $\psi$ $\rightarrow$ $\Gamma$ $\rightarrow$ s $\rightarrow$ A $\rightarrow$ B {\tt option}
+{\tt apply_spine} &:& $\psi$ $\rightarrow$ $\Gamma$ $\rightarrow$ s $\rightarrow$ A $\rightarrow$ B {\tt result}
 \\
-{\tt apply_spine} &:& {\tt ctx} $\rightarrow$ {\tt hyps} $\rightarrow$ {\tt spine} $\rightarrow$ {\tt prop} $\rightarrow$ {\tt prop option}
+{\tt apply_spine} &:& {\tt ctx} $\rightarrow$ {\tt hyps} $\rightarrow$ {\tt spine} $\rightarrow$ {\tt prop} $\rightarrow$ {\tt prop result}
 
 \end{tabular}
 \end{center}
@@ -1131,12 +1191,30 @@ Function signatures:
 \end{tabular}
 \end{center}
 
+An annotated hypothesis is used as it is written:
+\[
+\AxiomC{H : A $\in \Gamma$}
+\AxiomC{$\psi \vdash$ B prop}
+\AxiomC{A $\overset{\alpha}=$ B}
+\RightLabel{\quad (annotation)}
+\TrinaryInfC{$\psi ; \Gamma \vdash$ ([H] : B) : B}
+\DisplayProof
+\]
+\[
+\AxiomC{$\psi ; \Gamma ,$ H : B $\vdash$ p : C}
+\AxiomC{$\psi \vdash$ B prop}
+\AxiomC{A $\overset{\alpha}=$ B}
+\RightLabel{\quad (annotation-new)}
+\TrinaryInfC{$\psi ; \Gamma ,$ ([H] : B) : A $\vdash$ p : C}
+\DisplayProof
+\]
+
 \section{Adding Proposition Variables}
 \begin{center}
 \begin{tabular}{rll}
 (types)& $\tau$ ::= ... | prop
 \\
-(propositions)& A ::= ... | P : prop | $\forall P$ : prop . A
+(propositions)& A ::= ... | P : prop | $\forall P$ : prop . A | $\{$ t $\}$
 \end{tabular}
 \end{center}
 
@@ -1154,14 +1232,32 @@ Function signatures:
 \RightLabel{\quad ($\forall$prop$\overset{\alpha}=$)}
 \UnaryInfC{$\forall P$ : prop . A $\overset{\alpha}=$ $\forall Q$ : prop . B}
 \DisplayProof
+\qquad
+\AxiomC{t $\overset{\alpha}=$ t'}
+\RightLabel{\quad (term-prop$\overset{\alpha}=$)}
+\UnaryInfC{$\{$ t $\} \overset{\alpha}= \{$ t' $\}$}
+\DisplayProof
 \]
+
+\begin{center}
+\begin{tabular}{rll}
+FV(P) &=& $\{$ P $\}$ \qquad FV($\forall$P : prop . A) = FV(A) $\setminus \{$ P $\}$ \qquad FV($\{$ t $\}$) = FV(t)
+\\
+($x$ $z$) P &=& P \qquad ($x$ $z$) ($\forall$P : prop . A) = $\forall$P : prop . ($x$ $z$) A \qquad ($x$ $z$) $\{$ t $\}$ = $\{$ ($x$ $z$) t $\}$
+\\
+(P R) P &=& R \qquad (P R) R = P \qquad (P R) Q = Q \quad (Q $\neq$ P , Q $\neq$ R)
+\\
+(P R) ($\forall$Q : prop . A) &=& $\forall$(P R) Q : prop . (P R) A
+\end{tabular}
+\end{center}
+(P R) does nothing to terms and to $x$ in $\forall x$ and $\exists x$.
 
 \subsection{type checking}
 
 \[
 \AxiomC{P : prop $\in \psi$}
 \RightLabel{\quad (prop-var)}
-\UnaryInfC{$\psi ; \Gamma  \vdash$ P : prop}
+\UnaryInfC{$\psi \vdash$ P prop}
 \DisplayProof
 \]
 
@@ -1172,7 +1268,20 @@ Function signatures:
 \DisplayProof
 \]
 
-\subsection{Substituting propositions into proposition variables}
+\[
+\AxiomC{$\psi \vdash$ t : prop}
+\RightLabel{\quad (term-prop)}
+\UnaryInfC{$\psi \vdash \{$ t $\}$ prop}
+\DisplayProof
+\]
+
+\subsection{Substitution}
+
+\begin{center}
+\begin{tabular}{rll}
+[$x \mapsto$ t] P &=& P \qquad [$x \mapsto$ t] ($\forall$P : prop . A) = $\forall$P : prop . [$x \mapsto$ t] A \qquad [$x \mapsto$ t] $\{$ e $\}$ = $\{$ [$x \mapsto$ t] e $\}$
+\end{tabular}
+\end{center}
 
 \begin{center}
 \begin{tabular}{rll}
@@ -1185,18 +1294,18 @@ Function signatures:
 {[P $\mapsto$ B]} (A $\circ$ A') &=& [P $\mapsto$ B] A $\circ$ [P $\mapsto$ B] A'
 \quad ($\circ \in \{\wedge , \vee , \supset\}$)
 \\
-{[P $\mapsto$ B]} (t = t' : $\tau$) &=& t = t' : $\tau$
+{[P $\mapsto$ B]} (t = t' : $\tau$) &=& t = t' : $\tau$ \qquad [P $\mapsto$ B] $\{$ t $\}$ = $\{$ t $\}$
 \\
 {[P $\mapsto$ B]} ($\forall x : \tau$ . A) &=& $\forall z : \tau$ . [P $\mapsto$ B] ($x$ $z$) A
-\quad ($z \notin$ FV(B , A))
+\quad ($z \notin$ FV(B , $\forall x : \tau$ . A))
 \\
 {[P $\mapsto$ B]} ($\exists x : \tau$ . A) &=& $\exists z : \tau$ . [P $\mapsto$ B] ($x$ $z$) A
-\quad ($z \notin$ FV(B , A))
+\quad ($z \notin$ FV(B , $\exists x : \tau$ . A))
 \\
 {[P $\mapsto$ B]} ($\forall$P : prop . A) &=& $\forall$P : prop . A
 \\
 {[P $\mapsto$ B]} ($\forall$Q : prop . A) &=& $\forall$R : prop . [P $\mapsto$ B] (Q R) A
-\quad (Q $\neq$ P , R $\notin$ FV(B , A))
+\quad (Q $\neq$ P , R $\neq$ P , R $\notin$ FV(B , $\forall$Q : prop . A))
 \end{tabular}
 \end{center}
 
@@ -1211,13 +1320,11 @@ Function signatures:
 \]
 
 \[
-\AxiomC{$\psi \vdash$ B prop}
-\AxiomC{$\psi ; \Gamma$ ,
-H : $\forall$P : prop . A ,
-H' : [P $\mapsto$ B] A $\vdash$ p : C}
+\AxiomC{$\psi ; \Gamma ,$ H : A $\vdash$ ins : A $\gg$ B}
+\AxiomC{$\psi ; \Gamma ,$ H : A , H' : B $\vdash$ p : C}
 \RightLabel{\quad ($\forall$prop L)}
-\BinaryInfC{$\psi ; \Gamma , $ H : $\forall$P : prop . A $\vdash$
-let H' = H instantiating (P , B) in p : C}
+\BinaryInfC{$\psi ; \Gamma , $ H : A $\vdash$
+let H' = H instantiating ins in p : C}
 \DisplayProof
 \]
 
@@ -1272,6 +1379,13 @@ let H' = H instantiating (P , B) in p : C}
 \AxiomC{$\psi \vdash t_2 : \tau_2$}
 \RightLabel{\quad (pairs)}
 \BinaryInfC{$\psi \vdash (t_1,t_2) : \tau_1 \times \tau_2$}
+\DisplayProof
+\qquad
+\qquad
+\AxiomC{$t_1 \overset{\alpha}= u_1$}
+\AxiomC{$t_2 \overset{\alpha}= u_2$}
+\RightLabel{\quad (pairs$\overset{\alpha}=$)}
+\BinaryInfC{$(t_1,t_2) \overset{\alpha}= (u_1,u_2)$}
 \DisplayProof
 \]
 
@@ -1358,8 +1472,9 @@ Every variable $x$ in $\Sigma$, in a quantifier or introduced by a proof has $x 
 
 \[
 \AxiomC{$\bar{a}$ T = ... | $c$ of $\tau_1$ * ... * $\tau_n$ | ... $\in \Delta$}
+\AxiomC{$\Delta ; \bar{b} \vdash \bar{\sigma}$ type}
 \RightLabel{\quad (constructor)}
-\UnaryInfC{$\psi \vdash c : [\bar{a} \mapsto \bar{\sigma}] (\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T})$}
+\BinaryInfC{$\psi \vdash c : [\bar{a} \mapsto \bar{\sigma}] (\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \bar{a}\ \mathrm{T})$}
 \DisplayProof
 \]
 
@@ -1397,7 +1512,7 @@ $\psi ; \Gamma \vdash$
 \DisplayProof
 \]
 
-The rules of section 7.2 are this rule for
+The rules of section 7 are this rule for
 \begin{center}
 \begin{tabular}{rll}
 nat &=& zero | suc of nat
@@ -1504,7 +1619,7 @@ The rules are sound (Lean: \texttt{sound}):
 (patterns)& p ::= x | zero | suc p | [] | p :: p | true | false | (p , p) | $c\ p_1 ... p_n$
 \end{tabular}
 \end{center}
-Below, $c$ is any constructor, also zero, suc, [], ::, true, false and pairs.
+Below, $c$ is any constructor, also zero, suc, [], ::, true, false and pairs, and $n$ in $c\ p_1 ... p_n$ is the number of its arguments.
 
 Variables, and occurrences of $x$:
 \begin{center}
@@ -1517,6 +1632,15 @@ V($c\ p_1 ... p_n$) &=& V($p_1$) $\cup ... \cup$ V($p_n$)
 $\#_x(x)$ &=& 1 \qquad $\#_x(y)$ = 0 \quad ($y \neq x$)
 \\
 $\#_x(c\ p_1 ... p_n)$ &=& $\#_x(p_1) + ... + \#_x(p_n)$
+\end{tabular}
+\end{center}
+
+Smaller parts:
+\begin{center}
+\begin{tabular}{rll}
+sub($x$) &=& $\emptyset$
+\\
+sub($c\ p_1 ... p_n$) &=& $\{ p_1 , ... , p_n \} \ \cup$ sub($p_1$) $\cup ... \cup$ sub($p_n$)
 \end{tabular}
 \end{center}
 
@@ -1543,7 +1667,7 @@ Overlap:
 
 $\Sigma$ is the signature and $\Gamma = \Gamma_1 , \Gamma_2 , ...$ the entries of \texttt{Definitions}. For $f : \tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau \in \Sigma$, with $\tau \neq \tau' \rightarrow \tau''$:
 \[
-E_f = \{ \ (j , \bar{x} , \bar{p} , r) \ \mid \ \Gamma_j = (\forall \bar{x} : \bar{\sigma} . \ f\ p_1 ... p_n = r : \tau) , \ f \notin \bar{x} \ \}
+E_f = \{ \ (j , \bar{x} , \bar{p} , r) \ \mid \ \Gamma_j = (\forall \bar{x} : \bar{\sigma} . \ f\ p_1 ... p_n = r : \tau) , \ f \notin \bar{x} , \ \mathrm{V}(\bar{p}) \subseteq \bar{x} \ \}
 \]
 
 Recursive calls of $f$ on a $k$-th argument in $S$:
@@ -1571,11 +1695,10 @@ Recursive calls of $f$ on a $k$-th argument in $S$:
 \BinaryInfC{$S \vdash_{f,k} t\ u$}
 \DisplayProof
 \qquad
-\AxiomC{$t_k = x$}
-\AxiomC{$x \in S$}
+\AxiomC{$t_k \in S$}
 \AxiomC{$S \vdash_{f,k} t_1$ \quad ... \quad $S \vdash_{f,k} t_n$}
 \RightLabel{\quad (call)}
-\TrinaryInfC{$S \vdash_{f,k} f\ t_1 ... t_n$}
+\BinaryInfC{$S \vdash_{f,k} f\ t_1 ... t_n$}
 \DisplayProof
 \]
 
@@ -1597,7 +1720,7 @@ Checked definitions:
 \\
 (2) & \forall (j , \bar{x} , \bar{p} , r) , (j' , \bar{y} , \bar{q} , r') \in E_f . \ j \neq j' \supset \bar{p} \not\bowtie \bar{q}
 \\
-(3) & \exists k . \ \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \mathrm{V}(p_k) \setminus \{ p_k \} \vdash_{f,k} r
+(3) & \exists k . \ \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \mathrm{sub}(p_k) \vdash_{f,k} r
 \\
 (4) & f \not\rhd^+ f
 \end{array}
@@ -1607,6 +1730,7 @@ $}
 \BinaryInfC{$\Gamma \vdash f$ checked}
 \DisplayProof
 \]
+where sub($p_k$) = $\emptyset$ for $k > n$, so in (3) $f \notin$ FV($r$) if $n = 0$.
 \[
 D = \{ \ \Gamma_j \ \mid \ (j , \bar{x} , \bar{p} , r) \in E_f , \ \Gamma \vdash f \ \mathrm{checked} \ \}
 \qquad
@@ -1725,8 +1849,9 @@ $x_\tau$ is the instance of $x$ at $\tau$, written $x$. TP($-$) are the type par
 \[
 \AxiomC{$x : \tau \in \Sigma$}
 \AxiomC{$\bar{a} =$ TP($\tau$)}
+\AxiomC{$\Delta ; \bar{b} \vdash \bar{\sigma}$ type}
 \RightLabel{\quad (instance)}
-\BinaryInfC{$\psi \vdash x_{[\bar{a} \mapsto \bar{\sigma}] \tau} : [\bar{a} \mapsto \bar{\sigma}] \tau$}
+\TrinaryInfC{$\psi \vdash x_{[\bar{a} \mapsto \bar{\sigma}] \tau} : [\bar{a} \mapsto \bar{\sigma}] \tau$}
 \DisplayProof
 \]
 $\bar{\sigma}$ is found with the rules of section 17.7 (Lean: \texttt{found\_types}).
@@ -1737,12 +1862,13 @@ $\Gamma_0$ are the \texttt{Definitions} entries and theorems so far, and $\Gamma
 \[
 \AxiomC{[H] : A $\in \Gamma_0$}
 \AxiomC{$\bar{a} =$ TP(A)}
-\AxiomC{H $\neq$ \_}
+\AxiomC{$\Delta ; \bar{b} \vdash \bar{\sigma}$ type}
+\AxiomC{H $\neq$ \_ \quad $\forall$B . \ [H] : B $\notin \Gamma$}
 \RightLabel{\quad (entry)}
-\TrinaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : $[\bar{a} \mapsto \bar{\sigma}]$ A}
+\QuaternaryInfC{$\Gamma_0 ; \Gamma \vdash$ [H] : $[\bar{a} \mapsto \bar{\sigma}]$ A}
 \DisplayProof
-\qquad
-\qquad
+\]
+\[
 \AxiomC{[H] : A $\in \Gamma$}
 \AxiomC{H $\neq$ \_}
 \RightLabel{\quad (hypothesis)}
@@ -1776,18 +1902,20 @@ The rules of the other sections use $\Gamma_0 ; \Gamma \vdash$ [H] : A for [H] :
 $| x_\tau |$ = $x_\tau$ \qquad $| c_\tau |$ = $c$ \qquad $| t\ u |$ = $| t |\ | u |$
 \end{tabular}
 \end{center}
+For each $H_i$, $E_i \subseteq \{ \ a = b \ \mid \ \Gamma_0 ; \Gamma \vdash$ [$H_i$] : $a = b : \tau_i \ \}$ is finite, and
 \[
-\AxiomC{$E \subseteq \{ \ a = b \ \mid \ \exists i . \ \Gamma_0 ; \Gamma \vdash$ [$H_i$] : $a = b : \tau_i \ \}$}
+\AxiomC{$\forall i . \ \exists (a = b) \in E_i$}
+\AxiomC{$E = \bigcup_i E_i$}
 \AxiomC{$\{ \ | a | = | b | \ \mid \ a = b \in E \ \} \models | t | = | u |$}
 \RightLabel{\quad (eq)}
-\BinaryInfC{$\Sigma ; \Gamma_0 ; \Gamma \vdash$ equality on ([$H_1$] ; ... ; [$H_n$]) : $t = u : \tau$}
+\TrinaryInfC{$\Sigma ; \Gamma_0 ; \Gamma \vdash$ equality on ([$H_1$] ; ... ; [$H_n$]) : $t = u : \tau$}
 \DisplayProof
 \]
 and the same for (evaluation): an entry can be used at more than one instance. (Lean: \texttt{erase\_eq}.)
 
 \subsection{Checked definitions}
 
-$E_f$ only has entries at the type of $f$ in $\Sigma$, up to renaming its type parameters. In the rules of section 15, every instance of $f$ is $f$. In (rule) of section 16, $\sigma$ also replaces type parameters by types. (checked) has one more condition:
+$E_f$ only has entries at the type of $f$ in $\Sigma$, up to renaming its type parameters. In the rules of section 15, every instance of $f$ is $f$, and constructors in $t_k \in S$ are $c_\tau$, e.g. $[\,]_{\mathrm{nat\ list\ list}} \notin \mathrm{sub}([\,]_{\mathrm{nat\ list}} :: x)$. In (rule) of section 16, $\sigma$ also replaces type parameters by types. (checked) has one more condition:
 \[
 (5) \quad \forall (j , \bar{x} , \bar{p} , r) \in E_f . \ \mathrm{TP}(\Gamma_j) \subseteq \mathrm{TP}(\tau_1 \rightarrow ... \rightarrow \tau_n \rightarrow \tau)
 \]
@@ -1948,9 +2076,60 @@ Unknowns that are left, where $\bar{b}$ are type parameters in a statement or en
 \DisplayProof
 \]
 
-In (entry), $\bar{\sigma} = {?\bar{\alpha}}$ new. In $\overset{\alpha}=$, types and the types of instances are compared with $\doteq$. A hypothesis added to $\Gamma$ is closed.
+Proofs, $\overset{-}\psi ; \overset{-}\theta ; \overset{-}\Gamma \vdash \overset{-}{\mathrm{p}} : \overset{-}{\mathrm{A}} \dashv \overset{+}\theta'$: in (entry), $\bar{\sigma} = {?\bar{\alpha}}$ new, and $\theta \vdash$ A $\overset{\alpha}=$ B $\dashv \theta'$ compares types, and the types of instances, with $\doteq$.
+\[
+\AxiomC{$\theta ; \Gamma \vdash$ [H] : A $\dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 \vdash$ B prop $\dashv \theta_2$}
+\AxiomC{$\theta_2 \vdash$ B $\overset{\alpha}=$ A $\dashv \theta_3$}
+\RightLabel{\quad (annotation)}
+\TrinaryInfC{$\psi ; \theta ; \Gamma \vdash$ ([H] : B) : B $\dashv \theta_3$}
+\DisplayProof
+\]
+\[
+\AxiomC{$\psi ; \theta ; \Gamma \vdash$ [H] : A' $\dashv \theta_1$}
+\AxiomC{$\theta_1 \vdash$ A $\overset{\alpha}=$ A' $\dashv \theta_2$}
+\AxiomC{$\psi ; \theta_2 ; \Gamma \vdash$ s : B $\gg$ C $\dashv \theta_3$}
+\RightLabel{\quad ($\supset$-spine-app)}
+\TrinaryInfC{$\psi ; \theta ; \Gamma \vdash$ [H] , s : A $\supset$ B $\gg$ C $\dashv \theta_3$}
+\DisplayProof
+\]
+\[
+\AxiomC{$\psi ; \theta \vdash$ t $\Leftarrow \tau \dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 ; \Gamma \vdash$ s : [$x \mapsto$ t] A $\gg$ C $\dashv \theta_2$}
+\RightLabel{\quad ($\forall$-spine-app)}
+\BinaryInfC{$\psi ; \theta ; \Gamma \vdash$ t , s : $\forall x : \tau$ . A $\gg$ C $\dashv \theta_2$}
+\DisplayProof
+\]
+\[
+\AxiomC{$\psi ; . \vdash$ A prop $\dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 ; \Gamma \vdash$ spf : A $\dashv \theta_2$}
+\AxiomC{$\theta_2 \vdash$ A $\downarrow$ B}
+\AxiomC{$\psi ; \Gamma ,$ H : B $\vdash$ p : C}
+\RightLabel{\quad (hyp-label)}
+\QuaternaryInfC{$\psi ; \Gamma \vdash$ We know [H] : A because spf , p : C}
+\DisplayProof
+\]
+For spf ::= ... $\mid$ Choose t ; spf:
+\[
+\AxiomC{$\psi ; \theta \vdash$ t $\Leftarrow \tau \dashv \theta_1$}
+\AxiomC{$\psi ; \theta_1 ; \Gamma \vdash$ spf : [$x \mapsto$ t] A $\dashv \theta_2$}
+\RightLabel{\quad ($\exists$ R)}
+\BinaryInfC{$\psi ; \theta ; \Gamma \vdash$ Choose t ; spf : $\exists x : \tau$ . A $\dashv \theta_2$}
+\DisplayProof
+\]
+The other rules for spf pass $\theta$ from left to right. Every proof that is not an spf is of a closed proposition, and a hypothesis added to $\Gamma$ is closed. (Lean: \texttt{UPf.sound}, \texttt{we\_know}, \texttt{fixed\_eq}, \texttt{fixed\_eval}.)
 
-The instances that \texttt{equality on} and \texttt{evaluation on} use for $t = u$, where N(A) are the $x_\tau$ in A with $x : \sigma \in \Sigma$ and TP($\sigma$) $\neq \emptyset$:
+
+In \texttt{equality on} and \texttt{evaluation on}, the unknowns of $t = u$ stay unknown, and are fixed types in the proof:
+\[
+\AxiomC{$?\bar{\alpha} =$ U($\theta(t = u : \tau)$)}
+\AxiomC{$\bar{b}$ new}
+\AxiomC{$\Gamma_0 ; \Gamma \vdash$ p : $[?\bar{\alpha} \mapsto \bar{b}] \theta(t = u : \tau)$}
+\RightLabel{\quad (fixed)}
+\TrinaryInfC{$\theta ; \Gamma_0 ; \Gamma \vdash$ p : $t = u : \tau \dashv \theta$}
+\DisplayProof
+\]
+The instances that they use for $t = u$, where N(A) are the $x_\tau$ in A with $x : \sigma \in \Sigma$ and TP($\sigma$) $\neq \emptyset$:
 \[
 E_0 = \{ \ \mathrm{A} \ \mid \ \exists i . \ [H_i] : \mathrm{A} \in \Gamma_0 , \Gamma , \ \mathrm{TP(A)} = \emptyset \ \}
 \qquad

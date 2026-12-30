@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/def_extra_args_poly.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for i do not cover (i zero). 
+    (line 2 , col 19) to (line 2 , col 58)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

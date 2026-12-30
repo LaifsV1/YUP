@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; sz : 'b list -> nat ;
+Definitions: [m] : len [] = sz [] : nat ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . a = [] : nat list => b = [] : bool list => sz a = sz a : nat
+  Proof: assume a : nat list . assume b : bool list . assume [a] . assume [b] . equality on ([m])
+QED.

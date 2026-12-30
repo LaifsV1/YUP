@@ -1,0 +1,9 @@
+
+    ***Opening file: parse_errors/term_prop_capital.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [PARSE ERROR]: 
+    (last token matched): "P" 
+error parsing proposition: expected a term after '{', term proposition must be of form '{ t }', and the names in it start with a lower case letter, e.g. '{p x}' 
+    (line 3 , col 26) to (line 3 , col 27)  
+
+exit: 1

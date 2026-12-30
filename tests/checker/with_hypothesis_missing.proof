@@ -1,0 +1,8 @@
+(* the error says which hypothesis of 'with' is missing *)
+Signatures: p : nat -> prop ;
+Definitions:
+  [step] : forall n : nat . {p n} => {p (suc n)} ;
+Theorem [t] :
+  Statement: {p (suc zero)}
+  Proof: [step] with (zero)
+QED.

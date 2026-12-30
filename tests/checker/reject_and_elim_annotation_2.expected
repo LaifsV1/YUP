@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_and_elim_annotation_2.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating 'and' elimination.  
+    (line 4 , col 30) to (line 4 , col 37)  
+
+exit: 1

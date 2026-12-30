@@ -1,0 +1,6 @@
+Signatures: f : nat -> nat ; g : nat -> nat ;
+Definitions: [a] : forall x : nat . f x = g x : nat ; [b] : forall x : nat . g x = f x : nat ;
+Theorem [t] :
+  Statement: f zero = g zero : nat
+  Proof: by evaluation
+QED.

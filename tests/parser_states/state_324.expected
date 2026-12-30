@@ -2,8 +2,8 @@
     ***Opening file: parser_states/state_324.proof.....[done]***
     ***Lexing and Parsing file..........[error]***
     [PARSE ERROR]: 
-    (last token matched): "with" 
-error parsing proof: expected '.', and elim must be of form 'we know ([A] , [B]) because [A and B] . p' 
-    (line 2 , col 71) to (line 2 , col 76)  
+    (last token matched): "zero" 
+error parsing proof: expected 'true' or 'false' after 'case', induction on bool must be of form 'by induction on bool : case true : p case false : q' 
+    (line 2 , col 69) to (line 2 , col 74)  
 
 exit: 1

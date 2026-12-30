@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_wf_or_r.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 2 , col 30) to (line 2 , col 34)  
+
+exit: 1

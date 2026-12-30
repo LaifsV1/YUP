@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_type_app_non.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Term 'zero' is not of type 'a->b' in 'zero zero', 
+you can only apply to functions.  
+    (line 3 , col 14) to (line 3 , col 23)  
+
+exit: 1

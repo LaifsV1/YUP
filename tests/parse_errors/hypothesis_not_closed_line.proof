@@ -1,0 +1,4 @@
+(* the name of a hypothesis without ']' at the end of the line *)
+Theorem [t] : Statement: Truth => Truth
+    Proof: assume [a] . by [a
+QED.

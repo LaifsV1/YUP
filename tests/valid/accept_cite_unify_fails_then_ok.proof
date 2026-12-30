@@ -1,0 +1,6 @@
+Signatures: f : 'a * 'a list -> 'a list -> nat ; q : nat ;
+Definitions: [m] : q = zero : nat ;
+Theorem [t] :
+  Statement: q = zero : nat
+  Proof: equality on ([m])
+QED.

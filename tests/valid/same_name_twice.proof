@@ -1,0 +1,14 @@
+(* the second of two hypotheses with the same name is the one that is meant *)
+Signatures: P : prop ; Q : prop ;
+Theorem [t] : Statement: P and Q => Q Proof: assume [h] . we know ([A] , [A]) because [h] . by [A] QED.
+Types: tree = leaf | node of tree * tree ;
+Signatures: ok : tree -> prop ;
+Definitions:
+    [leaf] : {ok leaf} ;
+    [right] : forall l : tree . forall r : tree . {ok r} => {ok (node l r)} ;
+Theorem [all ok] :
+    Statement: forall t : tree . {ok t}
+    Proof: by induction on tree :
+        case leaf : by [leaf]
+        case (node l r) : [IH] , [IH] . [right] with (l ; r ; [IH])
+QED.

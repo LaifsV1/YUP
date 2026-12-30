@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_allp_nested_alpha.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall P : prop . (forall Q : prop . (P => Q)))' 
+ is not an equivalent proposition to 
+'(forall Q : prop . (forall P : prop . (P => Q)))'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 3 , col 22) to (line 3 , col 28)  
+
+exit: 1

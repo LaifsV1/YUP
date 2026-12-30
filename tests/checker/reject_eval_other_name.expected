@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_eval_other_name.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives '(g zero)' and 'zero', 
+which are not equal in proof by evaluation. 
+Encountered while evaluating 'by evaluation' clause.  
+    (line 5 , col 9) to (line 5 , col 22)  
+
+exit: 1

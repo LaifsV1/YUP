@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_alpha_exists_swap.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(exists x : nat . (exists y : nat . (x = (suc y) : nat)))' 
+ is not an equivalent proposition to 
+'(exists y : nat . (exists x : nat . (x = (suc y) : nat)))'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 3 , col 22) to (line 3 , col 28)  
+
+exit: 1

@@ -1,0 +1,5 @@
+Signatures: pr : 'a -> 'a * nat ; w : ('a -> 'a) -> nat ;
+Theorem [t] :
+  Statement: w pr = zero : nat
+  Proof: TODO
+QED.

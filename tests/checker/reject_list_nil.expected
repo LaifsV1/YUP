@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_list_nil.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'tt' is not of type 
+'(exists x : nat . (exists m : (nat list) . (nil = (x :: m) : (nat list))))', 
+proofs must match the proposition being proven. 
+Encountered while evaluating 'Truth' introduction. 
+Encountered while evaluating 'by induction on list'.  
+    (line 3 , col 42) to (line 3 , col 44)  
+
+exit: 1

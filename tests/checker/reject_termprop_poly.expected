@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_termprop_poly.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall x : nat . {(r (x :: nil))})'  is not an equivalent proposition to 
+'{(r (true :: nil))}'. 
+Encountered while evaluating 'by' clause.  
+    (line 5 , col 9) to (line 5 , col 15)  
+
+exit: 1

@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (exists x : nat . exists y : nat . x = suc y : nat) => exists y : nat . exists x : nat . x = suc y : nat
+  Proof: assume [a] . by [a]
+QED.

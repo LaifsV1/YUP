@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_absurdity.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected hypothesis for 'Falsity' but '[p]' points to proposition 'Truth'. 
+Encountered while evaluating 'Falsity' elimination.  
+    (line 4 , col 9) to (line 4 , col 28)  
+
+exit: 1

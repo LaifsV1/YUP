@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_occurs_pair2.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type '(?1 -> ?1)' but got term 
+'pr' of type '(?1 -> (nat * ?1))'.  
+    (line 3 , col 15) to (line 3 , col 17)  
+
+exit: 1

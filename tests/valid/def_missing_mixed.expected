@@ -1,0 +1,10 @@
+
+    ***Opening file: valid/def_missing_mixed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file...............
+[warning]: the equations for f do not cover ((f (suc _)) zero). 
+    (line 2 , col 19) to (line 2 , col 43)  
+    ***[done]***
+    ***VALIDATION SUCCESSFUL****
+
+exit: 0

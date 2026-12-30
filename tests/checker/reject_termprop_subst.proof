@@ -1,0 +1,5 @@
+Signatures: p : nat -> prop ; r : 'a list -> prop ; c : prop ;
+Theorem [t] :
+  Statement: (forall x : nat . {p x}) => {p (suc zero)}
+  Proof: assume [a] . [a] with (zero)
+QED.

@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . (exists y : 'a . y = x : 'a) => exists y : 'a . y = x : 'a
+  Proof: assume x : 'a . assume [h] . we know [a] : y = x : 'a with y because [h] : exists z : 'a . z = x : 'a . choose y . by [a]
+QED.

@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: Truth and (zero = true : nat) => Truth
+  Proof: assume [_] . tt
+QED.

@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_type_cons_head.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 'nat' but got term 'true' of type 'bool'.  
+    (line 3 , col 14) to (line 3 , col 18)  
+
+exit: 1

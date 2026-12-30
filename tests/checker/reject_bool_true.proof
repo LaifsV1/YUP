@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall b : bool . b = false : bool
+  Proof: by induction on bool : case true : by evaluation case false : by evaluation
+QED.

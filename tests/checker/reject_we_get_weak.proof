@@ -1,0 +1,6 @@
+Signatures: k : 'a list -> nat ; r : 'a list -> prop ; q : nat ;
+Definitions: [d] : forall P : prop . {r []} ; [u] : forall l : nat list . {r l} => Falsity ;
+Theorem [t] :
+  Statement: Falsity
+  Proof: we get [x] : {r []} instantiating [d] with (P is Truth) . [u] with ([] ; [x])
+QED.

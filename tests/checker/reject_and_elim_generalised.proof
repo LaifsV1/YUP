@@ -1,0 +1,6 @@
+Signatures: k : 'a list -> nat ; r : 'a list -> prop ; q : nat ;
+Definitions: [o] : k [] = q : nat and Truth ;
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . a = [] : nat list => b = [] : bool list => k a = k b : nat
+  Proof: assume a : nat list . assume b : bool list . assume [a] . assume [b] . we know ([h] , [_]) because [o] . equality on ([a] ; [b] ; [h])
+QED.

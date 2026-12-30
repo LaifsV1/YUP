@@ -1,0 +1,6 @@
+Signatures: f : 'a list -> nat ; g : 'b list -> nat ; q : nat ; pl : nat -> nat -> nat ;
+Definitions: [m] : pl (f []) (g []) = q : nat ;
+Theorem [t] :
+  Statement: forall b : bool list . b = [] : bool list => g b = g b : nat
+  Proof: assume b : bool list . assume [b] . equality on ([b] ; [m])
+QED.

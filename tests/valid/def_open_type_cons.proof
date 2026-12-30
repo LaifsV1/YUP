@@ -1,0 +1,2 @@
+Signatures: p : 'a list -> nat ; c : nat list ;
+Definitions: [c] : c = p [] :: [] : nat list ;

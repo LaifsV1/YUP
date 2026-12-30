@@ -1,0 +1,5 @@
+Types: t = a | b of nat * nat * nat ; u = a2 | b2 of nat ;
+Theorem [t] :
+  Statement: forall x : nat . forall y : nat . forall z : nat . b x y z = b y z x : t => (y = z : nat and x = y : nat and z = x : nat)
+  Proof: assume x : nat . assume y : nat . assume z : nat . by injectivity
+QED.

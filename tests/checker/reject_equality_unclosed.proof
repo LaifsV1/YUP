@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; q : nat ; wrap : 'a list -> 'a -> nat ;
+Definitions: [n] : len [] = q : nat and Truth ;
+Theorem [t] :
+  Statement: len ([] :: []) = q : nat
+  Proof: we know ([a] , [_]) because [n] . we know [b] : len (zero :: []) = len [] : nat because TODO . equality on ([a])
+QED.

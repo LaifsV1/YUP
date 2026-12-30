@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_we_know_weak.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'{(r nil)}'  is not an equivalent proposition to '{(r nil)}': 
+they are written alike, but use a polymorphic name at different types. 
+Encountered while evaluating 'with' clause.  
+    (line 5 , col 47) to (line 5 , col 66)  
+
+exit: 1

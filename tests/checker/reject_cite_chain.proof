@@ -1,0 +1,6 @@
+Signatures: z : 'a list ; e : 'a list ; d : 'a list ; w : 'a list ;
+Definitions: [m1] : z = e : 'a list ; [m2] : e = d : 'a list ; [m3] : d = w : 'a list ;
+Theorem [t] :
+  Statement: z = w : nat list
+  Proof: equality on ([m1] ; [m2] ; [m3])
+QED.

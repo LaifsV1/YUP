@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_mismatch_0.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'Truth'  is not an equivalent proposition to 'Falsity'. 
+Encountered while evaluating 'by' clause. 
+Encountered while evaluating '=>' introduction.  
+    (line 4 , col 22) to (line 4 , col 28)  
+
+exit: 1

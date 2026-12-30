@@ -1,0 +1,11 @@
+
+    ***Opening file: checker/reject_close_data3.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'{(r leaf)}'  is not an equivalent proposition to '{(r leaf)}': 
+they are written alike, but use a polymorphic name at different types. 
+Encountered while evaluating 'with' clause.  
+    (line 6 , col 49) to (line 6 , col 70)  
+
+exit: 1

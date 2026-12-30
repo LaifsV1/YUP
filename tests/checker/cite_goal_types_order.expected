@@ -1,0 +1,12 @@
+
+    ***Opening file: checker/cite_goal_types_order.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that '(k ((q d) nil))' and 
+'(k true)' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause. 
+Encountered while evaluating 'we know [h] because' clause.  
+    (line 5 , col 56) to (line 5 , col 79)  
+
+exit: 1

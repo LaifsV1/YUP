@@ -1,0 +1,6 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Definitions: [d] : forall P : prop . P => P ;
+Theorem [t] :
+  Statement: forall x : 'a . x = x : 'a => x = x : 'a
+  Proof: assume x : 'a . we get [k] : x = x : 'a => x = x : 'a instantiating [d] : (forall P : prop . P => P) with (P is x = x : 'a) . by [k]
+QED.

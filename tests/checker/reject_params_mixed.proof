@@ -1,0 +1,6 @@
+Types: 'a t = mt of 'a ;
+Signatures: g : bool t -> nat ;
+Theorem [t] :
+  Statement: forall x : nat t . g x = zero : nat
+  Proof: assume x : nat t . TODO
+QED.

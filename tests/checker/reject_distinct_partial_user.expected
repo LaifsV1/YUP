@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_distinct_partial_user.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Expected term of type 't' but got term 'b' of different type.  
+    (line 4 , col 18) to (line 4 , col 19)  
+
+exit: 1

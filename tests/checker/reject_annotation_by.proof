@@ -1,0 +1,5 @@
+Definitions: [p] : Truth ;
+Theorem [t] :
+  Statement: Falsity
+  Proof: by [p] : Falsity
+QED.

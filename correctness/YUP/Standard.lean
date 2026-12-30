@@ -436,7 +436,7 @@ theorem pr_checked (rest A) : Ranked (std (exSig rest) A) prArgs prRes prDefs (f
     rcases List.mem_cons.mp h with rfl | h
     · exact .con
     · cases List.mem_singleton.mp h
-      refine .app .con (.call (as := [.bv 1, _]) (i := 1) rfl ?_ rfl ⟨_, _, _, _, rfl, by simp [Pat.varsL, Pat.vars]⟩)
+      refine .app .con (.call (as := [.bv 1, _]) rfl ?_ rfl ⟨_, rfl, .var 1, by simp [Pat.sub], rfl⟩)
       intro a ha
       rcases List.mem_cons.mp ha with rfl | ha
       · exact .bv

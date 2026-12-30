@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: (forall P : prop . x = true : nat) => Truth
+  Proof: assume [_] . tt
+QED.

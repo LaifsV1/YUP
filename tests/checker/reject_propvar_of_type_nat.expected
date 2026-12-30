@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/reject_propvar_of_type_nat.proof.....[done]***
+    ***Lexing and Parsing file..........[error]***
+    [SYNTAX ERROR]: 
+ 'P' 
+starts with a capital letter, so it is a proposition, and its type must be 'prop'. 
+A name of type 'nat' starts with a lower case letter: write 'p'.  
+    (line 2 , col 12) to (line 2 , col 21)  
+
+exit: 1

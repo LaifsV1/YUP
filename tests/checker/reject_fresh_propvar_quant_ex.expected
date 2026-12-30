@@ -1,0 +1,13 @@
+
+    ***Opening file: checker/reject_fresh_propvar_quant_ex.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'P' 
+is already used in the goal or a hypothesis (variable not fresh), use a new name. 
+Encountered while evaluating 'forall P : prop' introduction. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'forall P : prop' introduction.  
+    (line 3 , col 40) to (line 3 , col 64)  
+
+exit: 1

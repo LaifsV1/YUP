@@ -1,0 +1,4 @@
+Theorem [t] :
+  Statement: forall n : nat . n = zero : nat
+  Proof: by induction on nat : case zero : by evaluation case suc n : [IH] . by [IH]
+QED.

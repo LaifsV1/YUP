@@ -1,0 +1,5 @@
+Signatures: k : 'a -> nat ; e : 'a ;
+Theorem [t] :
+  Statement: forall x : 'a . forall n : nat . x = x : 'a
+  Proof: assume x : 'a . by induction on nat : case zero : by evaluation case suc n : [IH] : x = x : 'a . by [IH] : x = x : 'a
+QED.

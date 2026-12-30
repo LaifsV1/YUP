@@ -1,0 +1,24 @@
+(* the warnings about TODO are in the order in which they are written *)
+Signatures: p : nat -> prop ; q : bool -> prop ; r : nat list -> prop ; A : prop ; B : prop ;
+Theorem [pair] : Statement: A and B Proof: (TODO , TODO) QED.
+Theorem [since] : Statement: (A or B) => Truth
+  Proof: assume [h] . since [h] then either : case on the left : [a] . TODO case on the right : [b] . TODO
+QED.
+Theorem [nat] : Statement: forall n : nat . {p n}
+  Proof: by induction on nat : case zero : TODO case (suc n) : [IH] . TODO
+QED.
+Theorem [nat 2] : Statement: forall n : nat . {p n}
+  Proof: by induction on nat : case (suc n) : [IH] . TODO case zero : TODO
+QED.
+Theorem [list] : Statement: forall xs : nat list . {r xs}
+  Proof: by induction on list : case [] : TODO case (x :: xs) : [IH] . TODO
+QED.
+Theorem [list 2] : Statement: forall xs : nat list . {r xs}
+  Proof: by induction on list : case (x :: xs) : [IH] . TODO case [] : TODO
+QED.
+Theorem [bool] : Statement: forall b : bool . {q b}
+  Proof: by induction on bool : case true : TODO case false : TODO
+QED.
+Theorem [bool 2] : Statement: forall b : bool . {q b}
+  Proof: by induction on bool : case false : TODO case true : TODO
+QED.

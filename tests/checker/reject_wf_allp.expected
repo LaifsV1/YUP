@@ -1,0 +1,9 @@
+
+    ***Opening file: checker/reject_wf_allp.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Variable 'x' is not in scope (missing variable).  
+    (line 2 , col 32) to (line 2 , col 33)  
+
+exit: 1

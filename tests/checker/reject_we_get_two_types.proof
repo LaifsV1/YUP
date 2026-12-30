@@ -1,0 +1,6 @@
+Signatures: len : 'a list -> nat ; r : 'a list -> prop ;
+Definitions: [d] : forall P : prop . forall x : 'a . {r (x :: [])} => P ; 
+Theorem [t] :
+  Statement: forall a : nat list . forall b : bool list . Truth
+  Proof: TODO
+QED.

@@ -1,0 +1,6 @@
+Signatures: p : nat -> prop ; r : 'a list -> prop ; c : prop ;
+Definitions: [d] : forall x : 'a list . {r x} ;
+Theorem [t] :
+  Statement: forall b : nat list . {r b}
+  Proof: assume b : nat list . [d] with (b)
+QED.

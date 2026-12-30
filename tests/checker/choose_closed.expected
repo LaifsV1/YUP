@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/choose_closed.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'((len nil) = zero : nat)'  is not an equivalent proposition to 
+'((len nil) = zero : nat)': they are written alike, 
+but use a polymorphic name at different types. 
+Encountered while evaluating 'with' clause. 
+Encountered while evaluating '=>' introduction. 
+Encountered while evaluating 'exists' introduction. 
+Encountered while evaluating '=>' introduction.  
+    (line 5 , col 55) to (line 5 , col 74)  
+
+exit: 1

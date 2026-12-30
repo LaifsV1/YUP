@@ -1,0 +1,7 @@
+(* a proof in an error is printed as it is written, with the brackets it needs *)
+Definitions: [f] : Falsity ; [k] : forall A : prop . forall B : prop . A => B => A ;
+Theorem [t] :
+  Statement: Truth
+  Proof: (we get [new] : Truth => Falsity => Truth instantiating [k] with (A is Truth ; B is Falsity) . by [new] ,
+          (assume [a] . by absurdity of [f]) on the left)
+QED.
