@@ -438,3 +438,15 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 **The problem.** `tests/lean/theorems.expected` starts with `error: Unknown option pp.width`. The option in `tests/lean/theorems.lean` does not exist, and the error was saved with the output. `make test` compares the output with this file, so it passes. The theorems and their axioms are listed and compared as intended.
 
 **Proposed fix.** Remove the option, and save the output again.
+
+---
+
+## Type errors show the internal names of unknown types
+
+**Status: Open.** Found in 0.12.1.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** While YUP finds the types of a term, a type that is not known yet has a name such as `?3`. Errors can show it, e.g. `Expected term of type '(?3 -> ?3)' but got term 'g' of type '(?3 -> (?3 list))'`. The error is right, but the manual does not say what `?3` is, and the number means nothing to the reader.
+
+**Proposed fix.** Number the unknown types from the start in each error, and explain them in the manual.
