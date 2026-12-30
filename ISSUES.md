@@ -737,7 +737,7 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 
 ## Cited equations that share a name only with each other
 
-**Status: Open.** Found in 0.12.2, by a review of the planted mistakes that no test notices.
+**Status: Fixed (0.12.2.2).** Found in 0.12.2, by a review of the planted mistakes that no test notices.
 
 **Since:** 0.12.0 (polymorphism).
 
@@ -752,6 +752,14 @@ Theorem [t] : Statement: a = b : nat Proof: equality on ([H1] ; [H2]) QED.
 Neither `l` nor `e` is in the goal, so each equation is used at a new type of its own, and `l e` is not the same in both.
 
 **Proposed fix.** To be decided, starting with the rule in the notes: use such equations at the same types.
+
+**Fix (0.12.2.2).** The rule stays. An equation about `e` at one type chooses the type, and the proof is accepted:
+
+```
+we know [type] : e = e : nat list because by evaluation . equality on ([type] ; [H1] ; [H2])
+```
+
+The error says this, and the manual explains it (`tests/valid/cite_chain_type_chosen.proof`). Lean also asks for the type, `(H1 (α := Nat)).symm.trans H2`. Trying types automatically, as Isabelle's Sledgehammer does, needs a limit on the number of rounds, which would make it hard to say what is accepted.
 
 ---
 
@@ -769,4 +777,6 @@ Neither `l` nor `e` is in the goal, so each equation is used at a new type of it
 
 ## The lines of an error depend on what was checked before
 
-**Status: Open.** Found in 0.12.2. The text of an error is broken into lines with the internal numbers of unknown types (`?37`), and these are replaced after that (`?1`). So a longer file can break the same error at another place. The text is right.
+**Status: Fixed (0.12.2.2).** Found in 0.12.2. The text of an error is broken into lines with the internal numbers of unknown types (`?37`), and these are replaced after that (`?1`). So a longer file can break the same error at another place. The text is right.
+
+**Fix (0.12.2.2).** A message marks where a line can end, and is split into lines when it is printed (`layout` in `StringFormats.ml`, `tests/checker/message_lines_longer.proof`).

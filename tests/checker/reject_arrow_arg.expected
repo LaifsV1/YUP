@@ -3,8 +3,7 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-Expected term of type '(nat -> nat)' but got term 
-'f' of type '(bool -> nat)'.  
+Expected term of type '(nat -> nat)' but got term 'f' of type '(bool -> nat)'.  
     (line 3 , col 15) to (line 3 , col 16)  
 
 exit: 1

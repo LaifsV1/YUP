@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/cite_chain_not_equal.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Could not prove that 'a' and 'c' are equal with 'equality on'. 
+Encountered while evaluating 'equality on' clause.  
+    (line 4 , col 44) to (line 4 , col 69)  
+
+exit: 1

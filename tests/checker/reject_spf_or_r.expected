@@ -6,8 +6,8 @@
 Expected a simple proof: 'tt', '(p , q)', 'p on the left', 'p on the right', 
 'equality on ([A] ; [B])', 'by evaluation', 'evaluation on ([A] ; [B])', 
 'by [H]', '[H] with (s)', 'by distinctness', 'by injectivity', 
-'p therefore A' or 'TODO'; 
-but got 'we know ( [x] , [y] ) because [a] . by [x]  '. 
+'p therefore A' or 'TODO'; but got 'we know ( [x] , [y] ) because [a] . 
+by [x]  '. 
 Encountered while evaluating 'we know [k] because' clause.  
     (line 4 , col 47) to (line 4 , col 87)  
 

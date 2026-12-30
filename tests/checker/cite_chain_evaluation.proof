@@ -1,0 +1,4 @@
+(* fails, and says which type to choose, also in evaluation on *)
+Signatures: e : 'a list ; l : 'a list -> nat ; a : nat ; b : nat ;
+Definitions: [H1] : l e = a : nat ; [H2] : l e = b : nat ;
+Theorem [t] : Statement: a = b : nat Proof: evaluation on ([H1] ; [H2]) QED.

@@ -4,6 +4,11 @@
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
 Could not prove that 'z' and 'w' are equal with 'equality on'. 
+'[m1]' and '[m2]' are both about 'e' at every type, 
+and nothing says which one to use, so each is used at a type of its own. 
+To choose one, e.g. nat, write before this 
+'we know [type] : e = e : (nat list) because by evaluation .' 
+and cite '[type]' as well. 
 Encountered while evaluating 'equality on' clause.  
     (line 5 , col 9) to (line 5 , col 41)  
 

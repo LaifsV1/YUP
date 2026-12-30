@@ -1,0 +1,4 @@
+(* fails without advice about types, since choosing one would not help: a and c are not equal *)
+Signatures: e : 'a list ; l : 'a list -> nat ; a : nat ; b : nat ; c : nat ;
+Definitions: [H1] : l e = a : nat ; [H2] : l e = b : nat ;
+Theorem [t] : Statement: a = c : nat Proof: equality on ([H1] ; [H2]) QED.

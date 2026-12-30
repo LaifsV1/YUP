@@ -1,0 +1,4 @@
+(* fails: the error has the same lines as in message_lines_longer.proof *)
+Signatures: A : prop ; f : nat -> nat -> nat -> nat -> nat ; a : nat ; p : 'a -> nat ;
+Definitions: [c] : p [] = zero : nat ; [d] : forall xxxxxxxxxxx : 'a . A ;
+Theorem [t] : Statement: Truth Proof: we know [h] : f a a a a = f a a a a : nat because equality on ([c]) . by [d] QED.

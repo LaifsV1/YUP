@@ -1,6 +1,11 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.2.2] - 2026-12-30
+### Fixes
+- When `equality on` or `evaluation on` fails because nothing says at which type to use the cited facts, the error gives the line that chooses one. It is only shown if the proof works with it. The manual explains it.
+- The lines of an error no longer depend on what comes before it in the file: a message is split into lines after its types are numbered.
+
 ## [0.12.2.1] - 2026-12-30
 ### Fixes
 - Two libraries with the same name are not taken for one file any more. It happened when YUP was started through a symbolic link to its folder, with a library of the same name in a folder `extra/library` of one's own.

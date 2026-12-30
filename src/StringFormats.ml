@@ -1,11 +1,42 @@
 (* String formats for printing proofs and errors *)
 (* author: Yu-Yang Lin *)
 open AbstractSyntax
-open Format
+open Printf
 open Lexing
 
 exception SyntaxError of string * pos_range
 exception ParseError of string * pos_range
+
+(**************************)
+(*** LINES OF A MESSAGE ***)
+(**************************)
+(* a message is written with @, where a line can end, and @[ and @] around it. It is split into lines when it is
+   printed (layout), since its types are numbered then; until then, each @, is the character line_end *)
+let line_end = '\001'
+
+let message (fmt : ('a,unit,string) format) :('a) =
+  let marked s =
+    let n = String.length s in
+    let out = Buffer.create n in
+    let rec go i =
+      if i < n then
+        if s.[i] = '@' && i+1 < n && List.mem s.[i+1] ['[';']';',']
+        then ((if s.[i+1] = ',' then Buffer.add_char out line_end); go (i+2))
+        else (Buffer.add_char out s.[i]; go (i+1)) in
+    go 0; Buffer.contents out in
+  sprintf (Scanf.format_from_string (marked (string_of_format fmt)) fmt)
+
+(* a line ends where the next part does not fit any more *)
+let split_lines (msg : string) :(string) =
+  let width = 78 in
+  let out = Buffer.create (String.length msg) in
+  let add column part =                          (* column is where the last line ends *)
+    let first = (try String.index part '\n' with Not_found -> String.length part) in
+    let column = if column > 0 && column + first > width then (Buffer.add_char out '\n'; 0) else column in
+    Buffer.add_string out part;
+    (try String.length part - String.rindex part '\n' - 1 with Not_found -> column + String.length part) in
+  ignore (List.fold_left add 0 (String.split_on_char line_end msg));
+  Buffer.contents out
 
 (***********************************)
 (*** FORMATED STRING FROM INPUTS ***)
@@ -18,29 +49,29 @@ let line_sprintf p1 p2 = sprintf "(%sline %d , col %d) to (line %d , col %d)"
 
 (*all proof sprintf formatted functions*)
 let proof_sf_TruthR      = "tt"
-let proof_sf_FalsityL    = sprintf "@[by absurdity of %s @]"
-let proof_sf_AndL        = sprintf "@[we know ( %s , %s ) because %s . @,%s @]"
-let proof_sf_AndR        = sprintf "@[( %s , @,%s )@]"
-let proof_sf_OrL         = sprintf "@[since %s then either : @, case on the left : @[%s .@, %s @] @, case on the right : @[ %s .@, %s @] @]"
-let proof_sf_OrR1        = sprintf "@[%s @,on the left @]"
-let proof_sf_OrR2        = sprintf "@[%s @,on the right @]"
-let proof_sf_ImpliesL    = sprintf "@[%s .@, %s because %s .@, %s @]" (***NOT IN USE***)
-let proof_sf_ImpliesR    = sprintf "@[assume %s .@, %s @]"
-let proof_sf_By          = sprintf "@[by %s @]"
-let proof_sf_Therefore   = sprintf "@[%s @, therefore %s @]"
-let proof_sf_ExistsR     = sprintf "@[choose %s . @,%s @]"
-let proof_sf_ExistsL     = sprintf "@[we know %s with %s because %s . @,%s @]"
-let proof_sf_ForallR     = sprintf "@[assume %s : %s .@, %s @]"
-let proof_sf_ForallL     = sprintf "@[let %s = %s with %s in @,%s @]" (***NOT IN USE***)
-let proof_sf_ByIndNat    = sprintf "@[by induction on nat : @,case zero : %s @,case (suc %s) : %s .@, %s @]"
-let proof_sf_ByIndList   = sprintf "@[by induction on list : @,case [] : %s @,case (%s :: %s) : %s .@, %s @]"
-let proof_sf_ByIndBool   = sprintf "@[by induction on bool : @,case true : %s @,case false : %s @]"
-let proof_sf_ByEq        = sprintf "@[equality on ( %s ) @]"
-let proof_sf_ByEval      = sprintf "@[evaluation on ( %s ) @]"
-let proof_sf_HypLabel    = sprintf "@[we know %s : %s @,because %s .@, %s@]"
-let proof_sf_SpineApp    = sprintf "@[%s with ( %s )@]"
-let proof_sf_Instantiate = sprintf "@[we get %s : %s @,instantiating %s with ( %s ) .@, %s @]"
-let proof_sf_Todo        = sprintf "@[TODO@]"
+let proof_sf_FalsityL    = message "@[by absurdity of %s @]"
+let proof_sf_AndL        = message "@[we know ( %s , %s ) because %s . @,%s @]"
+let proof_sf_AndR        = message "@[( %s , @,%s )@]"
+let proof_sf_OrL         = message "@[since %s then either : @, case on the left : @[%s .@, %s @] @, case on the right : @[ %s .@, %s @] @]"
+let proof_sf_OrR1        = message "@[%s @,on the left @]"
+let proof_sf_OrR2        = message "@[%s @,on the right @]"
+let proof_sf_ImpliesL    = message "@[%s .@, %s because %s .@, %s @]" (***NOT IN USE***)
+let proof_sf_ImpliesR    = message "@[assume %s .@, %s @]"
+let proof_sf_By          = message "@[by %s @]"
+let proof_sf_Therefore   = message "@[%s @, therefore %s @]"
+let proof_sf_ExistsR     = message "@[choose %s . @,%s @]"
+let proof_sf_ExistsL     = message "@[we know %s with %s because %s . @,%s @]"
+let proof_sf_ForallR     = message "@[assume %s : %s .@, %s @]"
+let proof_sf_ForallL     = message "@[let %s = %s with %s in @,%s @]" (***NOT IN USE***)
+let proof_sf_ByIndNat    = message "@[by induction on nat : @,case zero : %s @,case (suc %s) : %s .@, %s @]"
+let proof_sf_ByIndList   = message "@[by induction on list : @,case [] : %s @,case (%s :: %s) : %s .@, %s @]"
+let proof_sf_ByIndBool   = message "@[by induction on bool : @,case true : %s @,case false : %s @]"
+let proof_sf_ByEq        = message "@[equality on ( %s ) @]"
+let proof_sf_ByEval      = message "@[evaluation on ( %s ) @]"
+let proof_sf_HypLabel    = message "@[we know %s : %s @,because %s .@, %s@]"
+let proof_sf_SpineApp    = message "@[%s with ( %s )@]"
+let proof_sf_Instantiate = message "@[we get %s : %s @,instantiating %s with ( %s ) .@, %s @]"
+let proof_sf_Todo        = message "@[TODO@]"
 
 
 (***************************)
@@ -186,10 +217,10 @@ let rec to_string_pf ((_,p) : pf) :(string) =
   | ByIndList (p,((x,xs),h,q)) -> proof_sf_ByIndList (to_string_case p)
                                                      x xs (to_string_hvar h) (to_string_pf q)
   | ByIndBool (p,q)            -> proof_sf_ByIndBool (to_string_case p) (to_string_pf q)
-  | ByIndData (n,cases)        -> sprintf "@[by induction on %s : %s@]" n
+  | ByIndData (n,cases)        -> message "@[by induction on %s : %s@]" n
                                     (String.concat ""
                                        (List.map (fun (_,c,xs,hs,p) ->
-                                            sprintf "@,case (%s) : %s%s "
+                                            message "@,case (%s) : %s%s "
                                                     (if c = "," then String.concat " , " xs else String.concat " " (c::xs))
                                                     (if hs = [] then ""
                                                      else String.concat " , " (List.map to_string_hvar hs) ^ " . ")
@@ -228,45 +259,49 @@ and to_string_case (p : pf) :(string) =
 
 let alpha_equiv_error (a : prop) (b : prop) :(string) =
   if to_string_prop a = to_string_prop b
-  then sprintf "@['%s' @, is not an equivalent proposition to @,'%s': @,they are written alike, @,but use a polymorphic name at different types.@]" (to_string_prop a) (to_string_prop b)
-  else sprintf "@['%s' @, is not an equivalent proposition to @,'%s'.@]" (to_string_prop a) (to_string_prop b)
+  then message "@['%s' @, is not an equivalent proposition to @,'%s': @,they are written alike, @,but use a polymorphic name at different types.@]" (to_string_prop a) (to_string_prop b)
+  else message "@['%s' @, is not an equivalent proposition to @,'%s'.@]" (to_string_prop a) (to_string_prop b)
 
 let var_not_fresh (x : var) :(string) =
-  sprintf "@[Variable @,'%s' @,is already used in the goal or a hypothesis (variable not fresh), use a new name.@]" x
+  message "@[Variable @,'%s' @,is already used in the goal or a hypothesis (variable not fresh), use a new name.@]" x
 
 let ctx_not_found (x : var) :(string) =
-  sprintf "@[Variable @,'%s' @,is not in scope (missing variable).@]" x
+  message "@[Variable @,'%s' @,is not in scope (missing variable).@]" x
 
 let hyp_unused = "'[_]' is the name of a hypothesis that is not used: give it another name to use it."
 
 let hyp_not_found (h : hvar) :(string) =
-  sprintf "@[Hypothesis @,'%s' @,is not in scope (missing hypothesis).@]" (to_string_hvar h)
+  message "@[Hypothesis @,'%s' @,is not in scope (missing hypothesis).@]" (to_string_hvar h)
 
 let etails_error ((t,t') : (npTerm * npTerm)) :(string) =
-  sprintf "@[Could not prove that @,'%s' and @,'%s' are equal with 'equality on'.@]" (to_string_npterm t) (to_string_npterm t')
+  message "@[Could not prove that @,'%s' and @,'%s' are equal with 'equality on'.@]" (to_string_npterm t) (to_string_npterm t')
 
 let evaluation_not_equal ((t,t') : (npTerm * npTerm)) (unchecked : var list) :(string) =
   let msg = if to_string_npterm t = to_string_npterm t'
-            then sprintf "@[Evaluation gives @,'%s' on both sides, @,but the two use a polymorphic name at different types, @,so they are not equal in proof by evaluation.@]" (to_string_npterm t)
-            else sprintf "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t') in
+            then message "@[Evaluation gives @,'%s' on both sides, @,but the two use a polymorphic name at different types, @,so they are not equal in proof by evaluation.@]" (to_string_npterm t)
+            else message "@[Evaluation gives @,'%s' and @,'%s', @,which are not equal in proof by evaluation.@]" (to_string_npterm t) (to_string_npterm t') in
   if unchecked = [] then msg
-  else sprintf "%s @,@[The equations for %s were not used, @,since they are unchecked (see the warning).@]" msg (String.concat " and " unchecked)
+  else message "%s \n@[The equations for %s were not used, @,since they are unchecked (see the warning).@]" msg (String.concat " and " unchecked)
 
 (* the type of f in the goal is not known, and the hypothesis h is about f at the type tau only *)
 let goal_type_unknown (f : var) (h : var) (tau : tp) :(string) =
-  sprintf "@[The type of '%s' in the goal is not known, @,so the goal has to hold for every type, @,but '%s' is only about '%s' of type '%s'. @,If you mean this type, use a variable of a known type in the goal, @,e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. @,If you mean every type, cite facts that hold for every type.@]" f h f (to_string_tp tau)
+  message "@[The type of '%s' in the goal is not known, @,so the goal has to hold for every type, @,but '%s' is only about '%s' of type '%s'. @,If you mean this type, use a variable of a known type in the goal, @,e.g. xs in place of [], with 'forall xs : nat list . xs = [] : nat list => ...'. @,If you mean every type, cite facts that hold for every type.@]" f h f (to_string_tp tau)
+
+(* the hypotheses hs are about every type, and share the name f, which is not in the goal *)
+let cited_types_unknown (h : var) (h' : var) (f : var) (tau : tp) :(string) =
+  message "@['%s' and '%s' are both about '%s' at every type, @,and nothing says which one to use, @,so each is used at a type of its own. @,To choose one, e.g. nat, @,write before this @,'we know [type] : %s = %s : %s because by evaluation .' @,and cite '[type]' as well.@]" h h' f f f (to_string_tp tau)
 
 let evaluation_limit (t : npTerm) (n : int) :(string) =
-  sprintf "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
+  message "@[Stopping because this term took more than %d steps: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
 
 let evaluation_size (t : npTerm) (n : int) :(string) =
-  sprintf "@[Stopping because the result of evaluating this term has more than %d symbols: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
+  message "@[Stopping because the result of evaluating this term has more than %d symbols: @,'%s'. @,The equation may still be true: @,prove smaller parts with @,'we know [A] : ... because by evaluation .' @,and combine them with 'equality on'.@]" n (to_string_npterm t)
 
 let too_deep = "The file has terms, propositions or proofs that are nested too deeply for YUP to check."
 
 let term_not_function (e : term) (v : term) :(string) =
   let e_s = (to_string_term e) in
-  sprintf "@[Term @,'%s' is not of type 'a->b' in @,'%s %s', @,you can only apply to functions.@]" e_s e_s (to_string_term v)
+  message "@[Term @,'%s' is not of type 'a->b' in @,'%s %s', @,you can only apply to functions.@]" e_s e_s (to_string_term v)
 
 let cons_inference_error = "Couldn't infer the type, did you try using a list as a function?"
 let nil_inference_error = "Couldn't infer the type, did you try using a list as a function?"
@@ -275,36 +310,36 @@ let pair_inference_error = "Couldn't infer the type, did you try using a pair as
 let internal_error = "Internal error, you shouldn't have reached this error. Attempted to infer non-inferable type, please contact the maintainer of the checker."
 
 let term_not_of_type (t : term) (tau : tp) :(string) =
-  sprintf "@[Expected term of type @,'%s' but got term @,'%s' of different type.@]"
+  message "@[Expected term of type @,'%s' but got term @,'%s' of different type.@]"
           (to_string_tp tau) (to_string_term t)
 
 let term_of_type (t : term) (tau : tp) (tau' : tp) :(string) =
-  sprintf "@[Expected term of type @,'%s' but got term @,'%s' of type '%s'.@]"
+  message "@[Expected term of type @,'%s' but got term @,'%s' of type '%s'.@]"
           (to_string_tp tau') (to_string_term t) (to_string_tp tau)
 
 let apply_spine_error (sarg : spine_arg) (a : prop) :(string) =
   match sarg with
-  | SpineH h -> sprintf "@[Expected implication proposition (=>) to use hypothesis '%s' but got proposition '%s'.@]"
+  | SpineH h -> message "@[Expected implication proposition (=>) to use hypothesis '%s' but got proposition '%s'.@]"
                         (to_string_hvar h) (to_string_prop a)
-  | SpineT t -> sprintf "@[Expected universal quantifier (forall) to use term '%s' but got proposition '%s'.@]"
+  | SpineT t -> message "@[Expected universal quantifier (forall) to use term '%s' but got proposition '%s'.@]"
                         (to_string_term t) (to_string_prop a)
 
 
 let argument_missing_error (h : hvar) (a : prop) (goal : prop) :(string) =
   let missing = match snd a with
-    | Forall (x,tau,b) -> sprintf "an argument for @,'forall %s : %s'" (fst (readable "x" x (to_string_prop b))) (to_string_tp tau)
-    | Implies (b,_)    -> sprintf "a hypothesis for @,'%s'" (to_string_prop b)
+    | Forall (x,tau,b) -> message "an argument for @,'forall %s : %s'" (fst (readable "x" x (to_string_prop b))) (to_string_tp tau)
+    | Implies (b,_)    -> message "a hypothesis for @,'%s'" (to_string_prop b)
     | _                -> "an argument" in
-  sprintf "@['%s' @,still needs %s, @,so far it gives @,'%s', @,and the goal is @,'%s'.@]" (fst h) missing (to_string_prop a) (to_string_prop goal)
+  message "@['%s' @,still needs %s, @,so far it gives @,'%s', @,and the goal is @,'%s'.@]" (fst h) missing (to_string_prop a) (to_string_prop goal)
 
 let not_simple_proof (p : pf) :(string) =
-  sprintf "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
+  message "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
 
 let proof_not_of_type (p : pf) (a : prop) =
-  sprintf "@['%s' is not of type @,'%s', @,proofs must match the proposition being proven.@]" (to_string_pf p) (to_string_prop a)
+  message "@['%s' is not of type @,'%s', @,proofs must match the proposition being proven.@]" (to_string_pf p) (to_string_prop a)
 
 let hyp_of_type (h : hvar) (a : prop) (c : string) :(string) =
-  sprintf "@[Expected hypothesis for @,'%s' but @,'%s' points to proposition @,'%s'.@]" c (to_string_hvar h) (to_string_prop a)
+  message "@[Expected hypothesis for @,'%s' but @,'%s' points to proposition @,'%s'.@]" c (to_string_hvar h) (to_string_prop a)
 
 let hyp_not_eq (h : hvar) (a : prop) (tau : tp) :(string) =
   hyp_of_type h a (sprintf "t=t:%s" (to_string_tp tau))
@@ -312,97 +347,97 @@ let hyp_not_eq (h : hvar) (a : prop) (tau : tp) :(string) =
 let encountered_while (caller : string) (res : 'a result) :('a result) =
   match res with
   | Ok a          -> return a
-  | Wrong (msg,p) -> let new_msg = sprintf "%s @,Encountered while %s." msg caller
+  | Wrong (msg,p) -> let new_msg = sprintf "%s \nEncountered while %s." msg caller
                      in Wrong (new_msg,p)
 
 let forall_type_mismatch (x : var) (tau : tp) (tau' : tp) :(string) =
-  sprintf "@[Variable @,'%s' @,is assumed of type '%s' but the proposition quantifies over type '%s'.@]"
+  message "@[Variable @,'%s' @,is assumed of type '%s' but the proposition quantifies over type '%s'.@]"
           x (to_string_tp tau) (to_string_tp tau')
 
 let instantiate_not_forall (x : var) (a : prop) :(string) =
-  sprintf "@[Expected a proposition of the form @,'forall %s : prop . ...' @,to instantiate '%s' but got @,'%s'. @,Only propositions that hold for every proposition (forall P : prop) can be instantiated.@]"
+  message "@[Expected a proposition of the form @,'forall %s : prop . ...' @,to instantiate '%s' but got @,'%s'. @,Only propositions that hold for every proposition (forall P : prop) can be instantiated.@]"
           x x (to_string_prop a)
 
 let instantiate_wrong_name (x : var) (y : var) (a : prop) :(string) =
-  sprintf "@[Expected 'forall %s : prop' @,but the next quantifier in @,'%s' @,is 'forall %s : prop', @,write '%s is ...' instead.@]"
+  message "@[Expected 'forall %s : prop' @,but the next quantifier in @,'%s' @,is 'forall %s : prop', @,write '%s is ...' instead.@]"
           x (to_string_prop a) y y
 
 let constructor_too_many_args (c : var) (n : int) :(string) =
-  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but is applied to more.@]" c n
+  message "@[Constructor @,'%s' @,takes %d argument(s), but is applied to more.@]" c n
 
 let constructor_as_variable (x : var) :(string) =
-  sprintf "@['%s' @,is a constructor of a declared type, @,it cannot be used as a variable name.@]" x
+  message "@['%s' @,is a constructor of a declared type, @,it cannot be used as a variable name.@]" x
 
 let type_not_declared (n : var) :(string) =
-  sprintf "@[Type @,'%s' @,is not declared, @,declare it in a 'Types' section first.@]" n
+  message "@[Type @,'%s' @,is not declared, @,declare it in a 'Types' section first.@]" n
 
 let type_wrong_arity (n : var) (expected : int) (got : int) :(string) =
-  sprintf "@[Type @,'%s' @,takes %d type parameter(s), but is given %d.@]" n expected got
+  message "@[Type @,'%s' @,takes %d type parameter(s), but is given %d.@]" n expected got
 
 let type_param_not_allowed (a : var) :(string) =
-  sprintf "@[Type parameter @,'%s' @,is not a parameter of the type being declared; @,add it to its parameters, e.g. ('a , 'b) t.@]" a
+  message "@[Type parameter @,'%s' @,is not a parameter of the type being declared; @,add it to its parameters, e.g. ('a , 'b) t.@]" a
 
 let type_already_declared (n : var) :(string) =
-  sprintf "@[Type @,'%s' @,is already declared.@]" n
+  message "@[Type @,'%s' @,is already declared.@]" n
 
 let type_param_repeated (a : var) :(string) =
-  sprintf "@[Type parameter @,'%s' @,is repeated.@]" a
+  message "@[Type parameter @,'%s' @,is repeated.@]" a
 
 let constructor_already_used (c : var) :(string) =
-  sprintf "@[Constructor @,'%s' @,is already a constructor or a variable, @,use a new name.@]" c
+  message "@[Constructor @,'%s' @,is already a constructor or a variable, @,use a new name.@]" c
 
 let type_recursive_not_direct (n : var) (arg : tp) (self : tp) :(string) =
-  sprintf "@[Type @,'%s' @,can only be used in its own constructors as a whole argument of type @,'%s', @,but it appears in @,'%s'.@]"
+  message "@[Type @,'%s' @,can only be used in its own constructors as a whole argument of type @,'%s', @,but it appears in @,'%s'.@]"
           n (to_string_tp self) (to_string_tp arg)
 
 let type_no_base_case (n : var) :(string) =
-  sprintf "@[Every constructor of @,'%s' @,has an argument of type '%s', @,so it would have no values. @,Add a constructor without one, e.g. a leaf or an empty case.@]" n n
+  message "@[Every constructor of @,'%s' @,has an argument of type '%s', @,so it would have no values. @,Add a constructor without one, e.g. a leaf or an empty case.@]" n n
 
 let induction_on_abstract (n : var) :(string) =
-  sprintf "@[Type @,'%s' @,is abstract (declared without constructors), @,so there is no induction on it.@]" n
+  message "@[Type @,'%s' @,is abstract (declared without constructors), @,so there is no induction on it.@]" n
 
 (* the constructor of pairs is written (a , b) *)
 let constructor_name (c : var) :(string) = if c = "," then "( , )" else c
 
 let induction_unknown_case (c : var) (n : var) :(string) =
-  sprintf "@['%s' @,is not a constructor of '%s'.@]" (constructor_name c) n
+  message "@['%s' @,is not a constructor of '%s'.@]" (constructor_name c) n
 
 let induction_duplicate_case (c : var) :(string) =
-  sprintf "@[There are two cases for constructor @,'%s'.@]" (constructor_name c)
+  message "@[There are two cases for constructor @,'%s'.@]" (constructor_name c)
 
 let induction_missing_case (c : var) :(string) =
-  sprintf "@[Missing the case for constructor @,'%s'.@]" (constructor_name c)
+  message "@[Missing the case for constructor @,'%s'.@]" (constructor_name c)
 
 let induction_case_arity (c : var) (n : int) (got : int) :(string) =
-  sprintf "@[Constructor @,'%s' @,takes %d argument(s), but the case names %d variable(s).@]" (constructor_name c) n got
+  message "@[Constructor @,'%s' @,takes %d argument(s), but the case names %d variable(s).@]" (constructor_name c) n got
 
 let induction_case_hyps (c : var) (n : int) (got : int) :(string) =
-  sprintf "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" (constructor_name c) n got
+  message "@[The case for @,'%s' @,has %d induction hypothesis(es), one for each argument of the type being proven, but names %d.@]" (constructor_name c) n got
 
 let distinct_not_shape (a : prop) :(string) =
-  sprintf "@['by distinctness' proves that different constructors are never equal, @,'c ... = d ... : T => Falsity', @,e.g. 'leaf = node l x r : tree => Falsity', @,but the proposition is @,'%s'.@]" (to_string_prop a)
+  message "@['by distinctness' proves that different constructors are never equal, @,'c ... = d ... : T => Falsity', @,e.g. 'leaf = node l x r : tree => Falsity', @,but the proposition is @,'%s'.@]" (to_string_prop a)
 
 let injective_not_shape (a : prop) :(string) =
-  sprintf "@['by injectivity' proves that a constructor's arguments are equal when its values are, @,'c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i', @,or all of these joined by 'and', @,e.g. 'node l x r = node l2 x2 r2 : tree => x = x2 : nat', @,but the proposition is @,'%s'.@]" (to_string_prop a)
+  message "@['by injectivity' proves that a constructor's arguments are equal when its values are, @,'c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i', @,or all of these joined by 'and', @,e.g. 'node l x r = node l2 x2 r2 : tree => x = x2 : nat', @,but the proposition is @,'%s'.@]" (to_string_prop a)
 
 let not_constructor_application (t : term) (tau : tp) :(string) =
-  sprintf "@[Expected a constructor of @,'%s' @,applied to all its arguments, @,but got @,'%s'.@]" (to_string_tp tau) (to_string_term t)
+  message "@[Expected a constructor of @,'%s' @,applied to all its arguments, @,but got @,'%s'.@]" (to_string_tp tau) (to_string_term t)
 
 let distinct_same_constructor (c : var) :(string) =
-  sprintf "@[Both sides are built by the same constructor @,'%s', @,'by distinctness' needs different constructors (for the same constructor, use 'by injectivity').@]" c
+  message "@[Both sides are built by the same constructor @,'%s', @,'by distinctness' needs different constructors (for the same constructor, use 'by injectivity').@]" c
 
 let injective_different_constructors (c : var) (d : var) :(string) =
-  sprintf "@[The sides are built by different constructors @,'%s' and '%s', @,'by injectivity' needs the same constructor (for different constructors, use 'by distinctness').@]" c d
+  message "@[The sides are built by different constructors @,'%s' and '%s', @,'by injectivity' needs the same constructor (for different constructors, use 'by distinctness').@]" c d
 
 let injective_no_arguments (c : var) :(string) =
-  sprintf "@[Constructor @,'%s' @,has no arguments, so there is nothing to conclude by injectivity.@]" c
+  message "@[Constructor @,'%s' @,has no arguments, so there is nothing to conclude by injectivity.@]" c
 
 let injective_wrong_conclusion (eqs : prop list) (b : prop) :(string) =
-  sprintf "@[Expected one of @,%s, @,or all of them joined by 'and' in this order, @,but got @,'%s'.@]"
+  message "@[Expected one of @,%s, @,or all of them joined by 'and' in this order, @,but got @,'%s'.@]"
           (String.concat ", " (List.map (fun e -> "'" ^ to_string_prop e ^ "'") eqs)) (to_string_prop b)
 
 let not_Prop (x : var) (t : tp) :(string) =
-  sprintf "@[Expected type 'prop' but got variable @,'%s' of type '%s'.@]" x (to_string_tp t)
+  message "@[Expected type 'prop' but got variable @,'%s' of type '%s'.@]" x (to_string_tp t)
 
 
 (************************)
@@ -433,55 +468,58 @@ let number_types (msg : string) :(string) =
   go 0 0;
   Buffer.contents out
 
+(* the text of a message, as it is printed *)
+let layout (msg : string) :(string) = split_lines (number_types msg)
+
 let signature_capital (x : var) (tau : tp) :(string) =
-  sprintf "@['%s' @,starts with a capital letter, so it is a proposition, and its type must be 'prop'. @,A name of type @,'%s' @,starts with a lower case letter: @,write '%s'.@]" x (to_string_tp tau) (String.uncapitalize_ascii x)
+  message "@['%s' @,starts with a capital letter, so it is a proposition, and its type must be 'prop'. @,A name of type @,'%s' @,starts with a lower case letter: @,write '%s'.@]" x (to_string_tp tau) (String.uncapitalize_ascii x)
 
 let signature_redeclared (x : var) (old : tp) (tau : tp) :(string) =
-  sprintf "@[Variable @,'%s' @,is already declared, of type '%s', @,and cannot be declared again (here of type '%s'). @,If two libraries need the same function, declare it in one library that both import.@]"
+  message "@[Variable @,'%s' @,is already declared, of type '%s', @,and cannot be declared again (here of type '%s'). @,If two libraries need the same function, declare it in one library that both import.@]"
           x (to_string_tp old) (to_string_tp tau)
 
 let import_not_found (name : var) (places : string list) :(string) =
-  sprintf "@[Library @,'%s' @,not found, looked for @,%s.@]" name (String.concat " and " (List.map (fun p -> "'" ^ p ^ "'") places))
+  message "@[Library @,'%s' @,not found, looked for @,%s.@]" name (String.concat " and " (List.map (fun p -> "'" ^ p ^ "'") places))
 
 let import_folder (name : var) (place : string) :(string) =
-  sprintf "@[Library @,'%s' @,is not a file: @,'%s' is a folder.@]" name place
+  message "@[Library @,'%s' @,is not a file: @,'%s' is a folder.@]" name place
 
 let import_cycle (chain : string list) :(string) =
-  sprintf "@[Libraries import each other in a cycle: @,%s.@]" (String.concat " imports " chain)
+  message "@[Libraries import each other in a cycle: @,%s.@]" (String.concat " imports " chain)
 
 let hypothesis_redefined (h : var) (old : prop) (a : prop) :(string) =
-  sprintf "@[[warning]: hypothesis %s @,was already defined as @,'%s', @,from here on it means @,'%s'.@]" h (to_string_prop old) (to_string_prop a)
+  message "@[[warning]: hypothesis %s @,was already defined as @,'%s', @,from here on it means @,'%s'.@]" h (to_string_prop old) (to_string_prop a)
 
 let incomplete_proof (c : prop) :(string) =
-  sprintf "@[[warning]: incomplete proof for @,%s@]" (to_string_prop c)
+  message "@[[warning]: incomplete proof for @,%s@]" (to_string_prop c)
 
 let definition_ending (strict : bool) (eqs : string) :(string) =
   if strict then sprintf "%s are rejected" eqs else sprintf "%s are accepted unchecked" eqs
 
 let definition_repeated_binder (h : var) (x : var) (ending : string) :(string) =
-  sprintf "@[in %s, @,two forall use the name %s; @,%s.@]" h x ending
+  message "@[in %s, @,two forall use the name %s; @,%s.@]" h x ending
 
 let definition_unused_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
-  sprintf "@[in %s, @,%s is not in the arguments of %s; @,%s.@]" h x f ending
+  message "@[in %s, @,%s is not in the arguments of %s; @,%s.@]" h x f ending
 
 let definition_repeated_variable (h : var) (x : var) (f : var) (ending : string) :(string) =
-  sprintf "@[in %s, @,%s appears twice in the arguments of %s; @,%s.@]" h x f ending
+  message "@[in %s, @,%s appears twice in the arguments of %s; @,%s.@]" h x f ending
 
 let definition_open_type (h : var) (g : var) (f : var) (ending : string) :(string) =
-  sprintf "@[in %s, @,%s is used at a type that the type of %s does not fix, @,so %s could have a different value at each type; @,%s.@]" h g f f ending
+  message "@[in %s, @,%s is used at a type that the type of %s does not fix, @,so %s could have a different value at each type; @,%s.@]" h g f f ending
 
 let definition_overlap (h : var) (h' : var) (call : string) (ending : string) :(string) =
-  if h = h' then sprintf "@[two entries with the name %s both apply to %s; @,%s.@]" h call ending
-  else sprintf "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
+  if h = h' then message "@[two entries with the name %s both apply to %s; @,%s.@]" h call ending
+  else message "@[%s and %s both apply to %s; @,%s.@]" h h' call ending
 
 let definition_unapplied (h : var) (f : var) (ending : string) :(string) =
-  sprintf "@[in %s, @,%s is used without all its arguments, @,so the checker cannot tell that %s terminates; @,%s.@]" h f f ending
+  message "@[in %s, @,%s is used without all its arguments, @,so the checker cannot tell that %s terminates; @,%s.@]" h f f ending
 
 let definition_not_smaller (h : var) (f : var) (call : string) (ending : string) :(string) =
-  sprintf "@[in %s, @,the call %s is not on a smaller argument, @,so the checker cannot tell that %s terminates; @,%s.@]" h call f ending
+  message "@[in %s, @,the call %s is not on a smaller argument, @,so the checker cannot tell that %s terminates; @,%s.@]" h call f ending
 
 let definition_cycle (fs : var list) (ending : string) :(string) =
-  sprintf "@[%s are defined in terms of each other; @,%s.@]" (String.concat " and " fs) ending
+  message "@[%s are defined in terms of each other; @,%s.@]" (String.concat " and " fs) ending
 
 let definition_not_exhaustive (f : var) (call : string) :(string) =
-  sprintf "@[the equations for %s do not cover %s.@]" f call
+  message "@[the equations for %s do not cover %s.@]" f call

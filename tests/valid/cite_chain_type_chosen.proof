@@ -1,0 +1,6 @@
+(* two equations about every type are used at nat list, which [type] chooses *)
+Signatures: e : 'a list ; l : 'a list -> nat ; a : nat ; b : nat ;
+Definitions: [H1] : l e = a : nat ; [H2] : l e = b : nat ;
+Theorem [t] : Statement: a = b : nat
+ Proof: we know [type] : e = e : nat list because by evaluation . equality on ([type] ; [H1] ; [H2])
+QED.

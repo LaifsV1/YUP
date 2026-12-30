@@ -3,8 +3,7 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-'[all]' still needs an argument for 
-'forall x : nat', so far it gives 
+'[all]' still needs an argument for 'forall x : nat', so far it gives 
 '(forall x : nat . {((r n) x)})', and the goal is '{((r n) n)}'. 
 Encountered while evaluating 'with' clause. 
 Encountered while evaluating 'forall' introduction.  

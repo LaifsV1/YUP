@@ -3,8 +3,7 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-Type 't' 
-can only be used in its own constructors as a whole argument of type 
+Type 't' can only be used in its own constructors as a whole argument of type 
 '('a t)', but it appears in '(nat t)'.  
     (line 3 , col 4) to (line 3 , col 41)  
 

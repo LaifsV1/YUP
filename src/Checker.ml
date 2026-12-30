@@ -568,23 +568,50 @@ let fixed_types ((t,t') : term * term) (tau : tp) :(term * term) =
   | (_,Eq (u,u',_)) -> (u,u')
   | _ -> (t,t')
 
-(* what to add to the error if t = t' is not proven: a name in it has an unknown type, and a cited hypothesis is about
-   that name at one type only *)
-let unknown_type_advice (gamma : hyps) (hs : hvar list) ((t,t') : term * term) :(string option) =
-  let types a = List.concat (List.map (fun x -> match Types.tag_of x with
-                                                | Some (f,tau) -> [(f,Types.resolve tau)]
-                                                | None -> []) (Types.tags_of_prop a)) in
-  let unknown = List.filter (fun (_,tau) -> Types.not_known tau) (types (fst t,Eq (t,t',Bool))) in
-  let cited = List.concat (List.map (fun (h,_) -> try List.map (fun (f,tau) -> (h,f,tau)) (types (List.assoc h gamma))
-                                                  with Not_found -> []) hs) in
-  match List.filter (fun (_,f,tau) -> List.mem_assoc f unknown && Types.params tau = [] && not (Types.not_known tau)) cited with
+(* the names of polymorphic things in an equation or a cited hypothesis, with their types *)
+let typed_names (a : prop) :((var * tp) list) =
+  List.concat (List.map (fun x -> match Types.tag_of x with
+                                  | Some (f,tau) -> [(f,Types.resolve tau)]
+                                  | None -> []) (Types.tags_of_prop a))
+
+let cited_names (gamma : hyps) (hs : hvar list) :((var * var * tp) list) =
+  List.concat (List.map (fun (h,_) -> try List.map (fun (f,tau) -> (h,f,tau)) (typed_names (List.assoc h gamma))
+                                      with Not_found -> []) hs)
+
+(* a name in the goal has an unknown type, and a cited hypothesis is about that name at one type only *)
+let goal_advice (gamma : hyps) (hs : hvar list) (goal : prop) :(string option) =
+  let unknown = List.filter (fun (_,tau) -> Types.not_known tau) (typed_names goal) in
+  match List.filter (fun (_,f,tau) -> List.mem_assoc f unknown && Types.params tau = [] && not (Types.not_known tau))
+                    (cited_names gamma hs) with
   | (h,f,tau) :: _ -> Some (goal_type_unknown f h tau)
   | [] -> None
 
-let with_advice (advice : string option) (r : 'a result) :('a result) =
-  match r , advice with
-  | Wrong (msg,p) , Some s -> Wrong (msg ^ " \n" ^ s,p)
-  | _ -> r
+(* two cited hypotheses are about a name at every type, and the proof works if one type is chosen for it (nat) *)
+let cited_advice (prove : hyps -> hvar list -> unit result) (gamma : hyps) (hs : hvar list) (p : pos_range) :(string option) =
+  let every = List.filter (fun (_,_,tau) -> Types.params tau <> []) (cited_names gamma hs) in
+  let (functions,others) = List.partition (fun (_,_,tau) -> match tau with Arrow _ -> true | _ -> false) every in
+  let works f tau =
+    let x : term = (p,Var (Types.new_tag f tau)) in
+    prove (("[type]",(p,Eq (x,x,tau))) :: gamma) (("[type]",None) :: hs) = return () in
+  let rec first cs = match cs with
+    | [] -> None
+    | (h,f,tau) :: cs' ->
+       let tau = Types.map_params (fun _ -> Nat) tau in
+       (match List.filter (fun (h',f',_) -> f' = f && h' <> h) cs' with
+        | (h',_,_) :: _ when works f tau -> Some (cited_types_unknown h h' f tau)
+        | _ -> first cs') in
+  first (others @ functions)
+
+(* proves goal with the hypotheses hs, and adds advice to the error if there is some *)
+let prove_with_advice (prove : hyps -> hvar list -> unit result) (gamma : hyps) (hs : hvar list) (goal : prop) (p : pos_range)
+                      :(unit result) =
+  match prove gamma hs with
+  | Wrong (msg,p') -> (match (match goal_advice gamma hs goal with
+                              | None -> cited_advice prove gamma hs p
+                              | advice -> advice) with
+                       | Some advice -> Wrong (msg ^ " \n" ^ advice,p')
+                       | None -> Wrong (msg,p'))
+  | proven -> proven
 
 (* [notes: section 17.7] the equations of equality on and evaluation on; a stored equation with type parameters is used at
    every instance of its names that the goal or the other cited equations use (once, not repeated) *)
@@ -819,15 +846,16 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                              (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
   | ByEq hs , Eq (t,t',tau) -> (encountered_while "evaluating 'equality on' clause")     (*ByEquality*)
                                  (Types.forget (fun () ->
-                                    let advice = unknown_type_advice gamma hs (t,t') in
                                     let (t,t') = fixed_types (t,t') tau in
-                                    (cited_equations psi gamma hs (t,t') tau pf_pos) >>=
-                                      (fun e -> with_advice advice (cong_entails_result e (canon t,canon t') pf_pos))))
+                                    let prove gamma hs =
+                                      (cited_equations psi gamma hs (t,t') tau pf_pos) >>=
+                                        (fun e -> cong_entails_result e (canon t,canon t') pf_pos) in
+                                    prove_with_advice prove gamma hs (prop_pos,Eq (t,t',tau)) pf_pos))
   | ByEval hs , Eq (t,t',tau) -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
                                                      else "evaluating 'evaluation on' clause"))   (*ByEvaluation*)
                                    (Types.forget (fun () ->
-                                      let advice = unknown_type_advice gamma hs (t,t') in
                                       let (t,t') = fixed_types (t,t') tau in
+                                      let prove gamma hs =
                                       (cited_equations psi gamma hs (t,t') tau pf_pos) >>=
                                       (fun e ->
                                        try
@@ -837,9 +865,10 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
                                           | Some () -> return ()
                                           | None -> let ns = names_of (fst g) @ names_of (snd g) in
                                                     let us = List.filter (fun f -> List.mem f ns) (Lazy.force !unchecked_functions) in
-                                                    with_advice advice (Wrong (evaluation_not_equal g us,pf_pos)))
+                                                    Wrong (evaluation_not_equal g us,pf_pos))
                                        with EvalTooLong x -> Wrong (evaluation_limit x eval_limit,pf_pos)
-                                          | EvalTooLarge x -> Wrong (evaluation_size x eval_limit,pf_pos))))
+                                          | EvalTooLarge x -> Wrong (evaluation_size x eval_limit,pf_pos)) in
+                                      prove_with_advice prove gamma hs (prop_pos,Eq (t,t',tau)) pf_pos))
   | ByEval hs , _ -> (encountered_while (if hs = [] then "evaluating 'by evaluation' clause"
                                         else "evaluating 'evaluation on' clause"))
                        (Wrong (proof_not_of_type (pf_pos,proof) (prop_pos,prop),pf_pos))
@@ -901,7 +930,7 @@ let rec check_pf (psi : ctx) (gamma : hyps) ((pf_pos,proof) : pf) ((prop_pos,pro
   | Injectivity , _ -> (encountered_while "evaluating 'by injectivity'")
                          (Wrong (injective_not_shape (prop_pos,prop),pf_pos))
   | Todo , c -> print_newline ();                                                        (*TODO*)
-                printf "%s @." (number_types (incomplete_proof (prop_pos,c)));
+                printf "%s @." (layout (incomplete_proof (prop_pos,c)));
                 printf "    @[%s @] @." (line_sprintf (fst pf_pos) (snd pf_pos));
                 success := 1;
                 return ()

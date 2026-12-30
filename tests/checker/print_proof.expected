@@ -5,8 +5,8 @@
     [VALIDATION FAILURE]: 
 '( we get [new] : (Truth => (Falsity => Truth)) 
 instantiating [k] with ( A is Truth ; B is Falsity ) . by [new]   , 
-(assume [a] . by absurdity of [f]  ) on the left  )' is not of type 
-'Truth', proofs must match the proposition being proven. 
+(assume [a] . by absurdity of [f]  ) on the left  )' is not of type 'Truth', 
+proofs must match the proposition being proven. 
 Encountered while evaluating 'and' introduction.  
     (line 5 , col 9) to (line 6 , col 57)  
 

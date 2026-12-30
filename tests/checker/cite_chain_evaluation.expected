@@ -1,0 +1,15 @@
+
+    ***Opening file: checker/cite_chain_evaluation.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+Evaluation gives 'a' and 'b', which are not equal in proof by evaluation. 
+'[H1]' and '[H2]' are both about 'e' at every type, 
+and nothing says which one to use, so each is used at a type of its own. 
+To choose one, e.g. nat, write before this 
+'we know [type] : e = e : (nat list) because by evaluation .' 
+and cite '[type]' as well. 
+Encountered while evaluating 'evaluation on' clause.  
+    (line 4 , col 44) to (line 4 , col 71)  
+
+exit: 1

@@ -3,8 +3,7 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-'by induction on tree : 
-case (a , b) : by evaluation ' is not of type 
+'by induction on tree : case (a , b) : by evaluation ' is not of type 
 '(forall p : (nat * nat) . (p = p : (nat * nat)))', 
 proofs must match the proposition being proven. 
 Encountered while evaluating 'by induction on tree'.  

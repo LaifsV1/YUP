@@ -3,8 +3,7 @@
     ***Lexing and Parsing file..........[done]*** 
     ***Checking file....................[error]***
     [VALIDATION FAILURE]: 
-'(exists x : nat . (x = (suc y) : nat))' 
- is not an equivalent proposition to 
+'(exists x : nat . (x = (suc y) : nat))'  is not an equivalent proposition to 
 '(exists y : nat . (y = (suc y) : nat))'. 
 Encountered while evaluating 'with' clause. 
 Encountered while evaluating 'forall' introduction. 

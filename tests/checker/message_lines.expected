@@ -1,0 +1,10 @@
+
+    ***Opening file: checker/message_lines.proof.....[done]***
+    ***Lexing and Parsing file..........[done]*** 
+    ***Checking file....................[error]***
+    [VALIDATION FAILURE]: 
+'(forall xxxxxxxxxxx : ?1 . A)'  is not an equivalent proposition to 'Truth'. 
+Encountered while evaluating 'by' clause.  
+    (line 4 , col 108) to (line 4 , col 114)  
+
+exit: 1

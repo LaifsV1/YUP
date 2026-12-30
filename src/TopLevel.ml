@@ -16,7 +16,7 @@ let warn_redefined (axioms : hyps) (h : var) (a : prop) :(unit) =
      let (p1,p2) = Helper.getpos a in
      warned := true;
      print_newline ();
-     printf "%s @." (number_types (hypothesis_redefined h old a));
+     printf "%s @." (layout (hypothesis_redefined h old a));
      printf "    @[%s @] @." (line_sprintf p1 p2)
   | _ -> ()
 
@@ -29,7 +29,7 @@ let strict = ref false
 let warn_definition ((msg,(p1,p2)) : string * pos_range) :(unit) =
   warned := true;
   print_newline ();
-  printf "[warning]: %s @." (number_types msg);
+  printf "[warning]: %s @." (layout msg);
   printf "    @[%s @] @." (line_sprintf p1 p2)
 
 (* [notes: section 15] after the file checks, the function definitions in it *)
@@ -202,7 +202,7 @@ let _ =
          | Wrong (msg,(p1,p2)) -> if !warned || !success > 0 then printf "    ***[error]***" else printf ".....[error]***@]";
                                   print_newline ();
                                   printf "    @[[VALIDATION FAILURE]:@] @.";
-                                  printf "@[%s @] @." (number_types msg);
+                                  printf "@[%s @] @." (layout msg);
                                   printf "    @[%s @] @." (line_sprintf p1 p2);
                                   print_newline ();
                                   exit 1)
@@ -212,21 +212,21 @@ let _ =
                                     print_newline ();
                                     printf "    @[[PARSE ERROR]:@] @.";
                                     printf "    @[(last token matched): %s@] @." tok_error;
-                                    printf "@[%s@] @." msg;
+                                    printf "@[%s@] @." (layout msg);
                                     printf "    @[%s @] @." (line_sprintf p1 p2);
                                     print_newline ();
                                     exit 1
       | ImportError (msg,(p1,p2)) -> printf ".....[error]***@]";
                                      print_newline ();
                                      printf "    @[[IMPORT ERROR]:@] @.";
-                                     printf "@[%s @] @." msg;
+                                     printf "@[%s @] @." (layout msg);
                                      printf "    @[%s @] @." (line_sprintf p1 p2);
                                      print_newline ();
                                      exit 1
       | SyntaxError (msg,(p1,p2)) -> printf ".....[error]***@]";
                                      print_newline ();
                                      printf "    @[[SYNTAX ERROR]:@] @. ";
-                                     printf "@[%s @] @." msg;
+                                     printf "@[%s @] @." (layout msg);
                                      printf "    @[%s @] @." (line_sprintf p1 p2);
                                      print_newline ();
                                      exit 1)
