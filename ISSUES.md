@@ -483,6 +483,8 @@ What is accepted is still right: only valid proofs are lost.
 
 **Proposed fix.** Forget what was found after each equation, as in the notes.
 
+**Also.** `we know [k] : f [] = q : nat because equality on ([m])` is accepted for `[m] : f [] = q : nat` with `f : 'a list -> nat`, since citing `[m]` decides the type of `[]` in the goal. The rules do not allow it: they do not say what happens to unknown types of the goal in (eq) and (evaluation). It is a valid proof, so the notes have to say it.
+
 ---
 
 ## `choose` decides unknown types too early
@@ -635,3 +637,46 @@ The warning says that `the call (fib (suc n)) is not on a smaller argument`, whi
 - The quick reference has no grammar for proofs, and it is not said that columns are counted from 0.
 
 **Proposed fix.** Correct them, and allow any order of cases for the built-in types too.
+
+---
+
+## The tests do not notice that basic rules are broken
+
+**Status: Open.** Found in 0.12.1.1, by planting 1276 mistakes in the checker: 250 pass all proof tests. The checker itself is right: it rejects every proof below.
+
+**The problem.** Each of these mistakes passes all proof tests, and the checker with it accepts a proof of `Falsity`:
+
+- `[H] : A` is not compared with H; the result of `with` is not compared with the goal;
+- `by absurdity of [H]` accepts any H;
+- the right side of `(p , q)`, the left case of `since`, or a case of an induction on `bool` is not checked;
+- `true` is equal to `false`, or names with the same type are equal.
+
+`correctness/README.md` says that each side condition has a test that must fail, and that each guard was tested this way, which is not true.
+
+**Proposed fix.** Add a proof for each mistake that is not noticed (the review wrote 220 proofs, which catch 137 of the 250), look at those that are left, and correct the README.
+
+---
+
+## `make test` does not notice a changed rule or a new axiom in Lean
+
+**Status: Open.** Found in 0.12.1.1. The Lean proof itself is complete, and uses only the axioms of Lean.
+
+**The problem.** `tests/lean/theorems.expected` has the statements of the main theorems, but not the definitions that they are about. After changing `Nf` in `Notes.lean` so that the rule (evaluation) can never be used, and adding `axiom cheat : False` with a false theorem, `make test` still passes. Deleting tests is not noticed either. The changelog of 0.12.0.4 and an entry above say that an added axiom and a deleted test are noticed, which is only true for the theorems in the list, and not for tests.
+
+**Proposed fix.** Print the rules as well, check the axioms of all theorems, and keep the number of tests.
+
+---
+
+## Lean: where it does not cover the notes or the checker
+
+**Status: Open.** Found in 0.12.1.1.
+
+**The problem.**
+
+- Finding types (section 17.7): a variable cannot have an unknown type in Lean, but it can in the notes and the checker, when an `exists` is opened with an annotation.
+- There is no theorem that goes from the arguments of `with`, or an annotated hypothesis, whose types are not known yet, to a proof by the rules.
+- That cited equations are well typed is assumed where it should follow from the file being well formed.
+- `M |= A` is for all closed types in the notes. In Lean, it is also for lists of types and type parameters, which have one element in the model that is constructed. So `exists x : 'a . exists y : 'a . (x = y : 'a) => Falsity` is false in Lean's model, and the theorem about assumptions (`conservative`) says less than the notes for a file with such an assumption.
+- Alpha-equivalence, substitution and free variables have no rules in Lean, which uses indices for bound variables.
+
+**Proposed fix.** Extend the Lean proof to each of them.
