@@ -458,3 +458,102 @@ The error is `Expected term of type 'nat' but got term 'y' of type ''_1'`. Writi
 **Proposed fix.** Number the unknown types from the start in each error, and explain them in the manual.
 
 **Fix (0.12.1.1).** As proposed (`tests/checker/find_types_occurs.proof`, `unknown_types_numbered.proof`).
+
+---
+
+## The order of the cited equations changes the result
+
+**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** In `equality on` and `evaluation on`, a cited polymorphic equation is used at every type at which its names occur (notes, section 17.7), so the order should not matter. This proof is rejected, and accepted with `([n] ; [g])`:
+
+```
+Signatures: d : 'a ; k : 'a -> nat ; q : 'a -> 'b list -> 'a ;
+Definitions: [g] : q d [] = true : bool ; [n] : q d [] = zero : nat ;
+Theorem [t] : Statement: Truth
+    Proof: we know [h] : k (q d []) = k true : nat because equality on ([g] ; [n]) . tt
+QED.
+```
+
+What is accepted is still right: only valid proofs are lost.
+
+**Cause.** The types in the goal after `because` are not known yet. In `cited_equations` in `Checker.ml`, the first equation that fits also decides them, since `Types.attempt` keeps what it found. The rule (cite) starts from nothing for each equation.
+
+**Proposed fix.** Forget what was found after each equation, as in the notes.
+
+---
+
+## `choose` decides unknown types too early
+
+**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule.
+
+**Since:** 0.12.0 (polymorphism).
+
+**The problem.** The rules allow this proof, with `len` at `nat list`, but it is rejected:
+
+```
+Signatures: len : 'a list -> nat ;
+Theorem [t] : Statement: (forall xs : nat list . len xs = zero : nat) => exists n : nat . n = zero : nat
+    Proof: assume [h] . we know [k] : len [] = zero : nat because [h] with ([]) . choose (len []) . by [k]
+QED.
+```
+
+The error is that the two propositions `are written alike, but use a polymorphic name at different types`. The same term is accepted as an argument of `with`.
+
+**Cause.** `ExistsR` in `Checker.ml` uses `elab_term`, which closes the types, where `with` uses `elab_term_open`. It is the same mistake as in `with` (fixed in 0.12.0.3) and in exists elimination (fixed in 0.12.1.1).
+
+**Proposed fix.** Leave the types of the term open until the rest of the proof is checked.
+
+---
+
+## The notes: three rules allow more than they should
+
+**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. The checker is right in all three.
+
+**The problem.**
+
+- Section 6.2, alpha-equivalence of `forall` and `exists`: the second premise swaps the wrong variable, `(x z) B'` for `(y z) B'`. As written, `exists y : nat . suc x = y : nat` is equal to `exists x : nat . suc x = y : nat`, from which `Falsity` can be proven, and `forall x : nat . x = x : nat` is not equal to `forall y : nat . y = y : nat`. Lean uses indices instead of names, so it does not have this rule.
+- Section 7.1, induction through P( ): nothing says that the variables of a case are new, as section 7.2 does. With `[s] : {r (suc n)}` as a hypothesis, `case suc n` could use it to prove the false `forall m : nat . {r m}`.
+- Section 15.3, E_f: the variables of the patterns do not have to be among those of the `forall`s, as they do in the checker, in the manual and in Lean. As written, `f y = zero : nat` with `y : nat` from `Signatures` is part of the definition of `f`.
+
+**Proposed fix.** Swap `(y z)` in B'; remove section 7.1, since 7.2 has the same rules in full; add the condition to E_f.
+
+---
+
+## The notes: rules that are missing or not complete
+
+**Status: Open.** Found in 0.12.1.1, by comparing the notes with the checker rule by rule. Each is implemented.
+
+**The problem.**
+
+- `{ t }` has no rule: grammar, well-formedness, alpha-equivalence, swapping and substitution.
+- `TODO` is not mentioned.
+- Section 9.1 only has some of the simple proofs: `equality on`, `evaluation on`, `by evaluation`, `by distinctness`, `by injectivity` and `therefore` are missing.
+- FV, `[x -> t]`, `(x z)` and the entailment of section 8 are used, but not defined.
+- (hyp-label) does not say that A is a well-formed proposition.
+- An annotation `[H] : A` has no rule, and (by) does not say that propositions are compared up to alpha-equivalence.
+- Alpha-equivalence has no rule for pairs.
+- When a name is used twice in a context, the newest is meant, which is not written.
+- Section 15.3, condition (3) does not say what it means for a constant.
+- The implications and `forall`s on the left (⊃L, ∀L) are in the notes and in `Checker.ml`, but cannot be written in a proof.
+
+**Proposed fix.** Add the rules, and remove what cannot be written.
+
+---
+
+## The manual: statements that are not true
+
+**Status: Open.** Found in 0.12.1.1, by testing the statements of the manual.
+
+**The problem.**
+
+- A file with `TODO` returns `1`, which is only written in the README.
+- Names of hypotheses can also have spaces and underscores.
+- `forall a : 'a . exists b : 'b . a or b and a => a` is a parse error, since propositions start with an upper case letter.
+- `forall n : nat . suc n` is given as something that is checked for being well formed, but it is always a parse error.
+- `we know [H] because p` is a parse error, since the proposition is required: `we know [H] : A because p`.
+- In the grammar at the end, `forall` and `exists` have a term where a variable is required.
+
+**Proposed fix.** Correct them.
