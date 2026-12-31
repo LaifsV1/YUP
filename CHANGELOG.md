@@ -1,6 +1,13 @@
 # Change Log
 This file will document changes of YUP.
 
+## [0.12.2.3] - 2026-12-31
+### Fixes
+- The error for a proof after `because` that is not simple also lists `choose t . p`.
+### Extras
+- The manual is easier to read where it was dense: polymorphism, evaluation, checked definitions, `Types`, `Imports`, `we get`, distinctness and injectivity, and induction on pairs and declared types. It says how polymorphism differs from OCaml, and has an example of leaving out steps with `equality on`.
+- Corrected in the manual: one assumption is enough to replace equal terms in every predicate; different constructors are not equal as functions; every entry of `Signatures` and `Definitions` ends with `;`; and which names are new.
+
 ## [0.12.2.2] - 2026-12-30
 ### Fixes
 - When `equality on` or `evaluation on` fails because nothing says at which type to use the cited facts, the error gives the line that chooses one. It is only shown if the proof works with it. The manual explains it.

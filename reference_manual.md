@@ -1,7 +1,7 @@
 Title:  YUP Reference Manual  
 Author: Yu-Yang Lin    
 # YUP Reference Manual #
-##### `version: 0.12.2.2` #####
+##### `version: 0.12.2.3` #####
 
 ## Table of Contents ##
 
@@ -147,8 +147,8 @@ This data type contains the type of terms.
 - **Functions**: `a -> b` where `a` and `b` are types. e.g. `nat -> nat`
 - **Proposition Type**: `prop`
 - **Pair Types**: `a * b` where `a` and `b` are types. Since `*` is non-associative binary operation, you need to provide brackets to specify the association. 
-- **Declared Types**: types declared in a `Types` section (see [Declared types](#section3.1.5.1)), e.g. `tree`, or `person ;` for one fixed type that nothing is known about. A declared type with parameters is written after its parameters, like `list`: `nat btree`, `(nat , bool) either`.
-- **Type Parameters**: `'a`, in the parameters of a `Types` declaration, e.g. `'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;`, and in `Signatures`, `Definitions` and theorem statements, where they make them polymorphic (see [Polymorphism](#section3.1.5.3)).
+- **Declared Types**: the types that you declare in a `Types` section (see [Declared types](#section3.1.5.1)), e.g. `tree`. A declared type can have parameters, which are written before its name, as for `list`: `nat btree`, `(nat , bool) either`. A type declared without constructors, such as `person ;`, is one fixed type that nothing is known about.
+- **Type Parameters**: `'a`, which stands for any type. In a `Types` declaration, it is a parameter of the new type, e.g. `'a btree = bleaf | bnode of 'a btree * 'a * 'a btree ;`. In `Signatures`, `Definitions` and theorem statements, it makes them polymorphic, so that they work for every type (see [Polymorphism](#section3.1.5.3)).
 
 <a name="section3.1.2"></a>
 #### Terms ####
@@ -161,7 +161,9 @@ This data type category contains terms, which are instances of (provide values f
 - **Natural Numbers**: `zero` and `suc n` where `n` is a term of type `nat`. e.g. `suc (suc zero)`. As a constructor in OCaml, `suc` takes one argument, so anything other than a name or a constant needs brackets: `suc zero :: []` is `(suc zero) :: []`, and `suc (f x)` needs its brackets.
 - **Lists**: `nil` or `[]` and `x :: xs` where `x` is a term of some type `a`, and `xs` is a list of the same type (`a list`).
 - **Pairs**: `a,b` where `a` and `b` are terms. Since `,` is a non-associative binary operator, you need to provide brackets to specify the association.
-- **Constructors**: the constructors of a declared type, applied like functions, one argument at a time. e.g. with `tree = leaf | node of tree * nat * tree`, `node leaf zero leaf` is of type `tree`. A constructor can also be applied to fewer arguments, e.g. `node leaf zero` is of type `tree -> tree`. Like `[]`, a constructor of a type with parameters must be used where its type is known, e.g. as the argument of a function or in an equality `t = u : nat btree`.
+- **Constructors**: the constructors of a declared type. They are applied like functions, one argument at a time. e.g. with `tree = leaf | node of tree * nat * tree`, `node leaf zero leaf` is of type `tree`. You can also give fewer arguments: `node leaf zero` is of type `tree -> tree`.
+
+	Some constructors do not say by themselves which type they belong to. `[]` can be a `nat list` or a `bool list`, and `bleaf` can be a `nat btree` or a `bool btree`. YUP works out the type from the place where you use them, e.g. as the argument of a function, or in an equality `t = u : nat btree`.
 
 <a name="section3.1.3"></a>
 #### Propositions ####
@@ -190,7 +192,11 @@ This data type category contains propositions, which are the type for proofs and
 
 	where `r` and `b` are of type `t -> prop` and `a` is of type `t`, for some type `t`. With `raven : bird -> prop` in `Signatures`, `{raven a}` says that `a` is a raven. The name of a predicate starts with a lower case letter: a name with a capital letter can only have type `prop`.
 
-	Equal terms cannot replace each other in a predicate: from `{q xs}` and `append xs [] = xs : nat list`, `{q (append xs [])}` cannot be proven, since `equality on` only proves equalities. It has to be assumed for each predicate, e.g. `[q equal] : forall xs : nat list . forall ys : nat list . xs = ys : nat list => {q xs} => {q ys}` in `Definitions`.
+	Equal terms cannot replace each other in a predicate: from `{q xs}` and `append xs [] = xs : nat list`, `{q (append xs [])}` cannot be proven, since `equality on` only proves equalities. It can be assumed in `Definitions`, once for all predicates:
+
+		[subst] : forall p : 'a -> prop . forall x : 'a . forall y : 'a . x = y : 'a => {p x} => {p y} ;
+
+	Then from `[e] : xs = ys : nat list` and `[h] : {q xs}`, `[subst] with (q ; xs ; ys ; [e] ; [h])` proves `{q ys}`.
 
 	Note that though a "proposition term" is different from a propositional variable, they are interchangeable in a proof. A propositional variable declared in `Signatures`, such as `A : prop`, is one particular proposition, just like `{a}`. To state something for every proposition, quantify it with `forall P : prop . A`.
 
@@ -242,10 +248,10 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 		we know [new A] : A with x because [A] : exists x : type . A . rest
 
-	where `[new A]` is a new hypothesis where the existential surrounding `A` has been eliminated, `x` is term variable of type `type`, `[A]` is an old hypothesis of type `A`, `A` is a proposition, and `rest` is a proof where `[new A]` and `x` are in scope. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
+	where `[new A]` is a new hypothesis where the existential surrounding `A` has been eliminated, `x` is term variable of type `type`, `[A]` is an old hypothesis of type `A`, `A` is a proposition, and `rest` is a proof where `[new A]` and `x` are in scope. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (a name from `Signatures` counts if one of these uses it), otherwise checking fails with "variable not fresh".
 - **Universal Introduction**:
 
-	`assume x : type . rest` where `x` is a term variable of type `type`, and `rest` is a proof where `x` is now in scope. `type` must be the type of the universal being proven. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
+	`assume x : type . rest` where `x` is a term variable of type `type`, and `rest` is a proof where `x` is now in scope. `type` must be the type of the universal being proven. The name `x` must be new: it cannot appear in the goal or in any hypothesis in scope (a name from `Signatures` counts if one of these uses it), otherwise checking fails with "variable not fresh".
 - **Universal Introduction for Propositions**:
 
 	`assume P : prop . rest` proves `forall Q : prop . A`, where `P` is a proposition variable and `rest` is a proof of `A` with `Q` replaced by `P`. The name `P` must be new: it cannot appear in the goal or in any hypothesis in scope, including `Definitions`, otherwise checking fails with "variable not fresh". This is what makes the proof hold for every proposition: nothing in scope says anything about `P`.
@@ -262,14 +268,14 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 		case zero : p
 		case (suc n) : [IH] : A . q
 
-	where the two cases can be in any order. In `case zero`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `zero`; and in `case (suc n)`, `suc n` is the `nat` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `n`, and `q` is a proof where `n` and `[IH]` are in scope. The name `n` must be new: it cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
+	where the two cases can be in any order. In `case zero`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `zero`; and in `case (suc n)`, `suc n` is the `nat` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `n`, and `q` is a proof where `n` and `[IH]` are in scope. The name `n` must be new: it cannot appear in the goal or in any hypothesis in scope (a name from `Signatures` counts if one of these uses it), otherwise checking fails with "variable not fresh".
 - **Induction on Lists**:
 
 		by induction on list :
 		case [] : p
 		case (x :: xs) : [IH] : A . q
 
-	where the two cases can be in any order. In `case []`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `[]`; and in `case (x :: xs)`, `(x :: xs)` is the `list` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `xs`, and `q` is a proof where `x`, `xs` and `[IH]` are in scope. The names `x` and `xs` must be new and different: they cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh".
+	where the two cases can be in any order. In `case []`, `p` is a proof of the proposition where the variable we are applying induction to is replaced with `[]`; and in `case (x :: xs)`, `(x :: xs)` is the `list` replacing the variable in the inductive step, `[IH]` is the inductive hypothesis where the variable is replaced with `xs`, and `q` is a proof where `x`, `xs` and `[IH]` are in scope. The names `x` and `xs` must be new and different: they cannot appear in the goal or in any hypothesis in scope (a name from `Signatures` counts if one of these uses it), otherwise checking fails with "variable not fresh".
 - **Induction on Booleans**:
 
 		by induction on bool :
@@ -282,22 +288,37 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 		by induction on pair :
 		case (a , b) : p
 
-	proves `forall z : t1 * t2 . A`, where `p` is a proof of `A` with `z` replaced by `(a , b)`, with `a : t1` and `b : t2` in scope. There is no induction hypothesis, since a pair has no smaller pair inside it. The names `a` and `b` must be new and different, as for lists. e.g. with `[swap] : forall a : 'a . forall b : 'b . swap (a , b) = (b , a) : 'b * 'a`, `forall z : nat * bool . swap (swap z) = z : nat * bool` is proven with `by induction on pair : case (a , b) : by evaluation`. `pair` is not a reserved word, and can also be the name of a declared type.
+	This proves a proposition of the form `forall z : t1 * t2 . A`, where `p` proves `A` with `z` replaced by `(a , b)`. The variables `a : t1` and `b : t2` are in scope in `p`. Their names must be new, i.e. not appear in the goal or in a hypothesis, and different. There is no induction hypothesis, since a pair has no smaller pair inside it.
+
+	For example, suppose that `swap` is defined by
+
+		[swap] : forall a : 'a . forall b : 'b . swap (a , b) = (b , a) : 'b * 'a ;
+
+	Then this proves `forall z : nat * bool . swap (swap z) = z : nat * bool`:
+
+		by induction on pair :
+		case (a , b) : by evaluation
+
+	`pair` is not a reserved word, and can also be the name of a declared type.
 - **Induction on Declared Types**:<a name="section3.1.4.13"></a>
 
 		by induction on tree :
 		case leaf : p
 		case (node l x r) : [IH l] , [IH r] . q
 
-	proves `forall t : tree . A`, for a type declared with constructors, here `tree = leaf | node of tree * nat * tree`. There is one case for each constructor, in any order. A case names the constructor and one new variable for each of its arguments, with or without brackets (`case node l x r :` is the same). Its proof proves `A` with `t` replaced by the constructor applied to the variables, e.g. `node l x r`, where the variables, with their argument types, are in scope.
+	This proves a proposition of the form `forall t : tree . A`, for a type declared with constructors, here `tree = leaf | node of tree * nat * tree`.
 
-	A case has one induction hypothesis for each argument of the type being proven (a recursive argument), in order, separated by `,` and followed by `.`, as `[IH l]` and `[IH r]` above. Each says `A` with `t` replaced by that argument, e.g. `[IH l]` is `A` with `t` replaced by `l`. A case without recursive arguments has no hypotheses, e.g. `case leaf : p`. Hypotheses can be annotated, e.g. `[IH l] : mirror (mirror l) = l : tree`. A hypothesis that is not used can be named `[_]`, e.g. `case (node l x r) : [_] , [_] . q`.
+	**Cases.** Write one case for each constructor, in any order. After the constructor, write one variable for each of its arguments. The brackets are optional: `case node l x r :` is the same. The proof of the case proves `A` with `t` replaced by the constructor and its variables, e.g. `node l x r`. The variables are in scope in that proof. Their names must be new, i.e. not appear in the goal or in a hypothesis, and different.
 
-	For a type with parameters, the goal fixes them: `forall t : nat btree . A` is proven with `by induction on btree :`, and the variables of the cases get the argument types with `'a` replaced by `nat`.
+	**Induction hypotheses.** There is one for each argument that is itself of the type being proven, here `l` and `r`. `[IH l]` says `A` with `t` replaced by `l`, and `[IH r]` says `A` with `t` replaced by `r`. Write them in the order of the arguments, with `,` between them and `.` at the end. If a constructor has no such arguments, the case has no hypotheses, e.g. `case leaf : p`.
 
-	The variables of a case must be new and different: they cannot appear in the goal or in any hypothesis in scope (including names from `Signatures`), otherwise checking fails with "variable not fresh". There is no induction on abstract types, which have no constructors.
+	You can write what a hypothesis says, e.g. `[IH l] : mirror (mirror l) = l : tree`. If you do not use a hypothesis, you can name it `[_]`, e.g. `case (node l x r) : [_] , [_] . q`.
 
-	An induction inside a case takes all the cases that follow it, as a nested `match` does in OCaml. So if it is not in the last case, put it in brackets:
+	**Types with parameters.** The goal says what the parameters are. For example, `by induction on btree :` proves `forall t : nat btree . A`, and in its cases, `'a` in the types of the arguments is replaced by `nat`.
+
+	**Abstract types.** There is no induction on abstract types, which have no constructors.
+
+	**An induction inside a case.** An induction takes all the cases that follow it, as a nested `match` does in OCaml. So if it is not in the last case, put it in brackets:
 
 		by induction on tree :
 		case leaf :
@@ -310,29 +331,33 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 - **Distinctness and Injectivity of Constructors**:<a name="section3.1.4.14"></a>
 
-		by distinctness
-		by injectivity
+	The first rule says that different constructors give different values. The second says that the same constructor with different arguments gives different values. For the examples, take `shape = point | circle of nat | rect of nat * nat`.
 
-	Constructors are free: different constructors never give equal values, and a constructor's arguments are determined by its value. `by distinctness` proves
+	`by distinctness` proves that a circle is never equal to a rectangle, for example:
+
+		we know [no]   : circle r = rect w h : shape => Falsity because by distinctness .
+		we know [zero] : zero = suc n : nat => Falsity because by distinctness .
+
+	`by injectivity` proves that if two rectangles are equal, then their arguments are equal. You can prove this for one argument, or for all of them, in order, joined by `and`:
+
+		we know [height] : rect w h = rect w2 h2 : shape => h = h2 : nat because by injectivity .
+		we know [both]   : rect w h = rect w2 h2 : shape => (w = w2 : nat and h = h2 : nat) because by injectivity .
+
+	In general, `by distinctness` proves
 
 		c t_1 ... t_n = d u_1 ... u_m : T => Falsity
 
-	when `c` and `d` are different constructors of `T`, and `by injectivity` proves
+	when `c` and `d` are different constructors of `T`. `by injectivity` proves
 
 		c t_1 ... t_n = c u_1 ... u_n : T => t_i = u_i : T_i
 
-	for any argument `i` of a constructor `c` of `T`, where `T_i` is the type of that argument. `by injectivity` also proves the conjunction of all of them, in order: `... => (t_1 = u_1 : T_1 and ... and t_n = u_n : T_n)`. Both sides must be constructors of `T` applied to all their arguments, and can be either way round.
+	for any argument `i` of a constructor `c` of `T`, where `T_i` is the type of that argument. It also proves `... => (t_1 = u_1 : T_1 and ... and t_n = u_n : T_n)`.
 
-	They work for declared types and for the built-in constructors: `zero` and `suc`, `[]` and `::`, `true` and `false`, and pairs. e.g. with `shape = point | circle of nat | rect of nat * nat`:
+	Both rules work for declared types and for the built-in constructors: `zero` and `suc`, `[]` and `::`, `true` and `false`, and pairs. They are simple proofs, so you can use them after `because`, or as a whole proof.
 
-		we know [no]     : circle r = rect w h : shape => Falsity because by distinctness .
-		we know [height] : rect w h = rect w2 h2 : shape => h = h2 : nat because by injectivity .
-		we know [both]   : rect w h = rect w2 h2 : shape => (w = w2 : nat and h = h2 : nat) because by injectivity .
-		we know [zero]   : zero = suc n : nat => Falsity because by distinctness .
+	To use such a fact on a hypothesis, apply it with `with`. For example, from `[h] : circle r = rect w h : shape`, `[no] with ([h])` proves `Falsity`.
 
-	They are simple proofs, so they can be used after `because`, or as a whole proof. To use one on a hypothesis `[h] : circle r = rect w h : shape`, apply it with `with`: `[no] with ([h])`.
-
-	Only full applications count: `rect w` and `circle` are functions of type `nat -> shape`, and two different constructors can be equal as functions, so the rules do not apply to them.
+	Both sides must be constructors of `T` applied to all their arguments. The two sides can be either way round. The rules do not apply to `rect w` and `circle`, which are functions of type `nat -> shape`. If you have an equality between such functions, apply both sides to an argument first. For example, from `[f] : circle = rect w : nat -> shape`, `equality on ([f])` proves `circle zero = rect w zero : shape`.
 
 - **`equality on` - Proving Equality**:<a name="section3.1.4.6"></a>
 
@@ -343,33 +368,55 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 	Given equality is done through a congruence closure, equalities that are used in other equalities can be eliminated by providing their premises to the enclosing equality.
 	
 	e.g. Given `we know [A] : A because equality on ([X];[Y])` and `we know [B] : B because equality on ([A])`, then we can say `we know [B] : B because equality on ([X];[Y])` and eliminate `[A]`.
+
+	For example, let `[X] : a = b : nat` and `[Y] : b = c : nat`, and let the goal be `f a = f c : nat`. This is a proof in two steps:
+
+		we know [A] : a = c : nat because equality on ([X] ; [Y]) .
+		equality on ([A])
+
+	The first step can be left out. This is also a proof of the goal:
+
+		equality on ([X] ; [Y])
+
+	The congruence closure finds `a = c` by itself, since equality is transitive, and then `f a = f c`, since equal arguments give equal results.
 - **`by evaluation` and `evaluation on` - Proving Equality by Evaluation**:<a name="section3.1.4.15"></a>
 
 		by evaluation
 		evaluation on ([H_1] ; [H_2] ; ... ; [H_n])
 
-	`by evaluation` proves `t = u : T` by applying the checked function definitions (see `Definitions`) to both sides, from left to right, until none applies: it succeeds when both sides give the same term. e.g. with the definitions of `half`:
+	**`by evaluation`** proves `t = u : T` by running your function definitions. It applies the equations from `Definitions` to both sides, from left to right, until none applies. It succeeds when both sides give the same term.
+
+	For example, take these definitions of `half`:
 
 		[half zero]    : half zero = zero : nat ;
 		[half one]     : half (suc zero) = zero : nat ;
 		[half suc suc] : forall n : nat . half (suc (suc n)) = suc (half n) : nat ;
 
-	these are proven by evaluation:
+	Then `by evaluation` proves each of these:
 
 		half (suc (suc (suc (suc zero)))) = suc (suc zero) : nat
 		half (suc (suc (suc (suc zero)))) = suc (half (suc (suc zero))) : nat
 		half (suc (suc n)) = suc (half n) : nat
 
-	The second is a partial evaluation: both sides evaluate to the same term. In the third, evaluation stops at `half n`, since no equation applies to a variable.
+	In the second, the right side is evaluated too, and both sides give the same term. In the third, evaluation stops at `half n`, since no equation applies to a variable.
 
-	`evaluation on ([H_1] ; ... ; [H_n])` also evaluates both sides of the equations `[H_1]` to `[H_n]`, and then uses them as `equality on` does. e.g. from `[h] : half m = zero : nat`, `evaluation on ([h])` proves `half (suc (suc m)) = suc zero : nat`. Hypotheses are not used to replace variables before evaluating: from `[h] : n = suc zero : nat`, it does not prove `half n = zero : nat`; prove `half (suc zero) = zero : nat` by evaluation first, and combine the two with `equality on`.
+	**`evaluation on ([H_1] ; ... ; [H_n])`** also uses equations that you have as hypotheses. It evaluates both sides of the goal and of `[H_1]` to `[H_n]`, and then uses the hypotheses as `equality on` does. For example, from `[h] : half m = zero : nat`, `evaluation on ([h])` proves `half (suc (suc m)) = suc zero : nat`.
 
-	Only definitions that pass the checks are used, so evaluation stops (equations accepted unchecked, such as `zeroes` in `strong_induction.proof`, are not used; if evaluation then fails, the error names the functions whose equations were not used). In any case, evaluation stops with an error after 100000 steps, or if the result has more than 100000 symbols. Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
+	Hypotheses are not used to replace variables before evaluating. For example, from `[h] : n = suc zero : nat`, `evaluation on ([h])` does not prove `half n = zero : nat`. Evaluate first, and then use `equality on`:
+
+		we know [one] : half (suc zero) = zero : nat because by evaluation .
+		equality on ([h] ; [one])
+
+	**What is not evaluated.** Only definitions that pass the checks are used (see [Definitions](#definitions)), so that evaluation stops. Equations that are accepted unchecked, such as those of `zeroes` in `strong_induction.proof`, are not used. If evaluation then fails, the error names the functions whose equations were not used.
+
+	**Limits.** Evaluation stops with an error after 100000 steps, or if the result has more than 100000 symbols.
+
+	Both are simple proofs. The rule is in the [notes](notes.pdf), section 16.
 - **`we know` - Hypothesis Labelling Clause**:<a name="section3.1.4.7"></a>
 
 		we know [A] : A because p . rest
 
-	where `[A]` is a proof of type `A`, `p` is a proof for `A`, and `rest` is a proof where `[A]` is in scope. This is a form of hypothesis introduction, it labels a proven proposition with a hypothesis, and put's it in scope of the following proof.
+	where `[A]` is a proof of type `A`, `p` is a proof for `A`, and `rest` is a proof where `[A]` is in scope. This is a form of hypothesis introduction, it labels a proven proposition with a hypothesis, and puts it in scope of the following proof.
 
 	Given this rule is useful to keep moving forward in a proof, and use proven propositions later in the same proof, it's commonly paired with almost every rule in the proof data type.
 
@@ -409,15 +456,15 @@ The proof data type is made up of a set of rules that allow us to prove proposit
 
 		we get [new prop] : P instantiating [some prop] with (A is NewA ; ...) . rest
 
-	where `[some prop]` is a hypothesis of the form `forall A : prop . ...`, and `[new prop]` is a new hypothesis pointing at a proposition `P`, which is the result of replacing `A` with the proposition `NewA`. `rest` is a proof where `[new prop]` is in scope.
+	Some hypotheses hold for every proposition, i.e. `[some prop] : forall A : prop . ...`. `we get` uses such a hypothesis for one proposition, here `NewA`. This is called instantiating it. The result is `[new prop]`, which is in scope in `rest`. For `P`, write what `[some prop]` says about `A`, with `A` replaced by `NewA`.
 
-	This is universal elimination for propositions: only hypotheses that start with `forall A : prop` can be instantiated, because only those hold for every proposition. A hypothesis about a particular proposition, such as a definition `[A to B] : A => B` or an assumption `[A] : A`, cannot be instantiated: otherwise `[A to B]` would give `Truth => Falsity`.
-
-	`NewA` can be any well-formed proposition. Every `A` in the proposition is replaced, including under `forall` and `exists`, and bound variables are renamed when needed so that the variables of `NewA` keep their meaning.
-
-	Each instruction `A is NewA` removes the outermost `forall A : prop`, from left to right, so the names must match the quantifiers in order. e.g. given `[K] : forall A : prop . forall B : prop . A => B => A`,
+	If there are several `forall`s, each `A is NewA` removes the outermost one, from left to right. So the names must match the quantifiers in order. e.g. given `[K] : forall A : prop . forall B : prop . A => B => A`,
 
 		we get [K'] : C => Truth => C instantiating [K] with (A is C ; B is Truth) .
+
+	`NewA` can be any well-formed proposition. Every `A` is replaced, including under `forall` and `exists`. If one of these uses the name of a variable in `NewA`, YUP renames it, so that the variables of `NewA` keep their meaning.
+
+	Only hypotheses that start with `forall A : prop` can be instantiated. A definition `[A to B] : A => B` or an assumption `[A] : A` is only about one particular proposition `A`. If you could replace `A` in it, `[A to B]` would give `Truth => Falsity`.
 
 - **`TODO` Keyword - Incomplete Proofs**:<a name="section3.1.4.12"></a>
 
@@ -438,22 +485,26 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 		Imports: nat_arith ; lists ;
 
-	where the word `Imports:` is followed by the names of libraries, each ending with a semi-colon (`;`). It can only be the first section of a file. A library is another proof file: `lists` is the file `lists.proof`, looked for next to the importing file, then in the standard library folder [extra/library](/extra/library). A library name is written like a variable, so library files are named with lower case letters, digits and underscores.
+	A library is another proof file. Importing it is like writing its contents at the top of your file. You can use all its types, signatures, definitions and theorems, and YUP checks its proofs too.
 
-	Importing a library is like writing its contents at the top of the file: its types, signatures, definitions and theorems can all be used, and its proofs are checked too. A library can import other libraries. Each file is included at most once, so two libraries that both import `nat_arith` do not declare it twice. Libraries that import each other in a cycle are an error.
+	The word `Imports:` is followed by the names of libraries, each ending with a semi-colon (`;`). It can only be the first section of a file.
 
-	Errors in a library are reported with its file name, e.g. `(file lists.proof , line 3 , col 4)`, and a `TODO` in a library makes the importing file incomplete.
+	The library `lists` is the file `lists.proof`. YUP looks for it next to the importing file, and then in the standard library folder [extra/library](/extra/library). A library name is written like a variable, so the name of its file starts with a lower case letter.
+
+	A library can import other libraries. Each file is included at most once, so two libraries that both import `nat_arith` do not declare it twice. Libraries that import each other in a cycle are an error.
+
+	Errors in a library are reported with its file name, e.g. `(file lists.proof , line 3 , col 4)`. A `TODO` in a library makes the importing file incomplete.
 
 	The standard library in [extra/library](/extra/library) has:
 	- `nat_arith`: addition (`plus`), and that it is commutative;
 	- `nat_order`: `lt` (less than) and strong induction;
 	- `lists`: `append`, `length`, `map`, `rev`, `concat`, `fold_right`, `fold_left` and `filter`, on lists of any type, with lemmas such as `[append assoc]`, `[rev rev]` and `[map of append]` (imports `nat_arith`);
-	- `classical`: **assumes** double negation elimination, `[DNE]`, for every proposition, and proves excluded middle from it. YUP's rules are intuitionistic, so importing it is the choice to reason classically;
+	- `classical`: **assumes** double negation elimination, `[DNE]`, for every proposition, and proves excluded middle from it. YUP's own rules are intuitionistic, which means that they do not prove either of these by themselves. By importing `classical`, you choose to reason classically;
 	- `extensionality`: **assumes** that functions agreeing on every argument are equal (`[ext]`, for every function type `'a -> 'b`).
 
 	The assumptions in `classical` and `extensionality` are trusted, not checked.
 
-	Names declared in `Signatures` are shared by everything imported, so a variable cannot be declared twice, in one file or across libraries: two libraries that both declared `plus` would give one `plus` with both of their definitions. If two libraries need the same function, declare it in a library that both import.
+	A variable cannot be declared twice in `Signatures`, in one file or across libraries. Otherwise, two libraries that both declared `plus` would give one `plus` with both of their definitions. If two libraries need the same function, declare it in a library that both import.
 
 - **Types**:<a name="section3.1.5.1"></a>
 
@@ -465,15 +516,37 @@ The top-level data type category contains the outermost hierarchical layer of th
 			triple = triple of nat * bool * nat list ;
 			chain  = genesis of hash | add of hash * chain ;
 
-	where the word `Types:` is followed by type declarations, each ending with a semi-colon (`;`), written as in ML. A declaration gives the name of the type, its parameters if any (`'a btree`, `('a , 'b) either`), and its constructors separated by `|`. A constructor with arguments lists their types after `of`, separated by `*`; an argument that is a pair or a function needs brackets, e.g. `mk of (nat * nat) * (nat -> nat)`. A declaration without constructors, such as `hash ;`, declares an abstract type: one fixed type about which nothing is known.
+	In a `Types` section, you declare your own types, as in ML. The word `Types:` is followed by declarations, each ending with a semi-colon (`;`). A declaration has:
+	- the parameters of the type, if any, e.g. `'a` or `('a , 'b)`;
+	- the name of the type;
+	- its constructors, separated by `|`. If a constructor has arguments, their types come after `of`, separated by `*`.
 
-	Constructors are terms (see [Terms](#section3.1.2)), and each declared type gets an induction rule (see [Induction on declared types](#section3.1.4.13)). A declaration is checked before it is added:
-	- the type must not be declared already, and its parameters must be different;
-	- the constructors must be different, and must not be constructors of another type or variables from `Signatures`;
-	- an argument of a constructor is either the type being declared, with its own parameters in order (e.g. `'a btree` in the declaration of `'a btree`), or a type that does not mention it and only uses the parameters and types declared before. So `rose = rose of nat * rose list` (the type inside a list), `bad = base | mk of (bad -> bool)` (inside a function type) and `'a t = e | c of nat t` (with other parameters) are rejected;
-	- some constructor must have no argument of the type being declared. Otherwise the type has no values, like `stream = cons of nat * stream`, and induction would prove anything about it, so a signature `s : stream` would prove `Falsity`.
+	An argument that is a pair or a function needs brackets, e.g. `mk of (nat * nat) * (nat -> nat)`.
 
-	Types can only be used after they are declared, with their number of parameters. After a declaration, its constructor names cannot be used as variables: not in `Signatures`, quantifiers, `assume`, `we know ... with x` or induction cases.
+	A declaration without constructors, such as `hash ;`, declares an abstract type: one fixed type about which nothing is known.
+
+	You use the constructors as terms (see [Terms](#section3.1.2)). Each type declared with constructors gets an induction rule (see [Induction on declared types](#section3.1.4.13)).
+
+	**What is accepted.** A declaration is checked before it is added:
+	- The type must not be declared already, and its parameters must be different.
+	- The constructors must be different. They must not be constructors of another type or variables from `Signatures`.
+	- An argument of a constructor can be the type being declared, with its own parameters in order. e.g. `'a btree` in the declaration of `'a btree`.
+	- Any other argument must not mention the type being declared. It can only use the parameters, and types declared before.
+	- Some constructor must have no argument of the type being declared.
+
+	These are rejected because they use the new type in another way:
+
+		rose = rose of nat * rose list ;       (* inside a list *)
+		bad  = base | mk of (bad -> bool) ;    (* inside a function type *)
+		'a t = e | c of nat t ;                (* with other parameters *)
+
+	This is rejected because every constructor needs a `stream`:
+
+		stream = cons of nat * stream ;
+
+	Such a type has no values, and induction would prove anything about it. A signature `s : stream` would then prove `Falsity`.
+
+	**Using the names.** Types can only be used after they are declared, with their number of parameters. After a declaration, its constructor names cannot be used as variables: not in `Signatures`, quantifiers, `assume`, `we know ... with x` or induction cases.
 
 - **Signatures**: 
 
@@ -483,13 +556,15 @@ The top-level data type category contains the outermost hierarchical layer of th
     		append : nat list -> nat list -> nat list ;
     		rev    : nat list -> nat list ;
 
-	where the word `Signatures:` is followed by a list of `variables` with corresponding `types`, each separated by a semi-colon (`;`). 
+	where the word `Signatures:` is followed by a list of `variables` with corresponding `types`, each followed by a semi-colon (`;`). 
 
 	A name that starts with a capital letter is a proposition, and its type must be `prop`. Names of any other type, also of predicates such as `even : nat -> prop`, start with a lower case letter.
 
 	Signatures are what contain the initial term and proposition variables to feed into the rest of the file's context. Every variable that appears in a `Signature` will be globally available (in scope) of every top-level construct underneath it. 
 
 	This is because adding a variable into a `Signature` is the same as adding that variable into the context of the proof file at that point. Another way to think of `Signatures` is to think of them as appending to the `variables context` for the proof file at a given point.
+
+	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
 
 - **Polymorphism**:<a name="section3.1.5.3"></a>
 
@@ -505,20 +580,57 @@ The top-level data type category contains the outermost hierarchical layer of th
 			Proof: ...
 		QED.
 
-	A type parameter `'a` in `Signatures`, `Definitions` or a theorem's statement means "for every type": `append` works on lists of any type, and `[append nil right]` holds for every type of list. They work as in OCaml:
-	- **Using a polymorphic name**: each use gets its own type, worked out from what it is applied to: in `append xs []` with `xs : nat list`, `append` is used at `nat list`. Different uses can be at different types, even in the same statement.
-	- **Proving a polymorphic theorem**: inside the proof, `'a` is one fixed type that nothing is known about, like an abstract type, so the proof works for every type.
-	- **Using a polymorphic theorem or definition**: it is used at the type the use needs, worked out automatically: from the arguments in `[append nil right] with (xs)` (here `nat list` if `xs : nat list`), from the goal in `by [append nil right]`, from a written annotation `[H] : A`, and, in `equality on` and `evaluation on`, from the types at which its names are used in the goal and the other cited equations, whose order does not matter. A cited equation does not decide a type that is still unknown in the goal: with `[n] : e = [] : nat list` and `[p] : f e = zero : nat`, `f [] = zero : nat` cannot be proven, since it is about lists of every type, and `[p]` only about `nat list`. For `nat list`, prove `forall xs : nat list . xs = [] : nat list => f xs = zero : nat`, where the type is known; for every type, cite facts that hold for every type. When cited facts about every type share a name that the goal does not have, nothing says at which type to use them together, e.g. for `a = b` from `[H1] : l e = a : nat` and `[H2] : l e = b : nat` with `e : 'a list`. An equation about that name at one type chooses it: `we know [type] : e = e : nat list because by evaluation . equality on ([type] ; [H1] ; [H2])`. The error says so when it would help. Hypotheses of the proof itself (from `assume`, `we know` and induction) are never instantiated: they are about the types they were stated at.
-	- **A type that nothing fixes**, such as the element type of `[]` in `length [] = zero : nat`, stays unknown, as in OCaml: in a definition or theorem statement, it holds for every type; inside a proof, it is one unknown type.
+	A type parameter such as `'a` means "for every type". Above, `append` works on lists of any type, and `[append nil right]` holds for all of them.
 
-	A polymorphic name has one value for each type: `append` at `nat list` and `append` at `bool list` are different functions, so equality and evaluation only identify two uses of a name at the same type. When two propositions are written alike but use a name at different types, the error message says so.
+	You do not say which type you are using. YUP works it out, as OCaml does: if `xs : nat list`, then `append xs []` uses `append` on lists of numbers. The next line can use it on lists of booleans.
 
-	**Types in messages.** YUP finds the type of each use of a polymorphic name. In an error, `?1` , `?2` , ... are types it does not know yet, e.g. `Expected term of type '(?1 -> ?1)' but got term 'g' of type '(?1 -> (?1 list))'` says that `g` would need a type that is equal to a list of itself. `'_1` , `'_2` , ... are types that nothing fixes: each is one type that nothing is known about, so it is not equal to `nat` or any other type. Write an annotation to say which type is meant.
+	**Proving something for every type.** Inside the proof, `'a` is some type that you know nothing about. What you prove without knowing it holds for every type.
 
-	A `Definitions` entry is a checked definition of a polymorphic function (see `Definitions`) only if it is about the function at its own type, as in the example; an equation about one type, such as `forall x : nat . f x = zero : nat` for `f : 'a -> nat`, is an assumption, and is not checked. The right side of a checked definition may only use polymorphic names at types fixed by the function's type: `c = length [] : nat` for `c : nat` is not checked (warned about, and rejected with `--strict-definitions`), since the type of `[]` is not fixed by `nat`, and `c` could have a different value at each type. The rules are in the [notes](notes.pdf), section 17.
+	**Using a theorem that holds for every type.** YUP takes the type from what you give it:
+	- in `[append nil right] with (xs)`, from `xs`;
+	- in `by [append nil right]`, from the goal;
+	- in `[H] : A`, from the type that you write;
+	- in `equality on` and `evaluation on`, from the goal and the other facts that you cite. The order of the facts does not matter.
 
-	The reason why I refer to context variables as `Signatures` is because variables with corresponding types are analogous to signatures in functional programs. This is why we can define a `function signature` such as `rev : nat list -> nat list` and `append : nat list -> nat list -> nat list` in this section.  
-- **Definitions**:
+	What you `assume`, or get with `we know` or from an induction, is about one type only. If you need a fact at two types, prove it as a theorem first.
+
+	**Say which type you mean.** Suppose `f : 'a list -> nat`, and you know this:
+
+		[n] : e = [] : nat list
+		[p] : f e = zero : nat
+
+	You know that `f` gives `zero` for the empty list of numbers. You cannot prove `f [] = zero : nat` from this. Nothing there says what `[]` is a list of, so it is about empty lists of every type. To say that you mean lists of numbers, use a variable:
+
+		forall xs : nat list . xs = [] : nat list => f xs = zero : nat
+
+	Sometimes it is the facts that do not say it. Suppose `e : 'a list` and `l : 'a list -> nat`, and you want to prove `a = b : nat` from these two:
+
+		[H1] : l e = a : nat
+		[H2] : l e = b : nat
+
+	Both hold for every type, and the goal does not mention `e` or `l`, so YUP does not know which type to use. Choose one, and cite it too:
+
+		we know [type] : e = e : nat list because by evaluation .
+		equality on ([type] ; [H1] ; [H2])
+
+	In both cases, the error tells you what is missing.
+
+	**A difference from OCaml.** In OCaml, a function of type `'a list -> int` cannot tell what kind of list it gets, so it treats them all alike. In YUP, this is only certain for functions that you define with equations for every type, like `append`. A function that is only described at some types can behave differently at others: `f` could give `zero` for every list of numbers, and `suc zero` for every list of booleans.
+
+	**Types in messages.** An error can mention types that you did not write:
+	- `?1`, `?2`, ... are types that YUP has not worked out yet. For example, `Expected term of type '(?1 -> ?1)' but got term 'g' of type '(?1 -> (?1 list))'` says that `g` returns a list of what it is given, where something of the same type is expected.
+	- `'_1`, `'_2`, ... are types that nothing in the proof decides. YUP treats each as a type that it knows nothing about, so it is not equal to `nat` or to any other type.
+
+	Two propositions can also look the same in an error and still differ, because they use a name at different types. The error then says so.
+
+	**Checked definitions.** YUP checks the equations that define a function (see [Definitions](#definitions)). With polymorphic names, there are two more conditions.
+
+	An equation that defines a polymorphic function must be about the function at its own type, as for `append` above. Suppose `f : 'a -> nat`. Then `forall x : nat . f x = zero : nat` is only about one type, so it is an assumption, and is not checked.
+
+	On the right side, polymorphic names can only be used at types that the type of the defined function decides. Suppose `c : nat`. Then `c = length [] : nat` does not pass the check. `nat` does not say what `[]` is a list of, and `c` could have a different value at each type. YUP warns about this equation, and rejects it with `--strict-definitions`.
+
+	The rules are in the [notes](notes.pdf), section 17.
+- **Definitions**:<a name="definitions"></a>
 
 		Definitions:
 			[A to B] : A => B ;
@@ -536,21 +648,39 @@ The top-level data type category contains the outermost hierarchical layer of th
 								rev (x :: xs) = 
 										append (rev xs) (x :: []) : nat list ;
 	
-	where the word `Definitions` is followed by a list of `hypotheses` with corresponding `proposition`, each separated by a semi-colon (`;`).
+	where the word `Definitions` is followed by a list of `hypotheses` with corresponding `proposition`, each followed by a semi-colon (`;`).
 
 	`Definitions` are the `axioms` or `hypothesis context` of a proof file. It contains propositions that simply hold true, i.e. the `premises` of a `Theorem`. Note that you can define propositions that cannot be proven in this section, such as `double negation elimination`, which is necessary for classical logic. To use it for any proposition, state it with `forall A : prop`, e.g. `[DNE] : forall A : prop . ((A => Falsity) => Falsity) => A`, and instantiate it with `we get`, or import it from the standard library with `Imports: classical ;`.
 
 	All given `Definitions` will be fed into the rest of the file's `hypothesis context`, and thus be globally available (in scope) of any top-level construct underneath it.
 
-	**Checked function definitions.** An entry that defines a function, i.e. has the form `forall x1 : t1 . ... f p1 ... pn = r : t` where `f` is declared in `Signatures` with `n` arguments and `p1 ... pn` are patterns (variables of the `forall`s and constructors applied to patterns, such as `zero`, `suc (suc n)`, `x :: xs` or `node l x r`), is checked to have a solution: otherwise it could make `Falsity` provable, e.g. `forall n : nat . f n = suc (f n) : nat`. The entries that define `f` are checked together, wherever they are in the file and its libraries:
-	- each variable of the `forall`s occurs exactly once in the arguments, and no two `forall`s of an entry use the same name;
-	- no two entries apply to the same arguments;
-	- every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call: it is a smaller part of that argument's pattern, as `n` in `half (suc (suc n)) = suc (half n)`, or `suc n` and `n` in `fib (suc (suc n)) = plus (fib (suc n)) (fib n)`;
-	- `f` is not defined in terms of itself through other defined functions.
-
-	If a check fails, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.`, and the entries are accepted as assumptions, as before. With `--strict-definitions`, the file is rejected instead. The warnings are also shown when a proof fails, before the error: `by evaluation` does not use definitions that are not checked, so this can be the reason. The checks are sufficient, not necessary: some equations that a function does satisfy are warned about. YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`; this is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. It does not warn if an assumption mentions `f`, since that may be what covers them. Entries of any other form, such as `[DNE]`, `forall x : nat . forall y : nat . h x = h y : nat => x = y : nat`, or an equation about one type of a polymorphic function, are assumptions and are not checked: it is up to you that they are true, also together with the definitions. The rules are in the notes (section 15).
-
 	`Definitions` get their name from the analogy to `program definitions` in functional programs. For instance, in `Haskell`, after writing a `function signature`, we provide a `function definition` that states what the program of the function is, i.e. what the function does.
+
+	**Checked function definitions.** Some equations cannot hold for any function, and could make `Falsity` provable. An example is `forall n : nat . f n = suc (f n) : nat`, since no number is equal to its own successor. So YUP checks that there is a function that satisfies your equations.
+
+	It does this for the entries that define a function `f`. They have this form:
+
+		forall x1 : t1 . ... f p1 ... pn = r : t
+
+	Here `f` is declared in `Signatures` with `n` arguments, and `p1 ... pn` are patterns. A pattern is a variable of one of the `forall`s, or a constructor applied to patterns, such as `zero`, `suc (suc n)`, `x :: xs` or `node l x r`.
+
+	The entries that define `f` are checked together, wherever they are in the file and its libraries:
+	- **Variables**: each variable of the `forall`s occurs exactly once in the arguments `p1 ... pn`. No two `forall`s of an entry use the same name.
+	- **No overlap**: no two entries apply to the same arguments.
+	- **Smaller calls**: every call of `f` on a right side has all its arguments, and one argument position gets smaller in every call. There, the argument of the call is a smaller part of the pattern. e.g. `half (suc (suc n)) = suc (half n)` calls `half` on `n`, and `fib (suc (suc n)) = plus (fib (suc n)) (fib n)` calls `fib` on `suc n` and `n`.
+	- **No cycles**: `f` is not defined in terms of itself through other defined functions.
+
+	There are two more conditions for polymorphic names (see [Polymorphism](#section3.1.5.3)).
+
+	**When a check fails**, YUP prints a warning, e.g. `in [zeroes suc], the call (zeroes (half (suc n))) is not on a smaller argument, so the checker cannot tell that zeroes terminates; the equations for zeroes are accepted unchecked.` The entries are then assumptions. With `--strict-definitions`, the file is rejected instead.
+
+	A warning does not always mean that an equation is wrong: some equations that a function does satisfy do not pass the checks. But `by evaluation` does not use definitions that are not checked, so this can be the reason why a proof fails. For this reason, YUP also shows the warnings when a proof fails, before the error.
+
+	**Missing cases.** YUP also warns when the entries for `f` do not cover every argument, e.g. `the equations for half do not cover (half (suc zero))`. This is not an error even with `--strict-definitions`, since `f` is then only unknown on the missing arguments. There is no warning if an assumption mentions `f`, since that may be what covers them.
+
+	**Assumptions.** Entries of any other form are assumptions, and are not checked. Examples are `[DNE]`, `forall x : nat . forall y : nat . h x = h y : nat => x = y : nat`, and an equation about one type of a polymorphic function. It is up to you that they are true, also together with the definitions.
+
+	The rules are in the [notes](notes.pdf), section 15.
 - **Theorems**:
 
 		Theorem [P to Z]:
@@ -564,7 +694,7 @@ The top-level data type category contains the outermost hierarchical layer of th
 
 	where the word `Theorem` is followed by a hypothesis to call the theorem - in this case `[P to Z]`. The keyword `Statement` is followed by the proposition that we are trying to prove in this theorem labelled `[P to Z]`, which is `P => Z`. The keyword `Proof` is followed by the proof for the `Statement` of this `Theorem`.
 
-	`Theorems` are like `Definitions` in the sense that they add `hypotheses` into the `hypothesis context` of a proof file. Every proven `Theorem` will be available globablly (in scope) to any top-level constructs underneath it.
+	`Theorems` are like `Definitions` in the sense that they add `hypotheses` into the `hypothesis context` of a proof file. Every proven `Theorem` will be available globally (in scope) to any top-level constructs underneath it.
 
 	`Theorems` allow us to to prove propositions. This is where the `Proof Checker` does its main job, which is to validate the correctness of a given proof. `propositions`, `terms` and `types` will also be checked for well-formedness when fed into the file as a `Signature` or `Definition`, but proofs can only be checked within a `Theorem`.
 
@@ -579,7 +709,15 @@ These are the kinds of identifiers in the proof language:
 	lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `append_list`
 - **Keywords** : 
 
-	keywords cannot be used as names of variables, types or constructors. These are `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero`, `suc`, `and`, `or`, `forall`, `exists`, `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating` and `is`, and the capitalised `Truth`, `Falsity`, `TODO`, `Imports`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`. A longer name that starts with a keyword is fine, e.g. `offset` or `cases`. Keywords of several words (`we know`, `equality on`, `evaluation on`, `by evaluation`, `by absurdity of`, `on the left`, ...) can have any spaces, tabs or line breaks between their words, and their single words are not reserved: `equality` alone is a name.
+	keywords cannot be used as names of variables, types or constructors. These are:
+	- in types and terms: `bool`, `nat`, `list`, `prop`, `of`, `nil`, `true`, `false`, `zero` and `suc`;
+	- in propositions: `Truth`, `Falsity`, `and`, `or`, `forall` and `exists`;
+	- in proofs: `tt`, `since`, `with`, `because`, `assume`, `by`, `therefore`, `choose`, `case`, `instantiating`, `is` and `TODO`;
+	- at the top level: `Imports`, `Types`, `Signatures`, `Definitions`, `Theorem`, `Statement`, `Proof`, `QED` and `Qed`.
+
+	A longer name that starts with a keyword is fine, e.g. `offset` or `cases`.
+
+	Some keywords have several words, e.g. `we know`, `equality on`, `evaluation on`, `by evaluation`, `by absurdity of` and `on the left`. There can be any spaces, tabs or line breaks between the words. A word that is only used in these is not reserved: `equality` alone is a name.
 - **Type Names and Constructors** : 
 
 	like term variables, lower case letter (`a-z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `tree` and `node`. They are declared in a `Types` section.
@@ -591,7 +729,11 @@ These are the kinds of identifiers in the proof language:
 	upper case letter (`A-Z`) followed by any number of alpha-numeric characters, underscores (`_`), and apostrophes (`'`). e.g. `A`
 - **Hypotheses** : 
 
-	any number of alpha-numeric characters `A-Z a-z 0-9`, spaces, underscores (`_`), parentheses `(` and `)`, and apostrophes (`'`) inside square brackets `[` and `]`. e.g. `[double negation elimination]`. `[_]` is the name of a hypothesis that is not used: it can be given to any number of hypotheses, and none of them can be used (`by [_]` is an error). When a name is given twice, it is the newest hypothesis with that name, e.g. `B` after `we know ([H] : A , [H] : B) because [K]`
+	one or more alpha-numeric characters `A-Z a-z 0-9`, spaces, underscores (`_`), parentheses `(` and `)`, and apostrophes (`'`) inside square brackets `[` and `]`. e.g. `[double negation elimination]`
+
+	`[_]` is the name of a hypothesis that is not used. You can give it to any number of hypotheses, and none of them can be used (`by [_]` is an error).
+
+	If you give another name twice, it means the newest hypothesis with that name. e.g. `[H]` is `B` after `we know ([H] : A , [H] : B) because [K]`
 
 <a name="section3.2"></a>
 ### Organisation of Proof Files ###
@@ -734,9 +876,9 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 	postfix_type ::= postfix_type list  		(*list*)
            | postfix_type type_name    		(*declared type with one parameter: nat tree*)
            | simple_type
-	simple_type ::= 'a                 		(*type parameter: in declarations, signatures, definitions and statements*)
+	simple_type ::= 'a                 		(*type parameter*)
            | type_name          		(*declared type: tree*)
-           | bool | nat | prop  		(*primitives, note that*)
+           | bool | nat | prop  		(*primitives*)
            | ( type )           		(*parentheses*)
            | ( type , ... , type ) type_name  (*declared type with parameters: (nat , bool) either*)
 
@@ -749,7 +891,7 @@ For sample proofs, [extra/sample_proofs](/extra/sample_proofs).
 	simple_term ::= term_var    		(*term variable: a*)
            | constructor        		(*constructor of a declared type: leaf*)
            | true | false       		(*bool true and false*)
-           | nil                		(*list nil*)
+           | nil | []           		(*list nil*)
            | zero               		(*nat zero*)
            | ( term )           		(*parentheses*)
 

@@ -785,7 +785,7 @@ The error says this, and the manual explains it (`tests/valid/cite_chain_type_ch
 
 ## The error for a proof that is not simple does not mention `choose`
 
-**Status: Open.** Found in 0.12.2.2.
+**Status: Fixed (0.12.2.3).** Found in 0.12.2.2.
 
 **Since:** 0.12.2, where `choose t . p` became a simple proof.
 
@@ -793,14 +793,18 @@ The error says this, and the manual explains it (`tests/valid/cite_chain_type_ch
 
 **Proposed fix.** Add it to the list.
 
+**Fix (0.12.2.3).** As proposed.
+
 ---
 
 ## The manual: two constructors that are equal as functions
 
-**Status: Open.** Found in 0.12.2.2.
+**Status: Fixed (0.12.2.3).** Found in 0.12.2.2.
 
 **Since:** 0.11.1.
 
 **The problem.** The manual says that `by distinctness` and `by injectivity` are not for `rect w` and `circle`, since two different constructors can be equal as functions. They cannot: `circle = rect w` gives `circle zero = rect w zero`, which `by distinctness` rules out. The checker is right.
 
 **Proposed fix.** Say that both sides have to be applied to an argument first.
+
+**Fix (0.12.2.3).** As proposed.

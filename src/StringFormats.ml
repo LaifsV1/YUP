@@ -333,7 +333,7 @@ let argument_missing_error (h : hvar) (a : prop) (goal : prop) :(string) =
   message "@['%s' @,still needs %s, @,so far it gives @,'%s', @,and the goal is @,'%s'.@]" (fst h) missing (to_string_prop a) (to_string_prop goal)
 
 let not_simple_proof (p : pf) :(string) =
-  message "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
+  message "@[Expected a simple proof: @,'tt', @,'(p , q)', @,'p on the left', @,'p on the right', @,'equality on ([A] ; [B])', @,'by evaluation', @,'evaluation on ([A] ; [B])', @,'by [H]', @,'[H] with (s)', @,'by distinctness', @,'by injectivity', @,'choose t . p', @,'p therefore A' @,or 'TODO'; @,but got '%s'.@]" (to_string_pf p)
 
 let proof_not_of_type (p : pf) (a : prop) =
   message "@['%s' is not of type @,'%s', @,proofs must match the proposition being proven.@]" (to_string_pf p) (to_string_prop a)
