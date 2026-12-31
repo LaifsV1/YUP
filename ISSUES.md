@@ -780,3 +780,27 @@ The error says this, and the manual explains it (`tests/valid/cite_chain_type_ch
 **Status: Fixed (0.12.2.2).** Found in 0.12.2. The text of an error is broken into lines with the internal numbers of unknown types (`?37`), and these are replaced after that (`?1`). So a longer file can break the same error at another place. The text is right.
 
 **Fix (0.12.2.2).** A message marks where a line can end, and is split into lines when it is printed (`layout` in `StringFormats.ml`, `tests/checker/message_lines_longer.proof`).
+
+---
+
+## The error for a proof that is not simple does not mention `choose`
+
+**Status: Open.** Found in 0.12.2.2.
+
+**Since:** 0.12.2, where `choose t . p` became a simple proof.
+
+**The problem.** When a proof after `because` is not simple, the error lists the simple proofs, but not `choose t . p`. The manual has it.
+
+**Proposed fix.** Add it to the list.
+
+---
+
+## The manual: two constructors that are equal as functions
+
+**Status: Open.** Found in 0.12.2.2.
+
+**Since:** 0.11.1.
+
+**The problem.** The manual says that `by distinctness` and `by injectivity` are not for `rect w` and `circle`, since two different constructors can be equal as functions. They cannot: `circle = rect w` gives `circle zero = rect w zero`, which `by distinctness` rules out. The checker is right.
+
+**Proposed fix.** Say that both sides have to be applied to an argument first.
