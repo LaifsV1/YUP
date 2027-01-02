@@ -808,3 +808,17 @@ The error says this, and the manual explains it (`tests/valid/cite_chain_type_ch
 **Proposed fix.** Say that both sides have to be applied to an argument first.
 
 **Fix (0.12.2.3).** As proposed.
+
+---
+
+## Messages that do not help, or give a wrong reason
+
+**Status: Open.** Found in 0.12.2.3, by the review of the manual.
+
+**The problem.**
+
+- `equality on` with a hypothesis that starts with `forall` says `Expected hypothesis for 't=t:nat' but '[plus zero]' points to proposition '(forall n : nat . ...)'`. It does not say that `with` is needed first.
+- When the type of a name in the goal is not known, the error suggests a goal with one more variable, `forall xs : nat list . xs = [] : nat list => ...`. That is hard to follow. The manual now says what shows the type: the type of the equality, or a term such as `zero :: []`.
+- For `empty_length = length [] : nat` with `empty_length : nat`, the warning says that `empty_length could have a different value at each type`. It has one value: the equation says that it is the length of `[]` at every type, and YUP does not check that these are the same.
+
+**Proposed fix.** Better texts. What is accepted does not change.
