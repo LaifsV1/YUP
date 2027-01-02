@@ -5,8 +5,10 @@ This file will document changes of YUP.
 ### Fixes
 - The error for a proof after `because` that is not simple also lists `choose t . p`.
 ### Extras
-- The manual is easier to read where it was dense: polymorphism, evaluation, checked definitions, `Types`, `Imports`, `we get`, distinctness and injectivity, and induction on pairs and declared types. It says how polymorphism differs from OCaml, and has an example of leaving out steps with `equality on`.
-- Corrected in the manual: one assumption is enough to replace equal terms in every predicate; different constructors are not equal as functions; every entry of `Signatures` and `Definitions` ends with `;`; and which names are new.
+- **The manual is easier to read**, above all where it was dense: polymorphism, evaluation, checked definitions, `Types`, `Imports`, `we get`, and induction on declared types. The examples use terms that students know.
+- New in the manual: a small complete proof at the start, induction when the goal has more than one `forall`, when to use `by evaluation`, `evaluation on` or `equality on`, and what `equality on` does with the equalities that it is given.
+- Corrected in the manual: which names are new (names under a `forall` or `exists` do not count); why `plus n zero` is not evaluated; `Definitions` are assumed, and not true by themselves; every entry of a top-level section ends with `;`; one assumption is enough to replace equal terms in every predicate; different constructors are not equal as functions.
+- `[rev xs]` and `[append xs]` in the manual are `[rev cons]` and `[append cons]`, as in the library `lists`. Polymorphism comes after Theorems, since it uses them.
 
 ## [0.12.2.2] - 2026-12-30
 ### Fixes
